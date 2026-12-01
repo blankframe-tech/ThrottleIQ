@@ -402,7 +402,7 @@
   "ridingNowSectionTitle": "এখন রাইডে আছেন",
   "searchRidersHint": "নাম বা @ইউজারনেম দিয়ে রাইডার খুঁজুন",
   "notFollowingAnyoneYet": "আপনি এখনো কাউকে ফলো করছেন না। রাইডার খুঁজতে উপরে সার্চ করুন।",
-  "nothingFoundTryUsername": "\"{query}\"-এর জন্য কিছু পাওয়া যায়নি।\\n@ইউজারনেম, ইমেইল বা ফোরামের নাম দিয়ে চেষ্টা করুন।",
+  "nothingFoundTryUsername": "\"{query}\"-এর জন্য কিছু পাওয়া যায়নি।\n@ইউজারনেম, ইমেইল বা ফোরামের নাম দিয়ে চেষ্টা করুন।",
   "couldntSearchRiders": "রাইডার খোঁজা যায়নি: {error}",
   "noRidersMatchThat": "এমন কোনো রাইডার নেই।",
   "couldntSearchForums": "ফোরাম খোঁজা যায়নি: {error}",
