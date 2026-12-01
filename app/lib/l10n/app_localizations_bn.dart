@@ -1358,7 +1358,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return '\"$query\" এর জন্য কিছু পাওয়া যায়নি।\\n@ইউজারনেম, ইমেইল বা ফোরামের নাম দিয়ে চেষ্টা করুন।';
+    return '\"$query\"-এর জন্য কিছু পাওয়া যায়নি।\n@ইউজারনেম, ইমেইল বা ফোরামের নাম দিয়ে চেষ্টা করুন।';
   }
 
   @override
@@ -1390,7 +1390,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get searchRidersAboveFollow =>
-      'এটি ভরাতে উপরে রাইডার খুঁজে তাদের ফলো করুন।';
+      'উপরে রাইডার খুঁজে ফলো করুন — তাহলেই এটি ভরে উঠবে।';
 
   @override
   String get shareRideFromIts =>
@@ -1532,7 +1532,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get couldntRecordVoteCheck =>
-      'আপনার ভোট রেকর্ড করা যায়নি — সংযোগ দেখে আবার চেষ্টা করুন।';
+      'আপনার ভোট রেকর্ড করা যায়নি — সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
 
   @override
   String get deletePostQuestion => 'পোস্ট মুছবেন?';
@@ -1554,7 +1554,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String fromUser(Object displayName) {
-    return '$displayName এর কাছ থেকে';
+    return '$displayName-এর কাছ থেকে';
   }
 
   @override
@@ -1644,11 +1644,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String noRidersFoundFor(Object text) {
-    return '\"$text\" এর জন্য কোনো রাইডার পাওয়া যায়নি';
+    return '\"$text\"-এর জন্য কোনো রাইডার পাওয়া যায়নি';
   }
 
   @override
-  String get retry => 'আবার চেষ্টা';
+  String get retry => 'আবার চেষ্টা করুন';
 
   @override
   String get chat => 'চ্যাট';
@@ -1725,7 +1725,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String followMyRideLive(String url) {
-    return 'আমার রাইড লাইভ অনুসরণ করুন: $url';
+    return 'আমার রাইড লাইভ ফলো করুন: $url';
   }
 
   @override
