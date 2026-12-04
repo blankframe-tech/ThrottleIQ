@@ -1277,6 +1277,16 @@
   "@keepRiding": {
     "description": "Text in end_ride_sheet."
   },
+  "endRideCutIdle": "End at {time}, when the bike stopped",
+  "@endRideCutIdle": {
+    "description": "End-ride sheet toggle shown when the bike has not moved for 5+ minutes; on, the ride is cut back to when it stopped. {time} is a clock time like 4:12 PM.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "endRideCutIdleDetail": "Leaves out the last {minutes} min off the bike.",
+  "@endRideCutIdleDetail": {
+    "description": "Second line of the endRideCutIdle toggle: how much of the ride's end is dropped (walking, lifts, phone left on).",
+    "placeholders": {"minutes": {"type": "int"}}
+  },
   "endRidePressHold": "End ride. Press and hold.",
   "@endRidePressHold": {
     "description": "Label in end_ride_sheet."
@@ -6693,6 +6703,15 @@
   "notifRecordingStoppedBody": "Your phone stopped ThrottleIQ mid-ride. Tap to resume your ride.",
   "@notifRecordingStoppedBody": {
     "description": "Body of the recording-stopped notification; tapping opens the app on the paused ride."
+  },
+  "notifForgottenRideTitle": "Still riding?",
+  "@notifForgottenRideTitle": {
+    "description": "Notification title when a recording ride's bike has not moved for 5 minutes (rider probably forgot to end it)."
+  },
+  "notifForgottenRideBody": "Your bike hasn't moved since {time}. Open ThrottleIQ to end the ride there.",
+  "@notifForgottenRideBody": {
+    "description": "Body of the forgotten-ride notification. {time} is a clock time like 4:12 PM.",
+    "placeholders": {"time": {"type": "String"}}
   },
   "notifRecordingIdleBody": "Your ride has not moved for a while, so recording paused. Open ThrottleIQ to finish.",
   "@notifRecordingIdleBody": {

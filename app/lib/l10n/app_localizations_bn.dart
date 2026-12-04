@@ -981,6 +981,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get keepRiding => 'রাইড চালিয়ে যান';
 
   @override
+  String endRideCutIdle(String time) {
+    return '$time-এ শেষ করুন, যখন বাইক থেমেছিল';
+  }
+
+  @override
+  String endRideCutIdleDetail(int minutes) {
+    return 'বাইক থেকে নামার পরের শেষ $minutes মিনিট বাদ যাবে।';
+  }
+
+  @override
   String get endRidePressHold => 'রাইড শেষ করুন। চেপে ধরে রাখুন।';
 
   @override
@@ -4761,6 +4771,14 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get notifRecordingStoppedBody =>
       'রাইডের মাঝপথে আপনার ফোন ThrottleIQ বন্ধ করে দিয়েছে। রাইড আবার চালু করতে ট্যাপ করুন।';
+
+  @override
+  String get notifForgottenRideTitle => 'এখনও চালাচ্ছেন?';
+
+  @override
+  String notifForgottenRideBody(String time) {
+    return '$time থেকে আপনার বাইক নড়েনি। ওখানেই রাইড শেষ করতে ThrottleIQ খুলুন।';
+  }
 
   @override
   String get notifRecordingIdleBody =>

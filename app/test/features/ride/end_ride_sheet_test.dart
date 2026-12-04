@@ -14,7 +14,7 @@ void main() {
   late bool closed;
 
   Future<void> openSheet(WidgetTester tester,
-      {Map<String, Object> prefs = const {}}) async {
+      {Map<String, Object> prefs = const {}, DateTime? stoppedAt}) async {
     closed = false;
     result = null;
     SharedPreferences.setMockInitialValues(prefs);
@@ -26,7 +26,7 @@ void main() {
         body: Builder(
           builder: (context) => TextButton(
             onPressed: () async {
-              result = await showEndRideSheet(context);
+              result = await showEndRideSheet(context, stoppedAt: stoppedAt);
               closed = true;
             },
             child: const Text('open'),
@@ -103,5 +103,28 @@ void main() {
     await openSheet(tester, prefs: {'module_community': 'forumsOnly'});
     expect(find.byKey(const Key('endRideShareToggle')), findsNothing);
     expect(find.byKey(const Key('holdToEndButton')), findsOneWidget);
+  });
+
+  testWidgets('no cut toggle for a ride still moving', (tester) async {
+    await openSheet(tester);
+    expect(find.byKey(const Key('endRideCutToggle')), findsNothing);
+    await hold(tester, const Duration(milliseconds: 1400));
+    expect(result!.endAt, isNull);
+  });
+
+  testWidgets('a forgotten ride is cut back by default, and can be kept',
+      (tester) async {
+    final stoppedAt = DateTime.now().subtract(const Duration(minutes: 47));
+    await openSheet(tester, stoppedAt: stoppedAt);
+    expect(find.byKey(const Key('endRideCutToggle')), findsOneWidget);
+    expect(find.textContaining('47 min'), findsOneWidget);
+    await hold(tester, const Duration(milliseconds: 1400));
+    expect(result!.endAt, stoppedAt);
+
+    await openSheet(tester, stoppedAt: stoppedAt);
+    await tester.tap(find.byKey(const Key('endRideCutToggle')));
+    await tester.pump();
+    await hold(tester, const Duration(milliseconds: 1400));
+    expect(result!.endAt, isNull);
   });
 }

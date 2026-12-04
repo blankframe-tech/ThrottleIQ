@@ -43,7 +43,10 @@ class _FakeRecorder extends StateNotifier<RideRecordingState>
 
   /// Idles the provider before returning, as the real one does.
   @override
-  Future<String?> stopRide() async {
+  DateTime? get forgottenRideCutoff => null;
+
+  @override
+  Future<String?> stopRide({DateTime? endAt}) async {
     calls.add('stop');
     state = const RideRecordingState();
     return 'ride-1';

@@ -1880,6 +1880,18 @@ abstract class AppLocalizations {
   /// **'Keep riding'**
   String get keepRiding;
 
+  /// End-ride sheet toggle shown when the bike has not moved for 5+ minutes; on, the ride is cut back to when it stopped. {time} is a clock time like 4:12 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'End at {time}, when the bike stopped'**
+  String endRideCutIdle(String time);
+
+  /// Second line of the endRideCutIdle toggle: how much of the ride's end is dropped (walking, lifts, phone left on).
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves out the last {minutes} min off the bike.'**
+  String endRideCutIdleDetail(int minutes);
+
   /// Label in end_ride_sheet.
   ///
   /// In en, this message translates to:
@@ -8357,6 +8369,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your phone stopped ThrottleIQ mid-ride. Tap to resume your ride.'**
   String get notifRecordingStoppedBody;
+
+  /// Notification title when a recording ride's bike has not moved for 5 minutes (rider probably forgot to end it).
+  ///
+  /// In en, this message translates to:
+  /// **'Still riding?'**
+  String get notifForgottenRideTitle;
+
+  /// Body of the forgotten-ride notification. {time} is a clock time like 4:12 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bike hasn\'t moved since {time}. Open ThrottleIQ to end the ride there.'**
+  String notifForgottenRideBody(String time);
 
   /// Body of the recording-stopped notification when the background takeover gave up after the bike sat still; the ride waits for restore.
   ///

@@ -43,6 +43,7 @@ import '../../domain/calculators/elevation_profile.dart';
 import '../../domain/calculators/event_detector.dart';
 import '../../domain/calculators/final_ride_stats.dart';
 import '../../domain/calculators/fix_kinematics.dart';
+import '../../domain/calculators/forgotten_ride.dart';
 import '../../domain/calculators/impact_detector.dart';
 import '../../domain/calculators/motion_calculator.dart';
 import '../../domain/calculators/recording_cadence_policy.dart';
@@ -395,6 +396,10 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
 
   bool _userInitiated = true;
 
+  /// When the bike last moved, for a ride the rider forgot to end.
+  ForgottenRideWatch _idleWatch = ForgottenRideWatch(DateTime.now());
+  bool _forgottenNotified = false;
+
   /// Fixes kept and fixes dropped for poor accuracy this ride, for
   /// [GpsDropLog].
   int _gpsKept = 0;
@@ -552,6 +557,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       _lastFixTime = null;
       _accumulatedDuration = Duration.zero;
       _activeStart = DateTime.now();
+      _resetIdleWatch();
       _detector.reset();
       _detector.overspeedThreshold = _ref.read(overspeedLimitProvider) / 3.6;
       _cornering.reset();
@@ -981,6 +987,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       }
     }
     _lastFixTime = timestamp;
+    _idleWatch.addFix(timestamp, speedMs);
 
     _sensorCoordinator.pairGpsAccel(accel);
     // Wall clock, not the fix's own timestamp: the impact detector's IMU
@@ -1139,9 +1146,46 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
         if (_inService && state.elapsed.inSeconds % 30 == 0) {
           unawaited(_checkServiceAlive());
         }
+        _checkForgottenRide();
       }
     });
   }
+
+  void _resetIdleWatch() {
+    _idleWatch = ForgottenRideWatch(DateTime.now());
+    if (_forgottenNotified) _cancelForgottenNotice();
+    _forgottenNotified = false;
+  }
+
+  /// "Still riding?" once per stop of [ForgottenRideWatch.idleLimit] or more;
+  /// taken back as soon as the bike moves again.
+  void _checkForgottenRide() {
+    final stoppedAt = _idleWatch.cutoff(DateTime.now());
+    if (stoppedAt == null) {
+      if (_forgottenNotified) {
+        _forgottenNotified = false;
+        _cancelForgottenNotice();
+      }
+      return;
+    }
+    if (_forgottenNotified) return;
+    _forgottenNotified = true;
+    unawaited(NotificationService.instance
+        .showForgottenRide(stoppedAt)
+        .catchError((Object e) =>
+            debugPrint('[RideRecording] forgotten-ride notice failed: $e')));
+  }
+
+  void _cancelForgottenNotice() => unawaited(NotificationService.instance
+      .cancel(NotificationService.forgottenRideId)
+      .catchError((Object _) {}));
+
+  /// When the bike stopped, if it has sat still for
+  /// [ForgottenRideWatch.idleLimit] since: the point the end-ride sheet
+  /// offers to cut a forgotten ride back to. Null while riding.
+  DateTime? get forgottenRideCutoff => state.status == RecordingStatus.idle
+      ? null
+      : _idleWatch.cutoff(DateTime.now());
 
   Future<void> enableLiveSharing() async {
     final wasEnabled = _liveCoordinator.isLiveShareEnabled;
@@ -1266,6 +1310,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       if (!mounted || state.status != RecordingStatus.paused) return;
 
       _activeStart = DateTime.now();
+      _resetIdleWatch();
       _skipNextDistanceDelta = true;
       _nextFixStartsSegment = true;
       // The first fix after a resume must not credit the paused interval as
@@ -1331,6 +1376,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       // Not awaited, as in stopRide(): a notification plugin failure must not
       // skip the delete and the marker clear below (Crashlytics 2026-11-11).
       unawaited(NotificationService.instance.cancelCrashAlert());
+      _cancelForgottenNotice();
       WidgetsBinding.instance.removeObserver(this);
 
       await _tearDownLiveShare();
@@ -1351,7 +1397,10 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
     }
   }
 
-  Future<String?> stopRide() async {
+  /// Ends the ride. With [endAt] (from [forgottenRideCutoff]) the ride is cut
+  /// back to that moment first: the fixes after it are dropped and its
+  /// distance, speeds, time and elevation cover only what was ridden.
+  Future<String?> stopRide({DateTime? endAt}) async {
     if (state.status != RecordingStatus.active &&
         state.status != RecordingStatus.paused) {
       return null;
@@ -1382,16 +1431,23 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       // ~60 s later for a ride the rider just ended by hand.
       _crashCoordinator.dispose();
       unawaited(NotificationService.instance.cancelCrashAlert());
+      _cancelForgottenNotice();
       WidgetsBinding.instance.removeObserver(this);
 
       await _tearDownLiveShare();
       await WakelockPlus.disable();
 
+      final cutTail = endAt == null ? null : await _cutRideAt(ride.id, endAt);
+
       // §90.C8: finalize first, recovery marker last. The marker used to be
       // cleared before the row was finalized, so a kill in between left the
       // ride `active` forever — out of history, never synced, unrecoverable.
       final finalStats = {
-        ..._buildFinalStats(elevation: await _elevationFor(ride.id)),
+        ..._buildFinalStats(
+          elevation: await _elevationFor(ride.id),
+          endTime: endAt,
+          duration: cutTail == null ? null : state.elapsed - cutTail,
+        ),
         ..._sensorSummary(),
       };
       // Publish only if the ride measured any cornering, so a short ride
@@ -1452,17 +1508,22 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
 
   /// The ride summary columns — see [buildFinalRideStats]. Shared by
   /// [stopRide] and [_onCrashDetected] (§69.O10).
-  Map<String, dynamic> _buildFinalStats(
-          {({double gainM, double lossM})? elevation}) =>
+  Map<String, dynamic> _buildFinalStats({
+    ({double gainM, double lossM})? elevation,
+    DateTime? endTime,
+    Duration? duration,
+  }) =>
       buildFinalRideStats(
-        endTime: DateTime.now(),
+        endTime: endTime ?? DateTime.now(),
         distanceM: _totalDistance,
         maxSpeedMs: _maxSpeed,
         speedSum: _speedSum,
         speedCount: _speedCount,
         movingMilliseconds: _movingMilliseconds,
         movingSeconds: _movingSeconds,
-        durationSeconds: state.elapsed.inSeconds,
+        durationSeconds: (duration ?? state.elapsed)
+            .inSeconds
+            .clamp(0, state.elapsed.inSeconds),
         hardBrakeCount: _detector.hardBrakeCount,
         rapidAccelCount: _detector.rapidAccelCount,
         highJerkCount: _detector.highJerkCount,
@@ -1481,6 +1542,50 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       debugPrint('[RideRecording] elevation failed: $e');
       return null;
     }
+  }
+
+  /// Resets the running totals from the ride's stored [points] (in time
+  /// order), as a restore after a kill and a forgotten-ride cut both need.
+  ({List<StoredFix> fixes, RideResumeAggregates aggregates}) _rebuildTotals(
+      List<Map<String, dynamic>> points) {
+    final fixes = <StoredFix>[
+      for (final p in points)
+        (
+          time: DateTime.parse(p['timestamp'] as String),
+          lat: (p['lat'] as num).toDouble(),
+          lng: (p['lng'] as num).toDouble(),
+          speedMs: (p['speed_ms'] as num?)?.toDouble() ?? 0,
+        ),
+    ];
+    // Pause gaps are skipped via the persisted segment markers (§90.C6).
+    final aggregates = rebuildRideAggregates(
+      fixes,
+      segmentStartIndices: {
+        for (var i = 0; i < points.length; i++)
+          if ((points[i]['segment_start'] as num?) == 1) i,
+      },
+    );
+
+    _totalDistance = aggregates.distanceM;
+    _maxSpeed = aggregates.maxSpeedMs;
+    _speedSum = aggregates.speedSum;
+    _speedCount = aggregates.speedCount;
+    _movingSeconds = aggregates.movingSeconds;
+    _movingMilliseconds = _movingSeconds * 1000;
+    return (fixes: fixes, aggregates: aggregates);
+  }
+
+  /// Drops the fixes after [endAt] and rebuilds the totals from the rest.
+  /// Returns the ride time to take off the clock: up to now while recording,
+  /// up to the last fix once paused (the clock stopped there).
+  Future<Duration> _cutRideAt(String rideId, DateTime endAt) async {
+    final clockStop = state.status == RecordingStatus.active
+        ? DateTime.now()
+        : (_lastPoint?.timestamp ?? endAt);
+    await _pointDao.deleteAfter(rideId, endAt);
+    _rebuildTotals(await _pointDao.getForRide(rideId));
+    final tail = clockStop.difference(endAt);
+    return tail.isNegative ? Duration.zero : tail;
   }
 
   Future<void> restoreInterruptedRide() async {
@@ -1521,31 +1626,11 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       return;
     }
 
-    final fixes = <StoredFix>[
-      for (final p in points)
-        (
-          time: DateTime.parse(p['timestamp'] as String),
-          lat: (p['lat'] as num).toDouble(),
-          lng: (p['lng'] as num).toDouble(),
-          speedMs: (p['speed_ms'] as num?)?.toDouble() ?? 0,
-        ),
-    ];
-    // Pause gaps are skipped via the persisted segment markers (§90.C6).
-    final aggregates = rebuildRideAggregates(
-      fixes,
-      segmentStartIndices: {
-        for (var i = 0; i < points.length; i++)
-          if ((points[i]['segment_start'] as num?) == 1) i,
-      },
-    );
-
-    _totalDistance = aggregates.distanceM;
-    _maxSpeed = aggregates.maxSpeedMs;
-    _speedSum = aggregates.speedSum;
-    _speedCount = aggregates.speedCount;
-    _movingSeconds = aggregates.movingSeconds;
-    _movingMilliseconds = _movingSeconds * 1000;
+    final (:fixes, :aggregates) = _rebuildTotals(points);
     _lastFixTime = null;
+    _idleWatch = ForgottenRideWatch.fromFixes(
+        [for (final f in fixes) (time: f.time, speedMs: f.speedMs)]);
+    _forgottenNotified = false;
 
     final snapshotSeconds =
         await _persistenceCoordinator.getSavedElapsedSeconds();

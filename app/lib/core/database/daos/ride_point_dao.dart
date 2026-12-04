@@ -72,4 +72,26 @@ class RidePointDao {
     final db = await DatabaseHelper.instance.database;
     await db.delete('ride_points', where: 'ride_id = ?', whereArgs: [rideId]);
   }
+
+  /// Deletes the ride's fixes after [cutoff] (a forgotten ride's tail).
+  /// Compared as instants, not as stored strings: rows can be stamped in UTC
+  /// or local time.
+  Future<void> deleteAfter(String rideId, DateTime cutoff) async {
+    final db = await DatabaseHelper.instance.database;
+    final rows = await db.query('ride_points',
+        columns: ['id', 'timestamp'],
+        where: 'ride_id = ?',
+        whereArgs: [rideId]);
+    final ids = [
+      for (final r in rows)
+        if (DateTime.tryParse(r['timestamp'] as String? ?? '')
+                ?.isAfter(cutoff) ??
+            false)
+          r['id'],
+    ];
+    if (ids.isEmpty) return;
+    await db.delete('ride_points',
+        where: 'id IN (${List.filled(ids.length, '?').join(',')})',
+        whereArgs: ids);
+  }
 }

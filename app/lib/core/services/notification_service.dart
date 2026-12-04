@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:intl/intl.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../constants/sensor_constants.dart';
 import '../i18n/l10n_lookup.dart';
+import '../i18n/numeric_locale.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Local notifications: crash escalation, ride-confirmation prompts, and the
@@ -43,6 +45,7 @@ class NotificationService {
   static const confirmPromptId = 9002;
   static const weeklyDigestId = 9003;
   static const recordingStoppedId = 9004;
+  static const forgottenRideId = 9005;
 
   /// Maintenance and paperwork alerts take ids in
   /// [maintenanceIdBase, maintenanceIdBase + maintenanceIdSpan) — see
@@ -247,6 +250,29 @@ class NotificationService {
       openToFinish
           ? l10n.notifRecordingIdleBody
           : l10n.notifRecordingStoppedBody,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          ridesChannelId,
+          l10n.notifChannelRides,
+          importance: Importance.defaultImportance,
+          priority: Priority.high,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+    );
+  }
+
+  /// "Still riding?" — the bike has sat still for a while mid-ride, so the
+  /// rider has probably walked off without ending it. [stoppedAt] is shown
+  /// so they know where the ride will be cut.
+  Future<void> showForgottenRide(DateTime stoppedAt) async {
+    await init();
+    final l10n = await savedL10n();
+    await _plugin.show(
+      forgottenRideId,
+      l10n.notifForgottenRideTitle,
+      l10n.notifForgottenRideBody(
+          DateFormat.jm(kNumericLocale).format(stoppedAt.toLocal())),
       NotificationDetails(
         android: AndroidNotificationDetails(
           ridesChannelId,

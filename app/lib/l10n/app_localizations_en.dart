@@ -979,6 +979,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keepRiding => 'Keep riding';
 
   @override
+  String endRideCutIdle(String time) {
+    return 'End at $time, when the bike stopped';
+  }
+
+  @override
+  String endRideCutIdleDetail(int minutes) {
+    return 'Leaves out the last $minutes min off the bike.';
+  }
+
+  @override
   String get endRidePressHold => 'End ride. Press and hold.';
 
   @override
@@ -4768,6 +4778,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifRecordingStoppedBody =>
       'Your phone stopped ThrottleIQ mid-ride. Tap to resume your ride.';
+
+  @override
+  String get notifForgottenRideTitle => 'Still riding?';
+
+  @override
+  String notifForgottenRideBody(String time) {
+    return 'Your bike hasn\'t moved since $time. Open ThrottleIQ to end the ride there.';
+  }
 
   @override
   String get notifRecordingIdleBody =>

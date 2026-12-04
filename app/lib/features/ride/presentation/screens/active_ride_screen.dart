@@ -337,14 +337,18 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
   Future<void> _stopRide() async {
     // Bottom sheet with a hold-to-end control rather than an AlertDialog —
     // see showEndRideSheet for why. A null choice means "keep riding".
-    final choice = await showEndRideSheet(context);
+    final choice = await showEndRideSheet(context,
+        stoppedAt:
+            ref.read(rideRecordingProvider.notifier).forgottenRideCutoff);
     if (!mounted || choice == null) return;
     final shareAfterEnd = choice.share;
     // Read before stopping: stopRide() resets the provider to idle, taking the
     // ride entity with it.
     final finishedRide = ref.read(rideRecordingProvider).ride;
     _endingRide = true;
-    final rideId = await ref.read(rideRecordingProvider.notifier).stopRide();
+    final rideId = await ref
+        .read(rideRecordingProvider.notifier)
+        .stopRide(endAt: choice.endAt);
     _recordRouteRidden(finishedRide);
     if (!mounted) return;
     if (rideId == null) {
