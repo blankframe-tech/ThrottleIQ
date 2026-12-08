@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThrottleIQ Neo v4</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0;outline:none}
+button{cursor:pointer;text-align:inherit}
+body{background:#DCD4C6;color:#2a2620;font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,"Noto Sans Bengali",sans-serif;-webkit-font-smoothing:antialiased}
+.stage{display:grid;grid-template-columns:190px 393px 220px;gap:56px;justify-content:center;align-items:start;padding:32px 20px}
+.panel{position:sticky;top:32px;max-height:calc(100vh - 64px);overflow:auto;font-size:13px;color:#5d564b;scrollbar-width:none}
+.panel h1{font:600 19px/1.2 "Iowan Old Style",Charter,Georgia,serif;color:#1E1B17}
+#jump button{display:block;padding:1px 0;color:#2f2a23;font-size:12.5px}#jump button:hover{color:#C2541D}
+#jump .g{font-size:11px;color:#978F82;margin:10px 0 1px}
+.ctl{padding:7px 0;border-bottom:1px solid #cdc4b4}.ctl .l{font-size:12px;color:#7a7266;margin-bottom:4px}
+.ctl .o{display:flex;flex-wrap:wrap;gap:4px}.ctl .o button{padding:3px 9px;border:1px solid #c6bca9;border-radius:12px;font-size:12px;color:#2f2a23}
+.ctl .o button.on{background:#1E1B17;color:#F4EFE6;border-color:#1E1B17}
+@media(max-width:1000px){.stage{grid-template-columns:393px 220px}.left{display:none}}
+@media(max-width:720px){.stage{display:block;padding:0}.panel{display:none}.phone{width:100vw!important;height:100vh!important;border-radius:0!important;padding:0!important}.app{border-radius:0!important}.island{display:none}}
+
+.phone{width:393px;height:852px;border-radius:54px;background:#1b1916;padding:10px;position:relative;box-shadow:0 30px 60px rgba(40,30,15,.18)}
+.island{position:absolute;top:21px;left:50%;transform:translateX(-50%);width:118px;height:34px;border-radius:18px;background:#000;z-index:500}
+.app{--bg:#F4EFE6;--card:#FFFCF6;--bg2:#EAE3D6;--line:#E3DBCC;--ink:#1E1B17;--ink2:#5F584E;--ink3:#978F82;--acc:#C2541D;--red:#B42318;--amber:#A66A00;--green:#4E6B2E;--blue:#2F5DA8;
+ --map-bg:#EAE2D3;--map-road:#FBF7EF;--map-water:#C3D3D2;--map-park:#D7DCC3;--serif:"Iowan Old Style",Charter,Palatino,Georgia,serif;
+ position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--bg);color:var(--ink)}
+.app.dark,.dk{--bg:#16140F;--card:#201D18;--bg2:#2A2620;--line:#35302A;--ink:#EFE9DE;--ink2:#B3AA9C;--ink3:#7D7568;--acc:#E0692C;--red:#F0705F;--amber:#E0A84A;--green:#9DBE6E;--blue:#86A8E8;
+ --map-bg:#1E1B16;--map-road:#302B24;--map-water:#1C2A2B;--map-park:#1F241A}
+.dk{background:var(--bg);color:var(--ink)}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;padding:4px 30px 0 38px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;z-index:400;pointer-events:none;background:var(--bg)}
+.app.ovdark .sb{background:transparent;color:#F1EBDF}.app.bikehd .sb{background:var(--bikec);color:#F4EFE6}
+.sb .r2{display:flex;gap:6px;align-items:center}
+#view{position:absolute;top:50px;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;padding-bottom:120px;scrollbar-width:none}
+#view::-webkit-scrollbar,.sheet::-webkit-scrollbar,.ovs::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+.app.notabs #view{padding-bottom:40px}
+.fade{animation:fade .22s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+
+#nav{position:absolute;left:0;right:0;bottom:0;height:84px;padding:6px 8px 26px;display:flex;align-items:center;background:var(--bg);border-top:1px solid var(--line);z-index:60}
+.app.notabs #nav{display:none}
+.tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:550;color:var(--ink3)}
+.tb.on{color:var(--ink)}
+.recb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--acc)}
+.recb i{width:50px;height:50px;border-radius:50%;background:var(--acc);display:grid;place-items:center;margin-top:-10px}
+.recb i b{width:16px;height:16px;border-radius:50%;background:#FFF6EC}
+.recb.on i{background:var(--ink)}.recb.on i b{background:var(--acc);animation:blink 1.2s infinite}
+#strip{position:absolute;left:0;right:0;bottom:84px;z-index:55}
+.app.notabs #strip{bottom:0}
+.strip{display:flex;align-items:center;gap:10px;width:100%;padding:10px 18px;font-size:14px;font-weight:600;background:var(--ink);color:var(--bg)}
+.strip.warn{background:#F6E6BF;color:#4F3B00;font-weight:500;font-size:13px;line-height:1.3}
+.app.dark .strip.warn{background:#3A2E10;color:#F0D58A}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.blink{animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}
+
+#ov{position:absolute;inset:0;z-index:150;display:none}#ov.on{display:block}
+.ovs{position:absolute;inset:0;overflow-y:auto;background:var(--bg);scrollbar-width:none}
+.scrim{position:absolute;inset:0;background:rgba(30,22,10,.35);z-index:200}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;z-index:201;background:var(--bg);border-radius:22px 22px 0 0;padding:8px 0 34px;scrollbar-width:none;color:var(--ink)}
+.sheet.sin{animation:up .28s cubic-bezier(.2,.85,.25,1)}@keyframes up{from{transform:translateY(100%)}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.stt{font:600 24px/1.15 var(--serif);padding:2px 20px 4px}.sts{font-size:14px;color:var(--ink2);padding:0 20px 12px;line-height:1.4}
+#toast{position:absolute;left:0;right:0;bottom:104px;z-index:450;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.toast{pointer-events:auto;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;display:flex;gap:14px;align-items:center;max-width:90%;animation:fade .2s}
+.toast button{font-weight:700;color:var(--acc)}
+
+.serif{font-family:var(--serif)}
+.num{font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums;font-weight:600;letter-spacing:-.01em}
+.n{font-variant-numeric:tabular-nums}
+.hd{padding:6px 20px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.hd .dt{font-size:13px;color:var(--ink3);margin-bottom:2px}
+.ttl{font:600 36px/1.05 var(--serif);letter-spacing:-.015em}
+.ib{width:40px;height:40px;display:grid;place-items:center;position:relative;color:var(--ink);border-radius:20px}
+.nd{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+.nb{position:sticky;top:0;z-index:20;height:46px;display:flex;align-items:center;padding:0 8px;background:var(--bg)}
+.nb .bk{display:flex;align-items:center;gap:2px;font-size:16px;min-width:84px;padding:0 4px;color:var(--ink)}
+.nb .nt{flex:1;text-align:center;font-weight:650;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb .nr{min-width:84px;display:flex;justify-content:flex-end;padding-right:8px;gap:2px}
+.tl{font-weight:650;font-size:16px;color:var(--acc)}
+.h1{font:600 30px/1.1 var(--serif);letter-spacing:-.01em}
+.h2{font:600 23px/1.2 var(--serif)}
+.lead{font:400 19px/1.4 var(--serif);color:var(--ink)}
+.s{display:block;font-size:13px;color:var(--ink3)}.s2{font-size:14px;color:var(--ink2);line-height:1.4}
+.fn{font-size:13px;color:var(--ink3);margin-top:10px;line-height:1.45}
+.px{padding:0 20px}.mx{margin-left:16px;margin-right:16px}.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+.due{color:var(--red)!important}.soon{color:var(--amber)!important}.ok{color:var(--green)!important}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:28px 20px 10px;font-size:17px;font-weight:650}
+.sec button{font-size:14px;font-weight:600;color:var(--acc)}.sec span{font-size:13px;font-weight:400;color:var(--ink3)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 16px;overflow:hidden}
+.r{display:flex;align-items:center;gap:12px;min-height:50px;padding:11px 16px;position:relative;width:100%;text-align:left}
+.grp>.r+.r::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.r .k{flex:1;min-width:0;text-align:left}.r .t{display:block;font-weight:550}
+.r .v{color:var(--ink2);text-align:right;white-space:nowrap}
+.r>svg{color:var(--ink3);flex:none}
+button.r:active,.r button.k:active,button.card:active{background:var(--bg2)}
+.b{height:52px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:650;font-size:16px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.b.acc{background:var(--acc);color:#FFF6EC}.b.red{background:var(--red);color:#fff}
+.b.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.b.s{height:38px;width:auto;padding:0 16px;font-size:14px;border-radius:19px}
+.b:disabled{opacity:.35}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.ut{display:flex;gap:24px;padding:0 20px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.ut button{padding:10px 0 10px;font-weight:600;font-size:15px;color:var(--ink3);border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.ut .on{color:var(--ink);border-color:var(--acc)}
+.sg{display:flex;background:var(--bg2);border-radius:12px;padding:3px;gap:2px}
+.sg button{flex:1;height:32px;font-size:13.5px;font-weight:550;text-align:center;white-space:nowrap;padding:0 8px;border-radius:9px;color:var(--ink2)}
+.sg .on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(40,30,15,.12)}
+.tf{display:flex;gap:6px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;font-size:14px}
+.tf button{color:var(--ink2);font-weight:550;white-space:nowrap;padding:6px 12px;border-radius:16px;border:1px solid var(--line)}
+.tf .on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.sw{width:48px;height:29px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.sw i{position:absolute;top:2px;left:2px;width:25px;height:25px;border-radius:13px;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw.on{background:var(--green)}.sw.on i{transform:translateX(19px)}
+.in{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}
+textarea.in{height:96px;padding:11px 14px;resize:none;line-height:1.4}.in:focus{border-color:var(--acc)}
+.fl{display:block;margin-top:14px}.fl>span{display:block;font-size:13px;font-weight:550;color:var(--ink2);margin-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.note{background:var(--bg2);border-radius:14px;padding:14px 16px}
+.note.warn{background:#F6E6BF;color:#4F3B00}.app.dark .note.warn,.dk .note.warn{background:#3A2E10;color:#F0D58A}
+.mapb{position:relative;overflow:hidden;background:var(--map-bg)}
+.mapsvg{display:block;width:100%;height:100%}
+.pin{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--c);border:2.5px solid #FFFCF6;transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(40,30,15,.35)}
+.pin.sel{width:24px;height:24px}
+.me{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.mtop{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px}
+.srch{flex:1;display:flex;align-items:center;gap:8px;height:44px;border-radius:14px;background:var(--card);padding:0 14px;color:var(--ink3);border:1px solid var(--line)}
+.srch input{flex:1;color:var(--ink);min-width:0}
+.mfl{height:44px;padding:0 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px}
+.mapbtn{position:absolute;bottom:28px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:7px 13px;font-size:13px;font-weight:600}
+.mpanel{position:relative;margin-top:-18px;background:var(--bg);border-radius:20px 20px 0 0;padding-top:8px}
+.cdot{width:10px;height:10px;border-radius:50%;flex:none}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:650;color:#3b342a;flex:none}
+.hs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:0 16px}
+.ph{border-radius:10px;overflow:hidden}
+
+/* journal */
+.wk{padding:18px 18px 16px;width:100%;display:block;text-align:left}
+.wkn{font:400 19px/1.35 var(--serif)}.wkn b{font-size:34px;font-weight:600;font-variant-numeric:lining-nums}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:16px;text-align:center}
+.days span{font-size:11.5px;color:var(--ink3)}.days .d{height:40px;display:grid;place-items:center}
+.days .o{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.att{display:flex;gap:12px;align-items:center;padding:13px 16px;position:relative;width:100%;text-align:left}
+.att+.att::before{content:"";position:absolute;top:0;left:36px;right:0;height:1px;background:var(--line)}
+.att .k{flex:1;font-size:15px;line-height:1.35}.att .go{font-size:14px;font-weight:650;color:var(--acc)}
+.yr{display:flex;gap:14px;align-items:center;background:var(--acc);color:#FFF6EC;border-radius:18px;padding:18px;width:100%;text-align:left}
+.day{font:600 20px var(--serif);padding:26px 20px 10px}
+.ent{display:block;width:100%;text-align:left;margin-bottom:12px}
+.ent .mapb{height:128px}
+.ent .body{padding:13px 16px 14px}
+.ent .ti{font:600 21px/1.2 var(--serif)}
+.ent .ln{font-size:14.5px;color:var(--ink2);margin-top:4px;line-height:1.4}
+.ent .mt{display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);margin-top:10px}
+.ent .sc{font:600 15px var(--serif);color:var(--ink)}
+.auto{border:1.5px dashed var(--line);border-radius:18px;padding:14px 16px;display:block;width:100%;text-align:left}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left}
+.cell .num{font-size:30px;line-height:1.1;display:block;margin-top:2px}.cell .u{font-size:14px;color:var(--ink2);font-family:-apple-system,sans-serif;font-weight:500;margin-left:3px}
+.cell .l{font-size:13px;color:var(--ink2)}.cell .c{font-size:12.5px;color:var(--ink3);margin-top:4px;display:block}
+.heat{display:grid;grid-template-columns:repeat(20,1fr);gap:3px}.heat i{aspect-ratio:1;border-radius:3px}
+.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 10px;padding:0 16px;text-align:center}
+.medals button{display:flex;flex-direction:column;align-items:center;gap:6px}
+.medals b{font-size:13.5px;font-weight:600}.medals span{font-size:12px;color:var(--ink3);margin-top:-4px}
+.bar{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;padding:0 20px}
+.stat3 .num{font-size:23px;display:block;white-space:nowrap}.stat3 .l{font-size:12.5px;color:var(--ink3)}
+.chk{width:24px;height:24px;border-radius:12px;border:1.5px solid var(--ink3);display:grid;place-items:center;flex:none}
+.chk.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sq{border-radius:7px}
+
+/* record sheet */
+.bkc{flex:none;width:136px;border:1.5px solid var(--line);border-radius:16px;padding:12px;text-align:left;background:var(--card)}
+.bkc.on{border-color:var(--ink)}.bkc i{display:block;width:28px;height:28px;border-radius:8px;margin-bottom:10px}
+.bkc b{display:block;font:600 19px var(--serif)}.bkc span{font-size:12.5px;color:var(--ink3)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;width:100%;text-align:left;position:relative}
+.opt+.opt::before{content:"";position:absolute;top:0;left:52px;right:0;height:1px;background:var(--line)}
+.rad{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink3);flex:none;margin-top:1px;display:grid;place-items:center}
+.rad.on{border-color:var(--acc)}.rad.on::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.holdb{height:64px;border-radius:18px;background:var(--acc);color:#FFF6EC;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;user-select:none;touch-action:none;width:100%}
+.holdb .hf{position:absolute;inset:0;background:rgba(0,0,0,.22);transform-origin:left;transform:scaleX(0)}
+.holding .hf{transform:scaleX(1);transition:transform var(--ms) linear}
+.hl{position:relative}
+
+/* bike */
+.bkh{background:var(--bikec);color:#F4EFE6;padding:6px 20px 22px}
+.bkh .pl{display:flex;gap:6px;align-items:center}
+.bpill{padding:5px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);font-size:13px;font-weight:550;color:rgba(255,255,255,.8)}
+.bpill.on{background:#F4EFE6;color:#1E1B17;border-color:#F4EFE6}
+.bkn{font:600 46px/1 var(--serif);letter-spacing:-.02em;margin-top:18px}
+.odo{display:inline-flex;gap:3px;align-items:center;margin-top:14px}
+.odo i{font-style:normal;width:22px;height:30px;background:rgba(0,0,0,.32);border-radius:5px;display:grid;place-items:center;font:600 19px var(--serif);color:#F4EFE6}
+.odo em{font-style:normal;font-size:13px;margin-left:6px;opacity:.75}
+.gz{height:6px;border-radius:3px;background:var(--bg2);overflow:hidden;margin-top:8px}.gz i{display:block;height:100%;border-radius:3px}
+.wear{display:block;width:100%;text-align:left;padding:13px 16px;position:relative}
+.wear+.wear::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.wear .top{display:flex;justify-content:space-between;font-size:15px}.wear .top b{font-weight:550}
+.tc{display:flex;gap:6px;margin-top:12px}.tc span{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font:600 17px var(--serif);color:var(--ink2)}
+.tc .ok{background:#E3EAD6;border-color:#E3EAD6;color:#3C5422!important}.tc .bad{background:#F6DAD5;border-color:#F6DAD5;color:#8A1C12!important}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 16px 10px;display:block;width:calc(100% - 32px);text-align:left}
+
+/* people */
+.post{margin:0 16px 14px}
+.post .hdp{display:flex;gap:10px;align-items:center;padding:12px 10px 10px 14px}
+.post .cap{font-size:16px;line-height:1.4;padding:0 16px 12px}
+.strip3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.strip3 div{padding:10px 14px}.strip3 div+div{border-left:1px solid var(--line)}
+.strip3 .num{font-size:19px;display:block;color:var(--ink)}.strip3 span{font-size:12px;color:var(--ink3)}
+.phs{display:flex;gap:4px;padding:4px 4px 0}.phs div{flex:1;height:96px}
+.pa{display:flex;gap:22px;padding:11px 16px 13px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line)}.pa .on{color:var(--acc);font-weight:700}
+.fp{display:block;width:calc(100% - 32px);text-align:left;margin:0 16px 10px;padding:14px 16px}
+.fp .ty{font-size:12.5px;font-weight:650}.fp .ti{font:600 18px/1.25 var(--serif);margin-top:3px}
+.fp .me{position:static}
+.bub{max-width:78%;padding:9px 13px;border-radius:18px;font-size:15px;margin-bottom:6px}
+.bub.me{position:static;width:auto;height:auto;border:0;box-shadow:none;transform:none;align-self:flex-end;background:var(--acc);color:#FFF6EC}.bub.them{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.comp{position:sticky;bottom:0;display:flex;gap:8px;padding:8px 12px 24px;background:var(--bg);border-top:1px solid var(--line)}
+.qr{background:#fff;padding:16px;border-radius:14px;display:inline-block}
+
+/* cockpit */
+.ck{position:absolute;inset:0;background:#0F0E0C;color:#F1EBDF;display:flex;flex-direction:column;padding:56px 14px 28px;gap:12px}
+.ckt{display:flex;gap:8px;align-items:center}
+.kb{height:36px;padding:0 12px;border:1px solid #37322B;border-radius:18px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;color:#F1EBDF;white-space:nowrap}
+.kb.on{background:#F1EBDF;color:#0F0E0C;border-color:#F1EBDF}
+.spd{font-size:128px;font-weight:700;line-height:.86;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.spdu{font-size:17px;color:#8F877A;font-weight:500;margin-left:6px;letter-spacing:0}
+.band{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;background:#25221D}.band i{flex:1}
+.ckst{display:flex;gap:28px}.ckst div{font:600 26px var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.ckst small{display:block;font:500 12px -apple-system,sans-serif;color:#8F877A}
+.ckal{border-radius:14px;padding:12px 14px;font-size:20px;font-weight:700;background:#F2C14E;color:#1a1408;display:none}
+.ckal.show{display:block;animation:fade .2s}
+.cknav{border:1px solid #37322B;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.ckmap{flex:1;border-radius:16px;overflow:hidden;min-height:90px;position:relative}
+.ck.paused .ckmap{opacity:.4}
+.ckc{display:flex;gap:10px}
+.ckc button{flex:1;height:66px;border-radius:18px;font-size:17px;font-weight:700;position:relative;overflow:hidden;text-align:center}
+.pz{background:#25221D;color:#F1EBDF}.en{background:#3A1B0E;color:#FF9459}
+.en .hf{position:absolute;inset:0;background:#E0692C;transform-origin:left;transform:scaleX(0)}
+.holding.en .hl{color:#fff}
+.ptt{height:54px;border-radius:16px;border:1px solid #37322B;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;user-select:none;touch-action:none}
+.ptt.rec{background:#F1EBDF;color:#0F0E0C}
+.mir{height:150px;border-radius:14px;overflow:hidden;position:relative;border:1px solid #37322B}
+.bs{position:absolute;top:0;bottom:0;width:8px;background:#F2C14E;opacity:0}.bs.on{opacity:1}
+.story{position:absolute;inset:0;user-select:none;touch-action:none;transition:background .3s}
+.segs{position:absolute;top:56px;left:14px;right:14px;display:flex;gap:3px}.segs i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}.segs b{display:block;height:100%;background:currentColor;width:0}
+.hold-big{height:160px;border-radius:24px;background:var(--acc);color:#FFF6EC;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;user-select:none;touch-action:none;width:100%}
+.hold-big .hf{position:absolute;inset:0;background:rgba(0,0,0,.22);transform-origin:left;transform:scaleX(0)}
+.hold-big .hl{display:flex;flex-direction:column;align-items:center;gap:4px}
+
+/* ---------- v4: heritage ---------- */
+body{background:#241B14;color:#E9DDC4;font-family:"Gill Sans","Gill Sans MT",-apple-system,"Noto Sans Bengali",sans-serif}
+.panel{color:#B9A788}.panel h1{font:400 21px/1.2 "Big Caslon",Baskerville,Georgia,serif;color:#EDE3CF}
+#jump button{color:#E3D6BC}#jump button:hover{color:#C9A55A}#jump .g{color:#8C7A60;letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+.ctl{border-color:#45372A}.ctl .l{color:#9C8A6B}.ctl .o button{border-color:#5A4836;color:#E3D6BC}.ctl .o button.on{background:#C9A55A;color:#1A130D;border-color:#C9A55A}
+.phone{background:#0b0806;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.app{--bg:#EFE7D6;--card:#F8F2E4;--bg2:#E3D8C2;--line:#D6C8AC;--ink:#231A12;--ink2:#5E4E3C;--ink3:#8F7C64;--acc:#7E1F17;--brass:#8F6F24;--red:#B8321F;--amber:#9A6A00;--green:#1F4D36;--blue:#2E4E72;
+ --map-bg:#E6DCC6;--map-road:#F6F0E2;--map-water:#BCCBC4;--map-park:#D2D6B8;--serif:"Big Caslon",Baskerville,"Hoefler Text",Georgia,serif;--cond:"DIN Condensed","Oswald","Arial Narrow",sans-serif;--script:"Snell Roundhand","Brush Script MT",cursive;
+ font-family:"Gill Sans","Gill Sans MT",-apple-system,"Noto Sans Bengali",sans-serif}
+.app.dark,.dk{--bg:#15100C;--card:#1F1711;--bg2:#2A2018;--line:#3A2D21;--ink:#EDE3CF;--ink2:#BFAE92;--ink3:#8A7860;--acc:#A8342A;--brass:#C9A55A;--red:#E0604E;--amber:#D9A646;--green:#86AE86;--blue:#8FA9C9;
+ --map-bg:#1D1611;--map-road:#33281E;--map-water:#18211F;--map-park:#1C2016}
+.ttl{font:400 38px/1.05 var(--serif);letter-spacing:0}.h1{font-weight:400;letter-spacing:0}.h2,.stt,.ent .ti,.fp .ti{font-weight:400}
+.num{font-family:var(--cond);font-weight:700;letter-spacing:.01em}
+.cell .num{font-size:36px}.stat3 .num{font-size:28px}.cell .u{font-family:inherit}
+.sec{padding:28px 20px 10px;align-items:center;gap:12px}
+.sec>span:first-child{font:700 14px var(--cond)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)!important;white-space:nowrap}
+.sec::after{content:"";order:1;flex:1;height:0;border-top:1px solid var(--brass);border-bottom:1px solid var(--brass);padding-top:2px;opacity:.45}
+.sec>*:not(:first-child){order:2}
+.card,.grp{border-radius:12px}.post,.fp{border-radius:12px}
+.b{border-radius:10px;letter-spacing:.01em}.b.s{border-radius:8px}
+.b.acc{background:var(--acc);color:#F6EAD2;box-shadow:inset 0 0 0 1px rgba(201,165,90,.55)}
+.ut .on{border-color:var(--brass)}.tl{color:var(--brass)}.sec button{color:var(--brass)}
+.tf button{border-radius:6px}.sg{border-radius:8px}.sg button{border-radius:6px}
+.sw.on{background:var(--brass)}
+.recb{color:var(--brass)}.recb i{background:var(--acc);box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px var(--brass)}.recb i b{background:#F3E6C4}
+.recb.on i{background:#0E0B08}
+.strip{background:var(--acc);color:#F6EAD2}
+.yr{background:var(--acc);color:#F3E6C4;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(201,165,90,.5)}
+.yr .serif{font-weight:400!important}
+.att .go{color:var(--brass)}
+.bkh{border-bottom:5px double var(--brass);padding-bottom:20px}
+.bkn{font:400 60px/1 var(--script);color:#E7C978;letter-spacing:0;margin-top:14px}
+.bpill.on{background:#E7C978;border-color:#E7C978;color:#1A130D}
+.odo i{font:700 20px var(--cond);background:#0E0A07;border:1px solid rgba(231,201,120,.25);width:21px;padding-top:3px}
+.odo i.t{background:#EDE3CF;color:#231A12;margin-left:2px}
+.tc span{font-family:var(--cond);font-size:19px}
+.holdb,.hold-big{background:var(--acc);color:#F6EAD2;box-shadow:inset 0 0 0 1px rgba(201,165,90,.55)}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.ledger div{padding:12px 14px}.ledger div+div{border-left:1px solid var(--line)}
+.ledger .num{font-size:30px;display:block;line-height:1.05;color:var(--ink)}
+.b.s{padding:0 14px}.ledger span{font-size:12px;color:var(--ink3)}
+.ent4{display:flex;width:100%;text-align:left;margin-bottom:10px;align-items:stretch}
+.stub{width:62px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0;border-right:2px dashed var(--line);font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;line-height:1.5}
+.stub .dn{font:700 32px/1 var(--cond);color:var(--ink);letter-spacing:0}
+.ebody{flex:1;padding:13px 6px 13px 14px;min-width:0}.ebody .ti{font:400 20px/1.2 var(--serif)}.ebody .ln{font-size:14px;color:var(--ink2);margin-top:3px;line-height:1.35}.ebody .mt{font-size:12.5px;color:var(--ink3);margin-top:8px}
+.edd{display:grid;place-items:center;padding-right:12px}
+.ck{background:#0E0B08;color:#EDE3CF}.kb{border-color:#3A2D21;color:#EDE3CF}.kb.on{background:#E7C978;border-color:#E7C978;color:#1A130D}
+.pz{background:#231A13;color:#EDE3CF}.en{background:#3A120D;color:#F08A78}.en .hf{background:#A8342A}
+.ckst{justify-content:space-around}.ckst div{font:700 28px var(--cond);text-align:center}.ckst small{font-family:"Gill Sans",sans-serif;color:#9C8A6B}
+.ckal{background:#E7C978;color:#1A130D}
+.band{background:#231A13}
+#ckneedle{transform-origin:150px 150px;transition:transform .9s linear}
+.bub.me{background:var(--acc);color:#F6EAD2}
+</style>
+</head>
+<body>
+<div class="stage">
+ <aside class="panel left"><h1>ThrottleIQ Neo v4</h1><p class="mt4">For classic and cruiser riders: Royal Enfield, Triumph, BSA, Indian, Harley. Clickable; the data is made up.</p><div id="jump"></div></aside>
+ <div class="phone"><div class="island"></div>
+  <div class="app" id="app">
+   <div class="sb"><span id="clock">9:41</span><span class="r2"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="13" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".45"/></svg></span></div>
+   <div id="view"></div><div id="strip"></div><nav id="nav"></nav><div id="ov"></div><div id="sheetw"></div><div id="toast"></div>
+  </div>
+ </div>
+ <aside class="panel right"><h1>Controls</h1><div id="ctl" class="mt8"></div></aside>
+</div>
+<script>
+"use strict";
+/* ---------- data ---------- */
+const BIKES=[{id:'fz',nick:'Rani',brand:'Royal Enfield',model:'Classic 350',fam:'Classic',short:'Classic 350',odo:18420,year:2022,kml:35.2,daily:22,col:'#4A120E'},
+ {id:'gix',nick:'Bonnie',brand:'Triumph',model:'Bonneville T100',fam:'Bonneville',short:'T100',odo:7210,year:2021,kml:22.6,daily:14,col:'#1F3A2C'},
+ {id:'bsa',nick:'Goldie',brand:'BSA',model:'Gold Star 650',fam:'Gold Star',short:'Gold Star',odo:2140,year:2024,kml:27.8,daily:9,col:'#1A1714'}];
+const CH={fz:[{id:'oil',n:'Engine oil',st:'due',left:'140 km',eta:'6 days',life:.04,src:'Template: Royal Enfield J-series, 10W-30, every 5,000 km or 6 months'},
+ {id:'chain',n:'Chain adjust and lube',st:'soon',left:'5 days',eta:'9 Dec',life:.3,src:'You set this: every 500 km or 21 days',adapt:'Dusty, wet or broken roads: interval ×0.7'},
+ {id:'spokes',n:'Spoke tension',st:'soon',left:'480 km',eta:'3 weeks',life:.1,src:'Template: spoked wheels, every 3,000 km',adapt:'Broken roads: interval ×0.7'},
+ {id:'valves',n:'Valve clearance',st:'good',left:'2,600 km',eta:'February',life:.26,src:'Template: every 10,000 km'},
+ {id:'fluid',n:'Brake fluid',st:'good',left:'4 months',eta:'April',life:.6,src:'Template: every 2 years'},
+ {id:'air',n:'Air filter',st:'good',left:'3,100 km',eta:'March',life:.31,src:'Template: every 10,000 km',adapt:'Dusty roads: interval ×0.7'},
+ {id:'tyre',n:'Tyre pressure',st:'good',left:'9 days',eta:'13 Dec',life:.64,src:'Template: every 14 days, tube tyres'},
+ {id:'batt',n:'Battery',st:'unk',left:'Not set',life:null,src:'No baseline yet'}],
+ gix:[{id:'annual',n:'Annual service',st:'soon',left:'790 km',eta:'5 weeks',life:.2,src:'Triumph: every 16,000 km or 12 months'},
+ {id:'oil',n:'Engine oil',st:'good',left:'3,400 km',eta:'March',life:.55,src:'Template: 10W-40 semi-synthetic, every 16,000 km or 12 months'},
+ {id:'chain',n:'Chain adjust and lube',st:'good',left:'310 km',eta:'12 days',life:.62,src:'Template: every 500 km'},
+ {id:'coolant',n:'Coolant',st:'good',left:'14 months',eta:'February 2028',life:.7,src:'Template: every 3 years'},
+ {id:'tb',n:'Throttle body balance',st:'good',left:'8,800 km',eta:'next year',life:.45,src:'Template: every 16,000 km'},
+ {id:'batt',n:'Battery',st:'unk',left:'Not set',life:null,src:'No baseline yet'}],
+ bsa:[{id:'first',n:'First service',st:'soon',left:'360 km',eta:'6 weeks',life:.14,src:'BSA: first service at 2,500 km'},
+ {id:'oil',n:'Engine oil',st:'good',left:'360 km',eta:'6 weeks',life:.14,src:'Changed at the first service'},
+ {id:'chain',n:'Chain adjust and lube',st:'good',left:'420 km',eta:'7 weeks',life:.84,src:'Template: every 500 km'},
+ {id:'spokes',n:'Spoke tension',st:'good',left:'860 km',eta:'3 months',life:.29,src:'Template: spoked wheels, check at the first service'}]};
+const PAPERS=[{n:'Tax token',st:'soon',v:'21 days left',d:'Expires 25 Dec 2026',f:.06},{n:'Insurance',st:'good',v:'Aug 2027',d:'Valid to 14 Aug 2027',f:.7},{n:'Registration',st:'good',v:'Valid',d:'DHAKA METRO-LA 11-2093',f:1},{n:'Fitness',st:'good',v:'Mar 2027',d:'Valid to 3 Mar 2027',f:.25},{n:'Driving licence',st:'good',v:'Mar 2029',d:'Renew by March 2029',f:.8}];
+const FUEL={fz:[{d:'2 Dec',l:9.6,tk:1200,kml:35.8,odo:18390},{d:'23 Nov',l:10.4,tk:1300,kml:34.1,odo:18046},{d:'14 Nov',l:9.2,tk:1150,kml:36.3,odo:17692},{d:'5 Nov',l:10.0,tk:1250,kml:33.9,odo:17358},{d:'27 Oct',l:5.0,tk:625,kml:null,odo:17019}],
+ gix:[{d:'1 Dec',l:12.8,tk:1600,kml:23.1,odo:7190},{d:'16 Nov',l:13.1,tk:1638,kml:22.0,odo:6894}],
+ bsa:[{d:'28 Nov',l:11.5,tk:1438,kml:27.8,odo:2130},{d:'9 Nov',l:12.0,tk:1500,kml:27.1,odo:1810}]};
+let RIDES=[
+ {id:'r1',t:'Breakfast run to Mawa',d:'Today, 6:10 AM',km:76.4,min:118,avg:39,top:94,sc:90,jam:8,cost:271,bike:'fz',seed:41,brakes:1,accel:0,over:1},
+ {id:'r2',t:'Old Dhaka, the long way',d:'Today, 4:15 PM',km:12.6,min:51,avg:15,top:41,sc:72,jam:44,cost:45,bike:'fz',seed:23,brakes:4,accel:2,over:0},
+ {id:'r3',t:'Night ride, Hatirjheel',d:'Wed 3 Dec, 9:30 PM',km:18.2,min:44,avg:25,top:62,sc:88,jam:18,cost:101,bike:'gix',seed:37,brakes:1,accel:0,over:0},
+ {id:'r4',t:'Sreemangal, day one',d:'Sun 30 Nov, 5:30 AM',km:196.4,min:262,avg:45,top:108,sc:86,jam:5,cost:1086,bike:'gix',seed:83,crash:1,brakes:3,accel:1,over:2},
+ {id:'r5',t:'Diabari and back',d:'Sat 29 Nov, 4:12 PM',km:24.8,min:58,avg:26,top:72,sc:91,jam:12,cost:112,bike:'bsa',seed:53,brakes:0,accel:0,over:0},
+ {id:'r6',t:'Purbachal coffee run',d:'Fri 28 Nov, 5:48 AM',km:46.3,min:71,avg:39,top:88,sc:92,jam:4,cost:164,bike:'fz',seed:61,brakes:1,accel:0,over:1},
+ {id:'r7',t:'Office',d:'Thu 27 Nov, 8:50 AM',km:13.9,min:48,avg:17,top:55,sc:74,jam:38,cost:49,bike:'fz',seed:71,brakes:4,accel:2,over:0}];
+const PLACES=[
+ {id:'p1',n:'Padma Oil, Mirpur 10',c:'fuel',km:1.2,r:4.6,rn:23,v:1,ap:1,tags:['24/7','Octane 95','Digital payment'],x:.30,y:.42,addr:'Begum Rokeya Sarani, Mirpur 10',hrs:'Open 24 hours'},
+ {id:'p2',n:'Royal Enfield service, Tejgaon',c:'garage',km:3.4,r:4.8,rn:41,v:1,ap:1,tags:['Authorised','Genuine parts','Spoke truing'],x:.66,y:.34,addr:'Tejgaon I/A, Road 4',hrs:'10 AM to 7 PM, closed Friday'},
+ {id:'p3',n:'Meghna Filling Station',c:'fuel',km:2.1,r:4.1,rn:9,v:1,tags:['Octane 95'],x:.76,y:.56,addr:'Bijoy Sarani',hrs:'6 AM to midnight'},
+ {id:'p4',n:'Classic Bike Works, Dholaikhal',c:'parts',km:5.6,r:4.4,rn:17,v:1,tags:['Vintage parts','Carb rebuilds','Machining'],x:.47,y:.70,addr:'Dholaikhal, lane 3',hrs:'9 AM to 7 PM'},
+ {id:'p5',n:'Hatirjheel tong',c:'rec',km:4.9,r:4.7,rn:58,v:1,ap:1,tags:['Bike parking','Tea','Open late'],x:.58,y:.48,addr:'Hatirjheel, Gulshan link road',hrs:'5 PM to 2 AM'},
+ {id:'p6',n:'Al-Amin Puncture',c:'garage',km:0.8,r:0,rn:0,v:0,tags:['Tube tyres','24/7'],x:.22,y:.60,addr:'Mirpur 11 bus stand',hrs:'Open 24 hours'},
+ {id:'p7',n:'Diabari lake',c:'rec',km:6.2,r:4.5,rn:33,v:1,tags:['Bike parking','Tea'],x:.17,y:.30,addr:'Diabari, Uttara 15',hrs:'Always open'},
+ {id:'p8',n:'Triumph Dhaka, Gulshan',c:'garage',km:7.8,r:4.6,rn:12,v:1,tags:['Authorised','Diagnostics'],x:.84,y:.74,addr:'Gulshan Avenue',hrs:'10 AM to 8 PM'}];
+const CAT={fuel:['Fuel','#9A7A2E'],garage:['Garage','#7E1F17'],parts:['Parts','#2E4E72'],rec:['Cafés','#1F4D36']};
+const ROUTES=[{id:'rt1',n:'Mawa breakfast run',km:38.2,x:9,pub:1,mine:1,seed:41,turns:6},{id:'rt2',n:'Hatirjheel at night',km:9.1,x:14,pub:0,mine:1,seed:37,turns:6},{id:'rt3',n:'Dhaka to Sreemangal',km:196.0,x:2,pub:1,mine:1,seed:83,turns:11},
+ {id:'rt4',n:'Purbachal at dawn',km:44.8,by:'@shuvo.v2',x:0,pub:1,mine:0,seed:61,turns:7},{id:'rt5',n:'Gazipur sal forest',km:58.2,by:'@farhana.twin',x:0,pub:1,mine:0,seed:91,turns:12}];
+const PEOPLE=[{n:'Farhana Rahman',h:'@farhana.twin',b:'Triumph Street Twin',bio:'Weekends only. Sylhet side when the tea is good.'},{n:'Shuvo Islam',h:'@shuvo.v2',b:'Harley-Davidson Street 750',bio:''},{n:'Rahat Kabir',h:'@rahat.650',b:'Royal Enfield Interceptor 650',bio:'Rebuilt a 1971 BSA A65. Ask about carbs.'},{n:'Imran Hossain',h:'@imran.scout',b:'Indian Scout Bobber',bio:''},{n:'Ayesha Siddiqua',h:'@ayesha.himalayan',b:'Royal Enfield Himalayan 450',bio:''}];
+const FEED=[{id:'f1',u:'Farhana Rahman',h:'@farhana.twin',b:'Street Twin',t:'2h',cap:'Gazipur sal forest. Fog until 7, roads empty.',km:58.2,min:92,sc:91,v:128,c:14,seed:91,ph:2},
+ {id:'f2',u:'Shuvo Islam',h:'@shuvo.v2',b:'Street 750',t:'5h',cap:'Purbachal before the trucks. Tea at the usual place.',km:44.8,min:66,sc:86,v:73,c:6,seed:61,ph:0},
+ {id:'f3',u:'Rafi Hasan',h:'@rafi.rides',b:'Bonneville T100',mine:1,t:'Sun',cap:'Sreemangal, day one. 196 km and one wrong turn.',km:196.4,min:262,sc:86,v:41,c:9,seed:83,ph:2}];
+const TYPES={troubleshoot:['Help','var(--acc)'],diy:['Workshop','var(--green)'],review:['Gear review','var(--blue)'],general:['Ride-out','var(--brass)']};
+const POSTS=[{id:'q1',f:'Royal Enfield Classic',type:'troubleshoot',t:'Top-end tick at 8,000 km: normal for the J-series?',u:'@imran.scout',b:'Scout Bobber',v:24,r:11,solved:1,ago:'3h'},
+ {id:'q2',f:'Wrenching and restoration',type:'diy',t:'Rebuilding an Amal Concentric: what to buy in Dhaka',u:'@rahat.650',b:'Interceptor 650',v:88,r:19,ago:'6h'},
+ {id:'q3',f:'Triumph Bonneville',type:'review',t:'Six months with canvas saddlebags on the T100',u:'@farhana.twin',b:'Street Twin',v:41,r:7,ago:'1d'},
+ {id:'q4',f:'All riders',type:'general',t:'Sreemangal ride-out, Friday 5 AM from Kuril. Who is in?',u:'@shuvo.v2',b:'Street 750',v:57,r:33,ago:'1d'},
+ {id:'q5',f:'Royal Enfield Classic',type:'troubleshoot',t:'Rear drum squeals after a wash',u:'@rafi.rides',b:'Classic 350',v:6,r:4,ago:'2d',mine:1}];
+const CHATS=[{p:0,t:'2m',un:2,msgs:[['them','Were you at Mawa this morning?'],['me','Yes, left at 6. The tea stall is open again'],['them','Friday then?']]},
+ {p:1,t:'1h',msgs:[['them','Can you send the Sreemangal route?'],['me','Made it public, it is in Discover']]},
+ {p:2,t:'Mon',msgs:[['them','You can borrow the spoke key on Sunday']]}];
+const NOTIFS=[{t:'Shuvo Islam invited you to a ride-out',a:'12 min ago',join:1},{t:'Farhana Rahman followed you',a:'2 h ago'},{t:'Rahat Kabir joined your ride',a:'Sunday'},{t:'Ayesha Siddiqua followed you',a:'Saturday'}];
+const BADGES=[['Ride-outs','Gold','42','42 of 50 for Platinum'],['Distance','Silver','4.8k','4,820 of 5,000 km for Gold'],['Long day','Silver','412','412 of 500 km in one day for Gold'],['Streak','Bronze','11','11 of 14 days for Silver'],['Night rides','Silver','61','61 of 100 for Gold'],['Dawn rides','Gold','48','48 of 60 for Platinum'],['Districts','Silver','23','23 of 40 districts for Gold'],['Smooth rides','Gold','20','20 of 50 scored 90+ for Platinum'],['Spanners','Bronze','12','12 of 25 services logged for Silver']];
+const TIER={Bronze:'#8C5A33',Silver:'#8A8B88',Gold:'#A8822E',Platinum:'#5E7A78',Diamond:'#4F6A8E'};
+const WEEK=[['M',18,3],['T',0],['W',52,17],['T',14,29],['F',46,61],['S',0],['S',53,11]];
+
+/* ---------- state ---------- */
+const st={tab:'journal',stacks:{},ov:[],sheet:null,theme:'dark',lang:'en',mod:{community:'full',places:true,tracking:true,simple:false},
+ outage:false,ride:null,bikeId:'fz',launchMode:'solo',routeSel:'rt1',placement:'mount',sel:new Set(),
+ sort:'Recent',bikeF:'all',range:'30D',bikeTab:'Care',pTab:'Feed',feedSort:'Hot',pit:'Pulse',pitF:'All',mapSeg:'Places',mapCat:'all',routeSeg:'Mine',mapBig:false,mapq:'',peopleq:'',radius:15,verifiedOnly:false,pin:[.5,.45],
+ done:new Set(),later:new Set(),saved:new Set(['p2','p5']),voted:new Set(),saveP:new Set(),following:new Set(['@farhana.twin','@shuvo.v2']),blocked:['@spam.rider'],
+ autoTrack:true,hours:['07:00','22:00'],pwLink:false,usage:true,crash:false,indriyo:false,indriyoDemo:true,remind:true,adapt:true,
+ profileAud:'Everyone',bikesVis:'My followers',audience:'Everyone',photos:0,groups:new Set(),tcl:{},blood:'B+',stickLang:'English',archived:[{n:'Bajaj Discover 125',days:61}],
+ restored:false,story:null,ob:{step:0,slide:0},signup:false,qrMode:'Mine',archStep:0,rate:0,voice:[],ff:{l:'',tk:'',p:'125',order:['p']}};
+
+const TX={en:{journal:'Logbook',map:'Map',bike:'Garage',people:'Riders',forums:'Clubhouse',home:'Home',rides:'Rides',ride:'Ride',date:'Thursday, 4 December',week:'This week',worth:'Due in the garage',newRide:'New ride',hold:'Hold to start'},
+ bn:{journal:'লগবুক',map:'ম্যাপ',bike:'গ্যারেজ',people:'রাইডাররা',forums:'ক্লাবহাউস',home:'হোম',rides:'রাইড',ride:'রাইড',date:'বৃহস্পতিবার, ৪ ডিসেম্বর',week:'এই সপ্তাহ',worth:'খেয়াল রাখুন',newRide:'নতুন রাইড',hold:'চেপে ধরে শুরু করুন'}};
+const t=k=>TX[st.lang][k]||TX.en[k]||k;
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const tk=n=>'৳'+fmt(Math.round(n));
+const fmtMin=m=>{const h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`};
+const fmtT=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const bike=(id=st.bikeId)=>BIKES.find(b=>b.id===id)||BIKES[0];
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hashN=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h};
+const ini=n=>n.replace('@','').split(/[ .]/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const AVT=['#E6D3B3','#CFD9C1','#CBD5DE','#E8C9B6','#D9CFE0'];
+const av=(n,s=38)=>`<span class="av" style="width:${s}px;height:${s}px;font-size:${s*.36}px;background:${AVT[hashN(n)%5]}">${ini(n)}</span>`;
+const PL={mount:'On a mount',pocket:'In a pocket',bag:'In a tank bag'};
+const stC={due:'due',soon:'soon',good:'ok',unk:''};
+const stCol={due:'var(--red)',soon:'var(--amber)',good:'var(--green)',unk:'var(--ink3)'};
+
+const I={book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H20v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H20"/>',map:'<path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3zM9 3v15M15 6v15"/>',
+ bike:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l3.5-6h5l4.5 6M9 10L7.5 7H5M14 10l-1.5-4h3"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M4 6h16M4 12h16M4 18h10"/>',chevR:'<path d="M9 6l6 6-6 6"/>',chevL:'<path d="M15 6l-6 6 6 6"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+ qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/>',
+ more:'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
+ check:'<path d="M20 6L9 17l-5-5"/>',bear:'<path d="M17 20V12a4 4 0 0 0-4-4H6M9 4L5 8l4 4"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+const ic=(n,s=22,w=1.7)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]||''}</svg>`;
+
+function mapBg(seed,w,h){const r=rng(seed);let s=`<rect width="${w}" height="${h}" fill="var(--map-bg)"/>`;
+ for(let i=0;i<6;i++)s+=`<rect x="${r()*w}" y="${r()*h}" width="${40+r()*80}" height="${30+r()*70}" rx="6" fill="var(--map-park)"/>`;
+ const wy=h*(.3+r()*.4);s+=`<path d="M-30 ${wy} C ${w*.3} ${wy-90}, ${w*.55} ${wy+100}, ${w+30} ${wy-40}" stroke="var(--map-water)" stroke-width="${18+r()*12}" fill="none" stroke-linecap="round"/>`;
+ for(let i=0;i<16;i++){const v=r()>.5,a=r()*(v?w:h),b=a+(r()-.5)*120;s+=v?`<line x1="${a}" y1="-10" x2="${b}" y2="${h+10}" stroke="var(--map-road)" stroke-width="${2+r()*2.5}"/>`:`<line x1="-10" y1="${a}" x2="${w+10}" y2="${b}" stroke="var(--map-road)" stroke-width="${2+r()*2.5}"/>`}
+ for(let i=0;i<2;i++){const y0=r()*h,y1=r()*h;s+=`<path d="M-20 ${y0} C ${w*.4} ${y0+(r()-.5)*260}, ${w*.6} ${y1+(r()-.5)*260}, ${w+20} ${y1}" stroke="var(--map-road)" stroke-width="7" fill="none"/>`}
+ return s}
+const mapView=(seed,w,h,extra='')=>`<svg class="mapsvg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${mapBg(seed,w,h)}${extra}</svg>`;
+function trailPts(seed,n){const r=rng(seed*7+3);let x=0,y=0,a=r()*6.28,sp=30;const p=[];for(let i=0;i<n;i++){a+=(r()-.5)*.75;x+=Math.cos(a);y+=Math.sin(a);sp+=(r()-.5)*22;sp=Math.max(4,Math.min(84,sp));p.push([x,y,sp])}return p}
+function fit(p,w,h,pad){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const k=Math.min((w-2*pad)/((x1-x0)||1),(h-2*pad)/((y1-y0)||1));const ox=(w-(x1-x0)*k)/2,oy=(h-(y1-y0)*k)/2;return p.map(q=>[ox+(q[0]-x0)*k,oy+(q[1]-y0)*k,q[2]])}
+const SPC=v=>v<12?'#7B6FD0':v<35?'#2E9C8A':v<60?'#D49A00':'#C2541D';
+function trail(seed,w,h,o={}){const {pad=24,width=4,bands=false,color='var(--acc)',upto=null,n=70,dots=true}=o;const all=fit(trailPts(seed,n),w,h,pad);const p=upto?all.slice(0,Math.max(2,Math.min(all.length,upto))):all;
+ const pts=p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');let s='';
+ if(bands){for(let i=1;i<p.length;i++)s+=`<line x1="${p[i-1][0].toFixed(1)}" y1="${p[i-1][1].toFixed(1)}" x2="${p[i][0].toFixed(1)}" y2="${p[i][1].toFixed(1)}" stroke="${SPC(p[i][2])}" stroke-width="${width}" stroke-linecap="round"/>`}
+ else s+=`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ if(dots){const a=p[0],b=p[p.length-1];s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${width}" fill="#FFFCF6" stroke="${bands?'#1E1B17':color}" stroke-width="2"/>`;if(!upto)s+=`<circle cx="${b[0]}" cy="${b[1]}" r="${width+1.5}" fill="${bands?'#1E1B17':color}" stroke="#FFFCF6" stroke-width="2"/>`}
+ return {s,last:p[p.length-1]}}
+const doodle=(seed,sz=34,col='var(--acc)',w=6)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 100 100">${trail(seed,100,100,{pad:12,width:w,dots:false,color:col}).s}</svg>`;
+const thumb=(seed,sz=48)=>`<svg class="sq" width="${sz}" height="${sz}" viewBox="0 0 100 100" style="flex:none;border-radius:10px"><rect width="100" height="100" fill="var(--map-bg)"/>${trail(seed,100,100,{pad:16,width:6,dots:false}).s}</svg>`;
+function line(v,h=60,color='var(--acc)',fill=true){const w=300,mx=Math.max(...v),mn=Math.min(...v);const pts=v.map((y,i)=>[(i*w/(v.length-1)),(h-4-((y-mn)/((mx-mn)||1))*(h-10))]);const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${fill?`<path d="${d} L${w} ${h} L0 ${h}Z" fill="${color}" opacity=".1"/>`:''}<path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+function bars(v,h=80,labels){const mx=Math.max(...v)||1;return `<div style="display:flex;align-items:flex-end;gap:6px;height:${h}px">${v.map((x,i)=>`<div style="flex:1;height:${Math.max(3,x/mx*100)}%;border-radius:5px 5px 2px 2px;background:${i===v.length-1?'var(--acc)':'var(--bg2)'}"></div>`).join('')}</div>${labels?`<div style="display:flex;gap:6px;margin-top:6px">${labels.map(l=>`<span style="flex:1;text-align:center;font-size:11.5px;color:var(--ink3)">${l}</span>`).join('')}</div>`:''}`}
+const series=(seed,n,base,vari)=>{const r=rng(seed);let v=base;return Array.from({length:n},()=>{v=Math.max(1,v+(r()-.5)*vari);return +v.toFixed(1)})};
+function qr(seed,sz=180){const r=rng(seed),n=25,c=sz/n;let s='';for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);if(!f&&r()>.52)s+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}"/>`}
+ const fd=(x,y)=>`<rect x="${x*c+c/2}" y="${y*c+c/2}" width="${6*c}" height="${6*c}" fill="none" stroke="#111" stroke-width="${c}"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}"/>`;
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" fill="#111">${s}${fd(0,0)}${fd(18,0)}${fd(0,18)}</svg>`}
+const PAL=[['#EBCFA4','#BFA37A','#8E7A58','#5E5446'],['#D3DCD6','#9DB09A','#6E886C','#4A5E4B'],['#EDD5C1','#C9A48A','#9E7B63','#6A5243'],['#D8DEE5','#A8B3C1','#7B8899','#525E6E']];
+function scene(seed,w=200,h=120){const r=rng(seed*13+5),P=PAL[seed%PAL.length];const hz=h*(.42+r()*.12);
+ const hill=(y,amp,n)=>{const p=[];for(let i=0;i<=n;i++)p.push([i*w/n,y-r()*amp]);let d=`M0 ${p[0][1]}`;for(let i=1;i<p.length;i++){const mx=(p[i-1][0]+p[i][0])/2,my=(p[i-1][1]+p[i][1])/2;d+=` Q${p[i-1][0]} ${p[i-1][1]} ${mx} ${my}`}return d+` L${w} ${p[n][1]} L${w} ${h} L0 ${h}Z`};
+ const cx=w*(.35+r()*.3);
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block"><rect width="${w}" height="${h}" fill="${P[0]}"/><circle cx="${w*(.2+r()*.6)}" cy="${hz*(.4+r()*.3)}" r="${h*.09}" fill="#F8F0E0" opacity=".9"/>
+ <path d="${hill(hz,h*.2,5)}" fill="${P[1]}"/><path d="${hill(hz+h*.1,h*.1,4)}" fill="${P[2]}"/><path d="M${cx-3} ${hz+h*.08} L${cx+3} ${hz+h*.08} L${w*.8} ${h} L${w*.2} ${h}Z" fill="${P[3]}"/><path d="M${cx} ${hz+h*.1} L${w*.5} ${h}" stroke="#F8F0E0" stroke-width="1.6" stroke-dasharray="5 7" opacity=".7"/></svg>`}
+function medal(tier,label,sz=68){const c=TIER[tier]||'#888';return `<svg width="${sz}" height="${sz*1.1}" viewBox="0 0 68 75"><path d="M34 3 L62 12 V36 C62 54 49 66 34 72 C19 66 6 54 6 36 V12 Z" fill="${c}"/><path d="M34 8.5 L57 16 V36 C57 51 46.5 61 34 66.5 C21.5 61 11 51 11 36 V16 Z" fill="none" stroke="#F3E6C4" stroke-opacity=".75" stroke-width="1.3"/><path d="M14 24 H54" stroke="#F3E6C4" stroke-opacity=".5"/><text x="34" y="49" text-anchor="middle" font-family="DIN Condensed,Oswald,sans-serif" font-weight="700" font-size="${label.length>3?17:22}" fill="#FFF8E8">${label}</text></svg>`}
+const odo=n=>`<span class="odo">${String(n).padStart(6,'0').split('').map(d=>`<i>${d}</i>`).join('')}<i class="t">0</i><em>km</em></span>`;
+const gauge=(life,s)=>life==null?'':`<div class="gz"><i style="width:${Math.max(4,life*100)}%;background:${stCol[s]}"></i></div>`;
+
+/* ---------- router ---------- */
+const ROOT={journal:'journal',map:'map',bike:'bike',people:'people',shome:'shome',srides:'srides',sbike:'sbike',speople:'speople'};
+const stack=()=>st.stacks[st.tab]||(st.stacks[st.tab]=[{s:ROOT[st.tab]}]);
+const cur=()=>{const s=stack();return s[s.length-1]};
+function go(s,p){st.sheet=null;renderSheet();cur().y=$('#view').scrollTop;stack().push({s,p});render(1)}
+function back(){if(st.sheet){closeSheet();return}if(st.ov.length){ovClose();return}const s=stack();if(s.length>1){s.pop();render(2)}}
+function setTab(tb){st.sheet=null;renderSheet();if(st.tab===tb)st.stacks[tb]=[{s:ROOT[tb]}];else st.tab=tb;render(1)}
+function ovOpen(s,p){st.ov.push({s,p});renderOv(1)}
+function ovClose(){st.ov.pop();renderOv(1);render()}
+function sheet(s,p){st.sheet={s,p};renderSheet(1)}
+function closeSheet(){st.sheet=null;renderSheet()}
+function tabs(){const m=st.mod;
+ if(m.simple)return [m.community==='full'&&['speople','users',t('people')],['shome','home',t('home')],m.tracking&&['srides','list',t('rides')],['sbike','bike',t('bike')]].filter(Boolean);
+ return [m.tracking&&['journal','book',t('journal')],m.places&&['map','map',t('map')],['bike','bike',t('bike')],m.community!=='off'&&['people','users',m.community==='forums'?t('forums'):t('people')]].filter(Boolean)}
+function render(anim){const ok=tabs().map(x=>x[0]);if(!ok.includes(st.tab))st.tab=st.mod.simple?'shome':ok[0];
+ const app=$('#app'),view=$('#view'),e=cur(),d=SCR[e.s]||SCR[ROOT[st.tab]];const y=view.scrollTop;
+ const top=st.ov[st.ov.length-1];app.className='app'+(st.theme==='dark'?' dark':'')+(d.sub?' notabs':'')+(top&&OV[top.s].dark?' ovdark':'')+(e.s==='bike'?' bikehd':'');
+ app.style.setProperty('--bikec',bike().col);
+ view.innerHTML=`<div class="${anim?'fade':''}">${d.r(e.p)}</div>`;view.scrollTop=anim===1?0:anim===2?(e.y||0):y;renderNav();renderStrip();renderCtl()}
+function renderNav(){const r=st.ride,L=tabs().map(x=>`<button class="tb ${st.tab===x[0]?'on':''}" data-tab="${x[0]}">${ic(x[1])}<span>${x[2]}</span></button>`);
+ if(st.mod.tracking&&!st.mod.simple)L.splice(Math.ceil(L.length/2),0,`<button class="recb ${r?'on':''}" data-act="record" aria-label="${r?'Open ride':t('newRide')}"><i><b></b></i><span class="n">${r?(r.paused?'Paused':fmtT(r.el)):t('ride')}</span></button>`);
+ $('#nav').innerHTML=L.join('')}
+function renderStrip(){let s='';if(st.outage)s+=`<div class="strip warn">ThrottleIQ's database is over its daily limit. Rides and logs stay on this phone and upload when it resets.</div>`;
+ const top=st.ov[st.ov.length-1];if(st.ride&&!(top&&top.s==='cockpit')&&(st.mod.simple||!st.mod.tracking||cur().s!=='journal'||true)){const r=st.ride;s+=`<button class="strip" data-act="openCk"><span class="dot ${r.paused?'':'blink'}" style="color:${r.paused?'var(--ink3)':'var(--acc)'}"></span><span style="flex:1" id="stript" class="n">${r.paused?`Ride paused${r.parking?', bike parked':''}`:`Recording · ${fmt(r.km,1)} km · ${fmtT(r.el)}`}</span>${r.parking?'<span data-act="dirBike" style="text-decoration:underline">Directions to bike</span>':'Open'}</button>`}
+ $('#strip').innerHTML=s}
+function renderOv(anim){const o=$('#ov');if(!st.ov.length){o.className='';o.innerHTML='';$('#app').classList.remove('ovdark');return}const e=st.ov[st.ov.length-1],d=OV[e.s];o.className='on';
+ const old=o.querySelector('.ovs'),y=old?old.scrollTop:0;o.innerHTML=`<div class="ovs ${d.dark?'dk':''}">${d.r(e.p)}</div>`;if(!anim)o.firstChild.scrollTop=y;$('#app').classList.toggle('ovdark',!!d.dark)}
+function renderSheet(anim){const w=$('#sheetw');if(!st.sheet){w.innerHTML='';return}const old=w.querySelector('.sheet'),y=old?old.scrollTop:0;const top=st.ov[st.ov.length-1];
+ w.innerHTML=`<div class="scrim" data-act="closeSheet"></div><div class="sheet ${anim?'sin':''} ${top&&OV[top.s].dark?'dk':''}"><div class="grab"></div>${SH[st.sheet.s](st.sheet.p)}</div>`;if(!anim)w.querySelector('.sheet').scrollTop=y}
+function refresh(){render();renderOv();renderSheet()}
+function toast(msg,act,label){const d=document.createElement('div');d.className='toast';d.innerHTML=`<span>${msg}</span>${act?`<button data-act="${act}">${label}</button>`:''}`;$('#toast').appendChild(d);setTimeout(()=>d.remove(),act?4000:2400)}
+
+/* ---------- building blocks ---------- */
+const head=(title,right='',date='')=>`<div class="hd"><div>${date?`<div class="dt">${date}</div>`:''}<h1 class="ttl">${title}</h1></div><div style="display:flex;align-items:center">${right}</div></div>`;
+const bar=(title,right='')=>`<div class="nb"><button class="bk" data-back>${ic('chevL',22)}Back</button><div class="nt">${title}</div><div class="nr">${right}</div></div>`;
+const sh=(title,right='')=>`<div class="sec"><span style="font-size:17px;font-weight:650;color:var(--ink)">${title}</span>${right}</div>`;
+const row=(k,v='',a='',o={})=>{const tg=a?'button':'div';return `<${tg} class="r" ${a}>${o.pre||''}<span class="k"><span class="t">${k}</span>${o.s?`<span class="s">${o.s}</span>`:''}</span>${v!==''?`<span class="v n ${o.c||''}">${v}</span>`:''}${a&&!o.nc?ic('chevR',16):''}</${tg}>`};
+const grp=rows=>`<div class="grp">${rows.join('')}</div>`;
+const sw=(on,act,arg='')=>`<button class="sw ${on?'on':''}" data-act="${act}" data-arg="${arg}" role="switch" aria-checked="${!!on}"><i></i></button>`;
+const trow=(k,s,key)=>`<div class="r"><span class="k"><span class="t">${k}</span>${s?`<span class="s">${s}</span>`:''}</span>${sw(st[key],'tog',key)}</div>`;
+const sg=(opts,val,act)=>`<div class="sg">${opts.map(o=>`<button class="${o===val?'on':''}" data-act="${act}" data-arg="${o}">${o}</button>`).join('')}</div>`;
+const ut=(opts,val,act)=>`<div class="ut">${opts.map(o=>`<button class="${o===val?'on':''}" data-act="${act}" data-arg="${o}">${o}</button>`).join('')}</div>`;
+const tf=(opts,val,act)=>`<div class="tf">${opts.map(o=>`<button class="${o===val?'on':''}" data-act="${act}" data-arg="${o}">${o}</button>`).join('')}</div>`;
+const chk=on=>`<span class="chk ${on?'on':''}">${on?ic('check',14,2.6):''}</span>`;
+const checks=b=>CH[b].map(c=>st.done.has(b+':'+c.id)?{...c,st:'good',left:c.id==='oil'?'2,500 km':'Done today',eta:'',life:1}:c);
+const ORD={due:0,soon:1,good:2,unk:3};
+const upNext=b=>checks(b).filter(c=>(c.st==='due'||c.st==='soon')&&!st.later.has(b+':'+c.id)).sort((a,c)=>ORD[a.st]-ORD[c.st])[0];
+const paper=p=>p.n==='Tax token'&&st.done.has('tax')?{...p,st:'good',v:'Dec 2027',d:'Renewed, valid to Dec 2027',f:1}:p;
+const when=e=>/\d+ (day|week)/.test(e)?`That's about ${e} away`:`Around ${e}`;
+function attention(){const L=[];BIKES.forEach(b=>checks(b.id).forEach(c=>{if((c.st==='due'||c.st==='soon')&&!st.later.has(b.id+':'+c.id))L.push({st:c.st,txt:`<b>${b.nick}</b>: ${c.n.toLowerCase()} ${c.st==='due'?'is due in':'in'} ${c.left}.`,a:`data-act="openCheck" data-arg="${b.id}:${c.id}"`})}));
+ if(!st.done.has('tax'))L.push({st:'soon',txt:'<b>Rani</b>: tax token expires in 21 days.',a:'data-act="openPapers" data-arg="fz"'});return L}
+const attRow=x=>`<button class="att" ${x.a}><span class="dot" style="color:${stCol[x.st]}"></span><span class="k">${x.txt}</span><span class="go">Open</span></button>`;
+function rideLine(r){const style=r.jam>30?'Mostly stop-and-go':r.avg>35?'Mostly open road':'Steady city riding';const ev=[r.brakes?plural(r.brakes,'hard brake'):'no hard braking',r.over?plural(r.over,'overspeed alert'):''].filter(Boolean).join(' and ');return `${style}, ${ev}.`}
+function sortRides(L){const k={Recent:null,'Top speed':'top',Distance:'km',Duration:'min','Best score':'sc'}[st.sort];return k?[...L].sort((a,b)=>b[k]-a[k]):L}
+const rideRow=r=>`<button class="r" data-go="summary" data-p="${r.id}">${thumb(r.seed)}<span class="k"><span class="t">${r.t}</span><span class="s n">${r.d} · ${fmt(r.km,1)} km · ${fmtMin(r.min)}</span>${r.crash?'<span class="s due">Possible fall. Not answered yet.</span>':''}</span><span class="v num" style="color:var(--ink)">${r.sc}</span></button>`;
+const entry=r=>`<button class="card ent" data-go="summary" data-p="${r.id}"><div class="mapb">${mapView(r.seed+5,361,128,trail(r.seed,361,128,{pad:18,width:3.5}).s)}</div><div class="body"><div class="ti">${r.t}</div><div class="ln">${rideLine(r)}</div>${r.crash?'<div class="ln due">Possible fall at 7:12 AM. Tap to answer.</div>':''}<div class="mt n"><span>${r.d.includes(', ')?r.d.split(', ')[1]:r.d} · ${bike(r.bike).nick} · ${fmt(r.km,1)} km · ${fmtMin(r.min)}</span><span>Score <span class="sc">${r.sc}</span></span></div></div></button>`;
+
+/* ---------- screens ---------- */
+const SCR={};
+SCR.journal={r(){const att=attention();const g={};RIDES.forEach(r=>{const k=r.d.includes(', ')?r.d.split(', ')[0]:'Today';(g[k]=g[k]||[]).push(r)});
+ return `${head(t('journal'),`<button class="ib" data-go="me" aria-label="You">${av('Rafi Hasan',36)}</button>`,t('date'))}
+ ${st.restored&&st.ride?`<div class="mx"><div class="note warn"><b>Your ride was kept.</b><div class="mt4 n" style="font-size:14px">The app closed during a ride. ${fmt(st.ride.km,1)} km and ${fmtT(st.ride.el)} are saved, paused.</div><div class="btns mt12"><button class="b s acc" data-act="resume">Resume</button><button class="b s o" data-act="endRide">End and save</button><button class="b s o" data-act="discard">Discard</button></div></div></div><div style="height:14px"></div>`:''}
+ <div class="mx"><button class="card wk" data-go="numbers"><div class="wkn"><b>183</b> km this week, across 6 rides. That's 40 km more than last week.</div>
+ <div class="days">${WEEK.map(d=>`<div><div class="d">${d[1]?doodle(d[2],34):'<i class="o"></i>'}</div><span>${d[0]}</span></div>`).join('')}</div></button></div>
+ ${att.length?sh(t('worth'))+`<div class="card mx">${att.slice(0,4).map(attRow).join('')}</div>`:''}
+ <div class="mx mt16"><button class="yr" data-act="story"><div style="flex:1"><div class="serif" style="font-size:24px;font-weight:600">2026 in review</div><div style="font-size:14px;opacity:.85;margin-top:2px">4,820 km and 142 rides, in 14 pages.</div></div>${ic('arrow',24,2)}</button></div>
+ ${Object.entries(g).map(([k,v],i)=>`<div class="day">${k}</div><div class="mx">${i===0&&st.autoTrack?`<button class="auto" data-act="daily" style="margin-bottom:12px"><b>Auto-tracking found 3 short trips</b><div class="s2 mt4">23.4 km you didn't record, kept in today's summary. They're not saved as rides.</div></button>`:''}${v.map(entry).join('')}</div>`).join('')}
+ <div class="px fn" style="text-align:center">Older entries load as you scroll. <button style="color:var(--acc);font-weight:600" data-go="allrides">See all rides</button></div>`}};
+SCR.allrides={sub:1,r(){const L=sortRides(RIDES.filter(r=>st.bikeF==='all'||r.bike===st.bikeF));return `${bar('All rides')}<div class="px"><h1 class="h1">All rides</h1></div>
+ ${tf(['Recent','Top speed','Distance','Duration','Best score'],st.sort,'sortPick')}<div class="px" style="margin-bottom:12px">${sg(['All bikes',...BIKES.map(b=>b.nick)],st.bikeF==='all'?'All bikes':bike(st.bikeF).nick,'bikeF')}</div>${grp(L.map(rideRow))}`}};
+SCR.numbers={sub:1,r(){const r=rng(5);return `${bar('Numbers')}<div class="px"><h1 class="h1">Numbers</h1><p class="s2 mt4">Last ${st.range==='All'?'year and before':st.range.replace('D',' days').replace('1Y','12 months')}, compared with the period before.</p><div class="mt12">${sg(['7D','30D','90D','1Y','All'],st.range,'range')}</div></div>
+ <div class="cells mt16">${[['Distance','212','km','12% more'],['Ride time','9.4','hours','5% more'],['Rides','19','','3 more'],['Riding score','84','avg','2 points up'],['Fuel','৳3,176','','25.4 litres'],['Mileage','31.8','km/L','Across all three bikes']].map(x=>`<button class="cell" data-go="metric" data-p="${x[0]}"><span class="l">${x[0]}</span><span class="num">${x[1]}<span class="u">${x[2]}</span></span><span class="c">${x[3]}</span></button>`).join('')}</div>
+ ${sh('Distance by week')}<div class="px">${bars(series(7,12,40,30),90)}</div>
+ ${sh('Riding days','<span>Longest streak: 11 days</span>')}<div class="px"><div class="heat">${Array.from({length:100},()=>{const v=r();return `<i style="background:${v>.45?'var(--acc)':'var(--bg2)'};opacity:${v>.45?(.3+v*.7).toFixed(2):1}"></i>`}).join('')}</div></div>
+ ${sh('How you ride')}<div class="cells">${[['Average speed','27','km/h'],['Moving','78','%'],['In jams','22','%'],['Hard braking','3.4','/100 km'],['Quick starts','1.9','/100 km'],['Overspeed','4','alerts']].map(x=>`<button class="cell" data-go="metric" data-p="${x[0]}"><span class="l">${x[0]}</span><span class="num">${x[1]}<span class="u">${x[2]}</span></span></button>`).join('')}</div>
+ ${sh('Cornering')}<div class="cells">${[['Max lean','34','°'],['Peak g','0.71','g']].map(x=>`<button class="cell" data-go="metric" data-p="${x[0]}"><span class="l">${x[0]}</span><span class="num">${x[1]}<span class="u">${x[2]}</span></span></button>`).join('')}</div><p class="fn px">Estimated from GPS. Can read 3 to 5° off on long bends and low on tight turns.</p>
+ ${sh('More')}${grp([['Longest ride','82.1 km'],['Elevation gain','412 m'],['Distance by bike','Rani 148, Bonnie 52, Goldie 12 km'],['Rides by hour','Most at 8 PM'],['Rides by weekday','Most on Friday'],['Fuel spend by month','৳3,176 in Dec'],['Litres by month','25.4 L']].map(x=>row(x[0],x[1],`data-go="metric" data-p="${x[0]}"`)))}
+ ${sh('Badges','<button data-go="badges">All badges</button>')}<div class="medals">${BADGES.slice(0,3).map((b,i)=>`<button data-act="badge" data-arg="${i}">${medal(b[1],b[2])}<b>${b[0]}</b><span>${b[1]}</span></button>`).join('')}</div>`}};
+SCR.badges={sub:1,r(){return `${bar('Badges')}<div class="px"><h1 class="h1">Badges</h1></div><div class="mx mt16 card" style="padding:16px 18px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="serif" style="font-size:22px;font-weight:600">Level 10, Road Warrior</span></div><div class="bar mt12"><i style="width:64%"></i></div><p class="s2 mt8">180 km to level 11. You go up a level every 500 km.</p></div>
+ <div class="medals mt24">${BADGES.map((b,i)=>`<button data-act="badge" data-arg="${i}">${medal(b[1],b[2])}<b>${b[0]}</b><span>${b[1]}</span></button>`).join('')}</div>`}};
+SCR.metric={sub:1,r(k){const v=series(k.length*3,st.range==='7D'?7:st.range==='30D'?30:24,10,7);const tot=v.reduce((a,b)=>a+b,0);
+ return `${bar('','<button class="tl" data-act="csv">Export CSV</button>')}<div class="px"><div class="s">${k}</div><div class="num" style="font-size:52px;line-height:1.05">${fmt(tot,0)}</div><p class="s2 mt4">12% more than the previous ${st.range}.</p><div class="mt16">${sg(['7D','30D','90D','1Y','All'],st.range,'range')}</div><div class="mt16">${bars(v,130)}</div></div>
+ <div class="stat3 mt24">${[['Lowest',Math.min(...v)],['Highest',Math.max(...v)],['Average',tot/v.length]].map(x=>`<div><span class="num">${fmt(x[1],1)}</span><span class="l">${x[0]}</span></div>`).join('')}</div>
+ ${sh('By ride')}${grp(RIDES.slice(0,6).map((r,i)=>row(r.t,fmt(v[i],1),`data-go="summary" data-p="${r.id}"`,{s:r.d})))}`}};
+SCR.me={sub:1,r(){return `${bar('',`<button class="ib" data-go="settings" aria-label="Settings">${ic('gear')}</button>`)}<div class="px" style="display:flex;gap:14px;align-items:center">${av('Rafi Hasan',64)}<div><h1 class="h1">Rafi Hasan</h1><div class="s2">@rafi.rides · riding since 2019</div></div></div>
+ <div class="stat3 mt24">${[['4,820','km in 2026'],['142','rides'],['10','level']].map(x=>`<div><span class="num">${x[0]}</span><span class="l">${x[1]}</span></div>`).join('')}</div>
+ <div class="mt24">${grp([row('Numbers','','data-go="numbers"'),row('Badges','9','data-go="badges"'),row('2026 in review','14 pages','data-act="story"'),row('All rides','','data-go="allrides"'),...(st.autoTrack?[row('Daily summaries','','data-act="daily"')]:[]),row('My profile','','data-go="user" data-p="@rafi.rides"'),row('QR code','','data-go="qr"'),row('Settings','','data-go="settings"')])}</div>`}};
+
+SCR.summary={sub:1,r(id){const r=RIDES.find(x=>x.id===id)||RIDES[0];const latest=r===RIDES[0];const simple=st.mod.simple;
+ return `${bar('',`<button class="tl" data-go="share" data-p="${r.id}">Share</button>`)}
+ <div class="px"><div class="s">${r.d} · ${bike(r.bike).nick}${latest&&BIKES.length>1?` · <button style="color:var(--acc);font-weight:600" data-act="changeBike" data-arg="${r.id}">Change bike</button>`:''}</div><h1 class="h1 mt4">${r.t}</h1></div>
+ <div class="mapb mt12" style="height:270px">${mapView(r.seed+5,393,270,trail(r.seed,393,270,{pad:36,width:4.5,bands:true}).s)}</div>
+ <div class="px" style="display:flex;gap:14px;font-size:12px;color:var(--ink2);padding-top:8px">${[['Jam','#7B6FD0'],['City','#2E9C8A'],['Open road','#D49A00'],['Fast','#C2541D']].map(x=>`<span style="display:flex;align-items:center;gap:5px"><i style="width:12px;height:4px;border-radius:2px;background:${x[1]}"></i>${x[0]}</span>`).join('')}</div>
+ <p class="lead px mt16">${fmt(r.km,1)} km in ${fmtMin(r.min)}. ${rideLine(r)} ${r.jam>20?`${r.jam}% of it was in jams.`:''}</p>
+ ${r.crash?`<div class="mx mt16 note warn"><b>Possible fall at 7:12 AM</b><div class="mt4" style="font-size:14px">Did you fall? Your answer helps tune detection. Nothing is sent to anyone.</div><div class="btns mt12">${['I fell','Phone fell','Bump','Hard braking','Not sure'].map(x=>`<button class="b s o" style="border-color:rgba(79,59,0,.25)" data-act="fallAns" data-arg="${x}">${x}</button>`).join('')}</div></div>`:''}
+ <div class="stat3 mt24">${[[fmt(r.km,1),'km'],[fmtMin(r.min).replace(' min','m').replace(' h ','h '),'moving'],[r.sc,'score'],[r.avg,'km/h average'],[r.top,'km/h top'],[r.jam+'%','in jams']].map(x=>`<div><span class="num">${x[0]}</span><span class="l">${x[1]}</span></div>`).join('')}</div>
+ ${sh('Speed')}<div class="px">${line(series(r.seed,40,r.avg,22),80)}</div>${sh('Elevation')}<div class="px">${line(series(r.seed+1,40,20,8),50,'var(--ink3)')}</div>
+ ${sh('Cost')}<div class="mx card" style="padding:16px"><div class="serif" style="font-size:20px">About <b>${tk(r.cost)}</b> in fuel</div><div class="s2 mt4">${tk(r.cost/r.km)} per km at ৳125 a litre and ${bike(r.bike).kml} km/L.${r.jam>20?` The jams cost roughly ${Math.round(r.jam/4)}% more than usual.`:''}</div></div>
+ <div class="mx mt12 card" style="padding:16px"><div class="serif" style="font-size:20px">Faster than usual on Bijoy Sarani</div><div class="s2 mt4">14 km/h above the typical Thursday 7 PM speed there. Speeds are pooled from riders anonymously.</div></div>
+ ${sh('Breakdown')}${grp([['Hard braking',r.brakes],['Quick starts',r.accel],['Overspeed alerts',r.over],['GPS points','2,314'],['GPS accuracy','±4 m'],['Phone','On a mount']].map(x=>row(x[0],x[1])))}
+ <div class="px mt24 btns">${simple||!st.mod.places?'':`<button class="b s o" data-go="saveroute" data-p="${r.id}">Save as route</button>`}${st.mod.community!=='off'?'<button class="b s o" data-go="newpost">Post to Clubhouse</button>':''}<button class="b s o" data-act="rideMore" data-arg="${r.id}">More</button></div>`}};
+SCR.share={sub:1,r(id){const r=RIDES.find(x=>x.id===id)||RIDES[0];return `${bar('Share ride','<button class="tl" data-act="post">Post</button>')}<div class="px"><textarea class="in" placeholder="Say something about it">${r.t}</textarea>
+ <div class="three mt12">${[0,1,2].map(i=>i<st.photos?`<div class="ph" style="aspect-ratio:1">${scene(r.seed+i)}</div>`:`<button class="note" style="aspect-ratio:1;display:grid;place-items:center;color:var(--ink2);font-size:13px" data-act="addPhoto">Add photo</button>`).join('')}</div>
+ <div class="fl"><span>Who can see it</span>${sg(['Everyone','Followers','Mutuals','Only me'],st.audience,'aud')}</div><p class="fn">The first and last 200 m are hidden.</p></div>
+ <div class="mt16">${grp([`<div class="r"><span class="k"><span class="t">Also save as a route</span></span>${sw(false,'noop')}</div>`])}</div>${sh('Preview')}${post({id:'pv',u:'Rafi Hasan',h:'@rafi.rides',b:bike(r.bike).short,t:'now',cap:r.t,km:r.km,min:r.min,sc:r.sc,v:0,c:0,seed:r.seed,ph:st.photos})}`}};
+SCR.saveroute={sub:1,r(id){const r=RIDES.find(x=>x.id===id)||RIDES[0];return `${bar('Save as route','<button class="tl" data-act="saveRoute">Save</button>')}<div class="mapb" style="height:190px">${mapView(r.seed+5,393,190,trail(r.seed,393,190).s)}</div><div class="px">
+ <label class="fl"><span>Name</span><input class="in" value="${r.t}"></label><label class="fl"><span>Notes</span><textarea class="in" placeholder="Road surface, best time to go, fuel stops"></textarea></label>
+ <div class="fl"><span>Who can see it</span>${sg(['Only me','Everyone'],'Only me','noop')}</div><p class="fn">Routes anyone can see show up in Discover.</p></div>`}};
+
+/* map */
+function placeRows(){const q=st.mapq.toLowerCase();const L=PLACES.filter(p=>(st.mapCat==='all'||p.c===st.mapCat)&&(!q||(p.n+' '+p.tags.join(' ')).toLowerCase().includes(q))&&(!st.verifiedOnly||p.v)&&p.km<=st.radius);
+ return L.length?grp(L.map(placeRow)):`<div class="mx note"><b>Nothing within ${st.radius} km.</b><div class="s2 mt4">OpenStreetMap may know places riders haven't added yet.</div><button class="b s o mt12" data-act="osm">Search OpenStreetMap</button></div>`}
+const placeRow=p=>`<div class="r"><span class="cdot" style="background:${CAT[p.c][1]}"></span><button class="k" data-go="place" data-p="${p.id}"><span class="t">${p.n}</span><span class="s n">${p.km} km · ${p.r?`★ ${p.r} (${p.rn})`:'No ratings yet'}${p.v?' · <span class="ok">Verified</span>':''}${p.ap?' · Riders approve':''}</span><span class="s">${p.tags.slice(0,3).join(', ')}</span></button><button class="b s o" data-act="directions" data-arg="${p.id}">Go</button></div>`;
+SCR.map={r(){const big=st.mapBig,H=big?560:340,seg=st.mapSeg;const pins=PLACES.filter(p=>st.mapCat==='all'||p.c===st.mapCat);
+ return `<div class="mapb" style="height:${H}px">${mapView(7,393,H,`<circle cx="165" cy="${H/2}" r="${40+st.radius*3}" fill="var(--blue)" fill-opacity=".06" stroke="var(--blue)" stroke-opacity=".35" stroke-dasharray="3 5"/>`)}<div class="me" style="left:42%;top:50%"></div>
+ ${pins.map(p=>`<button class="pin" style="--c:${CAT[p.c][1]};left:${p.x*100}%;top:${p.y*100}%" data-go="place" data-p="${p.id}" aria-label="${p.n}"></button>`).join('')}
+ <div class="mtop"><div class="srch">${ic('search',17)}<input data-in="mapq" placeholder="Fuel, garages, parts" value="${esc(st.mapq)}"></div><button class="mfl" data-act="filter">Filter</button></div>
+ <button class="mapbtn" style="left:12px" data-act="mapBig">${big?'Smaller map':'Bigger map'}</button><button class="mapbtn" style="right:12px" data-go="addplace">Add a place</button></div>
+ <div class="mpanel"><div class="grab"></div>${ut(['Places','Routes','Saved'],seg,'mapSeg')}${seg==='Places'?placesView():seg==='Routes'?routesView():savedView()}</div>`}};
+function placesView(){return `${tf(['All','Fuel','Garage','Parts','Cafés'],st.mapCat==='all'?'All':CAT[st.mapCat][0],'cat')}<div id="mlist">${placeRows()}</div>`}
+const routeCard=r=>`<button class="card" style="text-align:left" data-go="routeDetail" data-p="${r.id}"><div class="mapb" style="height:110px">${mapView(r.seed+9,170,110,trail(r.seed,170,110,{pad:14,width:3}).s)}</div><div style="padding:10px 12px 12px"><b style="display:block;font-weight:600;font-size:14.5px">${r.n}</b><span class="s n">${fmt(r.km,1)} km · ${r.mine?(r.pub?'Public':'Private'):r.by}</span></div></button>`;
+function routesView(){const L=ROUTES.filter(r=>st.routeSeg==='Mine'?r.mine:!r.mine);return `<div class="px mt12" style="margin-bottom:14px">${sg(['Mine','Discover'],st.routeSeg,'routeSeg')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px">${L.map(routeCard).join('')}</div>`}
+function savedView(){const L=PLACES.filter(p=>st.saved.has(p.id));return `${sh('Saved places','<span>Work offline</span>')}${L.length?grp(L.map(placeRow)):'<p class="px s2">Nothing saved yet.</p>'}${sh('Yours')}${grp([row('Places I added','2','data-go="myplaces"')])}`}
+SCR.place={sub:1,r(id){const p=PLACES.find(x=>x.id===id)||PLACES[0];return `${bar('')}<div class="mapb" style="height:180px">${mapView(hashN(p.n),393,180)}<span class="pin sel" style="--c:${CAT[p.c][1]};left:50%;top:50%"></span></div>
+ <div class="px mt16"><div class="s" style="color:${CAT[p.c][1]};font-weight:650">${CAT[p.c][0]}</div><h1 class="h1 mt4">${p.n}</h1><div class="s2 mt4 n">${p.km} km away · ${p.r?`★ ${p.r} from ${p.rn} riders`:'No ratings yet'}${p.v?' · <span class="ok">Verified</span>':''}${p.ap?' · Riders approve':''}</div>
+ <div class="btns mt16"><button class="b s acc" data-act="directions" data-arg="${p.id}">Directions</button><button class="b s o" data-act="call">Call</button><button class="b s o" data-act="savePlace" data-arg="${p.id}">${st.saved.has(p.id)?'Saved':'Save'}</button><button class="b s o" data-act="shareSheet">Share</button></div></div>
+ ${sh('Details')}${grp([row('Address','','',{s:p.addr}),row('Hours',p.hrs),row('Phone','+880 1711-••••••'),row('What riders say it has','','',{s:p.tags.join(', ')})])}
+ ${sh('Your rating')}<div class="px" style="display:flex;gap:8px;font-size:30px;color:var(--acc)">${[1,2,3,4,5].map(i=>`<button data-act="rate" data-arg="${i}">${i<=st.rate?'★':'☆'}</button>`).join('')}</div>
+ ${p.r?sh('Reviews')+[['Farhana Rahman','Trued both wheels in an hour. Knows old bikes.'],['Ayesha Siddiqua','Busy on Fridays, go early.']].map(x=>`<div class="mx card" style="padding:14px 16px;margin-bottom:10px"><div class="serif" style="font-size:17px">“${x[1]}”</div><div class="s mt4">${x[0]}</div></div>`).join(''):''}
+ <div class="px mt16"><button class="s" style="text-decoration:underline" data-act="report" data-arg="place">Something wrong with this place?</button></div>`}};
+SCR.addplace={sub:1,r(){return `${bar('Add a place','<button class="tl" data-act="submitPlace">Add</button>')}<div class="mapb" style="height:200px;cursor:crosshair" data-act="movePin">${mapView(19,393,200)}<span class="pin sel" style="--c:var(--acc);left:${st.pin[0]*100}%;top:${st.pin[1]*100}%;pointer-events:none"></span></div><p class="fn px">Tap the map to move the pin.</p><div class="px">
+ <div class="fl"><span>What is it</span>${sg(['Fuel','Garage','Parts','Café'],'Garage','noop')}</div>
+ <label class="fl"><span>Name</span><input class="in"></label><label class="fl"><span>Address (optional)</span><div style="display:flex;gap:8px"><input class="in" id="addr" placeholder="Near Mirpur 2 stadium gate"><button class="b s o" style="height:46px" data-act="autofill">From pin</button></div></label>
+ <label class="fl"><span>Phone (optional)</span><input class="in" placeholder="+880"></label></div>
+ ${sh('What it has','<span>Up to 12</span>')}${grp(['24/7','Octane 95','Digital payment','EFI diagnostics','Puncture repair','Paddock stand','Genuine parts','Bike parking','Restrooms'].map(x=>`<button class="r" data-act="tickRow">${chk(false)}<span class="k">${x}</span></button>`))}
+ <div class="px mt16"><button class="note" style="width:100%;color:var(--ink2)" data-act="noop">Add a photo (optional)</button></div>`}};
+SCR.myplaces={sub:1,r(){return `${bar('Places I added')}<div class="mt8">${grp([PLACES[5],PLACES[7]].map(placeRow))}</div>`}};
+SCR.routeDetail={sub:1,r(id){const r=ROUTES.find(x=>x.id===id)||ROUTES[0];return `${bar('')}<div class="px"><div class="s">${r.mine?'Your route':'By '+r.by}</div><h1 class="h1 mt4">${r.n}</h1></div><div class="mapb mt12" style="height:250px">${mapView(r.seed+5,393,250,trail(r.seed,393,250,{pad:30}).s)}</div>
+ <div class="stat3 mt16">${[[fmt(r.km,1),'km'],[r.turns,'turns'],[r.x,'times ridden']].map(x=>`<div><span class="num">${x[0]}</span><span class="l">${x[1]}</span></div>`).join('')}</div>
+ ${r.mine?`<div class="mt16">${grp([`<div class="r"><span class="k"><span class="t">Anyone can see it</span><span class="s">Shows in Discover</span></span>${sw(r.pub,'noop')}</div>`])}</div>`:''}
+ ${sh('Turns')}${grp(['Bear left','Turn right','Straight at the roundabout','Sharp left','Turn right','Arrive'].slice(0,Math.min(6,r.turns)).map((x,i)=>row(x,fmt(r.km*(i+1)/7,1)+' km')))}
+ <div class="px mt24"><button class="b acc" data-go="navigate" data-p="${r.id}">Ride this route</button>${r.mine?'<button class="b o mt8" data-act="toastDel">Delete route</button>':''}</div>`}};
+SCR.navigate={sub:1,r(id){const r=ROUTES.find(x=>x.id===id)||ROUTES[0];return `${bar('')}<div class="px"><div class="s">Follow a route</div><h1 class="h1 mt4">${r.n}</h1><div class="s2 mt4">${fmt(r.km,1)} km · ${r.turns} turns</div>
+ <div class="card mt16" style="display:flex;gap:14px;align-items:center;padding:16px">${ic('bear',34,2)}<div><div class="s">First</div><div class="serif" style="font-size:21px;font-weight:600">Bear left in 400 m</div></div></div>
+ <p class="s2 mt16">Following a route records a ride too. Directions come from the shape of the route, so there are no street names and no rerouting. If you're more than 100 m off it, you'll get a warning.</p>
+ <div class="holdb mt24" data-hold="startRouteSel" data-ms="700"><span class="hf"></span><span class="hl">${t('hold')}</span></div></div>`}};
+
+/* bike */
+SCR.bike={r(){const b=bike(),tb=st.bikeTab;return `<div class="bkh"><div class="pl">${BIKES.map(x=>`<button class="bpill ${x.id===b.id?'on':''}" data-act="selBike" data-arg="${x.id}">${x.nick}</button>`).join('')}<button class="bpill" data-go="bikeform" data-p="new" aria-label="Add bike">+</button><span style="flex:1"></span><button class="ib" style="color:#F4EFE6" data-act="bikeMenu" aria-label="Bike options">${ic('more',22)}</button></div>
+ <div class="bkn">${b.nick}</div><div style="font-size:14px;opacity:.75;margin-top:6px">${b.brand} ${b.model}, ${b.year}</div><button data-act="odo" aria-label="Update odometer">${odo(b.odo)}</button></div>
+ ${ut(['Care','Fuel','Papers','Costs'],tb,'bikeTab')}${tb==='Care'?bikeCare(b):tb==='Fuel'?bikeFuel(b):tb==='Papers'?bikePapers(b):bikeCosts(b)}`}};
+function bikeCare(b){const n=upNext(b.id);const C=checks(b.id).sort((a,c)=>ORD[a.st]-ORD[c.st]);
+ return `<div class="mx mt16 card" style="padding:18px">${n?`<div class="s ${stC[n.st]}" style="font-weight:650">${n.st==='due'?'Due':'Coming up'}</div><div class="serif mt4" style="font-size:24px;font-weight:600;line-height:1.2">${n.n} in ${n.left}</div><p class="s2 mt4">${n.eta?when(n.eta)+` at your usual ${b.daily} km a day.`:''}</p>
+ <div class="btns mt16"><button class="b s acc" data-act="qsOpen" data-arg="${b.id}:${n.id}">Mark done</button><button class="b s o" data-go="visit">Log a visit</button><button class="b s o" data-act="later" data-arg="${b.id}:${n.id}">Later</button></div>`
+ :`<div class="serif" style="font-size:22px;font-weight:600">Nothing due for two weeks</div><p class="s2 mt4">${b.nick} is in good shape.</p><div class="btns mt12"><button class="b s o" data-go="visit">Log a visit</button></div>`}</div>
+ ${sh('Wear','<span>What\'s left</span>')}<div class="card mx">${C.map(c=>`<button class="wear" data-go="check" data-p="${c.id}"><div class="top"><b>${c.n}</b><span class="n ${stC[c.st]}">${c.st==='unk'?'Set it':c.left}</span></div>${gauge(c.life,c.st)}</button>`).join('')}</div>
+ <p class="fn px">Whichever comes first, distance or time. ${st.adapt?'Intervals shrink for jams, hard braking and rough roads.':''}</p>
+ <div class="mx mt16"><button class="card" style="padding:16px;width:100%;text-align:left" data-act="quickcheck"><div style="display:flex;justify-content:space-between"><b>Pre-ride check</b><span class="s">9 days ago</span></div><div class="s2 mt4">Tyres, controls, lights, oil, chassis, stand.</div><div class="tc">${'TCLOCS'.split('').map((l,i)=>`<span class="${st.tcl[i]==='ok'?'ok':st.tcl[i]==='bad'?'bad':''}">${l}</span>`).join('')}</div></button></div>
+ ${sh('Settings')}${grp([row('Service schedule',`${b.brand} template`,'data-go="msetup"'),trow('Adapt to my riding','Jams, hard braking, road surface','adapt'),trow('Service reminders','','remind'),row('Export service record','PDF','data-act="pdf"')])}
+ ${st.mod.community!=='off'?sh('Other owners')+grp([row(`${b.brand} ${b.fam} owners`,'1,204 posts',`data-go="forum" data-p="${b.brand} ${b.fam}"`),row('Ask them something','','data-go="newpost"')]):''}`}
+function bikeFuel(b){const L=FUEL[b.id];const best=L.filter(f=>f.kml).sort((x,y)=>y.kml-x.kml)[0];return `<div class="px mt16"><div class="num" style="font-size:48px;line-height:1">${b.kml}<span class="u" style="font:500 17px -apple-system,sans-serif;color:var(--ink2);margin-left:6px">km/L</span></div><p class="s2 mt8">Average between full tanks. Your best was ${best.kml} on ${best.d}. This month: ${tk(L[0].tk+(L[1]?L[1].tk:0))}.</p></div>
+ <div class="px mt16">${line(L.filter(f=>f.kml).map(f=>f.kml).reverse().concat([b.kml]),70)}</div><div class="px mt16"><button class="b acc" data-go="addfuel">Add a fill-up</button></div>
+ ${sh('Fill-ups')}${grp(L.map(f=>row(`${f.d} · ${f.l} L`,f.kml?f.kml+' km/L':'Not full','',{s:`${fmt(f.odo)} km · ${tk(f.tk)}`})))}`}
+function bikePapers(){return `<p class="s2 px mt16" style="margin-bottom:14px">You get a reminder 30 days before anything expires.</p>${PAPERS.map(p0=>{const p=paper(p0),tap=p.n==='Tax token'&&!st.done.has('tax');return `<${tap?'button data-act="paperSheet"':'div'} class="doc"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="serif" style="font-size:19px;font-weight:600">${p.n}</span><span class="n ${stC[p.st]}" style="font-size:14px;font-weight:600">${p.v}</span></div><div class="s mt4">${p.d}</div>${p.f<1?gauge(p.f,p.st):''}</${tap?'button':'div'}>`}).join('')}<div class="px mt8"><button class="b o" data-act="noop">Add a document</button></div>`}
+function bikeCosts(){return `<div class="px mt16"><div class="num" style="font-size:48px;line-height:1">৳3.06<span class="u" style="font:500 17px -apple-system,sans-serif;color:var(--ink2);margin-left:6px">per km</span></div><p class="s2 mt8">Fuel, service and parts. ৳38,400 over the last 12 months.</p></div>
+ ${sh('By month')}<div class="px">${bars([2900,3400,2600,5200,3100,3300],100,['Jul','Aug','Sep','Oct','Nov','Dec'])}</div><p class="fn px">October had the 15,000 km service and new pads.</p>
+ ${sh('Service visits')}${grp([['12 Sep, Bike Doctor','৳1,850','Oil change, oil filter, chain lube · 17,020 km'],['20 Jun, Bike Doctor','৳3,200','Servicing, front brake pads · 14,560 km'],['2 Mar, at home','৳820','Oil change · 12,100 km']].map(v=>row(v[0],v[1],'',{s:v[2]})))}
+ <div class="px mt16"><button class="b o" data-go="visit">Log a visit</button></div>`}
+SCR.check={sub:1,r(id){const b=bike(),c=checks(b.id).find(x=>x.id===id)||checks(b.id)[0];return `${bar(b.nick)}<div class="px"><div class="s ${stC[c.st]}" style="font-weight:650">${{due:'Due',soon:'Coming up',good:'Fine',unk:'Not set up'}[c.st]}</div><h1 class="h1 mt4">${c.n}</h1>
+ <p class="lead mt8">${c.st==='unk'?'Tell us when it was last done and we\'ll track it.':`${c.left} left. ${c.eta?when(c.eta)+'.':''}`}</p>${gauge(c.life,c.st)}
+ <div class="btns mt16"><button class="b s acc" data-act="qsOpen" data-arg="${b.id}:${c.id}">Mark done</button><button class="b s o" data-act="interval">${c.st==='unk'?'Set last done':'Change interval'}</button></div></div>
+ ${sh('How this is worked out')}${grp([row('Interval','','',{s:c.src}),row('Warning starts','Last 20% or 150 km'),...(c.adapt&&st.adapt?[row('Adjusted for you','','',{s:c.adapt})]:[])])}
+ ${c.st!=='unk'?sh('History')+grp([['12 Sep','17,020 km','Bike Doctor, ৳950'],['20 Jun','14,560 km','Bike Doctor, ৳880'],['2 Mar','12,100 km','At home, ৳820']].map(h=>row(h[0],h[1],'',{s:h[2]}))):''}
+ <div class="px mt24"><button class="s" style="text-decoration:underline" data-act="orderPart">Order this part (test feature)</button></div>`}};
+SCR.visit={sub:1,r(){const b=bike(),C=checks(b.id);return `${bar('','<button class="tl" data-act="saveVisit">Save</button>')}<div class="px"><h1 class="h1">Mechanic visit</h1><p class="s2 mt4">${b.nick}. One entry for everything done.</p></div>
+ ${sh('Work done','<span>Due items are ticked</span>')}${grp(C.map(c=>`<button class="r" data-act="tickRow">${chk(c.st==='due'||c.st==='soon')}<span class="k">${c.n}</span></button>`).concat([`<div class="r"><input class="in" placeholder="Other work"></div>`]))}
+ <div class="px"><div class="fl"><span>Common jobs</span><div class="btns">${['Oil change','Full service','Chain care','Brakes','Spoke truing'].map(x=>`<button class="b s o" data-act="toggleOn">${x}</button>`).join('')}</div></div>
+ <div class="two"><label class="fl"><span>Oil brand</span><input class="in"></label><label class="fl"><span>Grade</span><input class="in" value="10W-40"></label></div>
+ <div class="two"><label class="fl"><span>Odometer</span><input class="in n" value="${b.odo}"></label><label class="fl"><span>Total paid, ৳</span><input class="in n" inputmode="numeric"></label></div>
+ <div class="fl"><span>Where</span>${sg(['Bike Doctor','At home','New shop'],'Bike Doctor','noop')}</div><label class="fl"><span>Notes</span><textarea class="in"></textarea></label>
+ <button class="note mt12" style="width:100%;color:var(--ink2)" data-act="noop">Add a receipt photo (stays on this phone)</button></div>`}};
+SCR.addfuel={sub:1,r(){const f=st.ff,b=bike();return `${bar('','<button class="tl" data-act="saveFuel">Save</button>')}<div class="px"><h1 class="h1">Fill-up</h1><p class="s2 mt4">${b.nick}. Fill in any two and we'll work out the third.</p><div class="three mt8">${[['l','Litres'],['tk','Paid, ৳'],['p','৳ a litre']].map(x=>`<label class="fl"><span>${x[1]}</span><input class="in n" inputmode="decimal" id="ff-${x[0]}" data-in="ff" data-k="${x[0]}" value="${f[x[0]]}" style="font:600 22px var(--serif);height:56px"></label>`).join('')}</div></div>
+ <div class="mt24">${grp([`<div class="r"><span class="k"><span class="t">Filled to the top</span><span class="s">Needed to work out km/L</span></span>${sw(true,'noop')}</div>`,`<div class="r"><span class="k"><span class="t">Odometer</span></span><input class="in n" style="width:130px;text-align:right" value="${b.odo}"></div>`,`<div class="r"><span class="k"><span class="t">Filled earlier</span><span class="s">km ridden since</span></span><input class="in n" style="width:130px;text-align:right" placeholder="0"></div>`])}</div>`}};
+SCR.msetup={sub:1,r(){const b=bike();return `${bar('','<button class="tl" data-back>Done</button>')}<div class="px"><h1 class="h1">Service schedule</h1><p class="s2 mt4">Based on the ${b.brand} ${b.fam} template, including free services. Other bikes get a template by engine size.</p></div>
+ ${sh('Roads you ride most')}<div class="px">${sg(['City jams','Mixed','Rough'],'Rough','noop')}</div>
+ ${sh('Engine oil')}<div class="px">${sg(['Mineral','Semi','Synthetic'],'Semi','noop')}<p class="fn">Mineral 1,500 km or 180 days. Semi-synthetic 2,500 km or 240 days. Full synthetic 3,500 km or 365 days.</p></div>
+ ${sh('Last oil change')}<div class="px"><input class="in n" value="15,920 km"></div>
+ ${sh('Reminders')}<div class="px"><button class="b o" data-act="notifPerm">Allow notifications</button><p class="fn">An interval you change by hand is never adjusted again.</p></div>`}};
+SCR.bikeform={sub:1,r(id){const b=id==='new'?{brand:'',model:'',nick:'',odo:''}:bike(id);return `${bar('','<button class="tl" data-act="saveBike">Save</button>')}<div class="px"><h1 class="h1">${id==='new'?'Add a bike':'Edit '+b.nick}</h1>
+ <button class="note mt16" style="width:100%;height:150px;color:var(--ink2)" data-act="noop">Add a photo</button><div class="fl"><span>Crop</span>${sg(['Free','1:1','4:3','16:9'],'Free','noop')}</div>
+ <label class="fl"><span>Brand</span><input class="in" list="brands" value="${b.brand}"></label><datalist id="brands">${['Royal Enfield','Triumph','BSA','Harley-Davidson','Indian','Jawa','Yezdi','Honda','Kawasaki','Benelli'].map(x=>`<option value="${x}">`).join('')}</datalist>
+ <label class="fl"><span>Model</span><input class="in" list="models" value="${b.model}"></label><datalist id="models">${['Classic 350','Bullet 350','Hunter 350','Meteor 350','Interceptor 650','Continental GT 650','Himalayan 450','Bonneville T100','Speed 400','Scrambler 400 X','Gold Star 650','Street 750','Scout Bobber'].map(x=>`<option value="${x}">`).join('')}</datalist>
+ <div class="two"><label class="fl"><span>Nickname</span><input class="in" value="${b.nick}"></label><label class="fl"><span>Odometer, km</span><input class="in n" value="${b.odo}"></label></div>
+ <div class="fl"><span>Colour</span><div style="display:flex;gap:8px;flex-wrap:wrap">${['#4A120E','#1F3A2C','#1A1714','#E9DFC8','#2E3A52','#6B4A1E','#8C8C88','#B08D3C','#5B2333'].map(c=>`<button style="width:34px;height:34px;border-radius:50%;background:${c};border:1px solid var(--line)" aria-label="${c}"></button>`).join('')}<button class="b s o" style="height:34px">From photo</button></div></div></div>`}};
+
+/* people */
+const post=f=>`<article class="card post"><div class="hdp">${av(f.u)}<button style="flex:1" data-go="user" data-p="${f.h}"><b>${f.u}</b><span class="s">${f.b} · ${f.t}</span></button><button class="ib" data-act="postMenu" data-arg="${f.id}" aria-label="More">${ic('more',20)}</button></div>
+ <div class="cap">${esc(f.cap)}</div><div class="mapb" style="height:190px">${mapView(f.seed+5,361,190,trail(f.seed,361,190,{width:3.5}).s)}</div>
+ <div class="strip3"><div><span class="num">${fmt(f.km,1)}</span><span>km</span></div><div><span class="num">${fmtMin(f.min).replace(' min','m').replace(' h ','h ')}</span><span>riding</span></div><div><span class="num">${f.sc}</span><span>score</span></div></div>
+ ${f.ph?`<div class="phs">${Array.from({length:f.ph},(_,i)=>`<div class="ph">${scene(f.seed+i,200,110)}</div>`).join('')}</div>`:''}
+ <div class="pa"><button class="${st.voted.has(f.id)?'on':''}" data-act="vote" data-arg="${f.id}">▲ ${f.v+(st.voted.has(f.id)?1:0)}</button><button data-act="comments" data-arg="${f.id}">${f.c} comments</button><button data-act="shareSheet">Share</button></div></article>`;
+SCR.people={r(){const fo=st.mod.community==='forums';const tb=fo?'Clubhouse':st.pTab;
+ return `${head(fo?t('forums'):t('people'),`<button class="ib" data-act="search" aria-label="Search">${ic('search')}</button>${fo?'':`<button class="ib" data-go="qr" aria-label="QR code">${ic('qr')}</button><button class="ib" data-go="notifs" aria-label="Notifications">${ic('bell')}<i class="nd"></i></button>`}`)}
+ ${fo?'':ut(['Feed','Clubhouse','People','Messages'],tb,'pTab')}${tb==='Feed'?feedView():tb==='Clubhouse'?forumsView():tb==='People'?peopleView():msgView()}`}};
+function feedView(){const L=st.feedSort==='Following'?FEED.filter(f=>st.following.has(f.h)):st.feedSort==='Recent'?FEED:[...FEED].sort((a,b)=>b.v-a.v);
+ return `${st.ride&&st.ride.mode==='group'?`<div class="mx mt12"><button class="note" style="width:100%;text-align:left" data-act="groupMap"><b class="due">● Riding now</b> · Friday group, 4 riders</button></div>`:''}${tf(['Hot','Recent','Following'],st.feedSort,'feedSort')}${L.map(post).join('')}`}
+const postCard=p=>{const solved=p.solved||st.done.has('solved:'+p.id);return `<button class="card fp" data-go="post" data-p="${p.id}"><div class="ty" style="color:${TYPES[p.type][1]}">${TYPES[p.type][0]}${solved?' · <span class="ok">Solved</span>':''}<span style="color:var(--ink3);font-weight:400"> in ${p.f}</span></div><div class="ti">${p.t}</div><div class="s mt8 n">${p.u} · ${p.ago} · ▲ ${p.v} · ${plural(p.r,'reply').replace('replys','replies')}</div></button>`};
+function forumsView(){let L=POSTS;const F=st.pitF;if(F==='Help')L=L.filter(p=>p.type==='troubleshoot');if(F==='DIY')L=L.filter(p=>p.type==='diy');if(F==='My bikes')L=L.filter(p=>/Classic|Bonneville|Gold Star/.test(p.f));if(F==='Top')L=[...L].sort((a,b)=>b.v-a.v);if(F==='Saved')L=L.filter(p=>st.saveP.has(p.id));
+ return `<div class="mx mt16"><button class="note" style="width:100%;text-align:left" data-go="forum" data-p="Notice board"><div class="s">Notice board · ThrottleIQ team</div><div class="serif mt4" style="font-size:18px;font-weight:600">Offline places and the year review are out in beta 4.8</div></button></div>
+ <div class="px mt16" style="display:flex;gap:10px;align-items:center"><span style="flex:1">${sg(['Pulse','Hubs'],st.pit,'pit')}</span><button class="b s acc" data-go="newpost">New post</button></div>
+ ${st.pit==='Pulse'?tf(['All','My bikes','Help','DIY','Top','Saved'],F,'pitF')+(L.length?L.map(postCard).join(''):'<p class="px s2">Nothing here yet.</p>')
+ :sh('Your bikes')+grp(BIKES.map(b=>row(`${b.brand} ${b.fam}`,b.id==='fz'?'1,204 posts':'688 posts',`data-go="forum" data-p="${b.brand} ${b.fam}"`)))
+ +sh('Everyone')+grp([row('All riders','Every post goes here','data-go="forum" data-p="All riders"'),row('Notice board','Team only','data-go="forum" data-p="Notice board"')])
+ +sh('Brands')+grp(['Royal Enfield','Triumph','Harley-Davidson','Indian','BSA','Jawa'].map(x=>row(x,'',`data-go="forum" data-p="${x}"`)))
+ +sh('Topics')+grp(['Wrenching and restoration','Leathers, helmets and luggage','Long-distance touring','Safety and the law'].map(x=>row(x,'',`data-go="forum" data-p="${x}"`)))
+ +sh('Clubs','<button data-go="newforum">Start one</button>')+grp([row('Dhaka Thumpers','812 members','data-go="forum" data-p="Dhaka Thumpers"'),row('Old Dhaka Classics','240 members','data-go="forum" data-p="Old Dhaka Classics"')])}`}
+function peopleView(){const q=st.peopleq.toLowerCase();const P=PEOPLE.filter(p=>!q||(p.n+p.h).toLowerCase().includes(q));const pr=p=>`<div class="r">${av(p.n)}<button class="k" data-go="user" data-p="${p.h}"><span class="t">${p.n}</span><span class="s">${p.b}</span></button><button class="b s ${st.following.has(p.h)?'o':'acc'}" data-act="follow" data-arg="${p.h}">${st.following.has(p.h)?'Following':'Follow'}</button></div>`;
+ return `<div class="px mt16"><div class="srch">${ic('search',17)}<input data-in="peopleq" placeholder="Name or username" value="${esc(st.peopleq)}"></div></div>
+ <div id="plist">${q?sh('Results')+(P.length?grp(P.map(pr)):'<p class="px s2">No riders by that name.</p>'):sh('You follow')+grp(PEOPLE.filter(p=>st.following.has(p.h)).map(pr))+sh('Riders near you')+grp(PEOPLE.filter(p=>!st.following.has(p.h)).map(pr))+'<div class="px mt12"><button class="b o" data-act="noop">Show more</button></div>'}</div>
+ ${sh('Meet in person')}${grp([row('Show my code','','data-go="qr"'),row('Scan someone\'s code','','data-act="scanQr"')])}`}
+function msgView(){return `<div class="mt16">${grp(CHATS.map((c,i)=>{const p=PEOPLE[c.p];return `<button class="r" data-go="chat" data-p="${i}">${av(p.n,44)}<span class="k"><span class="t">${p.n}</span><span class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.msgs[c.msgs.length-1][1])}</span></span><span class="v" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="s">${c.t}</span>${c.un&&!st.read?`<b style="background:var(--acc);color:#fff;font-size:12px;border-radius:10px;padding:1px 7px">${c.un}</b>`:''}</span></button>`}))}</div><p class="fn px">You won't see messages from riders you've blocked.</p>`}
+SCR.speople={r(){return `${head(t('people'),simpleSos())}${peopleView()}`}};
+SCR.forum={sub:1,r(name){const nb=name==='Notice board';const L=nb?[]:POSTS.filter(p=>name==='All riders'||p.f===name||name.startsWith(p.f.split(' ')[0]));
+ return `${bar('')}<div class="px"><h1 class="h1">${name}</h1><div class="s2 mt4">${nb?'Only the ThrottleIQ team posts here.':'2,400 members · 3 moderators'}</div>${nb?'':`<div class="btns mt16"><button class="b s acc" data-act="joinForum">Join</button><button class="b s o" data-go="newpost">New post</button></div>`}</div>
+ <div class="mt24">${nb?`<div class="card fp"><div class="ti">Offline places and the year review are out in beta 4.8</div><div class="s mt8">1 day ago · ▲ 212</div></div>`:(L.length?L:POSTS.slice(0,3)).map(postCard).join('')}</div>`}};
+SCR.post={sub:1,r(id){const p=POSTS.find(x=>x.id===id)||POSTS[0];const solved=p.solved||st.done.has('solved:'+p.id);return `${bar(p.f,`<button class="tl" data-act="savePost" data-arg="${p.id}">${st.saveP.has(p.id)?'Saved':'Save'}</button><button class="ib" data-act="report" data-arg="post" aria-label="More">${ic('more',20)}</button>`)}
+ <div class="px"><div class="ty" style="font-size:13px;font-weight:650;color:${TYPES[p.type][1]}">${TYPES[p.type][0]}${solved?' · <span class="ok">Solved</span>':''}</div><h1 class="h1 mt4" style="font-size:27px">${p.t}</h1><button class="mt12" style="display:flex;gap:10px;align-items:center" data-go="user" data-p="${p.u}">${av(p.u,32)}<span class="s2">${p.u} · ${p.b} · ${p.ago}</span></button>
+ <p class="mt16" style="font-size:16.5px;line-height:1.55">Around 8,000 km the top end started ticking once it's warm. Loudest at idle, gone above 3,000 rpm. Oil is fresh. Normal for the J-series, or time to check the clearance?</p>
+ <div class="phs mt12" style="padding:0"><div class="ph" style="height:130px">${scene(3)}</div><div class="ph" style="height:130px">${scene(6)}</div></div>
+ <div class="card mt12" style="display:flex;gap:12px;align-items:center;padding:10px">${thumb(23)}<div><div class="s">Ride attached</div><b>Old Dhaka, the long way, 12.6 km</b></div></div>
+ <div class="pa" style="padding:14px 0;border:0"><button class="${st.voted.has(p.id)?'on':''}" data-act="vote" data-arg="${p.id}">▲ ${p.v+(st.voted.has(p.id)?1:0)}</button><span>${p.r} replies</span>${p.mine&&!solved&&p.type==='troubleshoot'?`<button data-act="markSolved" data-arg="${p.id}" style="color:var(--acc);font-weight:650">Mark solved</button>`:''}</div></div>
+ ${solved?`<div class="mx note" style="background:#E3EAD6;color:#2E4318"><b>Accepted answer · @rahat.650</b><div class="mt4" style="font-size:15px">Normal up to a point. Mine was 0.05 mm loose on the exhaust side. Set it cold and the tick halved. Forty minutes with the tank off.</div></div>`:''}
+ ${sh('Replies')}${[['@imran.scout','Mine ticks too. The dealer says it is fine under 0.1 mm.'],['@ayesha.himalayan','Check it cold, not straight after a ride.']].map(r=>`<div class="px" style="display:flex;gap:10px;margin-bottom:16px">${av(r[0],32)}<div><b style="font-size:14px">${r[0]}</b> <span class="s" style="display:inline">2h</span><div style="font-size:15px;margin-top:2px">${r[1]}</div></div></div>`).join('')}
+ <div style="height:20px"></div><div class="comp"><input class="in" id="reply" placeholder="Write a reply"><button class="b s acc" style="height:46px" data-act="reply">Send</button></div>`}};
+SCR.newpost={sub:1,r(){return `${bar('','<button class="tl" data-act="pickGroups">Next</button>')}<div class="px"><input class="in" style="font:600 22px var(--serif);height:56px;border:0;background:none;padding:0" placeholder="Title"><textarea class="in mt8" style="height:160px" placeholder="What's going on?"></textarea>
+ <button class="note mt8" style="width:100%;color:var(--ink2)" data-act="noop">Add photos (up to 4)</button>
+ <div class="fl"><span>Kind of post</span>${sg(['Help','DIY guide','Review','General'],'Help','noop')}</div><div class="fl"><span>Bike shown next to your name</span>${sg(BIKES.map(b=>b.nick),'Rani','noop')}</div></div>`}};
+SCR.newforum={sub:1,r(){return `${bar('','<button class="tl" data-act="createForum">Create</button>')}<div class="px"><h1 class="h1">Start a forum</h1><label class="fl"><span>Name</span><input class="in"></label><label class="fl"><span>What it's about</span><textarea class="in"></textarea></label><div class="fl"><span>Kind</span>${sg(['Club','Topic'],'Club','noop')}</div>
+ <label class="fl"><span>Co-moderators (user ID)</span><input class="in"></label><p class="fn">You moderate it. Community rules are at blankframe.tech/community.</p></div>`}};
+SCR.chat={sub:1,r(i){const c=CHATS[+i||0],p=PEOPLE[c.p];st.read=true;return `${bar(`<button data-go="user" data-p="${p.h}">${p.n}</button>`,`<button class="ib" data-act="userMenu" data-arg="${p.h}" aria-label="More">${ic('more',20)}</button>`)}
+ <div class="px" style="display:flex;flex-direction:column;min-height:560px"><button class="s" style="align-self:center;padding:8px" data-act="noop">Load older messages</button>${c.msgs.map(m=>`<div class="bub ${m[0]}">${esc(m[1])}${m[2]?'<div style="font-size:12px;opacity:.85;margin-top:2px">Not sent. <u data-act="retry">Retry</u></div>':''}</div>`).join('')}</div>
+ <div class="comp"><input class="in" id="chatin" data-chat="${+i||0}" placeholder="Message"><button class="b s acc" style="height:46px" data-act="sendChat" data-arg="${+i||0}">Send</button></div>`}};
+SCR.notifs={sub:1,r(){return `${bar('')}<div class="px"><h1 class="h1">Notifications</h1></div><div class="mt16">${grp(NOTIFS.map(n=>`<div class="r">${av(n.t.split(' ').slice(0,2).join(' '),36)}<span class="k"><span class="t" style="font-weight:450">${n.t}</span><span class="s">${n.a}</span></span>${n.join?'<button class="b s acc" data-act="joinInvite">Join</button>':''}</div>`))}</div><p class="fn px">Shown here only, for now. Push notifications aren't built yet.</p>`}};
+SCR.user={sub:1,r(h){const p=PEOPLE.find(x=>x.h===h)||{n:'Rafi Hasan',h:'@rafi.rides',b:'Royal Enfield Classic 350, Triumph Bonneville T100, BSA Gold Star 650',bio:''};const me=p.h==='@rafi.rides',f=st.following.has(p.h);
+ return `${bar('',me?'':`<button class="ib" data-act="userMenu" data-arg="${p.h}" aria-label="More">${ic('more',20)}</button>`)}<div class="px" style="display:flex;gap:14px;align-items:center">${av(p.n,68)}<div><h1 class="h1">${p.n}</h1><div class="s2">${p.h}</div></div></div>${p.bio?`<p class="px mt12 serif" style="font-size:17px">${p.bio}</p>`:''}
+ <div class="px mt16 btns">${me?'<button class="b s o" data-go="profileEdit">Edit profile</button><button class="b s o" data-go="qr">QR code</button>':`<button class="b s ${f?'o':'acc'}" data-act="follow" data-arg="${p.h}">${f?'Following':'Follow'}</button>${st.mod.simple?'':`<button class="b s o" data-go="chat" data-p="0">Message</button>`}`}</div>
+ <div class="stat3 mt24">${[['182','km longest ride'],['11','day streak'],['4','badges']].map(x=>`<div><span class="num">${x[0]}</span><span class="l">${x[1]}</span></div>`).join('')}</div>
+ ${sh('Rides')}<p class="px s2">${p.b}</p>
+ ${sh('Badges')}<div class="medals">${BADGES.slice(0,3).map(b=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${medal(b[1],b[2],56)}<b style="font-size:13px">${b[0]}</b></div>`).join('')}</div>
+ ${sh(me?'Shared rides, pinned first':'Shared rides')}${tf(['Recent','Top speed','Distance','Best score'],'Recent','noop')}${FEED.filter(x=>me?x.mine:x.h===p.h).map(post).join('')||'<p class="px s2">No rides you can see.</p>'}`}};
+SCR.qr={sub:1,r(){return `${bar('')}<div class="px">${sg(['Mine','Scan'],st.qrMode,'qrMode')}</div>${st.qrMode==='Mine'?`<div style="text-align:center" class="mt24"><div class="qr">${qr(42,210)}</div><div class="serif mt16" style="font-size:22px;font-weight:600">@rafi.rides</div><p class="fn px">Riders who scan it are asked before they follow you.</p><div class="px btns mt12" style="justify-content:center"><button class="b s o" data-act="shareSheet">Share</button><button class="b s o" data-act="savedImg">Save image</button></div></div>`
+ :`<div class="px mt16"><div style="height:380px;border-radius:18px;background:#14120E;display:grid;place-items:center"><div style="width:200px;height:200px;border:2px solid #F4EFE6;border-radius:20px"></div></div><button class="b o mt12" data-act="scanQr">Pretend to scan</button></div>`}`}};
+
+/* settings */
+SCR.settings={sub:1,r(){return `${bar('')}<div class="px"><h1 class="h1">Settings</h1></div><div class="mt16">${grp([`<button class="r" data-go="user" data-p="@rafi.rides">${av('Rafi Hasan',48)}<span class="k"><span class="t">Rafi Hasan</span><span class="s">@rafi.rides</span></span>${ic('chevR',16)}</button>`])}</div>
+ ${sh('Display')}<div class="px"><div class="fl" style="margin-top:0"><span>Appearance</span>${sg(['System','Light','Dark'],st.theme==='dark'?'Dark':'Light','theme')}</div><div class="fl"><span>Language</span>${sg(['English','বাংলা'],st.lang==='bn'?'বাংলা':'English','lang')}</div></div>
+ ${st.mod.tracking?sh('Riding')+grp([trow('Auto-tracking','Catches trips you forget to record','autoTrack'),row('Active hours',st.hours.join('–'),'data-act="hours"'),row('Daily summaries','Last 14 days','data-act="daily"')]):''}
+ ${sh('Safety')}${grp([row('Emergency contacts','2','data-go="emergency"',{s:'Never contacted automatically'}),row('Medical QR','','data-go="safeqr"'),trow('Help improve fall detection','Share your answered fall reports, without your name or location','crash')])}
+ ${sh('Privacy')}${grp([trow('Password link','Every ride at /r/@rafi.rides, behind a password','pwLink'),trow('Anonymous usage statistics','Which screens are used, nothing else','usage'),row('Who sees my profile',`${st.profileAud}`,'data-go="profileEdit"'),row('Blocked riders',String(st.blocked.length),'data-go="blocked"')])}
+ ${sh('App')}${grp([row('Simple mode',st.mod.simple?'On':'Off','data-go="modules"'),row('Turn features off','','data-go="modules"'),row('Indriyo rear camera',st.indriyo?'On':'Off','data-go="indriyo"'),row('Home-screen widgets','6','data-go="widgets"'),row('Offline places','18 MB · Clear','data-act="clearCache"',{nc:1}),...(st.outage?[row('Waiting to upload','2 items','data-act="noop"',{c:'due'})]:[]),row('Show the tour again','','data-act="tour"'),row('Report a bug','','data-act="bug"')])}
+ <div class="mt24">${grp([row('Sign out','','data-act="signout"',{nc:1}),row('<span class="due">Delete account</span>','','data-go="delete"')])}</div><p class="fn px mt12" style="text-align:center">ThrottleIQ Neo v4 prototype</p>`}};
+SCR.profileEdit={sub:1,r(){return `${bar('','<button class="tl" data-act="savedBack">Save</button>')}<div class="px"><h1 class="h1">Profile</h1>${[['Name','Rafi Hasan'],['Username','rafi.rides'],['Nickname','Rafi']].map(f=>`<label class="fl"><span>${f[0]}</span><input class="in" value="${f[1]}"></label>`).join('')}<label class="fl"><span>About you</span><textarea class="in"></textarea></label>
+ <div class="fl"><span>Who can see my profile</span>${sg(['Everyone','Mutuals','Only me'],st.profileAud,'profAud')}</div><div class="fl"><span>Who can see my bikes</span>${sg(['Everyone','My followers','Only me'],st.bikesVis,'bikesVis')}</div></div>`}};
+SCR.emergency={sub:1,r(){return `${bar('')}<div class="px"><h1 class="h1">Emergency contacts</h1><div class="note warn mt16"><b>ThrottleIQ never alerts them by itself.</b><div class="mt4" style="font-size:14px">Fall detection only records, then asks you after the ride. To reach them, use SOS in Simple mode or your phone.</div></div></div>
+ ${sh('Contacts')}${grp([['Ammu','Mother'],['Sami','Brother']].map(c=>row(c[0],'+880 17•• ••••','data-act="noop"',{s:c[1]})))}<div class="px mt12"><button class="b o" data-act="noop">Add a contact</button></div>`}};
+SCR.safeqr={sub:1,r(){return `${bar('')}<div class="px"><h1 class="h1">Medical QR</h1><p class="s2 mt4">If you're hurt, anyone can scan this with a phone camera. It's plain text, kept in your account.</p></div><div style="text-align:center" class="mt16"><div class="qr">${qr(77,180)}</div></div>
+ <div class="px"><div class="fl"><span>Blood group</span><div class="btns">${['A+','A-','B+','B-','O+','O-','AB+','AB-'].map(b=>`<button class="b s ${st.blood===b?'acc':'o'}" data-act="blood" data-arg="${b}">${b}</button>`).join('')}</div></div>
+ ${[['Allergies','Penicillin'],['Conditions',''],['Medications',''],['Emergency contact','Ammu, +880 17•• ••••']].map(f=>`<label class="fl"><span>${f[0]}</span><input class="in" value="${f[1]}" placeholder="None"></label>`).join('')}
+ <div class="btns mt16"><button class="b s o" data-act="savedImg">Save image</button><button class="b s o" data-act="shareSheet">Share</button><button class="b s acc" data-act="stickers">Print stickers</button></div></div>`}};
+SCR.modules={sub:1,r(){const m=st.mod;return `${bar('')}<div class="px"><h1 class="h1">Features</h1><p class="s2 mt4">Anything you turn off is hidden, not deleted. This only affects this phone.</p></div>
+ <div class="mt16">${grp([`<div class="r"><span class="k"><span class="t">Simple mode</span><span class="s">Four tabs, bigger buttons and an SOS button.</span></span>${sw(m.simple,'modSimple')}</div>`])}</div>
+ ${sh('Community')}<div class="px">${sg(['Everything','Forums only','Off'],{full:'Everything',forums:'Forums only',off:'Off'}[m.community],'modComm')}<p class="fn">${m.community==='forums'?'Feed, people, messages, follows, group rides and ride sharing are hidden.':m.community==='off'?'The People tab and every forum link are hidden.':'Feed, Clubhouse, people, messages and group rides.'}</p></div>
+ ${sh('Other')}${grp([`<div class="r"><span class="k"><span class="t">Places and routes</span><span class="s">Map tab, saved places, routes</span></span>${sw(m.places,'modPlaces')}</div>`,`<div class="r"><span class="k"><span class="t">Ride tracking</span><span class="s">Off leaves bike care only. You update the odometer yourself.</span></span>${sw(m.tracking,'modTracking')}</div>`])}`}};
+SCR.indriyo={sub:1,r(){return `${bar('')}<div class="px"><h1 class="h1">Indriyo</h1><p class="s2 mt4">A camera on the back of the bike streams to the ride screen. It marks vehicles in your blind spots and warns you when one is closing fast.</p><div class="mir mt16 dk">${mirrorSvg(false)}</div></div>
+ <div class="mt16">${grp([trow('Use Indriyo','Adds a camera button to the ride screen','indriyo'),`<div class="r"><span class="k"><span class="t">Stream address</span></span><input class="in" style="width:200px;font-size:13px" value="http://192.168.4.1:81/stream"></div>`,trow('Demo mode','Fake traffic, no camera needed','indriyoDemo')])}</div>
+ <div class="px mt16"><button class="b o" data-act="testCam">Test the connection</button><p class="fn">Not tested with a real camera yet.</p></div>`}};
+SCR.widgets={sub:1,r(){const W=[['Start ride','Opens a new ride'],['Auto-tracking','Opens the setting'],['Ride stats','This week, total, rides'],['Next service','Most urgent check'],['Cornering','Max lean and peak g'],['Log fuel','Opens a new fill-up']];
+ return `${bar('')}<div class="px"><h1 class="h1">Widgets</h1><p class="s2 mt4">For Android and iOS home screens. Labels follow your phone's language.</p></div><div class="px mt16 two">${W.map((w,i)=>`<div><div class="card" style="height:124px;display:flex;flex-direction:column;justify-content:space-between;padding:14px;${i===0?'background:var(--acc);color:#FFF6EC;border:0':''}"><span class="s" style="${i===0?'color:inherit;opacity:.8':''}">ThrottleIQ</span><b class="num ${i===3?'due':''}" style="font-size:${i===2?28:19}px">${['Start ride','On, 7–22','183 km','Oil, 120 km','34°, 0.71 g','Log fuel'][i]}</b></div><div class="mt8"><b style="font-size:14px">${w[0]}</b><div class="s">${w[1]}</div></div></div>`).join('')}</div>`}};
+SCR.blocked={sub:1,r(){return `${bar('')}<div class="px"><h1 class="h1">Blocked riders</h1></div><div class="mt16">${st.blocked.length?grp(st.blocked.map((b,i)=>`<div class="r"><span class="k"><span class="t">${b}</span></span><button class="b s o" data-act="unblock" data-arg="${i}">Unblock</button></div>`)):'<p class="px s2">Nobody.</p>'}</div><p class="fn px">Blocking removes follows both ways and hides their messages.</p>`}};
+SCR.delete={sub:1,r(){return `${bar('')}<div class="px"><h1 class="h1">Delete account</h1><p class="s2 mt4">This can't be undone. Here's what happens:</p></div><div class="mt16">${grp([row('Right away','','',{s:'Your sign-in and everything on this phone'}),row('Within 30 days','','',{s:'Your data in the cloud, removed by hand'}),row('Forum posts and replies','','',{s:'Stay up, with your name removed'}),row('Messages','','',{s:'Your side is anonymised'}),row('Photos and voice notes','','',{s:'Deleted'})])}</div>
+ <div class="px"><label class="fl"><span>Type DELETE to confirm</span><input class="in" data-in="del"></label><button class="b red mt16" id="delbtn" disabled data-act="deleted">Delete my account</button></div>`}};
+
+/* simple mode */
+const simpleSos=()=>`<button class="b s red" style="height:42px;padding:0 20px" data-act="sos">SOS</button>`;
+SCR.shome={r(){const b=bike();return `${head(b.nick,simpleSos(),t('date'))}<div class="px s2" style="margin-top:-6px">${b.brand} ${b.model}${BIKES.length>1?` · <button style="color:var(--acc);font-weight:600" data-act="bikePick">Switch bike</button>`:''}</div>
+ <div class="stat3 mt24">${[['212','km this month'],['৳3,176','on fuel'],[b.kml,'km/L, normal']].map(x=>`<div><span class="num" style="font-size:30px">${x[0]}</span><span class="l">${x[1]}</span></div>`).join('')}</div>
+ ${st.mod.tracking?`<div class="px mt24">${st.ride?`<button class="b acc" style="height:72px;font-size:19px" data-act="openCk">Back to the ride</button>`:`<div class="hold-big" data-hold="startRide" data-ms="900"><span class="hf"></span><span class="hl">Start ride<span style="font-size:15px;font-weight:500;opacity:.8">Press and hold</span></span></div>`}</div>`:''}
+ ${attention().length?sh(t('worth'))+`<div class="card mx">${attention().slice(0,2).map(attRow).join('')}</div>`:''}`}};
+SCR.srides={r(){return `${head(t('rides'),simpleSos())}<div class="mt8">${grp(RIDES.map(rideRow))}</div>`}};
+SCR.sbike={r(){const b=bike(),C=checks(b.id),due=C.filter(c=>c.st==='due'||c.st==='soon'),fine=C.filter(c=>c.st==='good').length;return `${head(b.nick,simpleSos())}
+ ${due.length?sh('Needs doing')+grp(due.map(c=>`<div class="r"><span class="k"><span class="t" style="font-size:17px">${c.n}</span><span class="s ${stC[c.st]}">In ${c.left}</span></span><button class="b s acc" style="height:44px" data-act="qsOpen" data-arg="${b.id}:${c.id}">Done</button></div>`)):''}
+ <p class="px s2 mt12">The other ${fine} checks are fine.</p><div class="px mt16"><button class="b acc" style="height:64px;font-size:18px" data-go="addfuel">Add fuel</button>${st.mod.places?'<button class="b o mt8" style="height:64px;font-size:18px" data-go="nearby">Find fuel or a mechanic</button>':''}</div>
+ ${sh('Papers')}${grp(PAPERS.slice(0,2).map(p0=>{const p=paper(p0);return row(p.n,p.v,'',{c:stC[p.st]})}))}<div class="mt16">${grp([row('Settings','','data-go="settings"')])}</div>`}};
+SCR.nearby={sub:1,r(){return `${bar('')}<div class="px"><h1 class="h1">Nearby</h1></div><div class="mt16">${grp(PLACES.slice(0,6).map(placeRow))}</div>`}};
+
+/* ---------- overlays ---------- */
+const OV={};
+function mirrorSvg(live){const r=rng(live?Math.floor(Date.now()/1500):3);const cars=[[.28+r()*.1,.55,'Bus',18+Math.round(r()*10),(3+r()*3).toFixed(1)],[.6+r()*.08,.62,'CNG',9+Math.round(r()*6),(2+r()*4).toFixed(1)]];
+ return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block"><rect width="360" height="150" fill="#1d1c1a"/><path d="M150 50 L210 50 L360 150 L0 150Z" fill="#2c2a26"/><path d="M180 52 L180 150" stroke="#bbb" stroke-width="2" stroke-dasharray="8 10"/>
+ ${cars.map(c=>{const w=60*c[1],x=c[0]*360,y=48+c[1]*40,warn=+c[4]<2.6,col=warn?'#FF6A4D':'#E8E2D6';return `<rect x="${x}" y="${y}" width="${w}" height="${w*.7}" rx="3" fill="#4a4741"/><rect x="${x-3}" y="${y-3}" width="${w+6}" height="${w*.7+6}" rx="4" fill="none" stroke="${col}" stroke-width="1.5"/><text x="${x}" y="${y-7}" fill="${col}" font-size="10" font-family="-apple-system,sans-serif">${c[2]} ${c[3]} m, ${c[4]} s</text>`}).join('')}</svg>`}
+OV.cockpit={dark:1,r(){const r=st.ride;if(!r)return '';const simple=st.mod.simple,nav=r.route&&!r.navOff,rt=nav&&ROUTES.find(x=>x.id===r.route);const tr=trail(99,360,300,{pad:30,width:5,upto:8+Math.floor(r.km*6),n:90,color:'#E0692C'});
+ return `<div class="ck ${r.paused?'paused':''}"><div class="ckt"><span class="kb"><span class="dot ${r.paused?'':'blink'}" style="color:${r.paused?'#777':'#E0692C'}"></span><span id="ckt" class="n">${fmtT(r.el)}</span></span>
+ ${simple?'':`<button class="kb" data-act="placementCycle">${PL[r.placement]}</button>`}<span style="flex:1"></span><button class="kb ${r.live?'on':''}" data-act="liveShare">${r.live?'Live':'Share'}</button>
+ ${!simple&&st.indriyo?`<button class="kb ${r.mirror?'on':''}" data-act="mirror">Camera</button>`:''}${simple?'':`<button class="kb" data-act="tools">More</button>`}</div>
+ ${r.el<10&&!r.restoredRide?`<button style="color:#8F877A;font-size:13px;text-align:left;text-decoration:underline" data-act="discardYes">Started by mistake? Discard</button>`:''}
+ <div><span class="spd" id="cks">${r.paused?0:Math.round(r.speed)}</span><span class="spdu">km/h</span></div>
+ <div class="band" id="ckband">${(r.bands.length?r.bands:['#25221D']).map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+ <div class="ckst"><div><small>Distance</small><span id="ckk">${fmt(r.km,1)}</span></div><div><small>Average</small><span id="cka">${r.el?Math.round(r.km/(r.el/3600)):0}</span></div><div><small>${r.mode==='group'?'Group':'Top'}</small>${r.mode==='group'?'<button data-act="groupMap" style="text-decoration:underline">4 riders</button>':`<span id="ckm">${Math.round(r.max)}</span>`}</div>${r.battery?'<div><small>Battery saver</small>On</div>':''}</div>
+ <div class="ckal" id="ckal"></div>
+ ${nav?`<div class="cknav">${ic('bear',30,2)}<div style="flex:1"><b style="font-size:19px" id="cknd">Bear left in 400 m</b><div style="font-size:13px;color:#8F877A" class="n">${fmt(Math.max(0,rt.km-r.km),1)} km to go, arriving 8:41 PM</div></div><button class="kb" data-act="navOff" aria-label="Stop directions">${ic('x',16)}</button></div>`:''}
+ ${r.mirror?`<div class="mir">${mirrorSvg(true)}<i class="bs" id="bsl" style="left:0"></i><i class="bs" id="bsr" style="right:0"></i></div>`:''}
+ <div class="ckmap dk">${r.paused?`<div style="position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-weight:600">${r.parking?'Paused. Parking spot saved.':'Paused. GPS is off.'}</div>`:''}<svg class="mapsvg" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">${mapBg(31,360,300)}<g id="cktr">${tr.s}<circle cx="${tr.last[0]}" cy="${tr.last[1]}" r="7" fill="#86A8E8" stroke="#fff" stroke-width="2"/></g></svg></div>
+ <div class="ckc"><button class="pz" data-act="${r.paused?'resume':'pause'}">${r.paused?'Resume':'Pause'}</button><button class="en" data-hold="endRide" data-ms="1200"><span class="hf"></span><span class="hl">Hold to end</span></button></div>
+ ${r.mode==='group'?'<div class="ptt" data-ptt>Hold to talk to the group</div>':''}</div>`}};
+OV.group={dark:1,r(){const M=[['You','#E0692C','Live'],['Farhana Rahman','#9DBE6E','Live'],['Shuvo Islam','#86A8E8','Live'],['Rahat Kabir','#E0A84A','2 min ago'],['Imran Hossain','#6E675C','Invited']];
+ return `<div class="ck" style="gap:10px"><div class="ckt"><button class="kb" data-act="closeOv">${ic('chevL',16)} Ride</button><span style="flex:1"></span><button class="kb" data-act="codeSheet">Code K7QX9P</button></div>
+ <div class="ckmap dk" style="flex:none;height:300px"><svg class="mapsvg" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">${mapBg(51,360,300)}${trail(51,360,300,{color:'#4a4640',dots:false}).s}${M.slice(0,4).map((m,i)=>`<circle cx="${110+i*48}" cy="${110+(i%2)*60+i*12}" r="${i?7:9}" fill="${m[1]}" stroke="#fff" stroke-width="2"/>`).join('')}</svg></div>
+ <div style="overflow:auto;flex:1">${M.map(m=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #2A2620"><i style="width:10px;height:10px;border-radius:50%;background:${m[1]}"></i><span style="flex:1">${m[0]}</span><span style="color:#8F877A;font-size:13px">${m[2]}</span></div>`).join('')}
+ ${st.voice.length?`<div style="color:#8F877A;font-size:13px;margin-top:10px">Voice notes</div>${st.voice.map(v=>`<div style="padding:6px 0">▶ You, ${v} s</div>`).join('')}`:''}</div>
+ <div class="ptt" data-ptt>Hold to talk</div><button class="kb" style="justify-content:center;height:44px;border-radius:14px" data-act="leaveGroup">Leave group</button></div>`}};
+const PAGES=[['2026','Your year on ThrottleIQ','Fourteen pages. Tap the right side to keep going.'],['4,820 km','You rode','About six return trips from Dhaka to Cox\'s Bazar.'],['142','Rides','Your longest streak was 11 days, in March.',1],['163 hours','In the saddle','Almost a full week, start to finish.'],['March','Your busiest month','612 km over 24 rides.'],['Friday','Your favourite day','31 rides.'],['After 8 PM','When you ride','38% of your distance.'],['182 km','Your longest ride','Dhaka to Sylhet, 14 February.'],['104 km/h','Top speed','On the Mawa expressway.'],['9,410 m','Climbed','About 1.06 times the height of Everest.'],['38°','Deepest lean','Purbachal roundabout.'],['Rani','Ridden the most','Royal Enfield Classic 350, 3,110 km.'],['+34%','Compared with 2025','More distance than last year.'],['','Summary','']];
+const STC=[['#C2541D','#FFF3E6'],['#1E1B17','#F4EFE6'],['#4E6B2E','#F4F1E4'],['#2F4F8F','#EEF1F7'],['#7A3E2A','#F8ECE4']];
+OV.story={dark:1,r(){const s=st.story||{i:0,t:0},p=PAGES[s.i],last=s.i===PAGES.length-1,C=STC[s.i%STC.length];return `<div class="story" style="background:${C[0]};color:${C[1]}"><div class="segs">${PAGES.map((_,i)=>`<i><b id="seg${i}" style="width:${i<s.i?100:i===s.i?s.t/50:0}%"></b></i>`).join('')}</div>
+ <div style="position:absolute;top:68px;left:8px;right:8px;display:flex;align-items:center"><span style="flex:1;font-size:13px;opacity:.75;padding-left:8px">2026 in review</span><button class="kb" style="border:0;color:inherit" data-act="mute">${st.muted?'Sound off':'Sound on'}</button><button class="kb" style="border:0;color:inherit" data-act="closeStory" aria-label="Close">${ic('x',20)}</button></div>
+ ${p[3]?`<div style="position:absolute;top:130px;left:24px;right:24px;display:grid;grid-template-columns:repeat(26,1fr);gap:3px">${Array.from({length:364},(_,i)=>`<i style="aspect-ratio:1;border-radius:1px;background:currentColor;opacity:${rng(i)()>.6?.95:.15}"></i>`).join('')}</div>`:''}
+ <div style="position:absolute;left:26px;right:26px;bottom:118px">${last?`<div class="serif" style="font-size:30px;font-weight:600">Rafi's 2026</div><div class="mt16">${[['Distance','4,820 km'],['Rides','142'],['Longest ride','182 km'],['Top speed','104 km/h'],['Ridden the most','Rani']].map(x=>`<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:17px"><span style="opacity:.8">${x[0]}</span><b class="serif">${x[1]}</b></div>`).join('')}</div>
+ <div style="display:flex;gap:8px;margin-top:22px"><button class="kb" style="flex:1;justify-content:center;height:48px;color:inherit;border-color:rgba(255,255,255,.4)" data-act="shareSheet">Share image</button><button class="kb on" style="flex:1;justify-content:center;height:48px" data-act="makeVideo">Make a video</button></div>`
+ :`<div style="font-size:17px;opacity:.85">${p[1]}</div><div class="serif" style="font-size:80px;font-weight:600;letter-spacing:-.03em;line-height:1;margin-top:8px">${p[0]}</div><div class="serif" style="font-size:21px;margin-top:14px;line-height:1.35">${p[2]}</div><button class="kb mt24" style="color:inherit;border-color:rgba(255,255,255,.4)" data-act="shareSheet">Share this page</button>`}</div>
+ <div style="position:absolute;bottom:38px;left:0;right:0;text-align:center;font-size:12px;opacity:.6">${s.i+1} of ${PAGES.length} · tap the sides, hold to pause</div></div>`}};
+OV.signin={r(){return `<div style="height:300px" class="mapb">${mapView(88,393,300,trail(88,393,300,{pad:50,width:5}).s)}</div><div class="px" style="margin-top:-30px;position:relative"><div class="card" style="padding:22px 20px"><h1 class="ttl">ThrottleIQ</h1><p class="s2 mt8" style="font-size:16px">Your rides, your bike's servicing, and the people you ride with.</p>
+ ${st.signup?'<label class="fl"><span>Name</span><input class="in"></label>':''}<label class="fl"><span>Email</span><input class="in" type="email"></label><label class="fl"><span>Password</span><input class="in" type="password"></label>
+ <button class="b acc mt16" data-act="signedIn">${st.signup?'Create account':'Sign in'}</button><button class="b o mt8" data-act="signedIn">Continue with Google</button></div>
+ <button class="s2" style="display:block;margin:18px auto 0;color:var(--acc);font-weight:600" data-act="signupTog">${st.signup?'I already have an account':'New here? Create an account'}</button></div>`}};
+const TOUR=[['Start a ride','Tap the red button, pick the bike, then hold Start. Holding means a bump can\'t start or stop a ride.'],['The ride screen','Speed, distance and a map. Coaching shows up as one line, in yellow.'],['Your logbook','Every ride becomes an entry with its route, a short write-up and the numbers.'],['Your garage','What each bike needs next, how far it can go, fuel, papers and what it costs you.'],['QR code','Riders scan it to follow you, and you approve each one.'],['Auto-tracking','Trips you forget to record still go into a daily summary.'],['Service reminders','Intervals adjust to jams, braking and the roads you ride.'],['Map','Fuel, garages, parts and routes. Saved places work offline.'],['People','Feed, the Clubhouse forums, messages and group rides.']];
+const tourPage=i=>`<div class="card" style="height:290px;padding:0;position:relative"><div class="mapb" style="height:100%">${mapView(i*13+2,361,290,trail(i*5+3,361,290,{pad:50}).s)}</div></div>
+ <div class="s mt16">${i+1} of ${TOUR.length}</div><h1 class="h1 mt4">${TOUR[i][0]}</h1><p class="s2 mt8" style="font-size:16.5px">${TOUR[i][1]}</p>`;
+OV.onboard={r(){const o=st.ob;return `<div class="px" style="padding-top:70px"><div class="s">Step ${o.step+1} of 3</div>${o.step===0?`<h1 class="ttl mt8">What should we call you?</h1><label class="fl mt16"><span>Name</span><input class="in" value="Rafi Hasan"></label><label class="fl"><span>Username</span><input class="in" value="rafi.rides"></label><button class="b acc mt24" data-act="obNext">Next</button>`
+ :o.step===1?`<h1 class="ttl mt8">What do you ride?</h1><label class="fl mt16"><span>Brand</span><input class="in" list="brands" value="Royal Enfield"></label><label class="fl"><span>Model</span><input class="in" list="models" value="Classic 350"></label><label class="fl"><span>Odometer, km</span><input class="in n" value="18,420"></label><datalist id="brands">${['Royal Enfield','Triumph','BSA','Harley-Davidson','Indian'].map(x=>`<option value="${x}">`).join('')}</datalist><datalist id="models">${['Classic 350','Bonneville T100','Gold Star 650'].map(x=>`<option value="${x}">`).join('')}</datalist><button class="b acc mt24" data-act="obNext">Next</button><button class="b o mt8" data-act="obNext">Add it later</button>`
+ :`<div class="mt16">${tourPage(o.slide)}</div><div style="display:flex;gap:8px" class="mt24"><button class="b o" style="width:110px" data-act="tourDone">Skip</button><button class="b acc" data-act="tourNext">${o.slide===TOUR.length-1?'Done':'Next'}</button></div>`}</div>`}};
+OV.tour={r(){return `<div class="px" style="padding-top:70px">${tourPage(st.ob.slide)}<div style="display:flex;gap:8px" class="mt24"><button class="b o" style="width:110px" data-act="tourDone">Close</button><button class="b acc" data-act="tourNext">${st.ob.slide===TOUR.length-1?'Done':'Next'}</button></div></div>`}};
+OV.update={r(){return `<div class="px" style="padding-top:200px"><h1 class="ttl">Time to update</h1><p class="s2 mt12" style="font-size:17px">This version (build 34) can't sync any more. Updating keeps all your rides.</p><button class="b acc mt24" data-act="closeOv">Open Google Play</button></div>`}};
+OV.sideload={r(){return `<div class="px" style="padding-top:170px"><h1 class="ttl">This copy isn't from Google Play</h1><p class="s2 mt12" style="font-size:17px">Only the Play Store version can sync. You can still look around.</p><button class="b acc mt24" data-act="closeOv">Apply to test the app</button><button class="b o mt8" data-act="demoTour">Look around</button><button class="b o mt8" data-act="closeOv">Get it on Google Play</button></div>`}};
+
+/* ---------- sheets ---------- */
+const SH={};
+const sheetHead=(title,sub)=>`<div class="stt">${title}</div>${sub?`<div class="sts">${sub}</div>`:''}`;
+SH.record=()=>{const m=st.launchMode,modes=[['Solo','Just you.']];if(st.mod.community==='full')modes.push(['Group','A ride-out. Invite riders, or join with a code.']);if(st.mod.places)modes.push(['Route','Follow one of your saved routes.']);
+ return sheetHead(t('newRide'))+`<div class="hs mt8">${BIKES.map(b=>`<button class="bkc ${b.id===st.bikeId?'on':''}" data-act="selBikeR" data-arg="${b.id}"><i style="background:${b.col}"></i><b>${b.nick}</b><span>${b.brand} ${b.short}</span></button>`).join('')}</div>
+ <div class="card mx mt16">${modes.map(x=>`<button class="opt" data-act="launchMode" data-arg="${x[0]}"><span class="rad ${m===x[0].toLowerCase()?'on':''}"></span><span><b>${x[0]==="Group"?"Ride-out":x[0]}</b><span class="s">${x[1]}</span></span></button>`).join('')}</div>
+ ${m==='group'?`<div class="px mt12 btns"><button class="b s o" data-act="invite">${st.sel.size?`${st.sel.size} invited`:'Invite riders'}</button><button class="b s o" data-act="joinCode">Join with a code</button></div>`:''}
+ ${m==='route'?`<div class="hs mt12">${ROUTES.map(r=>`<button class="bkc ${st.routeSel===r.id?'on':''}" style="width:120px;padding:8px" data-act="routeSel" data-arg="${r.id}"><div style="height:60px;display:grid;place-items:center">${doodle(r.seed,56)}</div><b style="font-size:15px;font-family:-apple-system,sans-serif">${r.n}</b><span>${fmt(r.km,1)} km</span></button>`).join('')}</div>`:''}
+ <div class="px mt16"><div class="fl" style="margin-top:0"><span>Where's your phone?</span>${sg(['Mount','Pocket','Bag'],{mount:'Mount',pocket:'Pocket',bag:'Bag'}[st.placement],'placeSg')}</div>
+ <p class="fn"><span class="ok">●</span> GPS ready, ±4 m · Battery 62%</p>
+ <div class="holdb mt16" data-hold="startSel" data-ms="700"><span class="hf"></span><span class="hl">${t('hold')}</span></div><p class="fn" style="text-align:center">Holding means a bump in your pocket can't start a ride.</p></div>`};
+SH.bikePick=()=>sheetHead('Which bike?')+grp(BIKES.map(b=>`<button class="r" data-act="selBike" data-arg="${b.id}">${chk(b.id===st.bikeId)}<span class="k"><span class="t">${b.nick}</span><span class="s">${b.brand} ${b.model} · ${fmt(b.odo)} km</span></span></button>`));
+SH.bikeMenu=()=>{const b=bike();return sheetHead(b.nick,`${b.brand} ${b.model}`)+grp([row('Edit bike','',`data-go="bikeform" data-p="${b.id}"`),row('Service schedule','','data-go="msetup"'),row('Export service record','PDF','data-act="pdf"',{nc:1}),row('Archived bikes',String(st.archived.length),'data-act="archivedSheet"'),row('<span class="due">Remove this bike</span>','Kept 90 days','data-act="archiveSheet"',{nc:1})])};
+SH.placement=()=>sheetHead('Where is your phone?','Fall detection works differently in each.')+grp(Object.entries(PL).map(([k,v])=>`<button class="r" data-act="placementPick" data-arg="${k}">${chk(st.placement===k)}<span class="k">${v}</span></button>`));
+SH.invite=()=>sheetHead('Invite riders','Up to 10. They get an invite in the app when you start.')+grp(PEOPLE.map(p=>`<button class="r" data-act="pick" data-arg="${p.h}">${chk(st.sel.has(p.h))}${av(p.n,34)}<span class="k"><span class="t">${p.n}</span><span class="s">${p.b}</span></span></button>`))+`<div class="px mt16"><button class="b acc" data-act="record">Done</button></div>`;
+SH.joinCode=()=>sheetHead('Join a ride-out','Ask the leader for the 6-character code.')+`<div class="px"><input class="in n" id="code" data-in="code" maxlength="6" style="height:64px;font:600 30px var(--serif);text-align:center;letter-spacing:.3em"><p class="fn" id="codemsg">Codes never use 0, O, 1, I or L, so they're easy to read out.</p><button class="b acc mt12" data-act="joinByCode">Join</button></div>`;
+SH.consent=()=>sheetHead('Share where you are?','Riders in this group see you on the map until you leave. If you say no, you can still see them.')+`<div class="px two mt8"><button class="b o" data-act="consent" data-arg="no">Don't share</button><button class="b acc" data-act="consent" data-arg="yes">Share</button></div>`;
+SH.joinConfirm=()=>sheetHead("Join Shuvo's ride-out?",'Joining shares where you are with the group while you ride.')+`<div class="px two mt8"><button class="b o" data-act="closeSheet">Not now</button><button class="b acc" data-act="consent" data-arg="yes">Join</button></div>`;
+SH.code=()=>sheetHead('Ride code','Read it out or share it. Anyone with it can join.')+`<div class="px"><div class="num" style="font-size:48px;letter-spacing:.15em;text-align:center;padding:14px 0">K7QX9P</div><div class="two"><button class="b o" data-act="copied">Copy</button><button class="b acc" data-act="shareSheet">Share</button></div></div>`;
+SH.tools=()=>{const r=st.ride;return sheetHead('During this ride')+grp([row(r.live?'Stop sharing live location':'Share live location',r.live?'On':'','data-act="liveShare"',{s:'Anyone with the link can see where you are'}),
+ `<div class="r"><span class="k"><span class="t">Battery saver</span><span class="s">Less precise GPS, screen can turn off</span></span>${sw(r.battery,'battery')}</div>`,
+ ...(st.indriyo?[`<div class="r"><span class="k"><span class="t">Rear camera</span></span>${sw(r.mirror,'mirror')}</div>`]:[]),
+ row('Phone position',PL[r.placement],'data-act="placement"'),...(st.mod.places?[row('Police checkpoint here','','data-act="cop"')]:[]),row('Save parking spot','Pauses the ride','data-act="parking"'),row("I'm in a jam",'Test feature','data-act="jam"'),row('Leave the ride screen','Keeps recording','data-act="minimize"'),row('<span class="due">Discard ride</span>','','data-act="discard"',{nc:1})])};
+SH.cop=()=>sheetHead('Police checkpoint','Riders nearby will see it on their map.')+`<div class="px two"><button class="b o" data-act="copSave" data-arg="24h">For 24 hours</button><button class="b o" data-act="copSave" data-arg="perm">Permanent</button></div>`;
+SH.discard=()=>sheetHead('Discard this ride?',`${fmt(st.ride?st.ride.km:0,1)} km will be deleted from this phone. Nothing has been uploaded yet.`)+`<div class="px two mt8"><button class="b o" data-act="closeSheet">Keep it</button><button class="b red" data-act="discardYes">Discard</button></div>`;
+SH.rideMore=id=>sheetHead('This ride')+grp([...(st.mod.simple?[]:[row('Export','JSON, GPX, CSV','data-act="exportSheet"')]),...(BIKES.length>1?[row('Change bike','',`data-act="changeBike" data-arg="${id}"`)]:[]),row('Report a crash or fall','','data-act="crashRep"'),row('<span class="due">Delete ride</span>','',`data-act="delRide" data-arg="${id}"`,{nc:1})]);
+SH.changeBike=id=>sheetHead('Which bike was it?','A shared post updates too.')+grp(BIKES.map(b=>`<button class="r" data-act="setRideBike" data-arg="${id}:${b.id}">${chk(RIDES.find(r=>r.id===id).bike===b.id)}<span class="k">${b.nick}, ${b.model}</span></button>`));
+SH.exportS=()=>sheetHead('Export')+grp(['JSON','GPX','CSV'].map(x=>row(x,'',`data-act="exported" data-arg="${x}"`)));
+SH.crashRep=()=>sheetHead('Report a crash or fall','For one the app didn\'t catch.')+`<div class="px"><div class="fl" style="margin-top:0"><span>What happened</span>${sg(['Fell','Slid','Hit','Dropped'],'Fell','noop')}</div><div class="fl"><span>Hurt?</span>${sg(['No','A bit','Badly'],'No','noop')}</div><div class="fl"><span>Road</span>${sg(['Dry','Wet','Loose','Broken'],'Dry','noop')}</div><button class="b acc mt16" data-act="crashSent">Save report</button><p class="fn">Stays private unless "Help improve fall detection" is on.</p></div>`;
+SH.delRide=id=>sheetHead('Delete this ride?','It goes from this phone and your account, along with any post that shares it.')+`<div class="px two mt8"><button class="b o" data-act="closeSheet">Cancel</button><button class="b red" data-act="delYes" data-arg="${id}">Delete</button></div>`;
+SH.sort=()=>sheetHead('Sort rides')+grp(['Recent','Top speed','Distance','Duration','Best score'].map(x=>`<button class="r" data-act="sortPick" data-arg="${x}">${chk(st.sort===x)}<span class="k">${x}</span></button>`));
+SH.badge=i=>{const b=BADGES[+i],T=['Bronze','Silver','Gold','Platinum','Diamond'],at=T.indexOf(b[1]);return `<div style="text-align:center">${medal(b[1],b[2],96)}</div>`+sheetHead(`<div style="text-align:center">${b[0]}</div>`,`<div style="text-align:center">${b[3]}</div>`)+grp(T.map((x,j)=>row(x,j<=at?'Earned':j===at+1?'Next':'','',{c:j<=at?'ok':'',pre:`<i style="width:14px;height:14px;border-radius:50%;background:${TIER[x]};opacity:${j<=at?1:.35}"></i>`})))+`<div class="px mt16"><button class="b o" data-act="shareSheet">Share</button></div>`};
+SH.filter=()=>sheetHead('Filter places')+`<div class="px"><div class="fl" style="margin-top:0"><span>Within <b id="radv">${st.radius} km</b></span><input type="range" min="5" max="50" step="5" value="${st.radius}" data-in="radius" style="width:100%;accent-color:var(--acc)"></div><div class="fl"><span>Sort by</span>${sg(['Nearest','Rating','Reviews'],'Nearest','noop')}</div></div>
+ <div class="mt16">${grp([trow('Verified only','','verifiedOnly'),row('Search OpenStreetMap','Within 25 km','data-act="osm"')])}</div><div class="px mt16"><button class="b acc" data-act="applyFilter">Show places</button></div>`;
+SH.comments=id=>{const f=FEED.find(x=>x.id===id);return sheetHead(`${f.c} comments`)+[['Shuvo Islam','How thick was it at 6?'],['Rahat Kabir','Can you share the route?'],['Imran Hossain','What time did you leave?']].map(c=>`<div class="px" style="display:flex;gap:10px;margin-bottom:14px">${av(c[0],32)}<div><b style="font-size:14px">${c[0]}</b><div style="font-size:15px">${c[1]}</div></div></div>`).join('')+`<div class="px mt12" style="display:flex;gap:8px"><input class="in" id="cmt" placeholder="Add a comment"><button class="b s acc" style="height:46px" data-act="comment">Send</button></div>`};
+SH.postMenu=id=>{const f=FEED.find(x=>x.id===id);return f&&f.mine?grp([row('Edit caption and photos','','data-act="closeSheet"'),row('Pin to profile','Up to 5','data-act="pinned"'),row('<span class="due">Delete post</span>','','data-act="postDel"',{s:'The ride stays in your logbook',nc:1})]):grp([row('View profile','',`data-go="user" data-p="${f?f.h:''}"`),row('Report','','data-act="report" data-arg="ride"')])};
+SH.report=w=>sheetHead('Report this '+w,'A person reviews every report within 24 hours. We keep a copy for 90 days.')+grp(['Spam or scam','Harassment','Dangerous riding','Sexual content','Something else'].map(x=>row(x,'','data-act="reported"')));
+SH.userMenu=h=>sheetHead(h)+grp([row('Report','','data-act="report" data-arg="rider"'),row('<span class="due">Block</span>','',`data-act="block" data-arg="${h}"`,{s:'Removes follows both ways',nc:1})]);
+SH.search=()=>sheetHead('Search')+`<div class="px"><div class="srch">${ic('search',17)}<input placeholder="Riders and forums"></div></div>${sh('Riders')}${grp(PEOPLE.slice(0,3).map(p=>row(p.n,'',`data-go="user" data-p="${p.h}"`,{pre:av(p.n,32)})))}${sh('Forums')}${grp(['Royal Enfield Classic','Wrenching and restoration','Long-distance touring'].map(x=>row(x,'',`data-go="forum" data-p="${x}"`)))}`;
+SH.groups=()=>sheetHead('Where should it go?','All riders always gets it. Add up to 5 more; the first one you pick is its home.')+grp([`<div class="r">${chk(true)}<span class="k">All riders</span></div>`].concat(['Royal Enfield Classic','Triumph Bonneville','Wrenching and restoration','Long-distance touring','Dhaka Thumpers','Leathers, helmets and luggage'].map(g=>`<button class="r" data-act="grp" data-arg="${g}">${chk(st.groups.has(g))}<span class="k">${g}</span></button>`)))+`<div class="px mt16"><button class="b acc" data-act="postForum">Post</button></div>`;
+SH.qrFollow=()=>`<div style="text-align:center">${av('Rahat Kabir',72)}</div>`.replace('class="av"','class="av" style="margin:0 auto 10px"')+sheetHead('<div style="text-align:center">Follow Rahat Kabir?</div>','<div style="text-align:center">@rahat.650 · Royal Enfield Interceptor 650</div>')+`<div class="px two mt8"><button class="b o" data-act="closeSheet">Cancel</button><button class="b acc" data-act="qrFollowYes">Follow</button></div>`;
+SH.odo=()=>sheetHead('Odometer',`${bike().nick}. Last time it said ${fmt(bike().odo)} km.`)+`<div class="px"><input class="in n" id="odoin" value="${bike().odo}" style="height:60px;font:600 28px var(--serif);text-align:center"><button class="b o mt8" data-act="noop">Add a photo of the dash</button><button class="b acc mt8" data-act="odoSave">Save</button></div>`;
+SH.quickcheck=()=>{const T=['Tyres and wheels','Controls','Lights and electrics','Oil and fluids','Chassis','Stand'];return sheetHead('Pre-ride check','Tap once if it\'s fine, twice if it needs a look. Saved on this phone.')+grp(T.map((x,i)=>{const v=st.tcl[i];return row(`<span class="num" style="display:inline-block;width:22px">${'TCLOCS'[i]}</span>${x}`,v==='ok'?'Fine':v==='bad'?'Needs a look':'',`data-act="tcl" data-arg="${i}"`,{c:v==='ok'?'ok':v==='bad'?'due':'',nc:1})}))+`<div class="px mt16"><button class="b acc" data-act="tclSave">Save</button></div>`};
+SH.qs=a=>{const [b,id]=a.split(':'),c=CH[b].find(x=>x.id===id);return sheetHead(c.n+', done',bike(b).nick)+`<div class="px"><div class="two"><label class="fl" style="margin-top:0"><span>Odometer</span><input class="in n" value="${bike(b).odo}"></label><label class="fl" style="margin-top:0"><span>Cost, ৳</span><input class="in n" placeholder="Optional"></label></div><div class="fl"><span>Where</span>${sg(['Bike Doctor','At home','Other'],'Bike Doctor','noop')}</div>${id==='oil'?'<div class="two"><label class="fl"><span>Oil brand</span><input class="in"></label><label class="fl"><span>Grade</span><input class="in" placeholder="10W-40"></label></div>':''}<button class="b acc mt16" data-act="qsSave" data-arg="${a}">Save</button><button class="b o mt8" data-go="visit">Log a whole visit instead</button></div>`};
+SH.interval=()=>sheetHead('Interval','Once you change it, it stops adjusting to your riding.')+`<div class="px"><div class="two"><label class="fl" style="margin-top:0"><span>Every, km</span><input class="in n" value="2,500"></label><label class="fl" style="margin-top:0"><span>Or days</span><input class="in n" value="240"></label></div><div class="two"><label class="fl"><span>Warn at, %</span><input class="in n" value="20"></label><label class="fl"><span>Last done, km</span><input class="in n" value="15,920"></label></div><button class="b acc mt16" data-act="savedClose">Save</button></div>`;
+SH.paper=()=>sheetHead('Tax token','Expires 25 Dec 2026')+grp([row('Mark as renewed','','data-act="paperDone"'),row('Remind me later','','data-act="closeSheet"')]);
+SH.archive=()=>{const b=bike();return st.archStep===0?sheetHead(`Remove ${b.nick}?`,'It\'s archived for 90 days, then deleted. You can also delete these now:')+grp(['Shared rides','Distance added from rides','Service log','Photos'].map(x=>`<button class="r" data-act="tickRow">${chk(false)}<span class="k">${x}</span></button>`))+`<div class="px mt16"><button class="b red" data-act="archive">Archive ${b.nick}</button></div>`
+ :sheetHead('Archived',`${b.nick} will be deleted on 4 March 2027. You can bring it back before then.`)+grp([row('Download a copy','JSON','data-act="exported" data-arg="JSON"'),row('<span class="due">Delete now</span>','','data-act="savedClose"',{nc:1})])+`<div class="px mt16"><button class="b acc" data-act="archDone">Done</button></div>`};
+SH.archived=()=>sheetHead('Archived bikes')+(st.archived.length?grp(st.archived.map((a,i)=>`<div class="r"><span class="k"><span class="t">${a.n}</span><span class="s">Deleted in ${a.days} days</span></span><button class="b s o" data-act="unarchive" data-arg="${i}">Bring back</button></div>`)):'<p class="px s2">None.</p>');
+SH.daily=()=>sheetHead('Daily summaries','Trips auto-tracking found. Short stops are merged. These aren\'t saved as rides.')+grp(['Today','Yesterday','Tue 2 Dec','Mon 1 Dec','Sun 30 Nov','Sat 29 Nov'].map((d,i)=>row(d,[23.4,18.1,0,31.6,12.2,44.0][i]+' km','',{s:['3 trips, 1 h 02 min','2 trips, 48 min','No trips','4 trips, 1 h 21 min','1 trip, 30 min','3 trips, 1 h 55 min'][i]})))+`<p class="fn px">A summary arrives at 9 PM. Distance you didn't record is added to the active bike's odometer.</p>`;
+SH.hours=()=>sheetHead('Active hours','Auto-tracking only listens in this window.')+`<div class="px two"><label class="fl" style="margin-top:0"><span>From</span><input class="in" type="time" id="h0" value="${st.hours[0]}"></label><label class="fl" style="margin-top:0"><span>To</span><input class="in" type="time" id="h1" value="${st.hours[1]}"></label></div><div class="px mt16"><button class="b acc" data-act="hoursSave">Save</button></div>`;
+SH.pwlink=()=>sheetHead('Password link','Every ride you record shows at throttleiq/r/@rafi.rides. Visitors need the password. After a ride it shows where you last were.')+`<div class="px"><label class="fl" style="margin-top:0"><span>Password, at least 8 characters</span><input class="in" type="password" id="pw"></label><button class="b acc mt16" data-act="pwSave">Turn on</button></div>`;
+SH.modConfirm=p=>sheetHead(p==='simple'?'Switch to Simple mode?':'Turn this off?',p==='simple'?'Nothing is deleted. Switching back brings the full app back as it was.':'Nothing is deleted. It comes back when you turn it on.')+`<div class="px two mt8"><button class="b o" data-act="closeSheet">Cancel</button><button class="b acc" data-act="modYes" data-arg="${p}">${p==='simple'?'Switch':'Turn off'}</button></div>`;
+SH.sos=()=>sheetHead('Emergency','These use your phone. ThrottleIQ doesn\'t send anything itself.')+grp([row('Call Ammu','','data-act="called"'),row('Text Ammu where I am','','data-act="texted"'),row('Call 999','','data-act="called"')]);
+SH.stickers=()=>sheetHead('Sticker sheet','Six 50 mm stickers for your helmet and bike.')+`<div class="px">${sg(['English','বাংলা'],st.stickLang,'stickLang')}<div class="three mt12" style="background:#fff;padding:10px;border-radius:12px">${Array.from({length:6},()=>`<div style="border:1px dashed #bbb;border-radius:8px;padding:6px;text-align:center;color:#111;font-size:9px;font-weight:700">${qr(77,72)}<div>${st.stickLang==='English'?'Medical info':'চিকিৎসা তথ্য'}</div></div>`).join('')}</div><button class="b acc mt12" data-act="printed">Print</button></div>`;
+SH.share=()=>sheetHead('Share')+grp(['Copy link','WhatsApp','Messenger','More'].map(x=>row(x,'','data-act="shared"')));
+
+/* ---------- ride engine ---------- */
+function startRide(o={}){if(st.ride){ovOpen('cockpit');return}
+ st.ride={el:0,km:0,speed:0,max:0,target:30,paused:false,mode:o.mode||'solo',route:o.route||null,live:st.pwLink,battery:st.mod.simple,placement:st.placement,mirror:false,parking:false,lastAlert:0,over:false,bands:[]};
+ st.restored=false;st.sheet=null;renderSheet();st.ov=st.ov.filter(x=>x.s!=='cockpit');ovOpen('cockpit');renderNav()}
+function finishRide(){const r=st.ride;if(!r)return;const km=Math.max(.1,+r.km.toFixed(1)),min=Math.max(1,Math.round(r.el/60));
+ const n={id:'n'+Date.now(),t:r.route?ROUTES.find(x=>x.id===r.route).n:'Evening ride',d:'Today, just now',km,min,avg:Math.round(km/(min/60))||0,top:Math.round(r.max),sc:86,jam:14,cost:Math.round(km*3.06),bike:st.bikeId,seed:99,brakes:1,accel:0,over:r.over?1:0};
+ RIDES.unshift(n);st.ride=null;st.restored=false;st.ov=[];renderOv();closeSheet();st.tab=st.mod.simple?(st.mod.tracking?'srides':'shome'):'journal';st.stacks[st.tab]=[{s:ROOT[st.tab]},{s:'summary',p:n.id}];render(1);toast('Ride saved to your logbook')}
+const ALERTS=['Ease off the brakes','Smoother on the throttle','Watch your speed','Time for a break. 90 minutes riding.'];
+function ckAlert(i){const el=$('#ckal');if(!el)return;el.textContent=ALERTS[i];el.classList.add('show');clearTimeout(ckAlert.t);ckAlert.t=setTimeout(()=>el.classList.remove('show'),3500)}
+setInterval(()=>{$('#clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'});const r=st.ride;if(!r||r.paused)return;
+ r.el++;if(r.el%8===0)r.target=[8,22,38,52,64,72,80][Math.floor(Math.random()*7)];r.speed=Math.max(0,r.speed+(r.target-r.speed)*.18+(Math.random()-.5)*3);r.max=Math.max(r.max,r.speed);
+ r.km+=r.speed/3600*4; // shortcut: prototype distance runs 4x real time so the trail visibly grows
+ if(r.el%4===0){r.bands.push(SPC(r.speed));if(r.bands.length>40)r.bands.shift()}
+ const top=st.ov[st.ov.length-1],onCk=top&&top.s==='cockpit';
+ if(onCk){if(r.el===10){renderOv();return}const s=(id,v)=>{const e=$(id);if(e)e.textContent=v};s('#cks',Math.round(r.speed));{const nd=$('#ckneedle');if(nd)nd.style.transform='rotate('+ang(r.speed)+'deg)'}s('#ckt',fmtT(r.el));s('#ckk',fmt(r.km,1));s('#cka',Math.round(r.km/(r.el/3600)));s('#ckm',Math.round(r.max));
+  if(r.el%4===0){const b=$('#ckband');if(b)b.innerHTML=r.bands.map(c=>`<i style="background:${c}"></i>`).join('')}
+  if(r.el%3===0){const g=$('#cktr');if(g){const tr=trail(99,360,300,{pad:30,width:5,upto:8+Math.floor(r.km*6),n:90,color:'#C9A55A'});g.innerHTML=tr.s+`<circle cx="${tr.last[0]}" cy="${tr.last[1]}" r="7" fill="#86A8E8" stroke="#fff" stroke-width="2"/>`}}
+  if(r.speed>74&&!r.over){r.over=true;ckAlert(2)}else if(r.speed<60)r.over=false;
+  if(r.el-r.lastAlert>25&&Math.random()<.04){r.lastAlert=r.el;ckAlert(Math.floor(Math.random()*2))}
+  if(r.mirror){const L=$('#bsl'),R=$('#bsr');if(L){L.classList.toggle('on',r.el%11<3);R.classList.toggle('on',r.el%17>13)}const m=document.querySelector('.ck .mir');if(m&&r.el%2===0)m.firstElementChild.outerHTML=mirrorSvg(true)}
+  if(r.route&&!r.navOff)s('#cknd','Bear left in '+Math.max(50,400-(r.el*7)%400)+' m')}
+ const sx=$('#stript');if(sx)sx.textContent=`Recording · ${fmt(r.km,1)} km · ${fmtT(r.el)}`;const nl=document.querySelector('.recb span');if(nl)nl.textContent=fmtT(r.el)},1000);
+setInterval(()=>{const top=st.ov[st.ov.length-1];if(!top||top.s!=='story'||!st.story||st.story.paused)return;st.story.t+=100;const b=$('#seg'+st.story.i);if(b)b.style.width=(st.story.t/50)+'%';if(st.story.t>=5000)storyNav(1)},100);
+function storyNav(d){const s=st.story,i=s.i+d;if(i<0)s.t=0;else if(i>=PAGES.length){s.t=5000;s.paused=true;return}else{s.i=i;s.t=0}renderOv()}
+
+/* ---------- actions ---------- */
+const A={closeSheet,closeOv:()=>ovClose(),noop(){},
+ record(){if(st.ride){ovOpen('cockpit');return}sheet('record')},
+ startSel(){const m=st.launchMode;closeSheet();if(m==='group'){startRide({mode:'group'});toast(st.sel.size?`Invites sent to ${plural(st.sel.size,'rider')}. Code K7QX9P.`:'Ride-out started. Code K7QX9P.');return}if(m==='route'){startRide({mode:'route',route:st.routeSel});return}startRide({})},
+ startRouteSel(){const e=cur();startRide({mode:'route',route:e.p||st.routeSel})},
+ openCk(){if(st.ride)ovOpen('cockpit')},launchMode(v){st.launchMode=v.toLowerCase();renderSheet()},selBikeR(id){st.bikeId=id;renderSheet();render()},placeSg(v){st.placement=v.toLowerCase();renderSheet()},
+ bikePick(){sheet('bikePick')},selBike(id){st.bikeId=id;closeSheet();render()},bikeMenu(){sheet('bikeMenu')},
+ routePick(){st.launchMode='route';sheet('record')},routeSel(id){st.routeSel=id;renderSheet()},placement(){sheet('placement')},placementPick(v){st.placement=v;if(st.ride)st.ride.placement=v;closeSheet();refresh()},
+ placementCycle(){const o=Object.keys(PL);st.ride.placement=o[(o.indexOf(st.ride.placement)+1)%3];st.placement=st.ride.placement;renderOv()},
+ invite(){sheet('invite')},pick(h){st.sel.has(h)?st.sel.delete(h):st.sel.size<10&&st.sel.add(h);renderSheet()},joinCode(){sheet('joinCode')},
+ joinByCode(){const v=($('#code').value||'').toUpperCase();if(!/^[A-HJKMNP-Z2-9]{6}$/.test(v)){$('#codemsg').innerHTML='<span class="due">That code doesn\'t work. It has 6 characters and never uses 0, O, 1, I or L.</span>';return}sheet('consent')},
+ consent(v){closeSheet();startRide({mode:'group'});if(v==='no')toast('You can see the group. They can\'t see you.')},joinInvite(){sheet('joinConfirm')},
+ startRide(){startRide({})},
+ pause(){st.ride.paused=true;st.ride.speed=0;refresh()},resume(){st.ride.paused=false;st.ride.parking=false;st.restored=false;if(!st.ov.length)ovOpen('cockpit');else refresh()},
+ endRide(){finishRide()},discard(){sheet('discard')},discardYes(){st.ride=null;st.restored=false;st.ov=[];renderOv();closeSheet();render();toast('Ride discarded')},
+ tools(){sheet('tools')},liveShare(){st.ride.live=!st.ride.live;refresh();toast(st.ride.live?'Live link copied':'Stopped sharing')},battery(){st.ride.battery=!st.ride.battery;refresh()},mirror(){st.ride.mirror=!st.ride.mirror;refresh()},
+ cop(){sheet('cop')},copSave(v){closeSheet();toast(v==='24h'?'Checkpoint added for 24 hours':'Checkpoint added')},parking(){Object.assign(st.ride,{paused:true,parking:true,speed:0});closeSheet();refresh();toast('Parking spot saved')},
+ dirBike(){toast('Opening Maps')},minimize(){closeSheet();st.ov=[];renderOv();render()},jam(){closeSheet();toast('Jam marked')},navOff(){st.ride.navOff=true;renderOv();toast('Directions off. Still recording.')},
+ groupMap(){ovOpen('group')},codeSheet(){sheet('code')},copied(){closeSheet();toast('Copied')},leaveGroup(){st.ov=[];renderOv();st.ride.mode='solo';render();toast('You left the group. Your ride is still recording.')},
+ rideMore(id){sheet('rideMore',id)},changeBike(id){sheet('changeBike',id)},setRideBike(a){const [id,b]=a.split(':');RIDES.find(r=>r.id===id).bike=b;closeSheet();render()},
+ exportSheet(){sheet('exportS')},exported(x){closeSheet();toast(x+' file ready')},crashRep(){sheet('crashRep')},crashSent(){closeSheet();toast('Report saved')},
+ fallAns(){RIDES.forEach(r=>r.crash=0);render();toast('Thanks. Answer saved.')},delRide(id){sheet('delRide',id)},delYes(id){RIDES=RIDES.filter(r=>r.id!==id);closeSheet();back();toast('Ride deleted')},
+ sortSheet(){sheet('sort')},sortPick(v){st.sort=v;closeSheet();render()},bikeF(v){st.bikeF=v==='All bikes'?'all':BIKES.find(b=>b.nick===v).id;render()},
+ range(v){st.range=v;render()},csv(){toast('CSV ready')},badge(i){sheet('badge',i)},story(){st.story={i:0,t:0,paused:false};ovOpen('story')},closeStory(){st.story=null;ovClose()},mute(){st.muted=!st.muted;renderOv()},
+ makeVideo(){toast('Making a 1080×1920 video…');setTimeout(()=>toast('Video ready','savedImg','Save'),2400)},daily(){sheet('daily')},
+ later(a){st.later.add(a);render();toast('We\'ll remind you in 3 days')},openCheck(a){const [b,id]=a.split(':');st.bikeId=b;st.bikeTab='Care';if(st.tab!=='bike'&&!st.mod.simple)setTab('bike');go('check',id)},openPapers(b){st.bikeId=b;st.bikeTab='Papers';setTab(st.mod.simple?'sbike':'bike')},
+ qsOpen(a){sheet('qs',a)},qsSave(a){st.done.add(a);st.later.delete(a);A._qs=a;closeSheet();refresh();toast('Logged','undoQs','Undo')},undoQs(){st.done.delete(A._qs);refresh()},
+ paperSheet(){sheet('paper')},paperDone(){st.done.add('tax');closeSheet();render();toast('Tax token renewed')},
+ post(){toast(st.outage?'Saved. It\'ll post when the database is back.':'Posted');back()},addPhoto(){st.photos=Math.min(3,st.photos+1);render()},aud(v){st.audience=v;render()},saveRoute(){toast('Route saved');back()},
+ mapSeg(v){st.mapSeg=v;render()},routeSeg(v){st.routeSeg=v;render()},cat(v){st.mapCat=v==='All'?'all':Object.keys(CAT).find(c=>CAT[c][0]===v);render()},mapBig(){st.mapBig=!st.mapBig;render()},
+ savePlace(id){st.saved.has(id)?st.saved.delete(id):st.saved.add(id);render();toast(st.saved.has(id)?'Saved. Works offline too.':'Removed')},
+ directions(){if(!st.ride&&st.mod.tracking){startRide({});st.ov=[];renderOv();render();toast('Opening Google Maps. Recording started.')}else toast('Opening Google Maps')},
+ call(){toast('Calling')},filter(){sheet('filter')},applyFilter(){closeSheet();render()},osm(){closeSheet();toast('Searching OpenStreetMap…');setTimeout(()=>toast('12 places added'),1600)},
+ movePin(_,el,e){const r=el.getBoundingClientRect();st.pin=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];render()},autofill(){const a=$('#addr');if(a)a.value='Road 7, Mirpur 2, Dhaka'},
+ submitPlace(){toast('Place added. Thanks.');back()},toastDel(){toast('Route deleted');back()},rate(i){st.rate=+i;render();toast('Rating saved')},
+ bikeTab(v){st.bikeTab=v;render()},archiveSheet(){st.archStep=0;sheet('archive')},archive(){st.archStep=1;renderSheet()},archDone(){closeSheet();toast('Bike archived')},archivedSheet(){sheet('archived')},
+ unarchive(i){st.archived.splice(+i,1);renderSheet();render();toast('Bike is back')},odo(){sheet('odo')},odoSave(){const v=parseInt(($('#odoin').value||'').replace(/\D/g,''));if(v)bike().odo=v;closeSheet();refresh()},
+ quickcheck(){sheet('quickcheck')},tcl(i){st.tcl[i]=st.tcl[i]===undefined?'ok':st.tcl[i]==='ok'?'bad':undefined;renderSheet();render()},tclSave(){closeSheet();toast('Check saved')},
+ interval(){sheet('interval')},savedClose(){closeSheet();toast('Saved')},orderPart(){toast('Test feature. Nothing is ordered.')},saveVisit(){toast('Visit saved','noop','Undo');back()},saveFuel(){toast('Fill-up saved');back()},saveBike(){toast('Saved');back()},
+ notifPerm(){toast('Notifications allowed')},pdf(){closeSheet();toast('PDF ready')},
+ tog(k){if(k==='pwLink'&&!st.pwLink){sheet('pwlink');return}st[k]=!st[k];refresh()},pwSave(){if($('#pw').value.length<8){toast('Use at least 8 characters');return}st.pwLink=true;closeSheet();refresh()},
+ pTab(v){st.pTab=v;render()},feedSort(v){st.feedSort=v;render()},pit(v){st.pit=v;render()},pitF(v){st.pitF=v;render()},
+ vote(id){st.voted.has(id)?st.voted.delete(id):st.voted.add(id);render()},comments(id){sheet('comments',id)},comment(){const c=$('#cmt');if(c&&c.value){if(st.outage)toast('Not sent. Your comment is still there.');else{c.value='';toast('Comment posted')}}},
+ postMenu(id){sheet('postMenu',id)},pinned(){closeSheet();toast('Pinned')},postDel(){closeSheet();toast('Post deleted')},report(w){sheet('report',w)},reported(){closeSheet();toast('Reported. Thanks.')},
+ userMenu(h){sheet('userMenu',h)},block(h){st.blocked.push(h);st.following.delete(h);closeSheet();back();toast('Blocked')},unblock(i){st.blocked.splice(+i,1);render()},follow(h){st.following.has(h)?st.following.delete(h):st.following.add(h);render()},
+ search(){sheet('search')},scanQr(){sheet('qrFollow')},qrFollowYes(){st.following.add('@rahat.650');closeSheet();render();toast('Following Rahat Kabir')},qrMode(v){st.qrMode=v;render()},
+ savePost(id){st.saveP.has(id)?st.saveP.delete(id):st.saveP.add(id);render()},markSolved(id){st.done.add('solved:'+id);render()},
+ reply(){const r=$('#reply');if(r&&r.value){if(st.outage)toast('Not sent. Your reply is still there.');else{r.value='';toast('Reply posted')}}},
+ pickGroups(){sheet('groups')},grp(g){st.groups.has(g)?st.groups.delete(g):st.groups.size<5&&st.groups.add(g);renderSheet()},postForum(){closeSheet();toast('Posted');back()},createForum(){toast('Forum created');back()},joinForum(){toast('Joined')},
+ sendChat(i){const inp=$('#chatin'),v=inp&&inp.value.trim();if(!v)return;CHATS[+i].msgs.push(st.outage?['me',v,1]:['me',v]);render();$('#view').scrollTop=1e5},retry(){toast('Sending')},
+ theme(v){st.theme=v==='Dark'?'dark':'light';refresh()},lang(v){st.lang=v==='বাংলা'?'bn':'en';refresh()},hours(){sheet('hours')},hoursSave(){st.hours=[$('#h0').value,$('#h1').value];closeSheet();render()},
+ clearCache(){toast('Offline places cleared')},tour(){st.ob.slide=0;ovOpen('tour')},bug(){toast('Opening bug report')},signout(){st.ov=[];ovOpen('signin')},signedIn(){st.ov=[];st.ob={step:0,slide:0};ovOpen('onboard')},signupTog(){st.signup=!st.signup;renderOv()},
+ obNext(){st.ob.step++;renderOv(1)},tourNext(){if(st.ob.slide>=TOUR.length-1){A.tourDone();return}st.ob.slide++;renderOv(1)},tourDone(){st.ov=st.ov.filter(x=>x.s!=='onboard'&&x.s!=='tour');renderOv();render()},demoTour(){st.ob.slide=0;ovOpen('tour')},
+ savedBack(){toast('Saved');back()},profAud(v){st.profileAud=v;render()},bikesVis(v){st.bikesVis=v;render()},blood(b){st.blood=b;render()},stickers(){sheet('stickers')},stickLang(v){st.stickLang=v;renderSheet()},printed(){closeSheet();toast('Sent to the printer')},
+ modSimple(){if(st.mod.simple){st.mod.simple=false;st.stacks={};st.tab='journal';render(1);return}sheet('modConfirm','simple')},
+ modComm(v){const m={Everything:'full','Forums only':'forums',Off:'off'}[v];if(m==='full'){st.mod.community='full';render();return}sheet('modConfirm','comm:'+m)},
+ modPlaces(){if(!st.mod.places){st.mod.places=true;render();return}sheet('modConfirm','places')},modTracking(){if(!st.mod.tracking){st.mod.tracking=true;render();return}sheet('modConfirm','tracking')},
+ modYes(p){closeSheet();if(p==='simple'){st.mod.simple=true;st.stacks={};st.tab='shome';render(1);return}if(p==='places')st.mod.places=false;if(p==='tracking')st.mod.tracking=false;if(p.startsWith('comm:'))st.mod.community=p.slice(5);render()},
+ testCam(){toast('Connecting to 192.168.4.1…');setTimeout(()=>toast(st.indriyoDemo?'Demo mode is on':'No answer within 4 seconds'),1300)},
+ deleted(){st.ov=[];ovOpen('signin');toast('Account deleted')},sos(){sheet('sos')},called(){closeSheet();toast('Calling')},texted(){closeSheet();toast('Opening Messages')},
+ savedImg(){toast('Saved to Photos')},shareSheet(){sheet('share')},shared(){closeSheet();toast('Shared')},
+ toggleOn(_,el){el.classList.toggle('o');el.classList.toggle('acc')},tickRow(_,el){const c=el.querySelector('.chk');c.classList.toggle('on');c.innerHTML=c.classList.contains('on')?ic('check',14,2.6):''}};
+const IN={mapq(e){st.mapq=e.value;const l=$('#mlist');if(l)l.innerHTML=placeRows()},peopleq(e){st.peopleq=e.value;const v=$('#plist');if(v){const d=document.createElement('div');d.innerHTML=peopleView();v.innerHTML=d.querySelector('#plist').innerHTML}},
+ radius(e){st.radius=+e.value;$('#radv').textContent=st.radius+' km'},code(e){e.value=e.value.toUpperCase()},del(e){$('#delbtn').disabled=e.value!=='DELETE'},
+ ff(e){const k=e.dataset.k,f=st.ff;f[k]=e.value;f.order=f.order.filter(x=>x!==k).concat(k).slice(-2);const miss=['l','tk','p'].find(x=>!f.order.includes(x));const L=parseFloat(f.l),T=parseFloat(f.tk),P=parseFloat(f.p);let v='';
+  if(miss==='l'&&T&&P)v=(T/P).toFixed(2);if(miss==='tk'&&L&&P)v=Math.round(L*P);if(miss==='p'&&L&&T)v=(T/L).toFixed(1);f[miss]=String(v);const o=$('#ff-'+miss);if(o)o.value=v}};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-tab],[data-act],[data-back],[data-jump]');if(!el||el.closest('[data-hold],[data-ptt]'))return;
+ if(el.dataset.jump!==undefined){jump(el.dataset.jump);return}if(el.dataset.back!==undefined){back();return}if(el.dataset.tab){setTab(el.dataset.tab);return}
+ if(el.dataset.go){if(st.ov.length){st.ov=[];renderOv()}go(el.dataset.go,el.dataset.p);return}
+ const a=el.dataset.act;if(A[a])A[a](el.dataset.arg,el,e);else console.warn('missing action',a)});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.in;if(k&&IN[k])IN[k](e.target)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')back();if(e.key==='Enter'&&e.target.id==='chatin')A.sendChat(e.target.dataset.chat)});
+let hold=null,ptt=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-hold]');if(h){const ms=+h.dataset.ms||1200;h.style.setProperty('--ms',ms+'ms');void h.offsetWidth;h.classList.add('holding');hold={h,tm:setTimeout(()=>{h.classList.remove('holding');hold=null;A[h.dataset.hold]()},ms)};e.preventDefault();return}
+ const p=e.target.closest('[data-ptt]');if(p){p.classList.add('rec');p.textContent='Recording. Let go to send.';ptt={p,t0:Date.now()};e.preventDefault();return}
+ if(e.target.closest('.story')&&!e.target.closest('button')&&st.story){st.story.paused=true;st.story.down=Date.now()}});
+function up(e){if(hold){clearTimeout(hold.tm);hold.h.classList.remove('holding');hold=null}
+ if(ptt){const dt=Date.now()-ptt.t0,p=ptt.p;ptt=null;p.classList.remove('rec');p.textContent='Hold to talk';if(dt<800)toast('Too short, not sent');else{st.voice.push((dt/1000).toFixed(1));toast('Voice note sent');const top=st.ov[st.ov.length-1];if(top&&top.s==='group')renderOv()}}
+ if(st.story&&st.story.down!=null&&e.type==='pointerup'){const held=Date.now()-st.story.down;st.story.down=null;st.story.paused=false;const s=document.querySelector('.story');if(held<250&&s){const r=s.getBoundingClientRect();storyNav(e.clientX-r.left<r.width/3?-1:1)}}}
+document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+
+/* ---------- prototype panels ---------- */
+const JUMPS=[['Start',[['Sign in','ov/signin'],['Onboarding','ov/onboard'],['Update required','ov/update'],['Not from Play','ov/sideload']]],
+ ['Logbook',[['Logbook','journal/journal'],['New ride','act/record'],['Ride screen','act/demoRide'],['Following a route','journal/navigate/rt1'],['Ride-out','act/demoGroup'],['Ride write-up','journal/summary/r4'],['All rides','journal/allrides'],['Numbers','journal/numbers'],['One number','journal/metric/Distance'],['Badges','journal/badges'],['Year in review','act/story'],['You','journal/me']]],
+ ['Map',[['Places','map/map'],['Place','map/place/p2'],['Add a place','map/addplace'],['Routes','act/routes'],['Route','map/routeDetail/rt4']]],
+ ['Garage',[['Care','act/bike:Care'],['Fuel','act/bike:Fuel'],['Papers','act/bike:Papers'],['Costs','act/bike:Costs'],['One check','bike/check/oil'],['Mechanic visit','bike/visit'],['Fill-up','bike/addfuel'],['Schedule','bike/msetup'],['Add a bike','bike/bikeform/new']]],
+ ['Riders',[['Feed','act/people:Feed'],['Clubhouse','act/people:Clubhouse'],['Forum post','people/post/q1'],['New post','people/newpost'],['People','act/people:People'],['Messages','act/people:Messages'],['Chat','people/chat/0'],['A rider','people/user/@farhana.twin'],['QR code','people/qr'],['Notifications','people/notifs']]],
+ ['Settings',[['Settings','journal/settings'],['Medical QR','journal/safeqr'],['Emergency contacts','journal/emergency'],['Features','journal/modules'],['Indriyo','journal/indriyo'],['Widgets','journal/widgets'],['Delete account','journal/delete']]]];
+$('#jump').innerHTML=JUMPS.map(g=>`<div class="g">${g[0]}</div>`+g[1].map(j=>`<button data-jump="${j[1]}">${j[0]}</button>`).join('')).join('');
+function normal(){st.mod.simple=false;st.mod.tracking=true;st.mod.places=true;if(st.mod.community==='off')st.mod.community='full'}
+function jump(j){const [a,b,c]=j.split('/');st.sheet=null;renderSheet();
+ if(a==='ov'){if(b==='onboard')st.ob={step:0,slide:0};st.ov=[];ovOpen(b);return}
+ if(a==='act'){if(b!=='demoRide'&&b!=='demoGroup'){st.ov=[];renderOv()}
+  if(b==='demoRide'){normal();if(!st.ride)startRide({});else{st.ov=[];ovOpen('cockpit')}return}
+  if(b==='demoGroup'){normal();if(!st.ride)startRide({mode:'group'});else st.ride.mode='group';st.ov=[];ovOpen('group');return}
+  if(b==='story'){normal();A.story();return}
+  if(b==='record'){normal();st.tab='journal';st.stacks.journal=[{s:'journal'}];render(1);if(st.ride){ovOpen('cockpit')}else sheet('record');return}
+  if(b==='routes'){normal();st.mapSeg='Routes';st.tab='map';st.stacks.map=[{s:'map'}];render(1);return}
+  const [tb,sub]=b.split(':');normal();if(tb==='people')st.mod.community='full';st[{bike:'bikeTab',people:'pTab'}[tb]]=sub;st.tab=tb;st.stacks[tb]=[{s:tb}];render(1);return}
+ normal();if(a==='people')st.mod.community='full';st.ov=[];renderOv();st.tab=a;st.stacks[a]=[{s:ROOT[a]}];if(b!==ROOT[a])st.stacks[a].push({s:b,p:c});render(1)}
+const C=(label,opts,v,fn)=>`<div class="ctl"><div class="l">${label}</div><div class="o">${opts.map(o=>`<button class="${o===v?'on':''}" data-act="${fn}" data-arg="${o}">${o}</button>`).join('')}</div></div>`;
+function renderCtl(){$('#ctl').innerHTML=C('Theme',['Light','Dark'],st.theme==='dark'?'Dark':'Light','pTheme')+C('Language',['English','বাংলা'],st.lang==='bn'?'বাংলা':'English','pLang')+C('Simple mode',['Off','On'],st.mod.simple?'On':'Off','pSimple')
+ +C('Community',['Everything','Forums only','Off'],{full:'Everything',forums:'Forums only',off:'Off'}[st.mod.community],'pComm')+C('Places and routes',['On','Off'],st.mod.places?'On':'Off','pPlaces')+C('Ride tracking',['On','Off'],st.mod.tracking?'On':'Off','pTrack')
+ +C('Database over quota',['No','Yes'],st.outage?'Yes':'No','pOutage')+C('Indriyo camera',['Off','On'],st.indriyo?'On':'Off','pIndriyo')
+ +`<div class="ctl"><div class="l">Ride alert</div><div class="o">${ALERTS.map((a,i)=>`<button data-act="pAlert" data-arg="${i}">${['Brakes','Throttle','Speed','Break'][i]}</button>`).join('')}</div></div>`
+ +`<div class="ctl"><div class="l">App closed during a ride</div><div class="o"><button data-act="pRestore">Simulate</button></div></div>`}
+Object.assign(A,{pTheme:v=>{st.theme=v==='Dark'?'dark':'light';refresh()},pLang:v=>{st.lang=v==='বাংলা'?'bn':'en';refresh()},
+ pSimple:v=>{st.mod.simple=v==='On';st.stacks={};render(1)},pComm:v=>{st.mod.community={Everything:'full','Forums only':'forums',Off:'off'}[v];render()},pPlaces:v=>{st.mod.places=v==='On';render()},pTrack:v=>{st.mod.tracking=v==='On';render()},
+ pOutage:v=>{st.outage=v==='Yes';render()},pIndriyo:v=>{st.indriyo=v==='On';if(st.ride&&!st.indriyo)st.ride.mirror=false;refresh()},
+ pAlert:i=>{if(!st.ride){normal();startRide({})}else{const top=st.ov[st.ov.length-1];if(!top||top.s!=='cockpit')ovOpen('cockpit')}setTimeout(()=>ckAlert(+i),300)},
+ pRestore:()=>{normal();st.ride={el:1104,km:12.4,speed:0,max:61,target:30,paused:true,mode:'solo',route:null,live:false,battery:false,placement:'mount',mirror:false,parking:false,lastAlert:0,restoredRide:1,bands:[]};st.restored=true;st.ov=[];renderOv();st.tab='journal';st.stacks.journal=[{s:'journal'}];render(1)}});
+
+/* ---------- v4 overrides ---------- */
+function ang(v){return -135+Math.min(Math.max(v,0),160)/160*270}
+function dial(r,sz){const cx=150,cy=150,R=128;let t='';for(let v=0;v<=160;v+=5){const a=(ang(v)-90)*Math.PI/180,maj=v%20===0,r1=R-(maj?16:8);
+ t+=`<line x1="${(cx+R*Math.cos(a)).toFixed(1)}" y1="${(cy+R*Math.sin(a)).toFixed(1)}" x2="${(cx+r1*Math.cos(a)).toFixed(1)}" y2="${(cy+r1*Math.sin(a)).toFixed(1)}" stroke="${v>=120?'#D9534A':'#EDE3CF'}" stroke-width="${maj?3:1.3}"/>`;
+ if(maj){const rr=R-34;t+=`<text x="${(cx+rr*Math.cos(a)).toFixed(1)}" y="${(cy+rr*Math.sin(a)+7).toFixed(1)}" text-anchor="middle" font-family="DIN Condensed,sans-serif" font-weight="700" font-size="20" fill="${v>=120?'#D9534A':'#EDE3CF'}">${v}</text>`}}
+ return `<svg viewBox="0 0 300 300" width="${sz}" height="${sz}" role="img" aria-label="Speed"><circle cx="150" cy="150" r="147" fill="#3a2e22"/><circle cx="150" cy="150" r="147" fill="none" stroke="#B9A27A" stroke-width="4"/><circle cx="150" cy="150" r="139" fill="#0B0806"/>${t}
+ <text x="150" y="104" text-anchor="middle" font-family="Big Caslon,Baskerville,serif" font-size="13" fill="#C9A55A" letter-spacing="3">km/h</text>
+ <text id="cks" x="150" y="196" text-anchor="middle" font-family="DIN Condensed,sans-serif" font-weight="700" font-size="44" fill="#EDE3CF">${r.paused?0:Math.round(r.speed)}</text>
+ <rect x="112" y="210" width="76" height="26" rx="3" fill="#1A140F" stroke="#4A3A2B"/><text id="ckk" x="150" y="230" text-anchor="middle" font-family="DIN Condensed,sans-serif" font-weight="700" font-size="19" fill="#EDE3CF" letter-spacing="2">${fmt(r.km,1)}</text>
+ <text x="150" y="252" text-anchor="middle" font-family="Gill Sans,sans-serif" font-size="10" fill="#8A7860" letter-spacing="2">TRIP KM</text>
+ <g id="ckneedle" style="transform:rotate(${ang(r.paused?0:r.speed)}deg)"><path d="M147.5 158 L150 34 L152.5 158 Z" fill="#D9534A"/></g><circle cx="150" cy="150" r="13" fill="#B9A27A"/><circle cx="150" cy="150" r="5" fill="#2A2118"/></svg>`}
+OV.cockpit={dark:1,r(){const r=st.ride;if(!r)return '';const simple=st.mod.simple,nav=r.route&&!r.navOff,rt=nav&&ROUTES.find(x=>x.id===r.route);const tr=trail(99,360,300,{pad:30,width:5,upto:8+Math.floor(r.km*6),n:90,color:'#C9A55A'});
+ return `<div class="ck ${r.paused?'paused':''}" style="gap:10px"><div class="ckt"><span class="kb"><span class="dot ${r.paused?'':'blink'}" style="color:${r.paused?'#777':'#D9534A'}"></span><span id="ckt" class="n">${fmtT(r.el)}</span></span>
+ ${simple?'':`<button class="kb" data-act="placementCycle">${PL[r.placement]}</button>`}<span style="flex:1"></span><button class="kb ${r.live?'on':''}" data-act="liveShare">${r.live?'Live':'Share'}</button>
+ ${!simple&&st.indriyo?`<button class="kb ${r.mirror?'on':''}" data-act="mirror">Camera</button>`:''}${simple?'':`<button class="kb" data-act="tools">More</button>`}</div>
+ ${r.el<10&&!r.restoredRide?`<button style="color:#9C8A6B;font-size:13px;text-align:left;text-decoration:underline" data-act="discardYes">Started by mistake? Discard</button>`:''}
+ <div style="display:flex;justify-content:center">${dial(r,nav||r.mirror?200:250)}</div>
+ <div class="band" id="ckband">${(r.bands.length?r.bands:['#231A13']).map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+ <div class="ckst"><div><small>Average</small><span id="cka">${r.el?Math.round(r.km/(r.el/3600)):0}</span></div><div><small>${r.mode==='group'?'Ride-out':'Top'}</small>${r.mode==='group'?'<button data-act="groupMap" style="text-decoration:underline">4 riders</button>':`<span id="ckm">${Math.round(r.max)}</span>`}</div>${r.battery?'<div><small>Battery saver</small>On</div>':''}</div>
+ <div class="ckal" id="ckal"></div>
+ ${nav?`<div class="cknav">${ic('bear',30,2)}<div style="flex:1"><b style="font-size:19px" id="cknd">Bear left in 400 m</b><div style="font-size:13px;color:#9C8A6B" class="n">${fmt(Math.max(0,rt.km-r.km),1)} km to go, arriving 8:41 PM</div></div><button class="kb" data-act="navOff" aria-label="Stop directions">${ic('x',16)}</button></div>`:''}
+ ${r.mirror?`<div class="mir">${mirrorSvg(true)}<i class="bs" id="bsl" style="left:0"></i><i class="bs" id="bsr" style="right:0"></i></div>`:''}
+ <div class="ckmap dk" style="min-height:70px">${r.paused?`<div style="position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-weight:600">${r.parking?'Paused. Parking spot saved.':'Paused. GPS is off.'}</div>`:''}<svg class="mapsvg" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">${mapBg(31,360,300)}<g id="cktr">${tr.s}<circle cx="${tr.last[0]}" cy="${tr.last[1]}" r="7" fill="#8FA9C9" stroke="#fff" stroke-width="2"/></g></svg></div>
+ <div class="ckc"><button class="pz" data-act="${r.paused?'resume':'pause'}">${r.paused?'Resume':'Pause'}</button><button class="en" data-hold="endRide" data-ms="1200"><span class="hf"></span><span class="hl">Hold to end</span></button></div>
+ ${r.mode==='group'?'<div class="ptt" data-ptt>Hold to talk to the ride-out</div>':''}</div>`}};
+function dparts(d){if(/^Today/.test(d))return ['4','Dec','Thu'];const m=d.match(/^(\w+) (\d+) (\w+)/);return m?[m[2],m[3],m[1]]:['','',''];}
+const entry4=r=>{const [dn,mo,wd]=dparts(r.d);return `<button class="card ent4" data-go="summary" data-p="${r.id}"><div class="stub"><span class="dn">${dn}</span><span>${mo}</span><span>${wd}</span></div><div class="ebody"><div class="ti">${r.t}</div><div class="ln">${rideLine(r)}</div>${r.crash?'<div class="ln due">Possible fall at 7:12 AM. Tap to answer.</div>':''}<div class="mt n">${bike(r.bike).nick} · ${fmt(r.km,1)} km · ${fmtMin(r.min)} · score ${r.sc}</div></div><div class="edd">${doodle(r.seed,44,'var(--acc)',5)}</div></button>`};
+SCR.journal={r(){const att=attention();return `${head(t('journal'),`<button class="ib" data-go="me" aria-label="You">${av('Rafi Hasan',36)}</button>`,t('date'))}
+ ${st.restored&&st.ride?`<div class="mx"><div class="note warn"><b>Your ride was kept.</b><div class="mt4 n" style="font-size:14px">The app closed during a ride. ${fmt(st.ride.km,1)} km and ${fmtT(st.ride.el)} are saved, paused.</div><div class="btns mt12"><button class="b s acc" data-act="resume">Resume</button><button class="b s o" data-act="endRide">End and save</button><button class="b s o" data-act="discard">Discard</button></div></div></div><div style="height:14px"></div>`:''}
+ <div class="mx"><button class="card" style="width:100%;text-align:left;display:block" data-go="numbers"><div style="padding:16px 16px 4px"><div class="serif" style="font-size:20px;line-height:1.35">Six rides this week, most of them on Rani. Friday's coffee run was the longest.</div>
+ <div class="days">${WEEK.map(d=>`<div><div class="d">${d[1]?doodle(d[2],32,'var(--acc)',6):'<i class="o"></i>'}</div><span>${d[0]}</span></div>`).join('')}</div></div>
+ <div class="ledger mt12"><div><span class="num">183</span><span>km this week</span></div><div><span class="num">9h 10m</span><span>in the saddle</span></div><div><span class="num">4</span><span>districts</span></div></div></button></div>
+ ${att.length?sh(t('worth'))+`<div class="card mx">${att.slice(0,4).map(attRow).join('')}</div>`:''}
+ <div class="mx mt16"><button class="yr" data-act="story"><div style="flex:1"><div class="serif" style="font-size:25px">Your 2026</div><div style="font-size:14px;opacity:.85;margin-top:2px">4,820 km, 142 rides, 23 districts. Fourteen pages.</div></div>${ic('arrow',24,2)}</button></div>
+ ${sh('December')}<div class="mx">${st.autoTrack?`<button class="auto" data-act="daily" style="margin-bottom:10px"><b>Auto-tracking found 3 short trips today</b><div class="s2 mt4">23.4 km you didn't record, kept in today's summary. They're not saved as rides.</div></button>`:''}${RIDES.map(entry4).join('')}</div>
+ <div class="px fn" style="text-align:center">Older entries load as you scroll. <button style="color:var(--brass);font-weight:600" data-go="allrides">See all rides</button></div>`}};
+const STC4=[['#4A120E','#F3E6C4'],['#1F3A2C','#F1EBD8'],['#15100C','#E7C978'],['#2E3A52','#EEE8DA'],['#5A3D17','#F6EAD2']];
+STC.splice(0,STC.length,...STC4);
+PAGES[1][2]='About six return trips from Dhaka to Cox\'s Bazar, mostly before breakfast.';PAGES[10]=['23','Districts ridden','Sylhet, Moulvibazar and Munshiganj were new this year.'];PAGES[11]=['Rani','Ridden the most','Royal Enfield Classic 350, 3,110 km.'];
+
+render();
+</script>
+</body>
+</html>
