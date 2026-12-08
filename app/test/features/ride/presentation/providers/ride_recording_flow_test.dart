@@ -6,6 +6,7 @@ import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:throttleiq/core/services/app_modules.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -167,6 +168,63 @@ void main() {
     });
   });
 
+  test('a forgotten ride is cut back to when the bike stopped', () async {
+    final c = ProviderContainer(overrides: [
+      syncManagerProvider.overrideWithValue(_Sync()),
+      currentUserProvider.overrideWithValue(_User()),
+      realtimeServicesProvider
+          .overrideWith((ref) => RealtimeServices.disabled()),
+    ]);
+    addTearDown(c.dispose);
+    final n = c.read(rideRecordingProvider.notifier);
+    final t0 = DateTime.now().toUtc().subtract(const Duration(minutes: 40));
+    Position fix(int s,
+            {required double speed, double lat = 23.81, double alt = 10}) =>
+        Position(
+          latitude: lat,
+          longitude: 90.41,
+          timestamp: t0.add(Duration(seconds: s)),
+          accuracy: 5,
+          altitude: alt,
+          altitudeAccuracy: 0,
+          heading: 0,
+          headingAccuracy: 0,
+          speed: speed,
+          speedAccuracy: 0,
+        );
+
+    await quietly(() async {
+      await n.startRide(bikeId: 'b1');
+      final id = c.read(rideRecordingProvider).ride!.id;
+      // Ridden: 10 s north at 10 m/s.
+      for (var s = 0; s < 10; s++) {
+        geo.fixes.add(fix(s, speed: 10, lat: 23.81 + s * 0.00009));
+      }
+      // Off the bike: up a lift to the 12th floor, 30 min of it.
+      for (var s = 60; s < 1800; s += 60) {
+        geo.fixes.add(fix(s, speed: 0.5, lat: 23.8109, alt: 10 + s / 30));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final cutoff = n.forgottenRideCutoff;
+      expect(cutoff, t0.add(const Duration(seconds: 9)));
+      expect(await n.stopRide(endAt: cutoff), id);
+
+      final ride =
+          (await db.query('rides', where: 'id = ?', whereArgs: [id])).single;
+      expect(DateTime.parse(ride['end_time'] as String), cutoff);
+      expect(ride['elevation_gain_m'] ?? 0, lessThan(5),
+          reason: 'the lift is gone');
+      final times = [
+        for (final p in await db
+            .query('ride_points', where: 'ride_id = ?', whereArgs: [id]))
+          DateTime.parse(p['timestamp'] as String),
+      ];
+      expect(times, isNotEmpty);
+      expect(times.every((t) => !t.isAfter(cutoff!)), isTrue);
+    });
+  });
+
   test('start without a bike stays idle with a reason', () async {
     await db.delete('bikes');
     final c = ProviderContainer(overrides: [
@@ -234,4 +292,33 @@ void main() {
       await n.stopRide();
     });
   });
+
+  test('Simple mode rides on battery saver; its toggle is hidden there',
+      () async {
+    final c = ProviderContainer(overrides: [
+      syncManagerProvider.overrideWithValue(_Sync()),
+      currentUserProvider.overrideWithValue(_User()),
+      realtimeServicesProvider
+          .overrideWith((ref) => RealtimeServices.disabled()),
+      appModulesProvider
+          .overrideWith((ref) => _Modules(const AppModules(simple: true))),
+    ]);
+    addTearDown(c.dispose);
+    // The default a ride restored after a kill starts from.
+    expect(c.read(batterySaverProvider), isTrue);
+    final n = c.read(rideRecordingProvider.notifier);
+
+    await quietly(() async {
+      await n.startRide(bikeId: 'b1');
+      expect(c.read(batterySaverProvider), isTrue,
+          reason: 'on at any battery level in Simple');
+      await n.stopRide();
+    });
+  });
+}
+
+class _Modules extends StateNotifier<AppModules> implements AppModulesNotifier {
+  _Modules(super.state);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

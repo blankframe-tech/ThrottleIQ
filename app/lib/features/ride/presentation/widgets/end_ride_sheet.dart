@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/services/app_modules.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/i18n/numeric_locale.dart';
 
 /// What the rider chose in [showEndRideSheet]. A `null` result from the sheet
 /// means "keep riding" (button, scrim tap, or back gesture).
 class EndRideChoice {
   /// Open the share screen after the ride is saved instead of the summary.
   final bool share;
-  const EndRideChoice({required this.share});
+
+  /// Cut the ride back to this moment (the bike stopped and the rider
+  /// forgot to end it); null keeps the whole ride.
+  final DateTime? endAt;
+  const EndRideChoice({required this.share, this.endAt});
 }
 
 /// The end-ride confirmation, sized for a gloved thumb on a moving bike.
@@ -22,7 +28,11 @@ class EndRideChoice {
 /// control here is full width and at least 56 dp tall, and ending the ride is
 /// a 1.2 s press-and-hold rather than a tap, so a bump or a mis-aimed thumb
 /// can't save a ride the rider meant to keep recording.
-Future<EndRideChoice?> showEndRideSheet(BuildContext context) {
+///
+/// [stoppedAt] is when the bike stopped, if it has sat still long enough to
+/// look forgotten: the sheet then offers, switched on, to end the ride there.
+Future<EndRideChoice?> showEndRideSheet(BuildContext context,
+    {DateTime? stoppedAt}) {
   return showModalBottomSheet<EndRideChoice>(
     context: context,
     backgroundColor: context.palette.surface,
@@ -35,12 +45,14 @@ Future<EndRideChoice?> showEndRideSheet(BuildContext context) {
       borderRadius:
           BorderRadius.vertical(top: Radius.circular(context.shape.radiusXl)),
     ),
-    builder: (_) => const EndRideSheet(),
+    builder: (_) => EndRideSheet(stoppedAt: stoppedAt),
   );
 }
 
 class EndRideSheet extends ConsumerStatefulWidget {
-  const EndRideSheet({super.key});
+  const EndRideSheet({super.key, this.stoppedAt});
+
+  final DateTime? stoppedAt;
 
   @override
   ConsumerState<EndRideSheet> createState() => _EndRideSheetState();
@@ -48,9 +60,71 @@ class EndRideSheet extends ConsumerStatefulWidget {
 
 class _EndRideSheetState extends ConsumerState<EndRideSheet> {
   bool _share = false;
+  bool _cut = true;
+
+  /// The toggles' shared look: a full-width row, the switch only mirrors.
+  Widget _toggleRow({
+    required Key key,
+    required IconData icon,
+    required String label,
+    String? detail,
+    required bool value,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: context.palette.surfaceVariant,
+      borderRadius: BorderRadius.circular(context.shape.radiusMd),
+      child: InkWell(
+        key: key,
+        borderRadius: BorderRadius.circular(context.shape.radiusMd),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                Icon(icon, color: context.palette.textPrimary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(label,
+                          style: TextStyle(
+                              fontSize: 16,
+                              color: context.palette.textPrimary)),
+                      if (detail != null)
+                        Text(detail,
+                            style: TextStyle(
+                                fontSize: 13,
+                                color: context.palette.textSecondary)),
+                    ],
+                  ),
+                ),
+                // Excluded so the row's InkWell is the only target —
+                // the switch just mirrors state.
+                ExcludeSemantics(
+                  child: IgnorePointer(
+                    child: Switch(
+                      value: value,
+                      activeTrackColor: context.palette.primary,
+                      onChanged: (_) {},
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final stoppedAt = widget.stoppedAt;
     return SafeArea(
       top: false,
       child: Padding(
@@ -69,50 +143,31 @@ class _EndRideSheetState extends ConsumerState<EndRideSheet> {
             // Sharing posts to the social feed, so it goes with social.
             if (ref.watch(appModulesProvider).social) ...[
               // Whole row is the target, not just the switch.
-              Material(
-                color: context.palette.surfaceVariant,
-                borderRadius: BorderRadius.circular(context.shape.radiusMd),
-                child: InkWell(
-                  key: const Key('endRideShareToggle'),
-                  borderRadius: BorderRadius.circular(context.shape.radiusMd),
-                  onTap: () => setState(() => _share = !_share),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 56),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          Icon(Icons.ios_share,
-                              color: context.palette.textPrimary),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(context.l10n.shareRideAfterSaving,
-                                style: TextStyle(
-                                    fontSize: 16,
-                                    color: context.palette.textPrimary)),
-                          ),
-                          // Excluded so the row's InkWell is the only target —
-                          // the switch just mirrors state.
-                          ExcludeSemantics(
-                            child: IgnorePointer(
-                              child: Switch(
-                                value: _share,
-                                activeTrackColor: context.palette.primary,
-                                onChanged: (_) {},
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+              _toggleRow(
+                key: const Key('endRideShareToggle'),
+                icon: Icons.ios_share,
+                label: context.l10n.shareRideAfterSaving,
+                value: _share,
+                onTap: () => setState(() => _share = !_share),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (stoppedAt != null) ...[
+              _toggleRow(
+                key: const Key('endRideCutToggle'),
+                icon: Icons.content_cut,
+                label: context.l10n.endRideCutIdle(
+                    DateFormat.jm(kNumericLocale).format(stoppedAt.toLocal())),
+                detail: context.l10n.endRideCutIdleDetail(
+                    DateTime.now().difference(stoppedAt).inMinutes),
+                value: _cut,
+                onTap: () => setState(() => _cut = !_cut),
               ),
               const SizedBox(height: 12),
             ],
             HoldToEndButton(
-              onConfirmed: () =>
-                  Navigator.of(context).pop(EndRideChoice(share: _share)),
+              onConfirmed: () => Navigator.of(context).pop(
+                  EndRideChoice(share: _share, endAt: _cut ? stoppedAt : null)),
             ),
             const SizedBox(height: 12),
             SizedBox(

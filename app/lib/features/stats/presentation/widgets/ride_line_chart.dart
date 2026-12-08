@@ -66,7 +66,10 @@ class RideLineChart extends StatelessWidget {
     final maxY = values.reduce((a, b) => a > b ? a : b);
     double pad = (maxY - minY) * 0.15;
     if (pad < 1.0) pad = 1.0;
-    final lowerBound = minY - pad < 0 ? 0.0 : minY - pad;
+    // Only floor at 0 for non-negative series. Android reports altitude above
+    // the WGS84 ellipsoid, which is negative in Bangladesh; flooring those at
+    // 0 put minY above maxY and the line drew outside the chart.
+    final lowerBound = minY >= 0 && minY - pad < 0 ? 0.0 : minY - pad;
 
     // First index at the peak — with a repeated maximum, the earliest
     // occurrence is the one the eye lands on reading left to right.
@@ -83,8 +86,8 @@ class RideLineChart extends StatelessWidget {
     // Everything else is filtered out below. A flat all-zero series gets no
     // label: the interval would be 0, which fl_chart asserts on, and "0" is
     // not worth the ink.
-    final showPeakLabel = maxY > 0;
-    final peakTolerance = maxY * 0.001 + 1e-9;
+    final showPeakLabel = maxY != 0;
+    final peakTolerance = maxY.abs() * 0.001 + 1e-9;
 
     final labels = _xLabels();
 
@@ -106,8 +109,8 @@ class RideLineChart extends StatelessWidget {
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: showPeakLabel,
-                reservedSize: 46,
-                interval: showPeakLabel ? maxY : null,
+                reservedSize: 58,
+                interval: showPeakLabel ? maxY.abs() : null,
                 getTitlesWidget: (value, meta) {
                   // Only the peak tick gets a label; float arithmetic lands
                   // it *near* maxY rather than exactly on it.
@@ -121,6 +124,7 @@ class RideLineChart extends StatelessWidget {
                           ? _formatValue(maxY)
                           : '${_formatValue(maxY)} $unit',
                       textAlign: TextAlign.right,
+                      softWrap: false,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -216,5 +220,5 @@ class RideLineChart extends StatelessWidget {
   /// Whole numbers stay whole; small values keep one decimal so a 0.8 km peak
   /// does not print as "1".
   static String _formatValue(double v) =>
-      v >= 10 ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+      v.abs() >= 10 ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 }

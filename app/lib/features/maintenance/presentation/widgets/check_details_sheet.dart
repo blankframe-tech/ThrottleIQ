@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
@@ -173,11 +172,11 @@ class CheckDetailsSheet extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           rowRemainingText(f, l10n, imperial).toUpperCase(),
-                          style: GoogleFonts.ibmPlexMono(
+                          style: context.typeSet.numeric(TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: color,
-                          ),
+                          )),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -185,11 +184,11 @@ class CheckDetailsSheet extends ConsumerWidget {
                           f.status != ReminderStatus.overdue)
                         Text(
                           'DUE ~ ${shortDate(context, f.dueDate!)}',
-                          style: GoogleFonts.ibmPlexMono(
+                          style: context.typeSet.numeric(TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: palette.textSecondary,
-                          ),
+                          )),
                         )
                       else
                         Container(
@@ -203,11 +202,11 @@ class CheckDetailsSheet extends ConsumerWidget {
                           ),
                           child: Text(
                             statusText,
-                            style: GoogleFonts.ibmPlexMono(
+                            style: context.typeSet.numeric(TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: color,
-                            ),
+                            )),
                           ),
                         ),
                     ],
@@ -259,143 +258,55 @@ class CheckDetailsSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
 
-            // Adaptive Wear Multipliers Breakdown (Engine Insights)
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(shape.radiusMd),
-                border: Border.all(color: palette.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'ADAPTIVE WEAR MULTIPLIERS (THROTTLEIQ ENGINE)',
-                    style: GoogleFonts.ibmPlexMono(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: palette.textTertiary,
-                      letterSpacing: 0.5,
+            if (f.isAdapted && f.reasons.isNotEmpty) ...[
+              // Adaptive Wear Multipliers Breakdown (Engine Insights)
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(shape.radiusMd),
+                  border: Border.all(color: palette.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'ADAPTIVE WEAR MULTIPLIERS (THROTTLEIQ ENGINE)',
+                      style: context.typeSet.numeric(TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: palette.textTertiary,
+                        letterSpacing: 0.5,
+                      )),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (f.isAdapted && f.reasons.isNotEmpty) ...[
-                    for (final r in f.reasons)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('• ',
-                                style: TextStyle(
-                                    color: palette.attention,
-                                    fontWeight: FontWeight.bold)),
-                            Expanded(
-                              child: Text(
-                                adaptReasonLabel(r, l10n),
-                                style: TextStyle(
-                                    fontSize: 12, color: palette.textSecondary),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ] else ...[
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('• ',
-                              style: TextStyle(
-                                  color: palette.danger,
-                                  fontWeight: FontWeight.bold)),
-                          Expanded(
-                            child: Text.rich(
-                              TextSpan(
-                                style: TextStyle(
-                                    fontSize: 12, color: palette.textSecondary),
-                                children: [
-                                  TextSpan(
-                                    text: '+15% Wear: ',
-                                    style: TextStyle(
-                                        color: palette.danger,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                  const TextSpan(
-                                      text:
-                                          'Dhaka metropolitan road dust & particle index.'),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('• ',
-                              style: TextStyle(
-                                  color: palette.attention,
-                                  fontWeight: FontWeight.bold)),
-                          Expanded(
-                            child: Text.rich(
-                              TextSpan(
-                                style: TextStyle(
-                                    fontSize: 12, color: palette.textSecondary),
-                                children: [
-                                  TextSpan(
-                                    text: '+10% Wear: ',
-                                    style: TextStyle(
-                                        color: palette.attention,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                  const TextSpan(
-                                      text:
-                                          'Aggressive acceleration profile detected on commute.'),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('• ',
-                            style: TextStyle(
-                                color: palette.success,
-                                fontWeight: FontWeight.bold)),
-                        Expanded(
-                          child: Text.rich(
-                            TextSpan(
-                              style: TextStyle(
-                                  fontSize: 12, color: palette.textSecondary),
-                              children: [
-                                TextSpan(
-                                  text: '-5% Wear: ',
+                    const SizedBox(height: 8),
+                    ...[
+                      for (final r in f.reasons)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('• ',
                                   style: TextStyle(
-                                      color: palette.success,
-                                      fontWeight: FontWeight.bold),
+                                      color: palette.attention,
+                                      fontWeight: FontWeight.bold)),
+                              Expanded(
+                                child: Text(
+                                  adaptReasonLabel(r, l10n),
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color: palette.textSecondary),
                                 ),
-                                const TextSpan(
-                                    text:
-                                        'Highway cruising stability factored.'),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 20),
 
             // Actions: [⚡ Log This Service Now], [⚙️ Calibrate Interval], [🛒 Order Part]
@@ -438,35 +349,36 @@ class CheckDetailsSheet extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 2,
-                  child: SizedBox(
-                    height: 44,
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.tune, size: 16),
-                      label: const Text(
-                        'CALIBRATE',
-                        style: TextStyle(
-                            fontSize: 11, fontWeight: FontWeight.w700),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: palette.textPrimary,
-                        side: BorderSide(color: palette.border),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(shape.radiusMd),
+                if (config != null) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 2,
+                    child: SizedBox(
+                      height: 44,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.tune, size: 16),
+                        label: const Text(
+                          'CALIBRATE',
+                          style: TextStyle(
+                              fontSize: 11, fontWeight: FontWeight.w700),
                         ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: palette.textPrimary,
+                          side: BorderSide(color: palette.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(shape.radiusMd),
+                          ),
+                        ),
+                        onPressed: () {
+                          // The sheet's own context dies with the pop.
+                          final host = Navigator.of(context).context;
+                          Navigator.of(context).pop();
+                          EditMaintenanceCheckSheet.show(host, config: config);
+                        },
                       ),
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        if (config != null) {
-                          EditMaintenanceCheckSheet.show(context,
-                              config: config);
-                        }
-                      },
                     ),
                   ),
-                ),
+                ],
                 if (canOrder) ...[
                   const SizedBox(width: 8),
                   SizedBox(
@@ -481,8 +393,9 @@ class CheckDetailsSheet extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                       ),
                       onPressed: () {
+                        final host = Navigator.of(context).context;
                         Navigator.of(context).pop();
-                        OrderPartSheet.show(context, f.serviceType);
+                        OrderPartSheet.show(host, f.serviceType);
                       },
                       child: const Text('🛒'),
                     ),

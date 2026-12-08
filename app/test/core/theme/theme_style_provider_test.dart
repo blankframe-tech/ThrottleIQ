@@ -26,14 +26,14 @@ void main() {
   });
 
   group('AppearanceNotifier', () {
-    test('defaults to Light, the Calming palette', () async {
+    test('defaults to Light, the Neo palette', () async {
       final a = await _restore({});
       expect(a, AppAppearance.defaultAppearance);
       expect(AppColorPalette.forBrightness(a.brightness),
-          same(AppColorPalette.calmingLight));
+          same(AppColorPalette.sportLight));
     });
 
-    test('setBrightnessMode(dark) switches to Carbon Mono and persists it',
+    test('setBrightnessMode(dark) switches to Neo dark and persists it',
         () async {
       SharedPreferences.setMockInitialValues({});
       final container = ProviderContainer();
@@ -47,7 +47,7 @@ void main() {
       final a = container.read(appearanceProvider);
       expect(a.brightness, Brightness.dark);
       expect(AppColorPalette.forBrightness(a.brightness),
-          same(AppColorPalette.carbonMonoDark));
+          same(AppColorPalette.sportDark));
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('brightness'), 'dark');
     });
@@ -167,6 +167,70 @@ void main() {
           AppBrightnessMode.dark);
       expect(const AppAppearance(brightness: Brightness.light).brightnessMode,
           AppBrightnessMode.light);
+    });
+  });
+
+  group('theme family', () {
+    test('defaults to Neo', () async {
+      expect((await _restore({})).family, AppThemeFamily.neo);
+    });
+
+    test('setFamily switches palette, persists, and restores', () async {
+      SharedPreferences.setMockInitialValues({'brightness': 'dark'});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.read(appearanceProvider);
+      await pumpEventQueue();
+
+      await container
+          .read(appearanceProvider.notifier)
+          .setFamily(AppThemeFamily.classic);
+      final a = container.read(appearanceProvider);
+      expect(a.palette, same(AppColorPalette.classicDark));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('theme_family'), 'classic');
+
+      final restored =
+          await _restore({'brightness': 'dark', 'theme_family': 'classic'});
+      expect(restored.family, AppThemeFamily.classic);
+      expect(restored.palette, same(AppColorPalette.classicDark));
+    });
+
+    test(
+        'a single-brightness theme overrides the rider choice, which '
+        'comes back on a two-brightness theme', () async {
+      SharedPreferences.setMockInitialValues({'brightness': 'dark'});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.read(appearanceProvider);
+      await pumpEventQueue();
+      final notifier = container.read(appearanceProvider.notifier);
+
+      await notifier.setFamily(AppThemeFamily.retro);
+      var a = container.read(appearanceProvider);
+      expect(a.brightness, Brightness.light);
+      expect(a.brightnessMode, AppBrightnessMode.dark);
+      expect(a.palette, same(AppColorPalette.retroLight));
+
+      await notifier.setFamily(AppThemeFamily.nocturne);
+      a = container.read(appearanceProvider);
+      expect(a.brightness, Brightness.dark);
+      expect(a.palette, same(AppColorPalette.nocturneDark));
+
+      await notifier.setFamily(AppThemeFamily.neo);
+      expect(container.read(appearanceProvider).palette,
+          same(AppColorPalette.sportDark));
+    });
+
+    test('a saved fixed theme restores with no brightness saved', () async {
+      final a = await _restore({'theme_family': 'nocturne'});
+      expect(a.family, AppThemeFamily.nocturne);
+      expect(a.brightness, Brightness.dark);
+    });
+
+    test('an unknown saved theme falls back to Neo', () async {
+      expect((await _restore({'theme_family': 'gone'})).family,
+          AppThemeFamily.neo);
     });
   });
 }

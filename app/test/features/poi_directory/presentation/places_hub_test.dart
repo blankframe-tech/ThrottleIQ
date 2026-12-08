@@ -450,7 +450,7 @@ void main() {
     });
 
     group('sport/dark contrast (issues §101.P1)', () {
-      const palette = AppColorPalette.carbonMonoDark;
+      const palette = AppColorPalette.sportDark;
 
       testWidgets('list add-place FAB uses the primary button foreground',
           (tester) async {

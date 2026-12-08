@@ -4,8 +4,8 @@ import 'package:throttleiq/features/stats/presentation/widgets/ride_line_chart.d
 import 'package:throttleiq/l10n/app_localizations.dart';
 
 Widget _host(Widget child) => MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Center(child: SizedBox(width: 360, child: child)),
       ),
@@ -71,6 +71,17 @@ void main() {
       ));
       await tester.pump();
 
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('negative series (ellipsoid altitude) is labelled and in range',
+        (tester) async {
+      await tester.pumpWidget(_host(
+        const RideLineChart(values: [-38, -30, -35], unit: 'm'),
+      ));
+      await tester.pump();
+
+      expect(find.text('-30 m'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

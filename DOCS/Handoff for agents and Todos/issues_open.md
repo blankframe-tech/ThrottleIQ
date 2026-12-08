@@ -924,3 +924,14 @@ Shared rides and public routes now hide each end inside a circle around a secret
 
 ## 130. Social "You don't have permission to view this" on an iPhone build: cause was a missing flag, not the rules (2026-11-09, FIXED for that build)
 A release build installed with plain `flutter run --release` (no `--dart-define=APP_CHECK_DEBUG=true`) uses App Attest, which the personal Apple team cannot pass, so Firestore (App Check enforced since 2026-11-01) refused every read with `permission-denied`: Social Rides stayed loading, People and Forums showed `errPermissionDenied`. Fix: build with `scripts/deploy.sh` or add `--dart-define=APP_CHECK_DEBUG=true` (the owner's debug token is already registered; `guides/app_check.md` option B). Never put that flag in the AAB. The rules were also redeployed from `main` (`629cd4ab`) the same day, which was not needed for this bug. Hit again on the +40 install (2026-11-12); the deploy skill's step 3 and `.agents/rules/deploy.md` now carry the flag (fixed 2026-11-12, uncommitted).
+
+## 131. Forgotten ride cut: open checks (2026-12-04, branch `feat/forgotten-ride-cutoff`, uncommitted)
+"Still riding?" notification after 5 min still + an end-sheet switch that cuts the ride back to when the bike stopped (`features.md`, "Forgotten ride cut").
+- **Device checks.** Not run on a phone. Check the notification fires with the screen off (Android foreground service; iOS may suspend the app while still, so it can be late), and the cut on a real forgotten ride (distance, time, elevation on the summary).
+- **Jam false alarms.** A 5+ min crawl under ~11 km/h also gets the notification once. Tune `ForgottenRideWatch.vehicleSpeedMs` / `idleLimit` if testers complain.
+- **Not auto-ended.** Recording and live sharing keep running until the rider ends the ride; auto-end/auto-pause is an owner decision.
+- **Not rebuilt after a cut:** hard-brake/overspeed counts and lean/g peaks (tail events are rare).
+- **Bangla strings** await review (`bn_pending_review.txt`).
+
+- **Maintenance sheets (2026-11-19 review, `DOCS/thisweek/feedback.html`)**: still open: quick service and check details sheets are English-only (about 22 hardcoded labels); quick sheet has no Undo after saving; two logging UIs and two check-detail UIs overlap; `consumables_health_card.dart` may be dead code. Fixed since: CALIBRATE is hidden when a check has no config, the quick sheet warns on a low odometer, and it no longer guesses the shop kind.
+- **Key-screen goldens fail on the owner's Mac (2026-11-19)**: all 6 in `test/key_screens_golden_test.dart` (login, cockpit, Settings > Advanced) are off by ~0.4% pixels, so the macOS `scripts/check.sh` (and the pre-push hook) fails; CI skips the file. These screens didn't change, so it's probably font or Flutter version drift: confirmed: they fail the same on `39cac5c2` (before the maintenance work); regenerate with `--update-goldens`.

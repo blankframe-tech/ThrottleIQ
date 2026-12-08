@@ -1,7 +1,7 @@
 name: throttleiq
 description: Motorcycle tracking, intelligence, and memory platform
 publish_to: 'none'
-version: 1.0.0-beta.4.15.0+40
+version: 1.0.0-beta.4.16.0+41
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -213,7 +213,7 @@ flutter:
     - assets/icons/
     # Year in Review story music: an original loop, see scripts/year_in_review_music.py.
     - assets/audio/
-    # The IBM Plex / Space Grotesk variants the app asks google_fonts for, named
+    # The Barlow / Barlow Condensed variants the app asks google_fonts for, named
     # `<Family>-<Weight>.ttf` so google_fonts loads them from here instead of
     # fetching fonts.gstatic.com (offline that fetch threw on every launch).
     # A new weight needs its file here too; test/key_screens.dart fails without it.
@@ -222,7 +222,7 @@ flutter:
     # Bundled (not fetched via google_fonts at runtime) so Bangla glyphs are
     # available offline from first launch — the app's Bangla-speaking riders
     # are exactly the audience most likely to be on a patchy connection. None
-    # of the IBM Plex / Space Grotesk faces this app otherwise uses ship
+    # of the Barlow faces this app otherwise uses ship
     # Bengali glyphs, so without this, Bangla text silently falls back to
     # whatever the platform happens to have, in a typeface that doesn't match
     # the rest of the UI. See app_typography.dart / app_theme.dart for where

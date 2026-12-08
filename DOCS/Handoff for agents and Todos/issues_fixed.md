@@ -11,6 +11,10 @@ Where only part of a section is resolved, the still-open parts are in
 
 ---
 
+## 2026-11-26 `year_story_video_test` failed under the full suite — FIXED (with the Simple mode redesign, ThrottleEZ)
+
+- **"films every page at 1080x1920"** waited a fixed 20,000 event-loop turns for the real frame captures and file writes. On a busy `scripts/check.sh` run the turns ran out before the fake encoder started (`encoder.started!` null), twice in a row, while the test passed alone. `runUntil` now waits by wall-clock time (up to 2 minutes). Test-only; the video feature was not involved.
+
 ## 2026-11-11 Crashlytics, build 39: five crashes — FIXED (PRs #224, #226; on `main`, not yet in a shipped build)
 
 - **google_fonts "Network is unreachable" (40 crashes, 1 user):** the app fetched IBM Plex and Space Grotesk at runtime, which threw on a first launch with no network. The 6 font files it uses now ship in `app/assets/google_fonts/` (named `<Family>-<Weight>.ttf`, which google_fonts loads before fetching; the 4 test fonts moved there and Space Grotesk 500/600 were added). `test/key_screens.dart` fails if the app asks for a weight that isn't bundled; a new weight needs its file too. This supersedes the "no font assets" note in the 2026-08-11 section below.
@@ -7833,3 +7837,7 @@ Eight lanes, one worktree and one GitHub issue each, merged into `main` in this 
 ## Road-speed pool: no exact times, shuffled writes, median baseline — FIXED in code (2026-11-08), not deployed
 
 Follows §42. A pool sample (`roadSpeedSamples/{cell}/samples`) no longer carries `createdAt`. `roadSpeedSampleDocs` (`segment_speed_aggregator.dart`) builds a ride's samples with a UTC `day` number (days since the epoch) and shuffles them, and `RidePersistenceCoordinator.publishSegmentBaselines` writes them in that order with auto ids. `firestore.rules` accepts `day` (an int, today or yesterday by server time) and refuses `createdAt` or any other key. `CloudRepository.fetchRoadSpeedSamples` orders by `day`. `computeBaseline` (`speed_baseline.dart`) now returns the median and 1.4826 × MAD (`medianKmh`, `stddevKmh`), so forged rows can't pull it out of the honest range while honest rows are the majority. `scripts/oneoff/rewrite_road_speed_samples.js` (dry run by default) rewrites old samples as new docs with `day`. `privacy.html` §2 no longer says the records can't be linked by anyone; effective date 8 November 2026. *Tests:* `app/test/calculators/speed_baseline_test.dart` (200 forged rows low or high), `segment_speed_aggregator_test.dart` (doc shape, two rides in the same hour indistinguishable, write order is not route order), `scripts/test/rules/firestore_rules.test.js` (exact timestamp denied, day today/yesterday allowed, others denied), `scripts/test/rewrite_road_speed_samples.test.js`. Deploy order: `SECURITY.md` runbook step 12. Per-rider write cap: `issues_open.md` §62.12.
+
+## Bangla empty-search message showed a literal `\n` — FIXED (2026-12-01)
+
+Issue #23 (native review). PR #245 (social batch, RanaKhan77) was merged 2026-12-01 with the admin bypass, after the-abraar's approval. Review found `nothingFoundTryUsername` still double-escaped (`\\n`) in `app_bn.arb`, so the empty search state showed a literal backslash-n. The follow-up fix (PR #246, branch `fix/bn-nothing-found-newline`, one line in `app_bn.arb` plus the regenerated `app_localizations_bn.dart`) makes it a real newline, matching `app_en.arb`. *Status:* PR #246 is open, not yet merged to `main`. The generated Dart was stale on `main`; the PR's regenerated file brings it in line with the ARB. *Tests:* placeholder and newline check over all `app_bn.arb` keys against `app_en.arb`. Not checked on a device.
