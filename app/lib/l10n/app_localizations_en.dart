@@ -7611,4 +7611,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintRecordsTitle => 'History, costs & papers';
+
+  @override
+  String get batchExportTitle => 'Batch export rides';
+
+  @override
+  String get batchExportSubtitle =>
+      'Many rides as one GPX + one JSON, for spreadsheets or AI';
+
+  @override
+  String get batchExportAllBikes => 'All bikes';
+
+  @override
+  String get batchExportAnyDate => 'Any date';
+
+  @override
+  String get batchExportMinKm => 'Min km';
+
+  @override
+  String get batchExportMaxKm => 'Max km';
+
+  @override
+  String get batchExportAction => 'Export';
+
+  @override
+  String get batchExportNoRides => 'No finished rides match these filters';
 }

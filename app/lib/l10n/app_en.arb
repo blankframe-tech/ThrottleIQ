@@ -10468,5 +10468,21 @@
   "followLinkUnavailable": "Couldn't load this rider's profile, so nobody was followed. Check your connection, or find them in Search.",
   "@followLinkUnavailable": {"description": "Shown when a follow link's rider profile can't be read (private or offline), so no follow was written."},
   "maintRecordsTitle": "History, costs & papers",
-  "@maintRecordsTitle": {"description": "Link on the maintenance screen to service history, running costs, fuel log and paperwork."}
+  "@maintRecordsTitle": {"description": "Link on the maintenance screen to service history, running costs, fuel log and paperwork."},
+  "batchExportTitle": "Batch export rides",
+  "@batchExportTitle": {"description": "Settings row that opens the batch ride export sheet."},
+  "batchExportSubtitle": "Many rides as one GPX + one JSON, for spreadsheets or AI",
+  "@batchExportSubtitle": {"description": "Subtitle of the batch export settings row."},
+  "batchExportAllBikes": "All bikes",
+  "@batchExportAllBikes": {"description": "Bike filter option that includes every bike."},
+  "batchExportAnyDate": "Any date",
+  "@batchExportAnyDate": {"description": "Date filter button label when no range is picked."},
+  "batchExportMinKm": "Min km",
+  "@batchExportMinKm": {"description": "Field: skip rides shorter than this many km."},
+  "batchExportMaxKm": "Max km",
+  "@batchExportMaxKm": {"description": "Field: skip rides longer than this many km."},
+  "batchExportAction": "Export",
+  "@batchExportAction": {"description": "Button that runs the batch export."},
+  "batchExportNoRides": "No finished rides match these filters",
+  "@batchExportNoRides": {"description": "Snackbar when the batch export filters match nothing."}
 }
