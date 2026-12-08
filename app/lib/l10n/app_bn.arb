@@ -2153,5 +2153,13 @@
   "themeNocturneDescription": "নীল, ল্যাভেন্ডার আর টিল। শুধু ডার্ক।",
   "themeEditorialLabel": "এডিটোরিয়াল",
   "themeEditorialDescription": "উষ্ণ সাদা কাগজ, কালি আর নীল। শুধু লাইট।",
-  "brightnessFixedByTheme": "আপনার থিমে একটাই রূপ, তাই সেটিংস → অ্যাডভান্সড → থিম থেকে নিও বা ক্লাসিক বেছে নিলে এই পছন্দ আবার কাজ করবে।"
+  "brightnessFixedByTheme": "আপনার থিমে একটাই রূপ, তাই সেটিংস → অ্যাডভান্সড → থিম থেকে নিও বা ক্লাসিক বেছে নিলে এই পছন্দ আবার কাজ করবে।",
+  "batchExportTitle": "একসাথে অনেক রাইড এক্সপোর্ট",
+  "batchExportSubtitle": "অনেক রাইড একটি GPX + একটি JSON ফাইলে, স্প্রেডশিট বা AI-এর জন্য",
+  "batchExportAllBikes": "সব বাইক",
+  "batchExportAnyDate": "যেকোনো তারিখ",
+  "batchExportMinKm": "সর্বনিম্ন কিমি",
+  "batchExportMaxKm": "সর্বোচ্চ কিমি",
+  "batchExportAction": "এক্সপোর্ট",
+  "batchExportNoRides": "এই ফিল্টারে কোনো শেষ হওয়া রাইড নেই"
 }

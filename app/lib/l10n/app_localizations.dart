@@ -13025,6 +13025,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your theme has only one look, so this choice applies again when you switch to Neo or Classic in Settings → Advanced → Theme.'**
   String get brightnessFixedByTheme;
+
+  /// Settings row that opens the batch ride export sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch export rides'**
+  String get batchExportTitle;
+
+  /// Subtitle of the batch export settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Many rides as one GPX + one JSON, for spreadsheets or AI'**
+  String get batchExportSubtitle;
+
+  /// Bike filter option that includes every bike.
+  ///
+  /// In en, this message translates to:
+  /// **'All bikes'**
+  String get batchExportAllBikes;
+
+  /// Date filter button label when no range is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get batchExportAnyDate;
+
+  /// Field: skip rides shorter than this many km.
+  ///
+  /// In en, this message translates to:
+  /// **'Min km'**
+  String get batchExportMinKm;
+
+  /// Field: skip rides longer than this many km.
+  ///
+  /// In en, this message translates to:
+  /// **'Max km'**
+  String get batchExportMaxKm;
+
+  /// Button that runs the batch export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get batchExportAction;
+
+  /// Snackbar when the batch export filters match nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished rides match these filters'**
+  String get batchExportNoRides;
 }
 
 class _AppLocalizationsDelegate
