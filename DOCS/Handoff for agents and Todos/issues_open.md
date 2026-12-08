@@ -880,11 +880,12 @@ The fixed rows are in `issues_fixed.md` §123. Still open:
 - **firebase-admin 14 in `scripts/`:** stays on 13.10; 14 drops `admin.firestore()` / `admin.auth()` / `admin.credential`, used about 80 times in the scripts. Optional: add `/scripts` to `.github/dependabot.yml`.
 - **Owner-only (GitHub #92 #93 #94 #96 #97):** account cleanup, media upload limits, API key restrictions, `secret/`, functions on Blaze. Rules deployed 2026-10-31. Details in the owner's private notes (`DOCS/private/`, git-ignored).
 
-## 124. osv-scanner ignores two functions advisories until 2026-12-31 (2026-10-31)
+## 124. osv-scanner ignores glob/minimatch advisories until 2026-12-31 (2026-10-31, updated 2026-12-09)
 The `security / dependencies` job failed on `1044c3ea`: GHSA-3g3m-2fjr-6pw4 (`glob` 10.5.0) and GHSA-g3hv-75wg-m249 (`minimatch` 9.0.9), published 2026-10-30, in `functions/package-lock.json` only. Path: `firebase-admin` > `@google-cloud/firestore` > `@google-cloud/firestore-api` > `google-gax` 5.0.8 > `rimraf` 5 > `glob` > `minimatch`. `google-gax` declares `rimraf` but its build never requires it, so neither package loads. Fixes exist only in `glob` 14 / `minimatch` 11.
 - **Done:** `functions/osv-scanner.toml` ignores both IDs until 2026-12-31, with reasons.
 - **Confirmed:** the `security` run on `65353330` is green.
-- **Open:** when the ignore expires, check whether `google-gax` dropped `rimraf`; if not, extend it or override.
+- **2026-12-09:** the job failed again on 12 packages (52 advisories) in `functions/` and `scripts/`. Fixed: overrides for `tar` ^8.1.5 (`scripts/` only; `firebase-tools` 15.38 still asks for ^7.5.21) and `websocket-driver` ^0.8.3, plus in-range updates of `cross-spawn` 7.1.1, `fast-xml-parser` 5.12.1 and `ws` 8.23. Two new advisories on the same chain, GHSA-c6wh-w8c3-cv3g (`glob`, ignore patterns with braces in root) and GHSA-c859-jr93-m5j4 (`minimatch.escape`), are ignored until 2026-12-31 in both `osv-scanner.toml` files. In `scripts/` that `glob` is also loaded by `firebase-tools` (dev tooling, our own fixed patterns).
+- **Open:** when the ignores expire (2026-12-31), check whether `google-gax` dropped `rimraf` and `firebase-tools` moved to `glob` 14 / `tar` 8; if so, drop the ignores and the `tar` override, otherwise extend them.
 
 ## 125. Before a public bug bounty: security docs leak and drift (2026-11-01)
 Found while planning the swag bug bounty (published 2026-11-01, GitHub #166).
