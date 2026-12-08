@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -159,10 +160,166 @@ void main() {
       final files = await service.exportAllRidesToGPX();
       expect(files.map((f) => f.uri.pathSegments.last),
           everyElement(endsWith('.gpx')));
-      expect(files.map((f) => f.path.contains('ride_live_')), [false, false]);
+      // No bike row in this fixture, so the name is date, time, km, id tail.
+      final t = DateTime.parse('2026-10-22T10:00:00.000');
+      final hhmm = '${t.hour.toString().padLeft(2, '0')}'
+          '${t.minute.toString().padLeft(2, '0')}';
+      expect(files.map((f) => f.uri.pathSegments.last), [
+        'throttleiq_2026-10-22_${hhmm}_1.0km_done.gpx',
+        'throttleiq_2026-10-22_${hhmm}_1.0km_cras.gpx',
+      ]);
       for (final f in files) {
         expect(await f.readAsString(), contains('<trkpt lat="23.8"'));
       }
+    });
+  });
+
+  group('ExportService.exportRidesBatch', () {
+    const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+    late Database db;
+    late Directory docs;
+
+    setUp(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      docs = await Directory.systemTemp.createTemp('export_batch_');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pathChannel, (_) async => docs.path);
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+      db = await databaseFactory.openDatabase(inMemoryDatabasePath);
+      await DatabaseHelper.instance.createSchemaForTesting(db);
+      DatabaseHelper.overrideDatabaseForTesting(db);
+      await db.insert('bikes', {
+        'id': 'b1',
+        'user_id': 'u1',
+        'brand': 'Yamaha',
+        'model': 'R15 <v4> & co',
+        'created_at': '2026-01-01T00:00:00.000',
+      });
+      // (id, user, bike, start, km, status)
+      for (final (id, user, bike, start, km, status) in [
+        ('short', 'u1', 'b1', '2026-03-10T08:00:00.000', 0.5, 'completed'),
+        ('mid', 'u1', 'b1', '2026-03-11T08:00:00.000', 12.0, 'completed'),
+        ('long', 'u1', 'b1', '2026-03-12T08:00:00.000', 300.0, 'crash'),
+        ('old', 'u1', 'b1', '2025-12-01T08:00:00.000', 12.0, 'completed'),
+        (
+          'other_bike',
+          'u1',
+          'b2',
+          '2026-03-11T09:00:00.000',
+          12.0,
+          'completed'
+        ),
+        (
+          'other_user',
+          'u2',
+          'b1',
+          '2026-03-11T10:00:00.000',
+          12.0,
+          'completed'
+        ),
+        ('live', 'u1', 'b1', '2026-03-11T11:00:00.000', 12.0, 'active'),
+      ]) {
+        await db.insert('rides', {
+          'id': id,
+          'user_id': user,
+          'bike_id': bike,
+          'start_time': start,
+          'distance_m': km * 1000,
+          'status': status,
+          'created_at': start,
+        });
+        await db.insert('ride_points', {
+          'ride_id': id,
+          'timestamp': start,
+          'lat': 23.8,
+          'lng': 90.4,
+          'speed_ms': 0.0,
+        });
+      }
+    });
+
+    tearDown(() async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pathChannel, null);
+      DatabaseHelper.overrideDatabaseForTesting(null);
+      await db.close();
+      await docs.delete(recursive: true);
+    });
+
+    Future<List<String>> exportedIds(List<File> files) async {
+      final json = jsonDecode(await files[1].readAsString()) as Map;
+      return [for (final r in json['rides'] as List) r['ride']['id'] as String];
+    }
+
+    test('filters by user, bike, dates and km; skips live rides', () async {
+      final files = await service.exportRidesBatch(
+        userId: 'u1',
+        bikeId: 'b1',
+        from: DateTime(2026, 3, 1),
+        to: DateTime(2026, 4, 1),
+        minKm: 1,
+        maxKm: 100,
+      );
+      expect(await exportedIds(files), ['mid']);
+      expect(files.map((f) => f.uri.pathSegments.last), [
+        'throttleiq_2026-03-11_to_2026-03-11_yamaha-r15-v4-co_1-rides.gpx',
+        'throttleiq_2026-03-11_to_2026-03-11_yamaha-r15-v4-co_1-rides.json',
+      ]);
+    });
+
+    test('no filters: every finished ride of the user, oldest first', () async {
+      final files = await service.exportRidesBatch(userId: 'u1');
+      expect(await exportedIds(files),
+          ['old', 'short', 'mid', 'other_bike', 'long']);
+      expect(files[0].uri.pathSegments.last,
+          'throttleiq_2025-12-01_to_2026-03-12_all-bikes_5-rides.gpx');
+      final gpx = await files[0].readAsString();
+      expect('<trk>'.allMatches(gpx).length, 5);
+      expect(gpx.trim(), endsWith('</gpx>'));
+      expect(gpx, contains('R15 &lt;v4&gt; &amp; co'));
+      final json = jsonDecode(await files[1].readAsString()) as Map;
+      expect(json['rideCount'], 5);
+      expect((json['rides'] as List).first['points'], hasLength(1));
+    });
+
+    test('returns no files when nothing matches', () async {
+      expect(
+          await service.exportRidesBatch(userId: 'u1', minKm: 1000), isEmpty);
+    });
+  });
+
+  group('ExportService.rideFileStem', () {
+    test('reads as date, local time, bike, km, id tail', () {
+      expect(
+        ExportService.rideFileStem(
+          rideId: '3f9a1c2e-0000-4000-8000-000000000000',
+          start: DateTime(2026, 3, 11, 8, 5),
+          bike: 'Suzuki Gixxer SF (2023)',
+          distanceM: 12345,
+        ),
+        'throttleiq_2026-03-11_0805_suzuki-gixxer-sf-2023_12.3km_3f9a',
+      );
+    });
+
+    test('drops a non-Latin or missing bike name instead of leaving gaps', () {
+      expect(
+        ExportService.rideFileStem(
+          rideId: 'ab',
+          start: DateTime(2026, 3, 11, 8, 5),
+          bike: 'বাইক',
+          distanceM: null,
+        ),
+        'throttleiq_2026-03-11_0805_0.0km_ab',
+      );
+    });
+
+    test('falls back to the ride id when the start time is unreadable', () {
+      expect(
+        ExportService.rideFileStem(
+            rideId: 'R-1', start: null, bike: '', distanceM: 5),
+        'throttleiq_ride_r-1',
+      );
     });
   });
 }

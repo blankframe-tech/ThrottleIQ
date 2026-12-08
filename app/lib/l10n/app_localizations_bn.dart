@@ -7591,4 +7591,29 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get maintRecordsTitle => 'ইতিহাস, খরচ ও কাগজপত্র';
+
+  @override
+  String get batchExportTitle => 'একসাথে অনেক রাইড এক্সপোর্ট';
+
+  @override
+  String get batchExportSubtitle =>
+      'অনেক রাইড একটি GPX + একটি JSON ফাইলে, স্প্রেডশিট বা AI-এর জন্য';
+
+  @override
+  String get batchExportAllBikes => 'সব বাইক';
+
+  @override
+  String get batchExportAnyDate => 'যেকোনো তারিখ';
+
+  @override
+  String get batchExportMinKm => 'সর্বনিম্ন কিমি';
+
+  @override
+  String get batchExportMaxKm => 'সর্বোচ্চ কিমি';
+
+  @override
+  String get batchExportAction => 'এক্সপোর্ট';
+
+  @override
+  String get batchExportNoRides => 'এই ফিল্টারে কোনো শেষ হওয়া রাইড নেই';
 }
