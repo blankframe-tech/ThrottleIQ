@@ -1664,3 +1664,8 @@ themeNocturneDescription
 themeEditorialLabel
 themeEditorialDescription
 brightnessFixedByTheme
+
+# batch: off-road terrain mode (2026-11-20)
+impactAnswerJump
+rideTerrainOffRoad
+rideTerrainTooltip
