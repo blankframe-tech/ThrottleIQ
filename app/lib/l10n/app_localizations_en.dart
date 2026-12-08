@@ -7613,6 +7613,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maintRecordsTitle => 'History, costs & papers';
 
   @override
+  String get themeSection => 'Theme';
+
+  @override
+  String get themeDescription => 'Colours, type and corners for the whole app.';
+
+  @override
+  String get themeNeoLabel => 'Neo';
+
+  @override
+  String get themeNeoDescription => 'Race red, condensed type. Light and dark.';
+
+  @override
+  String get themeClassicLabel => 'Classic';
+
+  @override
+  String get themeClassicDescription =>
+      'Sage by day, lime by night. Light and dark.';
+
+  @override
+  String get themeRetroLabel => 'Retro';
+
+  @override
+  String get themeRetroDescription =>
+      'Mustard and rust, typewriter type, hard edges. Light only.';
+
+  @override
+  String get themeNocturneLabel => 'Nocturne';
+
+  @override
+  String get themeNocturneDescription =>
+      'Indigo, lavender and teal. Dark only.';
+
+  @override
+  String get themeEditorialLabel => 'Editorial';
+
+  @override
+  String get themeEditorialDescription =>
+      'Warm white paper, ink and blue. Light only.';
+
+  @override
+  String get brightnessFixedByTheme =>
+      'Your theme has only one look, so this choice applies again when you switch to Neo or Classic in Settings → Advanced → Theme.';
+
+  @override
   String get batchExportTitle => 'Batch export rides';
 
   @override

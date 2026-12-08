@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
@@ -173,11 +172,11 @@ class CheckDetailsSheet extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           rowRemainingText(f, l10n, imperial).toUpperCase(),
-                          style: GoogleFonts.ibmPlexMono(
+                          style: context.typeSet.numeric(TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: color,
-                          ),
+                          )),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -185,11 +184,11 @@ class CheckDetailsSheet extends ConsumerWidget {
                           f.status != ReminderStatus.overdue)
                         Text(
                           'DUE ~ ${shortDate(context, f.dueDate!)}',
-                          style: GoogleFonts.ibmPlexMono(
+                          style: context.typeSet.numeric(TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: palette.textSecondary,
-                          ),
+                          )),
                         )
                       else
                         Container(
@@ -203,11 +202,11 @@ class CheckDetailsSheet extends ConsumerWidget {
                           ),
                           child: Text(
                             statusText,
-                            style: GoogleFonts.ibmPlexMono(
+                            style: context.typeSet.numeric(TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: color,
-                            ),
+                            )),
                           ),
                         ),
                     ],
@@ -273,12 +272,12 @@ class CheckDetailsSheet extends ConsumerWidget {
                   children: [
                     Text(
                       'ADAPTIVE WEAR MULTIPLIERS (THROTTLEIQ ENGINE)',
-                      style: GoogleFonts.ibmPlexMono(
+                      style: context.typeSet.numeric(TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         color: palette.textTertiary,
                         letterSpacing: 0.5,
-                      ),
+                      )),
                     ),
                     const SizedBox(height: 8),
                     ...[

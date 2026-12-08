@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
-import '../../../../core/theme/app_typography.dart';
 
-/// Simple mode's look over the app theme: sans type only (no mono), the
+/// Simple mode's look over the app theme: one upright face (no condensed italic), the
 /// accent fill kept for the one main action, neutral outlined buttons, 52dp
 /// controls and one corner radius. Every Simple screen wraps itself in this;
 /// sheets opened from a Simple screen inherit it.
@@ -18,11 +16,12 @@ class SimpleTheme extends StatelessWidget {
     final base = Theme.of(context);
     final p = context.palette;
     final t = base.textTheme;
-    // Only weights bundled in assets/google_fonts/: Space Grotesk 500-700
-    // for headings, numbers and buttons; body styles keep IBM Plex Sans 400.
-    TextStyle g(TextStyle? s, FontWeight w) =>
-        GoogleFonts.spaceGrotesk(textStyle: s, fontWeight: w, letterSpacing: 0)
-            .copyWith(fontFamilyFallback: AppTypography.bengaliFallback);
+    // The theme's upright Simple face, 500-700 (all bundled in
+    // assets/google_fonts/): Simple mode skips italic condensed display type
+    // for easier reading; body keeps the theme's body face.
+    final type = context.typeSet;
+    TextStyle g(TextStyle? s, FontWeight w) => type.simple(
+        (s ?? const TextStyle()).copyWith(fontWeight: w, letterSpacing: 0));
     final button = g(t.labelLarge, FontWeight.w600).copyWith(fontSize: 15);
     const size = Size(64, 52);
     final shape = RoundedRectangleBorder(

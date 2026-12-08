@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -439,11 +438,11 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
                 controller: _odometerCtrl,
                 onChanged: (_) => setState(() {}),
                 keyboardType: TextInputType.number,
-                style: GoogleFonts.ibmPlexMono(
+                style: context.typeSet.numeric(TextStyle(
                   color: palette.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                ),
+                )),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: palette.surfaceVariant,
@@ -464,8 +463,8 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
                   helperText: odoLow ? l10n.visitOdometerBelowEarlier : null,
                   helperMaxLines: 3,
                   suffixText: _imperial ? 'MI' : 'KM',
-                  suffixStyle: GoogleFonts.ibmPlexMono(
-                      color: palette.textTertiary, fontSize: 13),
+                  suffixStyle: context.typeSet.numeric(
+                      TextStyle(color: palette.textTertiary, fontSize: 13)),
                 ),
               ),
               const SizedBox(height: 8),
@@ -545,11 +544,11 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _oilBrandCtrl,
-                  style: GoogleFonts.ibmPlexSans(
+                  style: context.typeSet.body(TextStyle(
                     color: palette.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                  ),
+                  )),
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: palette.surfaceVariant,
@@ -607,11 +606,11 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
               const SizedBox(height: 6),
               TextFormField(
                 controller: _workshopCtrl,
-                style: GoogleFonts.ibmPlexSans(
+                style: context.typeSet.body(TextStyle(
                   color: palette.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                ),
+                )),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: palette.surfaceVariant,
@@ -644,11 +643,11 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
                 key: const Key('quickServiceCostField'),
                 controller: _costCtrl,
                 keyboardType: TextInputType.number,
-                style: GoogleFonts.ibmPlexMono(
+                style: context.typeSet.numeric(TextStyle(
                   color: palette.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                ),
+                )),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: palette.surfaceVariant,
@@ -659,10 +658,10 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   prefixText: '৳ ',
-                  prefixStyle: GoogleFonts.ibmPlexMono(
+                  prefixStyle: context.typeSet.numeric(TextStyle(
                       color: palette.primary,
                       fontSize: 16,
-                      fontWeight: FontWeight.w700),
+                      fontWeight: FontWeight.w700)),
                 ),
               ),
               const SizedBox(height: 8),
@@ -756,11 +755,11 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
                         child: Text(
                           p.basename(_receiptPath!),
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.ibmPlexMono(
+                          style: context.typeSet.numeric(TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: palette.success,
-                          ),
+                          )),
                         ),
                       ),
                       InkWell(
@@ -824,12 +823,12 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label.toUpperCase(),
-      style: GoogleFonts.ibmPlexMono(
+      style: context.typeSet.numeric(TextStyle(
         fontSize: 10.5,
         fontWeight: FontWeight.w700,
         color: context.palette.textTertiary,
         letterSpacing: 0.8,
-      ),
+      )),
     );
   }
 }
@@ -865,11 +864,11 @@ class _SelectableChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: GoogleFonts.ibmPlexMono(
+          style: context.typeSet.numeric(TextStyle(
             fontSize: 11.5,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? palette.primary : palette.textSecondary,
-          ),
+          )),
         ),
       ),
     );
@@ -907,11 +906,11 @@ class _ActionChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: GoogleFonts.ibmPlexMono(
+          style: context.typeSet.numeric(TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
             color: isHighlight ? palette.primary : palette.textSecondary,
-          ),
+          )),
         ),
       ),
     );

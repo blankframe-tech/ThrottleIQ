@@ -8,8 +8,8 @@ Widget _wrap(Widget child) {
   return MaterialApp(
     theme: ThemeData.dark().copyWith(
       extensions: [
-        AppColorPalette.carbonMonoDark,
-        AppShapeProfile.curvy,
+        AppColorPalette.sportDark,
+        AppShapeProfile.sport,
       ],
     ),
     home: Scaffold(body: Center(child: child)),

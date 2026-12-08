@@ -15,10 +15,11 @@ import '../../../poi_directory/presentation/providers/places_provider.dart';
 import '../../../ride/presentation/providers/auto_tracking_provider.dart';
 import '../../../ride/presentation/providers/ride_recording_provider.dart';
 import '../widgets/settings_segmented_option.dart';
+import '../widgets/settings_theme_picker.dart';
 
 /// Settings → Advanced: things most riders never need to touch. Which parts
-/// of the app are on, the offline places cache, the crash-research opt-in,
-/// and pairing the Indriyo rear camera.
+/// of the app are on, the theme, the offline places cache, the
+/// crash-research opt-in, and pairing the Indriyo rear camera.
 class AdvancedSettingsScreen extends StatelessWidget {
   const AdvancedSettingsScreen({super.key});
 
@@ -31,6 +32,8 @@ class AdvancedSettingsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: const [
           _AppModulesSection(),
+          SizedBox(height: 24),
+          SettingsThemePicker(),
           SizedBox(height: 24),
           _IndriyoSection(),
           SizedBox(height: 24),

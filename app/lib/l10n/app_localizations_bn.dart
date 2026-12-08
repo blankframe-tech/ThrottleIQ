@@ -7593,6 +7593,48 @@ class AppLocalizationsBn extends AppLocalizations {
   String get maintRecordsTitle => 'ইতিহাস, খরচ ও কাগজপত্র';
 
   @override
+  String get themeSection => 'থিম';
+
+  @override
+  String get themeDescription => 'পুরো অ্যাপের রং, লেখা আর কোণের ধরন।';
+
+  @override
+  String get themeNeoLabel => 'নিও';
+
+  @override
+  String get themeNeoDescription => 'রেস লাল, চাপা লেখা। লাইট ও ডার্ক।';
+
+  @override
+  String get themeClassicLabel => 'ক্লাসিক';
+
+  @override
+  String get themeClassicDescription => 'দিনে সবুজাভ, রাতে লাইম। লাইট ও ডার্ক।';
+
+  @override
+  String get themeRetroLabel => 'রেট্রো';
+
+  @override
+  String get themeRetroDescription =>
+      'সরিষা-হলুদ আর মরচে রং, টাইপরাইটারের লেখা, শক্ত কিনারা। শুধু লাইট।';
+
+  @override
+  String get themeNocturneLabel => 'নকটার্ন';
+
+  @override
+  String get themeNocturneDescription => 'নীল, ল্যাভেন্ডার আর টিল। শুধু ডার্ক।';
+
+  @override
+  String get themeEditorialLabel => 'এডিটোরিয়াল';
+
+  @override
+  String get themeEditorialDescription =>
+      'উষ্ণ সাদা কাগজ, কালি আর নীল। শুধু লাইট।';
+
+  @override
+  String get brightnessFixedByTheme =>
+      'আপনার থিমে একটাই রূপ, তাই সেটিংস → অ্যাডভান্সড → থিম থেকে নিও বা ক্লাসিক বেছে নিলে এই পছন্দ আবার কাজ করবে।';
+
+  @override
   String get batchExportTitle => 'একসাথে অনেক রাইড এক্সপোর্ট';
 
   @override

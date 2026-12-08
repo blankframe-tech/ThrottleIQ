@@ -32,7 +32,7 @@ class YearCard extends StatelessWidget {
     final soFar = review.inProgress;
     // Fixed colours, not the sharer's theme: every exported image looks the
     // same whether the rider uses the light or the dark skin.
-    const p = AppColorPalette.carbonMonoDark;
+    const p = AppColorPalette.sportDark;
     final labelStyle = TextStyle(
         fontSize: 12, fontWeight: FontWeight.bold, color: p.textSecondary);
     // MergeSemantics: a screen reader hears "Total rides, 42", not two items.

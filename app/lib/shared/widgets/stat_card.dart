@@ -24,12 +24,20 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final borderColor =
         isPrimary ? context.palette.primary : context.palette.border;
+    final hardShadow = context.shape.hardShadow;
     return Container(
       padding: const EdgeInsets.all(AppDimensions.paddingMd),
       decoration: BoxDecoration(
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusLg),
-        border: Border.all(color: borderColor, width: isPrimary ? 1.5 : 1),
+        border: Border.all(
+            color: borderColor, width: isPrimary || hardShadow ? 1.5 : 1),
+        boxShadow: hardShadow
+            ? [
+                BoxShadow(
+                    color: context.palette.border, offset: const Offset(3, 3))
+              ]
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

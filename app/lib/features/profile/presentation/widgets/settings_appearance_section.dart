@@ -5,7 +5,9 @@ import '../../../../core/theme/theme_style_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'settings_segmented_option.dart';
 
-/// Settings → Appearance: Light, Dark or System. Each brightness has one theme.
+/// Settings → Appearance: Light, Dark or System. The theme itself is picked
+/// in Settings → Advanced → Theme; a light-only or dark-only theme ignores
+/// this choice, and a note says so.
 class SettingsAppearanceSection extends ConsumerWidget {
   const SettingsAppearanceSection({super.key});
 
@@ -79,6 +81,13 @@ class SettingsAppearanceSection extends ConsumerWidget {
             ],
           ),
         ),
+        if (appearance.family.fixedBrightness != null) ...[
+          const SizedBox(height: 6),
+          Text(l10n.brightnessFixedByTheme,
+              key: const Key('brightness_fixed_note'),
+              style:
+                  TextStyle(fontSize: 12, color: context.palette.textTertiary)),
+        ],
       ],
     );
   }

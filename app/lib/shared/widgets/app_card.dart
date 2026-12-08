@@ -19,11 +19,21 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(context.shape.radiusXl);
+    final hardShadow = context.shape.hardShadow;
     return Container(
+      // Fill, border and hard shadow share one decoration: a blur-less shadow
+      // painted by a widget behind the fill would cover it (issues §74).
       decoration: BoxDecoration(
         color: color ?? context.palette.surface,
         borderRadius: radius,
-        border: Border.all(color: context.palette.border),
+        border: Border.all(
+            color: context.palette.border, width: hardShadow ? 2 : 1),
+        boxShadow: hardShadow
+            ? [
+                BoxShadow(
+                    color: context.palette.border, offset: const Offset(4, 4))
+              ]
+            : null,
       ),
       // Transparent Material so InkWell still has somewhere to paint its
       // splash, above the decoration rather than beneath it.

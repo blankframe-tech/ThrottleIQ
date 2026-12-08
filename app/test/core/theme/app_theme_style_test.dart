@@ -19,7 +19,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   // ...and, left to itself, then tries to *download* the font, because the
-  // app ships no font assets and resolves IBM Plex at runtime. Under
+  // app ships no font assets and resolves Barlow at runtime. Under
   // flutter_test that download can never succeed (the binding installs an
   // HttpClient that fails every request), and google_fonts reports the
   // failure on a future nobody awaits — so it surfaced as "this test failed
@@ -53,9 +53,9 @@ void main() {
   group('AppColorPalette', () {
     test('forBrightness picks Calming for light and Carbon Mono for dark', () {
       expect(AppColorPalette.forBrightness(Brightness.light),
-          same(AppColorPalette.calmingLight));
+          same(AppColorPalette.sportLight));
       expect(AppColorPalette.forBrightness(Brightness.dark),
-          same(AppColorPalette.carbonMonoDark));
+          same(AppColorPalette.sportDark));
     });
 
     test('isDark agrees with the brightness and the background luminance', () {
@@ -82,17 +82,16 @@ void main() {
     });
 
     test('the two themes keep their identities', () {
-      expect(AppColorPalette.calmingLight.background, const Color(0xFFF8F5EF));
-      expect(AppColorPalette.calmingLight.primary, const Color(0xFF517959));
-      expect(
-          AppColorPalette.carbonMonoDark.background, const Color(0xFF0D0D0D));
-      expect(AppColorPalette.carbonMonoDark.primary, const Color(0xFFC8FF3D));
+      expect(AppColorPalette.sportLight.background, const Color(0xFFF2F2F0));
+      expect(AppColorPalette.sportLight.primary, const Color(0xFFD10500));
+      expect(AppColorPalette.sportDark.background, const Color(0xFF0C0C0D));
+      expect(AppColorPalette.sportDark.primary, const Color(0xFFFF1A0D));
     });
 
     test('the palette cross-fades colors and flips isDark at the halfway point',
         () {
-      const a = AppColorPalette.carbonMonoDark;
-      const b = AppColorPalette.calmingLight;
+      const a = AppColorPalette.sportDark;
+      const b = AppColorPalette.sportLight;
       expect(a.lerp(b, 0).primary, a.primary);
       expect(a.lerp(b, 1).primary, b.primary);
       expect(a.lerp(b, 0.5).primary, Color.lerp(a.primary, b.primary, 0.5));
@@ -101,16 +100,16 @@ void main() {
     });
 
     test('copyWith overrides only what it is given', () {
-      final p = AppColorPalette.calmingLight
-          .copyWith(primary: const Color(0xFF123456));
+      final p =
+          AppColorPalette.sportLight.copyWith(primary: const Color(0xFF123456));
       expect(p.primary, const Color(0xFF123456));
-      expect(p.background, AppColorPalette.calmingLight.background);
+      expect(p.background, AppColorPalette.sportLight.background);
     });
   });
 
   group('AppShapeProfile', () {
     test('radii are ordered sm ≤ md ≤ lg ≤ xl, with a true pill', () {
-      const s = AppShapeProfile.curvy;
+      const s = AppShapeProfile.sport;
       expect(s.radiusSm, lessThanOrEqualTo(s.radiusMd));
       expect(s.radiusMd, lessThanOrEqualTo(s.radiusLg));
       expect(s.radiusLg, lessThanOrEqualTo(s.radiusXl));
@@ -135,15 +134,15 @@ void main() {
         expect(theme.brightness, brightness);
         expect(theme.extension<AppColorPalette>(),
             same(AppColorPalette.forBrightness(brightness)));
-        expect(theme.extension<AppShapeProfile>(), same(AppShapeProfile.curvy));
+        expect(theme.extension<AppShapeProfile>(), same(AppShapeProfile.sport));
         final card = theme.cardTheme.shape! as RoundedRectangleBorder;
         expect((card.borderRadius as BorderRadius).topLeft.x,
-            AppShapeProfile.curvy.radiusXl);
+            AppShapeProfile.sport.radiusXl);
       }
     });
 
     test('every named text style carries the Bengali fallback', () {
-      // None of IBM Plex Mono, IBM Plex Sans, or Space Grotesk ship Bengali
+      // Neither Barlow nor Barlow Condensed ships Bengali
       // glyphs (see AppTypography.bengaliFallback), so every style in the
       // theme needs the bundled fallback appended or Bangla text silently
       // drops to whatever face the platform substitutes.

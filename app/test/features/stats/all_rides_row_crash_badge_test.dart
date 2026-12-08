@@ -30,12 +30,13 @@ void main() {
   Future<void> pump(WidgetTester tester, RideEntity r) => tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ridePolylineProvider.overrideWith((ref, id) async => const <LatLng>[]),
+            ridePolylineProvider
+                .overrideWith((ref, id) async => const <LatLng>[]),
           ],
           child: MaterialApp(
             theme: ThemeData(extensions: const [
-              AppColorPalette.calmingLight,
-              AppShapeProfile.curvy,
+              AppColorPalette.sportLight,
+              AppShapeProfile.sport,
             ]),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

@@ -12,6 +12,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/cloud/firebase_providers.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
 import 'package:throttleiq/core/theme/app_theme.dart';
+import 'package:throttleiq/core/theme/app_theme_style.dart';
 import 'package:throttleiq/core/theme/theme_style_provider.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/auth/presentation/screens/login_screen.dart';
@@ -195,22 +196,33 @@ Future<void> loadKeyScreenFonts() async {
     }
     await loader.load();
   }
-  // IBM Plex and Space Grotesk come from google_fonts, which loads them from
+  // Every theme's faces come from google_fonts, which loads them from
   // `assets/google_fonts/` (bundled so the app never fetches them). With
-  // fetching off, a variant the theme or `display()` asks for that isn't
+  // fetching off, a variant a theme or `display()` asks for that isn't
   // bundled fails here instead of throwing on an offline phone.
   GoogleFonts.config.allowRuntimeFetching = false;
-  for (final brightness in Brightness.values) {
-    AppTheme.build(AppAppearance(brightness: brightness));
-  }
-  // Every weight passed to display()/cockpitValue() (w800 resolves to w700).
-  for (final weight in const [
-    FontWeight.w500,
-    FontWeight.w600,
-    FontWeight.w700,
-    FontWeight.w800,
-  ]) {
-    GoogleFonts.spaceGrotesk(fontWeight: weight);
+  for (final family in AppThemeFamily.values) {
+    for (final brightness in Brightness.values) {
+      AppTheme.build(AppAppearance(brightness: brightness, family: family));
+    }
+    // Every weight passed to display()/cockpitValue()/numeric(), the body
+    // weights the app sets (400, 500) and Simple mode's (500-700).
+    final type = family.typeSet;
+    for (final weight in const [
+      FontWeight.w400,
+      FontWeight.w500,
+      FontWeight.w600,
+      FontWeight.w700,
+      FontWeight.w800,
+    ]) {
+      final style = TextStyle(fontWeight: weight);
+      if (weight != FontWeight.w400) {
+        type.display(style);
+        type.numeric(style);
+      }
+      if (weight.value <= 500) type.body(style);
+      if (weight.value >= 500 && weight.value <= 700) type.simple(style);
+    }
   }
   await GoogleFonts.pendingFonts();
 }
@@ -222,6 +234,7 @@ Future<void> pumpKeyScreen(
   double textScale = 1,
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.light,
+  AppThemeFamily family = AppThemeFamily.neo,
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(390, 844);
@@ -287,7 +300,8 @@ Future<void> pumpKeyScreen(
     ],
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.build(AppAppearance(brightness: brightness)),
+      theme: AppTheme.build(AppAppearance(
+          brightness: family.fixedBrightness ?? brightness, family: family)),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

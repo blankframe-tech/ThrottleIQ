@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 /// The app's shape tokens: corner radii, rule weights and the control
-/// metrics that go with them. There is one profile, [curvy]; the Boxy
-/// alternative was cut with the other appearance combinations (critique
-/// 2026-10-14 §14). Registered on [ThemeData.extensions] by `AppTheme.build`,
-/// next to `AppColorPalette`, and read with `context.shape`.
+/// metrics that go with them. Each `AppThemeFamily` picks one: [sport] (Neo
+/// v5), [curvy] (Classic, Nocturne, Editorial) or [retro]. Registered on
+/// [ThemeData.extensions] by `AppTheme.build`, next to `AppColorPalette`, and
+/// read with `context.shape`.
 class AppShapeProfile extends ThemeExtension<AppShapeProfile> {
   /// Corner radii, smallest to largest. [radiusFull] is the "pill" token,
   /// used for chips, progress bars and badges.
@@ -29,6 +29,10 @@ class AppShapeProfile extends ThemeExtension<AppShapeProfile> {
   final double fieldPaddingH;
   final double fieldPaddingV;
 
+  /// Cards draw a 2 px border and a blur-less offset shadow in the border
+  /// color (Retro's printed-block look). See `AppCard` / `StatCard`.
+  final bool hardShadow;
+
   const AppShapeProfile({
     required this.radiusSm,
     required this.radiusMd,
@@ -40,6 +44,7 @@ class AppShapeProfile extends ThemeExtension<AppShapeProfile> {
     required this.controlHeight,
     required this.fieldPaddingH,
     required this.fieldPaddingV,
+    this.hardShadow = false,
   });
 
   @override
@@ -54,6 +59,7 @@ class AppShapeProfile extends ThemeExtension<AppShapeProfile> {
     double? controlHeight,
     double? fieldPaddingH,
     double? fieldPaddingV,
+    bool? hardShadow,
   }) =>
       AppShapeProfile(
         radiusSm: radiusSm ?? this.radiusSm,
@@ -66,6 +72,7 @@ class AppShapeProfile extends ThemeExtension<AppShapeProfile> {
         controlHeight: controlHeight ?? this.controlHeight,
         fieldPaddingH: fieldPaddingH ?? this.fieldPaddingH,
         fieldPaddingV: fieldPaddingV ?? this.fieldPaddingV,
+        hardShadow: hardShadow ?? this.hardShadow,
       );
 
   /// Shape does not tween ([radiusFull] is 999, so interpolating would sweep
@@ -74,12 +81,13 @@ class AppShapeProfile extends ThemeExtension<AppShapeProfile> {
   AppShapeProfile lerp(ThemeExtension<AppShapeProfile>? other, double t) =>
       other is AppShapeProfile && t >= 0.5 ? other : this;
 
-  /// Soft corners with true pills for chips and bars.
-  static const AppShapeProfile curvy = AppShapeProfile(
-    radiusSm: 8,
-    radiusMd: 10,
-    radiusLg: 16,
-    radiusXl: 20,
+  /// Tight, machined corners (cards 8, buttons 6, segments 4) with true
+  /// pills kept for chips and bars.
+  static const AppShapeProfile sport = AppShapeProfile(
+    radiusSm: 4,
+    radiusMd: 6,
+    radiusLg: 8,
+    radiusXl: 8,
     // A radius larger than any half-height it's applied to; Flutter clamps
     // it, so this is the standard way to spell "stadium" for a Container
     // whose height isn't known at the call site.
@@ -87,7 +95,36 @@ class AppShapeProfile extends ThemeExtension<AppShapeProfile> {
     outlineWidth: 1,
     emphasisOutlineWidth: 1.5,
     controlHeight: 54,
+    fieldPaddingH: 14,
+    fieldPaddingV: 15,
+  );
+
+  /// Soft corners with true pills for chips and bars (the pre-Neo shape).
+  static const AppShapeProfile curvy = AppShapeProfile(
+    radiusSm: 8,
+    radiusMd: 10,
+    radiusLg: 16,
+    radiusXl: 20,
+    radiusFull: 999,
+    outlineWidth: 1,
+    emphasisOutlineWidth: 1.5,
+    controlHeight: 54,
     fieldPaddingH: 18,
     fieldPaddingV: 16,
+  );
+
+  /// Retro: near-square corners (pills too), hard offset shadows on cards.
+  static const AppShapeProfile retro = AppShapeProfile(
+    radiusSm: 2,
+    radiusMd: 2,
+    radiusLg: 4,
+    radiusXl: 6,
+    radiusFull: 4,
+    outlineWidth: 1,
+    emphasisOutlineWidth: 1.5,
+    controlHeight: 52,
+    fieldPaddingH: 16,
+    fieldPaddingV: 14,
+    hardShadow: true,
   );
 }

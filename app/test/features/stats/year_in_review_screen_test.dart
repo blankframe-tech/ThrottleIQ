@@ -157,7 +157,7 @@ void main() {
     final deco = card.decoration! as BoxDecoration;
     expect(deco.borderRadius, isNull);
     expect((deco.gradient! as LinearGradient).colors.first,
-        AppColorPalette.carbonMonoDark.ink);
+        AppColorPalette.sportDark.ink);
   });
 
   testWidgets('the exported image is always 9:16, phone or iPad',
