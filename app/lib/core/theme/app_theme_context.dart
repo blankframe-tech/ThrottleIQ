@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shape_profile.dart';
 import 'app_theme_style.dart';
+import 'app_typography.dart';
 import 'theme_style_provider.dart';
 
 /// Reads the active design tokens off the widget tree.
@@ -25,6 +26,10 @@ extension AppThemeContext on BuildContext {
   /// appearance.
   AppShapeProfile get shape =>
       Theme.of(this).extension<AppShapeProfile>() ?? _fallbackShape;
+
+  /// Typefaces for the current theme.
+  AppTypeSet get typeSet =>
+      Theme.of(this).extension<AppTypeSet>() ?? AppTypeSet.neo;
 }
 
 // A tree built without `AppTheme.build` — a widget test that pumps a bare
@@ -33,4 +38,4 @@ extension AppThemeContext on BuildContext {
 // always registers both (see `AppTheme.build`).
 final AppColorPalette _fallbackPalette =
     AppColorPalette.forBrightness(AppAppearance.defaultAppearance.brightness);
-const AppShapeProfile _fallbackShape = AppShapeProfile.curvy;
+const AppShapeProfile _fallbackShape = AppShapeProfile.sport;

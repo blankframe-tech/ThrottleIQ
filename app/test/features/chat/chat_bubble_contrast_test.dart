@@ -59,7 +59,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    const palette = AppColorPalette.carbonMonoDark;
+    const palette = AppColorPalette.sportDark;
     final mine = tester.widget<Text>(find.text('mine'));
     expect(mine.style?.color, AppTheme.primaryButtonForeground(palette));
     expect(_contrast(mine.style!.color!, palette.primary),

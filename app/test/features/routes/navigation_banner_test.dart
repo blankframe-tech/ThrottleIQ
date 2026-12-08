@@ -63,8 +63,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: ThemeData(extensions: const [
-            AppColorPalette.calmingLight,
-            AppShapeProfile.curvy,
+            AppColorPalette.sportLight,
+            AppShapeProfile.sport,
           ]),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

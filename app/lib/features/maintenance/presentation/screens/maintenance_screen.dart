@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
@@ -197,11 +196,11 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
             const SizedBox(width: 8),
             Text(
               distLabelLong(bike.currentOdometerKm, imperial),
-              style: GoogleFonts.ibmPlexMono(
+              style: context.typeSet.numeric(TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: palette.textPrimary,
-              ),
+              )),
             ),
             const Spacer(),
             Icon(Icons.edit_outlined, size: 16, color: palette.textTertiary),
@@ -367,11 +366,11 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
               child: Text(
                 activeBike.displayName.toUpperCase(),
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.ibmPlexMono(
+                style: context.typeSet.numeric(TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: palette.textPrimary,
-                ),
+                )),
               ),
             ),
             const SizedBox(width: 4),

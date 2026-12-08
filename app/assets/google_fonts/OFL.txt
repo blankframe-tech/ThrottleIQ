@@ -1,9 +1,10 @@
-Copyright © 2017 IBM Corp. with Reserved Font Name "Plex" (IBMPlexSans_*, IBMPlexMono_*)
-Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) (SpaceGrotesk_*)
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) (Barlow-*, BarlowCondensed-*)
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex" (IBMPlexSans-*, IBMPlexMono-*)
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) (SpaceGrotesk-*)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
-
-This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------

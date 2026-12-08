@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
@@ -125,11 +124,11 @@ class _MaintenanceRecordsScreenState
                 if (totalCost <= 0) return const SizedBox.shrink();
                 return Text(
                   context.l10n.total(groupThousands(totalCost)),
-                  style: GoogleFonts.ibmPlexMono(
+                  style: context.typeSet.numeric(TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: context.palette.primary,
-                  ),
+                  )),
                 );
               },
               orElse: () => const SizedBox.shrink(),
@@ -186,11 +185,11 @@ class _MaintenanceRecordsScreenState
                       child: Text(
                         context.l10n
                             .showMoreVisits(visits.length - shown.length),
-                        style: GoogleFonts.ibmPlexMono(
+                        style: context.typeSet.numeric(TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: context.palette.primary,
-                        ),
+                        )),
                       ),
                     ),
                   ),

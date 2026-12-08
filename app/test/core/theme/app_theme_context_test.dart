@@ -24,7 +24,7 @@ void main() {
 
   ThemeData themeFor(AppAppearance a) => ThemeData(extensions: [
         AppColorPalette.forBrightness(a.brightness),
-        AppShapeProfile.curvy,
+        AppShapeProfile.sport,
       ]);
 
   Widget app(Widget probe) => ProviderScope(
@@ -50,7 +50,7 @@ void main() {
     final probe = tester.state<_ProbeState>(find.byType(_Probe));
     probe.counter = 7; // stands in for a scroll offset / half-typed form
     expect(tester.widget<Container>(find.byKey(_Probe.swatch)).color,
-        AppColorPalette.calmingLight.primary);
+        AppColorPalette.sportLight.primary);
 
     final container =
         ProviderScope.containerOf(tester.element(find.byType(_Probe)));
@@ -60,7 +60,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<Container>(find.byKey(_Probe.swatch)).color,
-        AppColorPalette.carbonMonoDark.primary);
+        AppColorPalette.sportDark.primary);
     // ...without being remounted: same State object, same in-memory value.
     expect(tester.state<_ProbeState>(find.byType(_Probe)), same(probe));
     expect(probe.counter, 7);
@@ -77,9 +77,9 @@ void main() {
         home: _Probe()));
 
     expect(tester.widget<Container>(find.byKey(_Probe.swatch)).color,
-        AppColorPalette.calmingLight.primary);
+        AppColorPalette.sportLight.primary);
     expect(tester.widget<Text>(find.byKey(_Probe.radius)).data,
-        '${AppShapeProfile.curvy.radiusMd}');
+        '${AppShapeProfile.sport.radiusMd}');
   });
 }
 

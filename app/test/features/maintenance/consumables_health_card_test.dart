@@ -19,8 +19,8 @@ Widget _wrap(Widget child) {
     supportedLocales: AppLocalizations.supportedLocales,
     theme: ThemeData.dark().copyWith(
       extensions: [
-        AppColorPalette.carbonMonoDark,
-        AppShapeProfile.curvy,
+        AppColorPalette.sportDark,
+        AppShapeProfile.sport,
       ],
     ),
     home: Scaffold(body: child),

@@ -12947,6 +12947,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History, costs & papers'**
   String get maintRecordsTitle;
+
+  /// Section header in Settings → Advanced for picking the app's visual theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeSection;
+
+  /// Sub-line under the Theme section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours, type and corners for the whole app.'**
+  String get themeDescription;
+
+  /// Name of the default theme (race red, condensed italic type). Brand-like name, may stay untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Neo'**
+  String get themeNeoLabel;
+
+  /// Description of the Neo theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Race red, condensed type. Light and dark.'**
+  String get themeNeoDescription;
+
+  /// Name of the theme the app used before Neo.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get themeClassicLabel;
+
+  /// Description of the Classic theme (sage-green light palette, lime-on-black dark palette).
+  ///
+  /// In en, this message translates to:
+  /// **'Sage by day, lime by night. Light and dark.'**
+  String get themeClassicDescription;
+
+  /// Name of the 70s race-poster theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro'**
+  String get themeRetroLabel;
+
+  /// Description of the Retro theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Mustard and rust, typewriter type, hard edges. Light only.'**
+  String get themeRetroDescription;
+
+  /// Name of the indigo night theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Nocturne'**
+  String get themeNocturneLabel;
+
+  /// Description of the Nocturne theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo, lavender and teal. Dark only.'**
+  String get themeNocturneDescription;
+
+  /// Name of the warm white, magazine-like theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Editorial'**
+  String get themeEditorialLabel;
+
+  /// Description of the Editorial theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm white paper, ink and blue. Light only.'**
+  String get themeEditorialDescription;
+
+  /// Note under the Light/Dark/System choice when the selected theme is light-only or dark-only.
+  ///
+  /// In en, this message translates to:
+  /// **'Your theme has only one look, so this choice applies again when you switch to Neo or Classic in Settings → Advanced → Theme.'**
+  String get brightnessFixedByTheme;
 }
 
 class _AppLocalizationsDelegate

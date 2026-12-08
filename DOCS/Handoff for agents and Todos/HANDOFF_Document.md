@@ -188,6 +188,14 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 
 ## Recent sessions (newest first)
 
+### 2026-12-09
+
+- **Theme picker, branch `neo_v5` (uncommitted, not merged):** Settings → Advanced → Theme offers Neo (default), Classic (`main`'s Calming / Carbon Mono), Retro (light), Nocturne (dark) and Editorial (light). `AppThemeFamily` (`app_theme_style.dart`) owns palette, shape (`sport` / `curvy` / `retro`, the last with hard card shadows) and type (`AppTypeSet`, read with `context.typeSet`). The hard-coded Barlow call sites in maintenance now go through `context.typeSet`. The choice is saved under the prefs key `theme_family`. The old palettes were darkened where they missed AA (`palette_contrast_test` now covers every palette). Restored the IBM Plex and Space Grotesk fonts, and added IBM Plex Mono 400/500 and IBM Plex Sans 500. `test/theme_sweep_test.dart` renders every key screen in every non-Neo theme. `check.sh` is green; on-device check and E2E not run.
+
+### 2026-12-05
+
+- **Neo v5 restyle, branch `neo_v5` (uncommitted, not merged):** the two themes now follow `DOCS/Neo/ThrottleIQ_Neo_v5.html` ("sport"): `sportLight`/`sportDark` palettes (race red accent, AA-tuned), Barlow Condensed italic display + Barlow body (bundled in `assets/google_fonts/`, IBM Plex/Space Grotesk removed), `AppShapeProfile.sport` (4-8 px corners). Goldens regenerated; `check.sh` green. Not done: the mockup's new tab layout (Sessions/Map/Garage/Paddock), per-screen layouts (lean meter, plate header), uppercase headings; the year-in-review story keeps its own lime/magenta. E2E (`integration_test/e2e_test.dart`) not run: no simulator booted.
+
 ### 2026-11-26
 
 - **Simple mode redesign merged** (PR #243, `5e5087d7`): People / Home / Rides / Bike tabs, Home like Record (bike photo, this month, hold-to-start), Simple cockpit with timer and Share only and battery saver on. Details in `features.md`. The off-road branch (#239) will conflict in the cockpit top bar; its chip belongs inside `if (!simple)`.

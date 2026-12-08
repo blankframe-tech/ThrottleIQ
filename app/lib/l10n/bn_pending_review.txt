@@ -1649,3 +1649,18 @@ endRideCutIdle
 endRideCutIdleDetail
 notifForgottenRideTitle
 notifForgottenRideBody
+
+# batch: theme picker (2026-12-09)
+themeSection
+themeDescription
+themeNeoLabel
+themeNeoDescription
+themeClassicLabel
+themeClassicDescription
+themeRetroLabel
+themeRetroDescription
+themeNocturneLabel
+themeNocturneDescription
+themeEditorialLabel
+themeEditorialDescription
+brightnessFixedByTheme

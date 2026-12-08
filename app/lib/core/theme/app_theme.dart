@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_shape_profile.dart';
 import 'app_theme_style.dart';
 import 'app_typography.dart';
@@ -12,8 +11,20 @@ class AppTheme {
   /// Text/icon color drawn on a filled `primary` button for [palette].
   /// Pulled out of [build] so the WCAG contrast test can check every
   /// palette against exactly what the button renders.
-  static Color primaryButtonForeground(AppColorPalette palette) =>
-      palette.isDark ? palette.surface : Colors.white;
+  /// White (light themes) or the surface color (dark themes), unless that
+  /// misses WCAG AA on the accent: Retro's mustard takes dark ink instead.
+  static Color primaryButtonForeground(AppColorPalette palette) {
+    final preferred = palette.isDark ? palette.surface : Colors.white;
+    return _contrast(preferred, palette.primary) >= 4.5
+        ? preferred
+        : (palette.isDark ? Colors.white : palette.ink);
+  }
+
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    return (la > lb ? la + 0.05 : lb + 0.05) /
+        (la > lb ? lb + 0.05 : la + 0.05);
+  }
 
   /// Text/icon color on a `danger` fill (Material `onError`). White on dark
   /// danger is ~3:1; danger can't darken (it is also text on dark surfaces),
@@ -25,39 +36,38 @@ class AppTheme {
   /// matching [AppColorPalette] and the [AppShapeProfile] and registers both
   /// as [ThemeData.extensions], which is how every widget reads them
   /// (`context.palette` / `context.shape`, see `app_theme_context.dart`).
-  /// Display/heading type uses IBM Plex Mono; body uses IBM Plex Sans.
+  /// Palette, shape and type come from the rider's [AppThemeFamily]; the
+  /// type faces are registered too ([AppTypeSet], `context.typeSet`).
   static ThemeData build(AppAppearance appearance) {
     final isDark = appearance.brightness == Brightness.dark;
     final base = isDark
         ? ThemeData.dark(useMaterial3: true)
         : ThemeData.light(useMaterial3: true);
 
-    final palette = AppColorPalette.forBrightness(appearance.brightness);
-    const shape = AppShapeProfile.curvy;
+    final palette = appearance.palette;
+    final shape = appearance.family.shape;
+    final type = appearance.family.typeSet;
+    // Condensed (italic) Neo faces run narrow, so they set a size larger.
+    final condensed = type.italic;
+    TextStyle heading(TextStyle? s, FontWeight w, {bool tracked = false}) =>
+        type.numeric((s ?? const TextStyle()).copyWith(
+            fontWeight: w,
+            letterSpacing: tracked ? type.displayTracking : null));
 
-    final bodyText = GoogleFonts.ibmPlexSansTextTheme(base.textTheme);
+    final bodyText = type.bodyTextTheme(base.textTheme);
     final textTheme = bodyText
         .copyWith(
-          displayLarge: GoogleFonts.ibmPlexMono(
-              textStyle: bodyText.displayLarge,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -1),
-          displayMedium: GoogleFonts.ibmPlexMono(
-              textStyle: bodyText.displayMedium,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5),
-          displaySmall: GoogleFonts.ibmPlexMono(
-              textStyle: bodyText.displaySmall, fontWeight: FontWeight.w700),
-          headlineLarge: GoogleFonts.ibmPlexMono(
-              textStyle: bodyText.headlineLarge,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5),
-          headlineMedium: GoogleFonts.ibmPlexMono(
-              textStyle: bodyText.headlineMedium, fontWeight: FontWeight.w700),
-          headlineSmall: GoogleFonts.ibmPlexMono(
-              textStyle: bodyText.headlineSmall, fontWeight: FontWeight.w600),
-          titleLarge: GoogleFonts.ibmPlexMono(
-              textStyle: bodyText.titleLarge, fontWeight: FontWeight.w600),
+          displayLarge:
+              heading(bodyText.displayLarge, FontWeight.w800, tracked: true),
+          displayMedium:
+              heading(bodyText.displayMedium, FontWeight.w700, tracked: true),
+          displaySmall: heading(bodyText.displaySmall, FontWeight.w700),
+          headlineLarge:
+              heading(bodyText.headlineLarge, FontWeight.w700, tracked: true),
+          headlineMedium: heading(bodyText.headlineMedium, FontWeight.w700),
+          headlineSmall: heading(bodyText.headlineSmall, FontWeight.w600),
+          titleLarge: heading(bodyText.titleLarge,
+              condensed ? FontWeight.w700 : FontWeight.w600),
         )
         .apply(
           bodyColor: palette.textPrimary,
@@ -72,13 +82,19 @@ class AppTheme {
           fontFamilyFallback: AppTypography.bengaliFallback,
         );
 
+    final buttonText = type.numeric(condensed
+        ? const TextStyle(
+            fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0.6)
+        : const TextStyle(
+            fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 0.2));
+
     return base.copyWith(
-      extensions: <ThemeExtension<dynamic>>[palette, shape],
+      extensions: <ThemeExtension<dynamic>>[palette, shape, type],
       scaffoldBackgroundColor: palette.background,
       colorScheme: isDark
           ? ColorScheme.dark(
               primary: palette.primary,
-              onPrimary: palette.surface,
+              onPrimary: primaryButtonForeground(palette),
               secondary: palette.secondary,
               onSecondary: Colors.white,
               surface: palette.surface,
@@ -89,7 +105,7 @@ class AppTheme {
             )
           : ColorScheme.light(
               primary: palette.primary,
-              onPrimary: Colors.white,
+              onPrimary: primaryButtonForeground(palette),
               secondary: palette.secondary,
               onSecondary: Colors.white,
               surface: palette.surface,
@@ -107,11 +123,11 @@ class AppTheme {
         centerTitle: false,
         systemOverlayStyle:
             isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        titleTextStyle: GoogleFonts.ibmPlexMono(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
+        titleTextStyle: type.numeric(TextStyle(
+          fontSize: condensed ? 24 : 20,
+          fontWeight: condensed ? FontWeight.w800 : FontWeight.w700,
           color: palette.textPrimary,
-        ).copyWith(fontFamilyFallback: AppTypography.bengaliFallback),
+        )),
         iconTheme: IconThemeData(color: palette.textPrimary),
       ),
       cardTheme: CardThemeData(
@@ -151,7 +167,7 @@ class AppTheme {
         hintStyle: TextStyle(color: palette.textTertiary),
         labelStyle: TextStyle(color: palette.textSecondary),
       ),
-      // Primary action = accent pop (sage on light, lime on dark).
+      // Primary action = accent pop.
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: palette.primary,
@@ -161,11 +177,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(shape.radiusMd),
           ),
-          textStyle: GoogleFonts.ibmPlexMono(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.2,
-          ).copyWith(fontFamilyFallback: AppTypography.bengaliFallback),
+          textStyle: buttonText,
         ),
       ),
       // Secondary action = neutral outline.
@@ -178,11 +190,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(shape.radiusMd),
           ),
-          textStyle: GoogleFonts.ibmPlexMono(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.2,
-          ).copyWith(fontFamilyFallback: AppTypography.bengaliFallback),
+          textStyle: buttonText,
         ),
       ),
       // Links = accent pop.
@@ -204,8 +212,7 @@ class AppTheme {
       // Ink snackbar for contrast against either palette.
       snackBarTheme: SnackBarThemeData(
         backgroundColor: palette.ink,
-        contentTextStyle: GoogleFonts.ibmPlexSans(color: palette.onInk)
-            .copyWith(fontFamilyFallback: AppTypography.bengaliFallback),
+        contentTextStyle: type.body(TextStyle(color: palette.onInk)),
         actionTextColor: palette.primaryHighlight,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(shape.radiusMd),

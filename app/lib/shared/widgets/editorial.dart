@@ -6,8 +6,8 @@ import '../../core/theme/app_typography.dart';
 /// Editorial BW design-system primitives.
 ///
 /// Warm paper base, bold solid-black "ink" panels, big rounded white cards
-/// with hairline borders, Space Grotesk display type, and a single accent pop
-/// (blue) plus an attention color (orange).
+/// with hairline borders, condensed italic display type (Neo v5 sport), and a
+/// single red accent.
 
 /// Display text for headings and big numbers, in whichever face the current
 /// skin uses — see [AppTypography.display]. Kept as a bare top-level function
@@ -17,7 +17,7 @@ TextStyle display(
   double size, {
   FontWeight weight = FontWeight.w700,
   Color? color,
-  double letterSpacing = -0.5,
+  double letterSpacing = 0,
   double? height,
 }) =>
     AppTypography.display(
@@ -150,7 +150,8 @@ class EditorialPill extends StatelessWidget {
   final String text;
   final PillTone tone;
   final bool filled;
-  const EditorialPill(this.text, {super.key, this.tone = PillTone.accent, this.filled = true});
+  const EditorialPill(this.text,
+      {super.key, this.tone = PillTone.accent, this.filled = true});
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +213,7 @@ class EditorialPill extends StatelessWidget {
   }
 }
 
-/// A single stat: big Space Grotesk value + small label beneath.
+/// A single stat: big display-face value + small label beneath.
 class StatCell extends StatelessWidget {
   final String value;
   final String label;
@@ -237,23 +238,28 @@ class StatCell extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         RichText(
-          textAlign: align == CrossAxisAlignment.center ? TextAlign.center : TextAlign.start,
+          textAlign: align == CrossAxisAlignment.center
+              ? TextAlign.center
+              : TextAlign.start,
           text: TextSpan(
             text: value,
-            style: display(context, valueSize, color: valueColor ?? context.palette.textPrimary),
+            style: display(context, valueSize,
+                color: valueColor ?? context.palette.textPrimary),
             children: [
               if (unit != null)
                 TextSpan(
                   text: ' $unit',
                   style: display(context, valueSize * 0.5,
-                      weight: FontWeight.w500, color: context.palette.textSecondary),
+                      weight: FontWeight.w500,
+                      color: context.palette.textSecondary),
                 ),
             ],
           ),
         ),
         const SizedBox(height: 2),
         Text(label,
-            style: TextStyle(fontSize: 12, color: context.palette.textSecondary)),
+            style:
+                TextStyle(fontSize: 12, color: context.palette.textSecondary)),
       ],
     );
   }
@@ -274,7 +280,8 @@ class DashedAddButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(context.shape.radiusLg),
-          border: Border.all(color: context.palette.primary.withValues(alpha: 0.6)),
+          border:
+              Border.all(color: context.palette.primary.withValues(alpha: 0.6)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -282,7 +289,8 @@ class DashedAddButton extends StatelessWidget {
             Icon(Icons.add, size: 18, color: context.palette.primary),
             const SizedBox(width: 8),
             Text(label,
-                style: display(context, 14, letterSpacing: 0, color: context.palette.primary)),
+                style: display(context, 14,
+                    letterSpacing: 0, color: context.palette.primary)),
           ],
         ),
       ),

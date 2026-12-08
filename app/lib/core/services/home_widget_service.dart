@@ -39,8 +39,7 @@ final homeWidgetThemeSyncProvider = Provider<void>((ref) {
   final service = ref.watch(homeWidgetServiceProvider);
   ref.listen<AppAppearance>(
     appearanceProvider,
-    (_, appearance) => service
-        .publishTheme(AppColorPalette.forBrightness(appearance.brightness)),
+    (_, appearance) => service.publishTheme(appearance.palette),
     fireImmediately: true,
   );
 });

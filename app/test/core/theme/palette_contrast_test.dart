@@ -15,15 +15,21 @@ double contrastRatio(Color a, Color b) {
 /// Every filled primary button (Start Ride, Save, End Ride) draws
 /// [AppTheme.primaryButtonForeground] on `palette.primary`. The default
 /// Calming/Light theme shipped at 2.62:1 before this guard existed.
+/// Every palette any theme can show, named for failure messages.
+final _palettes = {
+  for (final family in AppThemeFamily.values)
+    for (final brightness in Brightness.values)
+      '${family.name} ${family.palette(brightness).isDark ? 'dark' : 'light'}':
+          family.palette(brightness),
+};
+
 void main() {
-  for (final brightness in Brightness.values) {
-    test('${brightness.name} primary button text meets WCAG AA', () {
-      final palette = AppColorPalette.forBrightness(brightness);
+  for (final MapEntry(key: name, value: palette) in _palettes.entries) {
+    test('$name primary button text meets WCAG AA', () {
       final fg = AppTheme.primaryButtonForeground(palette);
       final ratio = contrastRatio(palette.primary, fg);
       expect(ratio, greaterThanOrEqualTo(4.5),
-          reason:
-              '${brightness.name}: ${ratio.toStringAsFixed(2)}:1 is below AA');
+          reason: '$name: ${ratio.toStringAsFixed(2)}:1 is below AA');
     });
   }
 
@@ -33,9 +39,8 @@ void main() {
   // labels on cards. `secondary` is left out: it is the brand accent, used for
   // fills and chart strokes; its one text use (the forum Gear tag) is an open
   // design call (light secondary is 2.69:1, issues_open.md 101.P2).
-  for (final brightness in Brightness.values) {
-    test('${brightness.name} text tokens meet WCAG AA on their surfaces', () {
-      final p = AppColorPalette.forBrightness(brightness);
+  for (final MapEntry(key: name, value: p) in _palettes.entries) {
+    test('$name text tokens meet WCAG AA on their surfaces', () {
       final pairs = <String, (Color, Color)>{
         for (final (fgName, fg) in [
           ('textPrimary', p.textPrimary),
@@ -84,13 +89,12 @@ void main() {
           if (contrastRatio(fg, bg) < 4.5)
             '$name ${contrastRatio(fg, bg).toStringAsFixed(2)}:1',
       ];
-      expect(failures, isEmpty, reason: '${brightness.name} below AA');
+      expect(failures, isEmpty, reason: '$name below AA');
     });
   }
 
-  test('calmingLight keeps the old sage as the non-text highlight', () {
-    expect(AppColorPalette.calmingLight.primary, const Color(0xFF517959));
-    expect(
-        AppColorPalette.calmingLight.primaryHighlight, const Color(0xFF84A98B));
+  test('Neo uses the Neo v5 race-red accent', () {
+    expect(AppColorPalette.sportLight.primary, const Color(0xFFD10500));
+    expect(AppColorPalette.sportDark.primary, const Color(0xFFFF1A0D));
   });
 }
