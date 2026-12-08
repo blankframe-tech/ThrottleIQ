@@ -12,3 +12,15 @@ reason = "glob via google-gax > rimraf, never loaded; fix only in glob 14"
 id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2026-12-31
 reason = "minimatch via google-gax > rimraf > glob, never loaded; fix only in minimatch 11"
+
+# Same chain, advisories published 2026-12. Neither applies here: glob's ignore/root
+# patterns and minimatch.escape() inputs come only from our own config, never from users.
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2026-12-31
+reason = "glob ignore bypass needs braces in root/cwd; our patterns are fixed config; fix only in glob 14"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2026-12-31
+reason = "minimatch.escape() not called on untrusted input; fix only in minimatch 11"
