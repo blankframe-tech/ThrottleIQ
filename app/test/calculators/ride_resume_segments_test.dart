@@ -13,6 +13,7 @@ void main() {
         lat: 23.8103 + latOffset,
         lng: 90.4125,
         speedMs: speedMs,
+        accuracyM: null,
       );
 
   test('the gap into a segment start (a resume) adds no distance', () {
@@ -24,8 +25,7 @@ void main() {
     ];
 
     final withoutMarker = rebuildRideAggregates(fixes);
-    final withMarker =
-        rebuildRideAggregates(fixes, segmentStartIndices: {2});
+    final withMarker = rebuildRideAggregates(fixes, segmentStartIndices: {2});
 
     expect(withMarker.distanceM, closeTo(2 * 111.2, 1));
     // Even unmarked, the Doppler cap bounds the gap (12 m/s · 1800 s · 1.5

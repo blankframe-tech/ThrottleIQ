@@ -14,6 +14,7 @@ void main() {
         lat: 23.8103 + latOffset,
         lng: 90.4125,
         speedMs: speedMs,
+        accuracyM: null,
       );
 
   group('rebuildRideAggregates', () {
@@ -43,6 +44,33 @@ void main() {
       expect(aggregates.maxSpeedMs, 27.5);
       expect(aggregates.speedCount, 3);
       expect(aggregates.speedSum, closeTo(40.5, 0.001));
+    });
+
+    test('a GPS warm-up burst is not the max after a resume (#258)', () {
+      StoredFix acc(StoredFix f, double accuracyM) => (
+            time: f.time,
+            lat: f.lat,
+            lng: f.lng,
+            speedMs: f.speedMs,
+            accuracyM: accuracyM,
+          );
+      final aggregates = rebuildRideAggregates([
+        acc(fix(0, 0, 0), 5.091),
+        acc(fix(3, 0.0007, 25.65), 9.657),
+        acc(fix(6, 0.0014, 26.66), 12.449),
+        acc(fix(9, 0.0021, 25.36), 12.317),
+        acc(fix(30, 0.003, 11.24), 3.53),
+      ]);
+      expect(aggregates.maxSpeedMs, 11.24);
+    });
+
+    test('poor accuracy throughout still rebuilds a max (#258)', () {
+      final aggregates = rebuildRideAggregates([
+        (time: t0, lat: 23.8103, lng: 90.4125, speedMs: 9.0, accuracyM: 12.0),
+      ]);
+      expect(aggregates.maxSpeedMs, 9);
+      expect(aggregates.maxSpeedGatedMs, 0);
+      expect(aggregates.maxSpeedAnyMs, 9);
     });
 
     test('excludes stopped time from moving seconds', () {

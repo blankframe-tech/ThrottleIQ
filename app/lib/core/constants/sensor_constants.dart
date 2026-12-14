@@ -29,6 +29,11 @@ class SensorConstants {
   // number in ride_recording_provider.dart's _onPosition)
   static const double maxGpsAccuracyM = 25.0;
 
+  // A fix counts toward a ride's MAX speed only at this accuracy or better
+  // (#258): the fused warm-up burst after a stop read 92 km/h at 9.7-12.5 m
+  // while the idle fixes around it sat at 5 m. See countsTowardMaxSpeed.
+  static const double maxSpeedFixAccuracyM = 8.0;
+
   // Crash detection threshold for the legacy GPS-derived path in
   // EventDetector.detect. GPS speed deltas can never reach this on a live
   // ride (speeds above maxPlausibleSpeedMs are rejected), which is why the

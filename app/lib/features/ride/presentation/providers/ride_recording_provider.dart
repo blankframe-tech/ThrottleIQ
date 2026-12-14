@@ -377,7 +377,10 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
 
   RidePointEntity? _lastPoint;
   double _totalDistance = 0;
-  double _maxSpeed = 0;
+  // Max from fixes accurate enough to trust, and from all of them (#258).
+  double _maxSpeedGated = 0;
+  double _maxSpeedAny = 0;
+  double get _maxSpeed => _maxSpeedGated > 0 ? _maxSpeedGated : _maxSpeedAny;
   double _speedSum = 0;
   int _speedCount = 0;
 
@@ -555,7 +558,8 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       inserted = ride;
 
       _totalDistance = 0;
-      _maxSpeed = 0;
+      _maxSpeedGated = 0;
+      _maxSpeedAny = 0;
       _speedSum = 0;
       _speedCount = 0;
       _movingSeconds = 0;
@@ -970,8 +974,12 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
     final accel = k.acceleration;
     final jerk = k.jerk;
 
-    if (speedMs <= SensorConstants.maxPlausibleSpeedMs && speedMs > _maxSpeed) {
-      _maxSpeed = speedMs;
+    // A clamped or rejected fix never sets the max (#257).
+    if (!k.clamped && speedMs <= SensorConstants.maxPlausibleSpeedMs) {
+      if (speedMs > _maxSpeedAny) _maxSpeedAny = speedMs;
+      if (countsTowardMaxSpeed(pos.accuracy) && speedMs > _maxSpeedGated) {
+        _maxSpeedGated = speedMs;
+      }
     }
     _speedSum += speedMs;
     _speedCount++;
@@ -1567,6 +1575,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
           lat: (p['lat'] as num).toDouble(),
           lng: (p['lng'] as num).toDouble(),
           speedMs: (p['speed_ms'] as num?)?.toDouble() ?? 0,
+          accuracyM: (p['accuracy_m'] as num?)?.toDouble(),
         ),
     ];
     // Pause gaps are skipped via the persisted segment markers (§90.C6).
@@ -1579,7 +1588,8 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
     );
 
     _totalDistance = aggregates.distanceM;
-    _maxSpeed = aggregates.maxSpeedMs;
+    _maxSpeedGated = aggregates.maxSpeedGatedMs;
+    _maxSpeedAny = aggregates.maxSpeedAnyMs;
     _speedSum = aggregates.speedSum;
     _speedCount = aggregates.speedCount;
     _movingSeconds = aggregates.movingSeconds;
