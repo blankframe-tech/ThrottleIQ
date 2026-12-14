@@ -46,20 +46,12 @@ class DailyRideSummaryRepository {
     return summarizeDay(day: from, segments: await _segments(userId, from, to));
   }
 
-  /// The last [days] days, newest first, today included. Empty days are
-  /// included too; the caller decides whether to show them.
-  Future<List<DailyRideSummary>> recentDays(
-    String userId, {
-    int days = 14,
-    DateTime? now,
-  }) async {
-    final today = now ?? DateTime.now();
-    return [
-      for (var i = 0; i < days; i++)
-        await summaryFor(
-            userId, DateTime(today.year, today.month, today.day - i)),
-    ];
-  }
+  /// Every ride in `[from, to)`, recorded and detected, merged across jam gaps
+  /// exactly as the summary merges them. Detected segments carry their
+  /// detection id and fixes (see `AutoRidePromoter`).
+  Future<List<RideCluster>> clustersBetween(
+          String userId, DateTime from, DateTime to) async =>
+      clusterDaySegments(await _segments(userId, from, to));
 
   /// Shows today's summary notification once, after [endOfDayHour]. Returns
   /// whether it was shown. Silent (and not marked shown) on a day with no
@@ -93,8 +85,8 @@ class DailyRideSummaryRepository {
   static const prefsLastPurgeDay = 'auto_tracking_fix_purge_day';
 
   /// Drops raw fixes of summarized detections older than the retention window
-  /// ([AutoDetectionDao.purgeOldSummarizedFixes], 14 days — the same span as
-  /// [recentDays], so every day the UI lists keeps its totals). Runs at most
+  /// ([AutoDetectionDao.purgeOldSummarizedFixes], 14 days — the span
+  /// `AutoRidePromoter` looks back over). Runs at most
   /// once per local day; returns how many detections were purged.
   Future<int> purgeOldFixesIfDue({DateTime? now}) async {
     final at = now ?? DateTime.now();
@@ -169,6 +161,8 @@ class DailyRideSummaryRepository {
           maxSpeedMs: m.maxSpeedMs,
           startPoint: (lat: run.first.lat, lng: run.first.lng),
           endPoint: (lat: run.last.lat, lng: run.last.lng),
+          detectionId: d['id'] as String,
+          fixes: run,
         ));
       }
     }

@@ -33,6 +33,7 @@ import '../../domain/calculators/speed_segments.dart';
 import '../speed_band_style.dart';
 import '../../domain/calculators/segment_speed_aggregator.dart';
 import '../../domain/calculators/speed_baseline.dart';
+import '../widgets/auto_detected_badge.dart';
 import '../widgets/bike_confirmation_card.dart';
 import '../widgets/change_bike_control.dart';
 import '../widgets/impact_question_card.dart';
@@ -298,6 +299,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // "Auto-detected" mark; tap to report the ride (#261).
+                AutoDetectedBadge(ride: ride),
+
                 // Only renders for an auto-detected ride whose bike the
                 // app guessed and the rider hasn't confirmed — see
                 // BikeConfirmationCard. No-op on every other ride.

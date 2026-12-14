@@ -189,6 +189,10 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 
 ## Recent sessions (newest first)
 
+### 2026-12-14
+
+- **Auto-detected rides in the Rides list (#261):** `AutoRidePromoter` (run by `AutoRideReconcilerService` on launch/foreground, at most every 15 min unless new detections arrived) turns each finished jam-merged detected trip from the last 14 days into a ride row (`is_auto = 1`, confidence `low` so `BikeConfirmationCard` asks multi-bike riders). The detections end `reconciled` with fixes dropped, so a deleted auto ride stays deleted; their `detection_odometer_credits` are removed and the km moved from `odometer_km` to `total_distance_m`/`ride_count`. Skipped while a detection is recording, within 20 min of the trip's end, or when a detection is split across a recorded ride. Ride detail shows an "Auto-detected" chip that opens `BugReportSheet` with the ride id and times in `details` (shared through the native share sheet, as before). The Settings history sheet and `recentDailyRideSummariesProvider` were removed; the row opens `/rides/all`. Not checked on a device.
+
 ### 2026-12-09
 
 - **Theme picker, merged in PR #251:** Settings → Advanced → Theme offers Neo (default), Classic (`main`'s Calming / Carbon Mono), Retro (light), Nocturne (dark) and Editorial (light). `AppThemeFamily` (`app_theme_style.dart`) owns palette, shape (`sport` / `curvy` / `retro`, the last with hard card shadows) and type (`AppTypeSet`, read with `context.typeSet`). The hard-coded Barlow call sites in maintenance now go through `context.typeSet`. The choice is saved under the prefs key `theme_family`. The old palettes were darkened where they missed AA (`palette_contrast_test` now covers every palette). Restored the IBM Plex and Space Grotesk fonts, and added IBM Plex Mono 400/500 and IBM Plex Sans 500. `test/theme_sweep_test.dart` renders every key screen in every non-Neo theme. `check.sh` is green. Not run yet: an on-device check and the E2E test.

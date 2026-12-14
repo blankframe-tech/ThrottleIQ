@@ -15,10 +15,15 @@ import '../../core/i18n/l10n_context.dart';
 /// ```dart
 /// BugReportSheet.show(context);
 /// ```
+///
+/// [details] (e.g. the ride a report is about) is added to the report as is.
 class BugReportSheet extends StatefulWidget {
-  const BugReportSheet._();
+  const BugReportSheet._({this.details});
 
-  static Future<void> show(BuildContext context) {
+  final Map<String, Object?>? details;
+
+  static Future<void> show(BuildContext context,
+      {Map<String, Object?>? details}) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -26,7 +31,7 @@ class BugReportSheet extends StatefulWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => const BugReportSheet._(),
+      builder: (_) => BugReportSheet._(details: details),
     );
   }
 
@@ -56,7 +61,7 @@ class _BugReportSheetState extends State<BugReportSheet> {
       _feedback = null;
     });
     try {
-      await BugReportService.instance.submit(text);
+      await BugReportService.instance.submit(text, details: widget.details);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) {
@@ -97,7 +102,8 @@ class _BugReportSheetState extends State<BugReportSheet> {
           const SizedBox(height: 16),
           Row(
             children: [
-              Icon(Icons.bug_report_outlined, color: context.palette.primary, size: 22),
+              Icon(Icons.bug_report_outlined,
+                  color: context.palette.primary, size: 22),
               const SizedBox(width: 10),
               Text(
                 context.l10n.sendBugReport,
@@ -119,7 +125,8 @@ class _BugReportSheetState extends State<BugReportSheet> {
           const SizedBox(height: 4),
           Text(
             context.l10n.describeWhatHappenedUid,
-            style: TextStyle(fontSize: 12, color: context.palette.textSecondary),
+            style:
+                TextStyle(fontSize: 12, color: context.palette.textSecondary),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -129,7 +136,8 @@ class _BugReportSheetState extends State<BugReportSheet> {
             style: TextStyle(color: context.palette.textPrimary),
             decoration: InputDecoration(
               hintText: context.l10n.eGMessagesWouldnt,
-              hintStyle: TextStyle(color: context.palette.textTertiary, fontSize: 13),
+              hintStyle:
+                  TextStyle(color: context.palette.textTertiary, fontSize: 13),
               filled: true,
               fillColor: context.palette.background,
               border: OutlineInputBorder(
@@ -160,10 +168,12 @@ class _BugReportSheetState extends State<BugReportSheet> {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white),
                   )
                 : const Icon(Icons.send_outlined, size: 18),
-            label: Text(_sending ? context.l10n.sending : context.l10n.sendReport),
+            label:
+                Text(_sending ? context.l10n.sending : context.l10n.sendReport),
             style: FilledButton.styleFrom(
               backgroundColor: context.palette.primary,
               minimumSize: const Size(0, 48),

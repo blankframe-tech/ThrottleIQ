@@ -26,8 +26,9 @@ class BugReportService {
   ///
   /// Returns the saved [File] on success, or null if saving failed (in which
   /// case the share sheet is still attempted with in-memory text).
-  Future<File?> submit(String description) async {
-    final payload = await buildPayload(description);
+  Future<File?> submit(String description,
+      {Map<String, Object?>? details}) async {
+    final payload = await buildPayload(description, details: details);
     final json = const JsonEncoder.withIndent('  ').convert(payload);
 
     File? savedFile;
@@ -64,7 +65,8 @@ class BugReportService {
   }
 
   @visibleForTesting
-  Future<Map<String, dynamic>> buildPayload(String description) async {
+  Future<Map<String, dynamic>> buildPayload(String description,
+      {Map<String, Object?>? details}) async {
     String? uid;
     try {
       uid = FirebaseAuth.instance.currentUser?.uid;
@@ -80,6 +82,7 @@ class BugReportService {
       'timestamp': DateTime.now().toUtc().toIso8601String(),
       'uid': uid ?? 'not-signed-in',
       'description': description,
+      if (details != null) 'details': details,
       // Per-ride GPS fixes dropped for accuracy, to tune that threshold.
       'gpsAccuracyDrops': await GpsDropLog.recent(),
     };

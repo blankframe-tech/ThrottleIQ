@@ -5079,14 +5079,15 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get dailySummariesTitle => 'দৈনিক রাইডের সারাংশ';
+  String get autoTrackingSeeRides =>
+      'শনাক্ত হওয়া রাইডগুলো আপনার রাইড তালিকায় আছে';
 
   @override
-  String get dailySummariesSubtitle =>
-      'অটো-ট্র্যাকিংয়ে ধরা রাইড জ্যামের বিরতি পেরিয়ে জোড়া লাগানো হয় এবং প্রতিটি যাত্রা একবারই গোনা হয়, আপনার রেকর্ড করা রাইডসহ।';
+  String get autoDetectedBadge => 'স্বয়ংক্রিয়ভাবে শনাক্ত';
 
   @override
-  String get dailySummariesEmpty => 'গত দুই সপ্তাহে কোনো রাইড নেই।';
+  String get autoDetectedReportHint =>
+      'স্বয়ংক্রিয়ভাবে শনাক্ত রাইড। এতে কোনো সমস্যা জানাতে ট্যাপ করুন।';
 
   @override
   String adaptHardBraking(String rate, int pct) {

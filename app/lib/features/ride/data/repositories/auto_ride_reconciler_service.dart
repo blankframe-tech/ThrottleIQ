@@ -7,7 +7,11 @@ import '../../../../core/services/auto_tracking_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/calculators/auto_detection_policy.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
+import '../../../stats/presentation/providers/rider_stats_provider.dart';
+import '../../presentation/providers/auto_tracking_provider.dart';
 import '../../presentation/providers/daily_ride_summary_provider.dart';
+import '../../presentation/providers/ride_recording_provider.dart';
+import 'auto_ride_promoter.dart';
 import 'detected_odometer_credit.dart';
 
 final autoRideReconcilerServiceProvider = Provider<AutoRideReconcilerService>(
@@ -22,8 +26,8 @@ final autoRideReconcilerServiceProvider = Provider<AutoRideReconcilerService>(
 /// writes raw fixes; everything that needs app state — which user, notifying —
 /// happens here, where that state exists.
 ///
-/// Nothing here runs unless auto-tracking is on and a detection is pending, so
-/// the cost on a normal launch is one indexed query returning no rows.
+/// Finished detected rides are then promoted to ride rows
+/// ([AutoRidePromoter], #261), throttled to every [_promoteEvery].
 class AutoRideReconcilerService {
   AutoRideReconcilerService(this._ref);
 
@@ -31,6 +35,12 @@ class AutoRideReconcilerService {
 
   final _detectionDao = AutoDetectionDao();
   final _odometerCredit = DetectedOdometerCredit();
+  final _promoter = AutoRidePromoter();
+
+  /// Promoting replays two weeks of fixes, so it runs on new detections or
+  /// at most every [_promoteEvery] (a ride becomes promotable as time passes).
+  DateTime? _lastPromoteAt;
+  static const _promoteEvery = Duration(minutes: 15);
 
   var _running = false;
 
@@ -77,17 +87,34 @@ class AutoRideReconcilerService {
       unawaited(
           _ref.read(dailyRideSummaryRepositoryProvider).showEndOfDayIfDue(uid));
 
-      if (pending.isEmpty) return const [];
-
       final summarized = <String>[];
       var creditedKm = 0.0;
       for (final detection in pending) {
         creditedKm += await _summarizeOne(detection, uid);
         summarized.add(detection['id'] as String);
       }
-      if (summarized.isNotEmpty) _ref.invalidate(dailyRideSummaryProvider);
+
+      // Finished detected rides become ride rows in the Rides list (#261).
+      final now = DateTime.now();
+      final promoteDue = summarized.isNotEmpty ||
+          _lastPromoteAt == null ||
+          now.difference(_lastPromoteAt!) >= _promoteEvery;
+      final promoted = promoteDue
+          ? await _promoter.promoteFinished(uid, now: now)
+          : const <String>[];
+      if (promoteDue) _lastPromoteAt = now;
+      if (summarized.isNotEmpty || promoted.isNotEmpty) {
+        _ref.invalidate(dailyRideSummaryProvider);
+      }
+      if (promoted.isNotEmpty) {
+        _ref.invalidate(riderStatsProvider);
+        _ref.invalidate(rideHistoryProvider);
+        _ref.invalidate(unconfirmedAutoRidesProvider);
+      }
       // The bike's odometer moved, so every maintenance due date did too.
-      if (creditedKm > 0) _ref.invalidate(garageProvider);
+      if (creditedKm > 0 || promoted.isNotEmpty) {
+        _ref.invalidate(garageProvider);
+      }
       return summarized;
     } finally {
       _running = false;

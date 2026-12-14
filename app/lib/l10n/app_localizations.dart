@@ -8826,23 +8826,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Includes 1 ride you didn\'t record} other{Includes {count} rides you didn\'t record}}'**
   String autoSummaryNotRecorded(int count);
 
-  /// Title of the auto-tracking history sheet and its entry row in Settings.
+  /// Settings row under the auto-tracking switch; opens the Rides list, where detected rides now appear (#261).
   ///
   /// In en, this message translates to:
-  /// **'Daily ride summaries'**
-  String get dailySummariesTitle;
+  /// **'Detected rides are in your Rides list'**
+  String get autoTrackingSeeRides;
 
-  /// Subtitle of the auto-tracking daily summaries sheet.
+  /// Small mark on the ride detail screen for a ride auto-tracking detected rather than the rider recording it.
   ///
   /// In en, this message translates to:
-  /// **'Riding auto-tracking caught is joined across traffic stops and counted once per journey, together with the rides you recorded.'**
-  String get dailySummariesSubtitle;
+  /// **'Auto-detected'**
+  String get autoDetectedBadge;
 
-  /// Empty state of the auto-tracking daily summaries sheet.
+  /// Tooltip and screen-reader label of the Auto-detected mark; tapping opens the bug report sheet for this ride.
   ///
   /// In en, this message translates to:
-  /// **'No riding in the last two weeks.'**
-  String get dailySummariesEmpty;
+  /// **'Auto-detected ride. Tap to report a problem with it.'**
+  String get autoDetectedReportHint;
 
   /// Maintenance redesign (issues §95).
   ///

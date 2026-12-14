@@ -23,7 +23,7 @@ Companion to `data_safety_and_permissions.md` ("Background location: required ex
   6. Battery-optimisation exemption dialog.
   7. Foreground service starts with the notification "ThrottleIQ / Watching for rides" (`auto_tracking_service.dart:594-595`; hard-coded English).
 - Refusing "Allow all the time" shows: "ThrottleIQ needs "Always" location access to detect rides while the app is closed. You can change this in Settings." (`autoTrackingAlwaysPermissionRequiredMessage`) and the switch stays off.
-- **What a detected trip becomes:** not a saved ride. Trips merge into a **daily ride summary**, shown as a "Today" row (`autoSummaryTodayTitle`) and in "Daily ride summaries" (`dailySummariesTitle`, last 14 days), plus an evening notification "Today on the road" / "Tap to see your day." (`notifDigestTitle`, `notifDigestTap`, after 9 pm). Distance not covered by a recorded ride adds to the active bike's odometer, which drives maintenance reminders (`features.md` §2).
+- **What a detected trip becomes:** trips merge into a **daily ride summary**, shown as a "Today" row (`autoSummaryTodayTitle`); once a trip is over it is saved as a ride marked "Auto-detected" in the Rides list (#261), plus an evening notification "Today on the road" / "Tap to see your day." (`notifDigestTitle`, `notifDigestTap`, after 9 pm). Distance not covered by a recorded ride adds to the active bike's odometer, which drives maintenance reminders (`features.md` §2).
 - **Manual rides do not use background location:** Record tab → hold-to-start ring (900 ms) → while-in-use permission only. While recording, a foreground service notification shows "Ride Recording Active" / "ThrottleIQ is recording your ride in the background" (`rideRecordingActive`, `recordingNotificationTextUser`).
 
 ### Full-Screen Intent (`USE_FULL_SCREEN_INTENT`, `AndroidManifest.xml:57`)
@@ -65,7 +65,7 @@ Companion to `data_safety_and_permissions.md` ("Background location: required ex
 | 7 | Back in Settings: switch on, Active hours row visible. Pull down the notification shade: "ThrottleIQ / Watching for rides" | "While the feature is on, a notification is always visible." | 6 s |
 | 8 | Swipe the app away from Recents. Home screen | "The app is now closed." | 4 s |
 | 9 | Short clip of riding (phone mounted, screen off or home screen). [VERIFY ON DEVICE: whether the notification text changes during a detected trip] | "The phone notices vehicle motion and only then turns on GPS." | 8 s |
-| 10 | After the ride: open the app → Settings → "Today" row / "Daily ride summaries" showing the trip's km | "The detected trip appears in the daily ride summary, and its distance is added to the bike's odometer for service reminders." | 8 s |
+| 10 | After the ride: open the app → Settings → "Today" row, then the Rides list with the "Auto-detected" ride | "The detected trip appears in the daily ride summary and as an auto-detected ride, and its distance is added to the bike's odometer for service reminders." | 8 s |
 | 11 | Settings → switch "Detect rides automatically" off. Notification disappears | "The rider can turn it off at any time." | 5 s |
 | 12 | Record tab → hold the start ring. Only a while-in-use prompt ever appears (show on a second fresh install, or state it) | "Rides started by hand use a foreground service with while-in-use location, and never ask for background location." | 8 s |
 

@@ -1,12 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/auto_tracking_provider.dart';
+import '../../domain/calculators/daily_ride_summary.dart';
 import '../providers/daily_ride_summary_provider.dart';
-import 'auto_detection_history_sheet.dart';
 import 'recording_gate.dart';
 import '../../../../core/i18n/l10n_context.dart';
 
@@ -89,7 +90,9 @@ class AutoTrackingTile extends ConsumerWidget {
             if (isEnabled) const _TodaySummaryRow(),
             const Divider(height: 1),
             InkWell(
-              onTap: () => AutoDetectionHistorySheet.show(context),
+              // Detected rides are ride rows in the Rides list now (#261).
+              key: const Key('auto-tracking-see-rides'),
+              onTap: () => context.push('/rides/all'),
               borderRadius:
                   const BorderRadius.vertical(bottom: Radius.circular(12)),
               child: Padding(
@@ -100,15 +103,16 @@ class AutoTrackingTile extends ConsumerWidget {
                     Icon(Icons.history,
                         size: 18, color: context.palette.textSecondary),
                     const SizedBox(width: 8),
-                    Text(
-                      l10n.dailySummariesTitle,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: context.palette.textPrimary,
+                    Expanded(
+                      child: Text(
+                        l10n.autoTrackingSeeRides,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: context.palette.textPrimary,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     Icon(Icons.chevron_right,
                         size: 18, color: context.palette.textTertiary),
                   ],
@@ -163,9 +167,9 @@ class AutoTrackingTile extends ConsumerWidget {
 
 /// Today's ride summary, under the switch while auto-tracking is on.
 ///
-/// Replaces surfacing each auto-detected ride: the day's count covers manual
-/// rides and the ones the rider didn't record, with jam-split fragments
-/// merged (see `daily_ride_summary.dart`).
+/// The day's count covers manual rides and the ones the rider didn't record,
+/// with jam-split fragments merged (see `daily_ride_summary.dart`); finished
+/// detected rides also appear in the Rides list (`AutoRidePromoter`).
 class _TodaySummaryRow extends ConsumerWidget {
   const _TodaySummaryRow();
 
@@ -200,7 +204,7 @@ class _TodaySummaryRow extends ConsumerWidget {
                     ),
                     if (!summary.isEmpty) ...[
                       const SizedBox(height: 2),
-                      DailySummaryDetails(summary: summary),
+                      _DailySummaryDetails(summary: summary),
                     ],
                   ],
                 ),
@@ -344,6 +348,38 @@ class _TimeField extends StatelessWidget {
           Text(AutoTrackingScheduleTile._formatMinutes(minutes)),
         ],
       ),
+    );
+  }
+}
+
+/// The stats lines of one [DailyRideSummary]: distance, ride time and jam
+/// time, plus how many rides weren't recorded. The "Today" row
+/// of the auto-tracking tile.
+class _DailySummaryDetails extends StatelessWidget {
+  const _DailySummaryDetails({required this.summary});
+
+  final DailyRideSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = TextStyle(fontSize: 12, color: context.palette.textSecondary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.autoSummaryStats(
+            (summary.distanceM / 1000).toStringAsFixed(1),
+            summary.rideSeconds ~/ 60,
+            summary.jamSeconds ~/ 60,
+          ),
+          style: style,
+        ),
+        if (summary.detectedRideCount > 0)
+          Text(l10n.autoSummaryNotRecorded(summary.detectedRideCount),
+              style: style),
+      ],
     );
   }
 }
