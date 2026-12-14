@@ -86,12 +86,16 @@ FixKinematics evaluateFix({
   // 0 -> 37 m/s in 1.4 s read as a 133 km/h max (issues §118). It adds
   // nothing and is flagged clamped, so the next fix measures from the new
   // position and is let through: two fixes in a row that agree are motion.
-  if (!hasRawSpeed &&
-      prev != null &&
+  // A Doppler speed from rest gets the same rule: 0 -> 65.9 m/s in 2.6 s
+  // read as a 237 km/h max (#257).
+  final reachableMs =
+      (prev?.speedMs ?? 0) + SensorConstants.maxPhysicalAccelMs2 * deltaT;
+  if (prev != null &&
       hasValidDeltaT &&
       !prev.clamped &&
-      candidateDerivedSpeed >
-          prev.speedMs + SensorConstants.maxPhysicalAccelMs2 * deltaT) {
+      (hasRawSpeed
+          ? prev.speedMs == 0 && rawSpeedMs > reachableMs
+          : candidateDerivedSpeed > reachableMs)) {
     return (
       speedMs: 0.0,
       distanceDeltaM: 0.0,
@@ -162,3 +166,9 @@ FixKinematics evaluateFix({
     clamped: clamped,
   );
 }
+
+/// Whether a fix is accurate enough to set a ride's max speed (#258).
+/// Unknown accuracy (GPX import, legacy rows) counts. Callers fall back to
+/// the ungated max when no fix qualifies, so a ride never reads 0.
+bool countsTowardMaxSpeed(double? accuracyM) =>
+    accuracyM == null || accuracyM <= SensorConstants.maxSpeedFixAccuracyM;

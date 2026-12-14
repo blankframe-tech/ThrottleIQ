@@ -11,6 +11,12 @@ Where only part of a section is resolved, the still-open parts are in
 
 ---
 
+## GitHub #257 / #258: a Doppler spike from rest and a GPS warm-up burst set a 237 km/h max — FIXED (2026-12-14, branch `fix/257-max-speed-from-rest`)
+
+Ride `3cf8c9b3…` (14 Dec, 3.8 km, Android) showed a 237 km/h max. *Cause (#257):* 2.637 s after an idle fix the phone gave a Doppler 65.9 m/s with a 198.6 m jump; §118 only rejected *derived* speeds from rest, and the 1.2 g clamp skips `prev.speedMs == 0`, so the spike (unsaved by thinning) became the max. *Cause (#258):* the fused warm-up burst after the stop (25-27 m/s for ~5 s, position and Doppler agreeing, accuracy 9.7-12.5 m against 5 m idle, altitude frozen) looks like a real launch in motion; only accuracy separates it. *Fix:* in `fix_kinematics.dart`, a Doppler speed from rest above 0 + 12 m/s² × dt is rejected like the §118 jump (speed 0, distance 0, clamped); `countsTowardMaxSpeed` lets a fix set the max only at accuracy ≤ 8 m (`SensorConstants.maxSpeedFixAccuracyM`) or unknown. The live recorder, `AutoRideReconciler` and `rebuildRideAggregates` (`StoredFix` gains `accuracyM`) take the max only from non-clamped fixes, falling back to the ungated max when no fix qualifies; the reconciler's "too slow" gate reads the ungated `peakSpeedMs`. Points, distance, average and events are unchanged. *Replay of all 264 rows plus the spike:* max 65.9 → 11.24 m/s (40.5 km/h), distance 4,010 → 3,812 m. *Tests:* `fix_kinematics_test.dart`, `auto_ride_reconciler_test.dart` (the ride's real rows, hard launch, GPX, all-poor-accuracy, clamped-spike invariant), `ride_resume_test.dart`. *Known gaps:* a spike on the first fix of a segment is caught only by the accuracy gate; a ride with mostly >8 m accuracy reads its max from the best fixes only (low, never high); `measureClearDistance` and the daily-summary ride gate still read `maxSpeedMs`. Past rides are not recomputed.
+
+---
+
 ## 2026-11-26 `year_story_video_test` failed under the full suite — FIXED (with the Simple mode redesign, ThrottleEZ)
 
 - **"films every page at 1080x1920"** waited a fixed 20,000 event-loop turns for the real frame captures and file writes. On a busy `scripts/check.sh` run the turns ran out before the fake encoder started (`encoder.started!` null), twice in a row, while the test passed alone. `runUntil` now waits by wall-clock time (up to 2 minutes). Test-only; the video feature was not involved.

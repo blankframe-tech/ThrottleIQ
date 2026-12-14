@@ -191,6 +191,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 
 ### 2026-12-14
 
+- **GitHub #257 / #258, branch `fix/257-max-speed-from-rest`:** max speed no longer comes from a Doppler spike from rest or a poor-accuracy (> 8 m) GPS warm-up burst; ride 3cf8c9b3 replays at 11.24 m/s instead of 65.9. See `issues_fixed.md`.
 - **Auto-detected rides in the Rides list (#261):** `AutoRidePromoter` (run by `AutoRideReconcilerService` on launch/foreground, at most every 15 min unless new detections arrived) turns each finished jam-merged detected trip from the last 14 days into a ride row (`is_auto = 1`, confidence `low` so `BikeConfirmationCard` asks multi-bike riders). The detections end `reconciled` with fixes dropped, so a deleted auto ride stays deleted; their `detection_odometer_credits` are removed and the km moved from `odometer_km` to `total_distance_m`/`ride_count`. Skipped while a detection is recording, within 20 min of the trip's end, or when a detection is split across a recorded ride. Ride detail shows an "Auto-detected" chip that opens `BugReportSheet` with the ride id and times in `details` (shared through the native share sheet, as before). The Settings history sheet and `recentDailyRideSummariesProvider` were removed; the row opens `/rides/all`. Not checked on a device.
 
 ### 2026-12-09

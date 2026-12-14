@@ -40,6 +40,10 @@ class ReconcileRejection {
 class ReconciledRide {
   final double distanceM;
   final double maxSpeedMs;
+
+  /// Max over every non-clamped fix, accuracy ignored (#258): what the "was
+  /// this a ride" gate reads, since [maxSpeedMs] skips poor-accuracy fixes.
+  final double peakSpeedMs;
   final double avgSpeedMs;
   final int movingSeconds;
   final int durationSeconds;
@@ -63,6 +67,7 @@ class ReconciledRide {
   const ReconciledRide({
     required this.distanceM,
     required this.maxSpeedMs,
+    required this.peakSpeedMs,
     required this.avgSpeedMs,
     required this.movingSeconds,
     required this.durationSeconds,
@@ -145,7 +150,7 @@ class AutoRideReconciler {
     final rejection = _reject(
       distanceM: ride.distanceM,
       durationSeconds: ride.durationSeconds,
-      maxSpeedMs: ride.maxSpeedMs,
+      maxSpeedMs: ride.peakSpeedMs,
       movingSeconds: ride.movingSeconds,
     );
     if (rejection != null) return ReconcileOutcome.rejected(rejection);
@@ -179,6 +184,7 @@ class AutoRideReconciler {
 
     var distanceM = 0.0;
     var maxSpeedMs = 0.0;
+    var peakSpeedMs = 0.0;
     var crashSuspected = false;
     RidePointEntity? lastPoint;
     var lastFixClamped = false;
@@ -224,9 +230,12 @@ class AutoRideReconciler {
       final accel = k.acceleration;
       final jerk = k.jerk;
 
-      if (speedMs <= SensorConstants.maxPlausibleSpeedMs &&
-          speedMs > maxSpeedMs) {
-        maxSpeedMs = speedMs;
+      // Same max rule as the live path (#257, #258).
+      if (!k.clamped && speedMs <= SensorConstants.maxPlausibleSpeedMs) {
+        if (speedMs > peakSpeedMs) peakSpeedMs = speedMs;
+        if (countsTowardMaxSpeed(fix.accuracyM) && speedMs > maxSpeedMs) {
+          maxSpeedMs = speedMs;
+        }
       }
 
       samples.add((time: fix.timestamp, speedMs: speedMs));
@@ -304,6 +313,8 @@ class AutoRideReconciler {
       if (alert == RideAlert.crash) crashSuspected = true;
     }
 
+    if (maxSpeedMs <= 0) maxSpeedMs = peakSpeedMs;
+
     final moving = movingSeconds(samples);
     final duration =
         fixes.last.timestamp.difference(fixes.first.timestamp).inSeconds;
@@ -322,6 +333,7 @@ class AutoRideReconciler {
     return ReconciledRide(
       distanceM: distanceM,
       maxSpeedMs: maxSpeedMs,
+      peakSpeedMs: peakSpeedMs > maxSpeedMs ? peakSpeedMs : maxSpeedMs,
       avgSpeedMs: avgSpeedMs,
       movingSeconds: moving,
       durationSeconds: duration,

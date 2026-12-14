@@ -4,8 +4,14 @@ import 'average_speed.dart';
 import 'fix_kinematics.dart';
 
 /// One GPS fix as it comes back off disk — the only columns the resume path
-/// needs out of a `ride_points` row.
-typedef StoredFix = ({DateTime time, double lat, double lng, double speedMs});
+/// needs out of a `ride_points` row. [accuracyM] is null on legacy rows.
+typedef StoredFix = ({
+  DateTime time,
+  double lat,
+  double lng,
+  double speedMs,
+  double? accuracyM,
+});
 
 /// The running totals a recording session keeps in memory, rebuilt from the
 /// fixes that actually reached disk.
@@ -25,6 +31,8 @@ typedef StoredFix = ({DateTime time, double lat, double lng, double speedMs});
 class RideResumeAggregates {
   final double distanceM;
   final double maxSpeedMs;
+  final double maxSpeedGatedMs;
+  final double maxSpeedAnyMs;
 
   /// Sum and count of the stored speed samples — the fallback average for a
   /// ride that never accumulated any moving time.
@@ -43,6 +51,8 @@ class RideResumeAggregates {
   const RideResumeAggregates({
     required this.distanceM,
     required this.maxSpeedMs,
+    this.maxSpeedGatedMs = 0,
+    this.maxSpeedAnyMs = 0,
     required this.speedSum,
     required this.speedCount,
     required this.movingSeconds,
@@ -53,6 +63,8 @@ class RideResumeAggregates {
   static const empty = RideResumeAggregates(
     distanceM: 0,
     maxSpeedMs: 0,
+    maxSpeedGatedMs: 0,
+    maxSpeedAnyMs: 0,
     speedSum: 0,
     speedCount: 0,
     movingSeconds: 0,
@@ -96,7 +108,8 @@ RideResumeAggregates rebuildRideAggregates(
   if (fixes.isEmpty) return RideResumeAggregates.empty;
 
   var distanceM = 0.0;
-  var maxSpeedMs = 0.0;
+  var maxSpeedGatedMs = 0.0;
+  var maxSpeedAnyMs = 0.0; // ungated fallback (#258)
   var speedSum = 0.0;
   var validSpeedCount = 0;
 
@@ -109,7 +122,10 @@ RideResumeAggregates rebuildRideAggregates(
         speed <= SensorConstants.maxPlausibleSpeedMs) {
       speedSum += speed;
       validSpeedCount++;
-      if (speed > maxSpeedMs) maxSpeedMs = speed;
+      if (speed > maxSpeedAnyMs) maxSpeedAnyMs = speed;
+      if (countsTowardMaxSpeed(fixes[i].accuracyM) && speed > maxSpeedGatedMs) {
+        maxSpeedGatedMs = speed;
+      }
     }
     if (i > 0 && !segmentStartIndices.contains(i)) {
       distanceM += _segmentDistance(fixes[i - 1], fixes[i], hasSpeedInfo);
@@ -117,7 +133,7 @@ RideResumeAggregates rebuildRideAggregates(
   }
 
   // If stored fixes lacked Doppler speed (speedMs == 0), derive from consecutive fixes
-  if (maxSpeedMs <= 0 && distanceM > 0 && fixes.length >= 2) {
+  if (maxSpeedAnyMs <= 0 && distanceM > 0 && fixes.length >= 2) {
     var derivedSum = 0.0;
     var derivedCount = 0;
     for (var i = 1; i < fixes.length; i++) {
@@ -137,7 +153,11 @@ RideResumeAggregates rebuildRideAggregates(
         if (derived <= SensorConstants.maxPlausibleSpeedMs) {
           derivedSum += derived;
           derivedCount++;
-          if (derived > maxSpeedMs) maxSpeedMs = derived;
+          if (derived > maxSpeedAnyMs) maxSpeedAnyMs = derived;
+          if (countsTowardMaxSpeed(fixes[i].accuracyM) &&
+              derived > maxSpeedGatedMs) {
+            maxSpeedGatedMs = derived;
+          }
         }
       }
     }
@@ -146,6 +166,8 @@ RideResumeAggregates rebuildRideAggregates(
       validSpeedCount = derivedCount;
     }
   }
+
+  final maxSpeedMs = maxSpeedGatedMs > 0 ? maxSpeedGatedMs : maxSpeedAnyMs;
 
   // Moving time per segment, so a pause gap is never credited.
   var movingSecs = 0;
@@ -163,6 +185,8 @@ RideResumeAggregates rebuildRideAggregates(
   return RideResumeAggregates(
     distanceM: distanceM,
     maxSpeedMs: maxSpeedMs,
+    maxSpeedGatedMs: maxSpeedGatedMs,
+    maxSpeedAnyMs: maxSpeedAnyMs,
     speedSum: speedSum,
     speedCount: validSpeedCount > 0 ? validSpeedCount : fixes.length,
     movingSeconds: movingSecs,

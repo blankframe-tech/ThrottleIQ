@@ -61,7 +61,9 @@ void main() {
       expect(ride.maxSpeedKmh, 90.0);
     });
 
-    test('clamps impossible GPS speed glitch to max plausible speed (70 m/s = 252 km/h)', () {
+    test(
+        'clamps impossible GPS speed glitch to max plausible speed (70 m/s = 252 km/h)',
+        () {
       final ride = RideEntity(
         id: 'r1',
         userId: 'u1',
@@ -82,9 +84,11 @@ void main() {
           lat: 23.8103 + latOffset,
           lng: 90.4125,
           speedMs: speedMs,
+          accuracyM: null,
         );
 
-    test('derives speed when Doppler GPS speed is 0 m/s but coordinates move', () {
+    test('derives speed when Doppler GPS speed is 0 m/s but coordinates move',
+        () {
       // 0.001 deg lat ~= 111.2 m. In 10 seconds, this is ~11.12 m/s (~40 km/h)
       final aggregates = rebuildRideAggregates([
         fix(0, 0, 0),
@@ -108,7 +112,8 @@ void main() {
       expect(aggregates.maxSpeedMs, 0.0);
     });
 
-    test('rejects impossible GPS teleportation spike (> 70 m/s derived speed)', () {
+    test('rejects impossible GPS teleportation spike (> 70 m/s derived speed)',
+        () {
       // 0.01 deg lat ~= 1112m in 1 second = 1112 m/s jump
       final aggregates = rebuildRideAggregates([
         fix(0, 0, 10),
@@ -116,7 +121,8 @@ void main() {
         fix(11, 0.011, 10),
       ]);
 
-      expect(aggregates.maxSpeedMs, lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
+      expect(aggregates.maxSpeedMs,
+          lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
     });
 
     test('rejects impossible raw speed spike (> 70 m/s)', () {
@@ -126,7 +132,8 @@ void main() {
         fix(10, 0.001, 16),
       ]);
 
-      expect(aggregates.maxSpeedMs, lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
+      expect(aggregates.maxSpeedMs,
+          lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
       expect(aggregates.maxSpeedMs, closeTo(16.0, 1.0));
     });
   });
@@ -134,7 +141,9 @@ void main() {
   group('AutoRideReconciler speed calculation', () {
     const mPerDegLat = 111320.0;
 
-    test('reconciles ride and calculates valid top speed when GPS Doppler speed is 0', () {
+    test(
+        'reconciles ride and calculates valid top speed when GPS Doppler speed is 0',
+        () {
       final reconciler = AutoRideReconciler();
       final t0 = DateTime(2026, 8, 16, 9);
       final fixes = <StagedFix>[];
@@ -159,7 +168,8 @@ void main() {
       final outcome = reconciler.reconcile(fixes);
       expect(outcome.isAccepted, isTrue);
       expect(outcome.ride!.maxSpeedMs, greaterThan(12.0));
-      expect(outcome.ride!.maxSpeedMs, lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
+      expect(outcome.ride!.maxSpeedMs,
+          lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
       expect(outcome.ride!.avgSpeedMs, greaterThan(12.0));
     });
 
@@ -187,10 +197,13 @@ void main() {
 
       final outcome = reconciler.reconcile(fixes);
       expect(outcome.isAccepted, isTrue);
-      expect(outcome.ride!.maxSpeedMs, lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
+      expect(outcome.ride!.maxSpeedMs,
+          lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
     });
 
-    test('acceleration gating clamps sudden impossible speed jump during auto reconciliation', () {
+    test(
+        'acceleration gating clamps sudden impossible speed jump during auto reconciliation',
+        () {
       final reconciler = AutoRideReconciler();
       final t0 = DateTime(2026, 8, 16, 9);
       final fixes = <StagedFix>[];
@@ -216,7 +229,10 @@ void main() {
       final outcome = reconciler.reconcile(fixes);
       expect(outcome.isAccepted, isTrue);
       // Max speed cannot jump from 15 to 60 in 1s; it must be clamped by maxPhysicalAccelMs2 (15 + 12 = 27 m/s)
-      expect(outcome.ride!.maxSpeedMs, lessThanOrEqualTo(normalSpeedMs + SensorConstants.maxPhysicalAccelMs2 + 0.1));
+      expect(
+          outcome.ride!.maxSpeedMs,
+          lessThanOrEqualTo(
+              normalSpeedMs + SensorConstants.maxPhysicalAccelMs2 + 0.1));
     });
 
     test('rejects stationary GPS coordinate drift when Doppler speed is 0', () {
@@ -267,7 +283,8 @@ void main() {
       await db.close();
     });
 
-    test('heals corrupted massive max speed (> 70 m/s) on query and updates DB', () async {
+    test('heals corrupted massive max speed (> 70 m/s) on query and updates DB',
+        () async {
       await db.insert('rides', {
         'id': 'glitch-ride',
         'user_id': 'u1',
@@ -287,14 +304,16 @@ void main() {
       final ride = rides.first;
 
       // Healed in memory to plausible fallback (avg * 1.5 = 24.0 m/s)
-      expect(ride['max_speed_ms'], lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
+      expect(ride['max_speed_ms'],
+          lessThanOrEqualTo(SensorConstants.maxPlausibleSpeedMs));
       expect(ride['max_speed_ms'], closeTo(24.0, 0.1));
 
       // Wait a tick for unawaited db.update to complete
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       // Verify DB was updated
-      final rows = await db.query('rides', where: 'id = ?', whereArgs: ['glitch-ride']);
+      final rows =
+          await db.query('rides', where: 'id = ?', whereArgs: ['glitch-ride']);
       expect(rows.first['max_speed_ms'], closeTo(24.0, 0.1));
     });
 
@@ -319,7 +338,8 @@ void main() {
       expect(ride!['max_speed_ms'], closeTo(16.67, 0.1));
 
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      final rows = await db.query('rides', where: 'id = ?', whereArgs: ['zero-top-ride']);
+      final rows = await db
+          .query('rides', where: 'id = ?', whereArgs: ['zero-top-ride']);
       expect(rows.first['max_speed_ms'], closeTo(16.67, 0.1));
     });
 
@@ -340,7 +360,8 @@ void main() {
 
       final ride = await rideDao.getById('inverted-ride');
       expect(ride, isNotNull);
-      expect(ride!['max_speed_ms'], greaterThanOrEqualTo(ride['avg_speed_ms'] as num));
+      expect(ride!['max_speed_ms'],
+          greaterThanOrEqualTo(ride['avg_speed_ms'] as num));
     });
   });
 }
