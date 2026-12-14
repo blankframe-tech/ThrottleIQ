@@ -74,20 +74,22 @@ class EditorialCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = radius ?? context.shape.radiusXl;
-    return Material(
-      color: color ?? context.palette.surface,
-      borderRadius: BorderRadius.circular(r),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(r),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(r),
-            border: Border.all(color: borderColor ?? context.palette.border),
-          ),
-          child: child,
+    final r = BorderRadius.circular(radius ?? context.shape.radiusXl);
+    // Fill, border and Retro's hard shadow share one decoration (see
+    // `context.panelShadow`); a transparent Material on top keeps the splash.
+    return Container(
+      decoration: BoxDecoration(
+        color: color ?? context.palette.surface,
+        borderRadius: r,
+        border: Border.all(color: borderColor ?? context.palette.border),
+        boxShadow: context.panelShadow,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: r,
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );

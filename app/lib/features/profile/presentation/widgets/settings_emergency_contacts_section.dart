@@ -85,6 +85,7 @@ class SettingsEmergencyContactsSection extends ConsumerWidget {
               ? Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
+                    boxShadow: context.panelShadow,
                     color: context.palette.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: context.palette.border),
@@ -104,6 +105,7 @@ class SettingsEmergencyContactsSection extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
+                          boxShadow: context.panelShadow,
                           color: context.palette.surface,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: context.palette.border),

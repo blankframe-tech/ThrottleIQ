@@ -11,7 +11,7 @@ What a signed-in rider can do in the app today, organised by the bottom nav. Upd
 - Five themes, picked from a dropdown in **Settings → Appearance** (`AppThemeFamily`, `core/theme/`; each sets palette, shape, type and light/dark together; there is no separate brightness setting since #260):
   - **Dark Classic** (default): Carbon Mono, lime and magenta on carbon black. Space Grotesk display, IBM Plex Mono numbers, IBM Plex Sans body. Rounded corners.
   - **Neo White** / **Neo Dark**: the Neo v5 "sport" design (`DOCS/Neo/ThrottleIQ_Neo_v5.html`). Off-white with race red `#D10500`, or carbon with signal red `#FF1A0D`. Barlow Condensed italic headings, numbers and buttons, Barlow body. Tight 4-8 px corners.
-  - **Retro White**: mustard and rust, all IBM Plex Mono, square corners, hard offset shadows on cards.
+  - **Retro White**: mustard and rust, all IBM Plex Mono, square corners, and a hard 4 px offset shadow on every bordered panel. That covers `AppCard`, `StatCard`, `EditorialCard`, `MetricCard` and the hand-built surface panels; all read `context.panelShadow`, which is null on the other themes.
   - **White Editorial**: warm paper, ink and blue (Classic type and corners).
   - Old prefs migrate once on launch (`migrateLegacyTheme` in `theme_style_provider.dart`): Classic (either brightness) and Nocturne → Dark Classic; Neo, or no theme with a saved Light/Dark/System → Neo White or Neo Dark. Retro and Editorial keep their pick. All faces are bundled in `assets/google_fonts/`.
 - Fully localised: English and Bangla (or follow the phone). Bangla strings are machine-drafted and wait for native review (`app/lib/l10n/bn_pending_review.txt`). Numerals stay 0-9 in Bangla on purpose.

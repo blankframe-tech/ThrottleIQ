@@ -697,6 +697,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusMd),
         border: Border.all(color: context.palette.border),
@@ -811,6 +812,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       return Container(
         height: 200,
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: context.palette.surface,
           borderRadius: BorderRadius.circular(context.shape.radiusXl),
           border: Border.all(color: context.palette.border),
@@ -833,6 +835,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       return Container(
         height: 200,
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: context.palette.surface,
           borderRadius: BorderRadius.circular(context.shape.radiusXl),
           border: Border.all(color: context.palette.border),
@@ -958,6 +961,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
+                      boxShadow: context.panelShadow,
                       color: context.palette.surface.withValues(alpha: 0.85),
                       borderRadius:
                           BorderRadius.circular(context.shape.radiusFull),
@@ -1143,6 +1147,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.paddingMd),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusMd),
         border: Border.all(color: context.palette.border),

@@ -132,6 +132,7 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
         16 + bottomInset,
       ),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         border: Border.all(color: context.palette.border),

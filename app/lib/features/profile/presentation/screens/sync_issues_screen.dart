@@ -138,6 +138,7 @@ class _SyncIssueCardState extends ConsumerState<_SyncIssueCard> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.palette.border),

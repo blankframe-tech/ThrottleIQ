@@ -194,6 +194,7 @@ class RouteDetailScreen extends ConsumerWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
+                    boxShadow: context.panelShadow,
                     color: context.palette.surface,
                     borderRadius: BorderRadius.circular(context.shape.radiusMd),
                     border: Border.all(color: context.palette.border),
@@ -334,6 +335,7 @@ class _SharedByBanner extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusMd),
         border: Border.all(color: context.palette.border),

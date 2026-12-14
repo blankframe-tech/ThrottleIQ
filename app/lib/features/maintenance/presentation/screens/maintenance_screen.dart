@@ -343,6 +343,7 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: palette.surface,
           borderRadius: BorderRadius.circular(context.shape.radiusFull),
           border: Border.all(color: palette.border),

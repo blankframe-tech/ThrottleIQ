@@ -123,6 +123,7 @@ class _SharedRideFeedCardState extends ConsumerState<SharedRideFeedCard> {
     final isMine = ref.watch(currentUserProvider)?.uid == ride.userId;
     return Container(
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusLg),
         border: Border.all(color: context.palette.border),

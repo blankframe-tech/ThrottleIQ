@@ -263,6 +263,7 @@ class CheckDetailsSheet extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
+                  boxShadow: context.panelShadow,
                   color: palette.surface,
                   borderRadius: BorderRadius.circular(shape.radiusMd),
                   border: Border.all(color: palette.border),

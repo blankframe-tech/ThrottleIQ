@@ -299,6 +299,7 @@ class _LiveGroupRideCard extends ConsumerWidget {
           width: 170,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
+            boxShadow: context.panelShadow,
             color: context.palette.surface,
             borderRadius: BorderRadius.circular(context.shape.radiusLg),
             border: Border.all(color: context.palette.border),

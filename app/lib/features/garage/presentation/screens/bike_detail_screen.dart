@@ -97,6 +97,7 @@ class BikeDetailScreen extends ConsumerWidget {
               height: 180,
               width: double.infinity,
               decoration: BoxDecoration(
+                boxShadow: context.panelShadow,
                 color: context.palette.surface,
                 borderRadius: BorderRadius.circular(context.shape.radiusLg),
                 border: Border.all(color: context.palette.border),
@@ -246,6 +247,7 @@ class BikeDetailScreen extends ConsumerWidget {
                       return Container(
                         padding: const EdgeInsets.all(AppDimensions.paddingMd),
                         decoration: BoxDecoration(
+                          boxShadow: context.panelShadow,
                           color: context.palette.surface,
                           borderRadius:
                               BorderRadius.circular(context.shape.radiusMd),
@@ -714,6 +716,7 @@ class _ServiceCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusLg),
         border: Border.all(color: context.palette.border),
@@ -784,6 +787,7 @@ class _FuelCard extends ConsumerWidget {
       key: const Key('bikeFuelCard'),
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusLg),
         border: Border.all(color: context.palette.border),

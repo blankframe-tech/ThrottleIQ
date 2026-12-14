@@ -15,6 +15,7 @@ class SettingsProfileCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.palette.border),

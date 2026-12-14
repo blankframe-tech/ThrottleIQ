@@ -296,6 +296,7 @@ class _SuggestedRiderCard extends ConsumerWidget {
         width: 120,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: context.palette.surface,
           borderRadius: BorderRadius.circular(context.shape.radiusLg),
           border: Border.all(color: context.palette.border),
@@ -338,6 +339,7 @@ class _ShowMoreCard extends StatelessWidget {
         width: 120,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: context.palette.surface,
           borderRadius: BorderRadius.circular(context.shape.radiusLg),
           border: Border.all(color: context.palette.border),
@@ -381,6 +383,7 @@ class RiderResultTile extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusMd),
         border: Border.all(color: context.palette.border),

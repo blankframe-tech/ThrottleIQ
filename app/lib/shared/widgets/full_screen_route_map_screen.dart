@@ -270,6 +270,7 @@ class _FullScreenRouteMapScreenState extends State<FullScreenRouteMapScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
+                        boxShadow: context.panelShadow,
                         color: context.palette.surface.withValues(alpha: 0.9),
                         borderRadius:
                             BorderRadius.circular(context.shape.radiusFull),

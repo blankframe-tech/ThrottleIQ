@@ -165,6 +165,7 @@ class _EditSharedRideSheetState extends State<EditSharedRideSheet> {
                       child: Container(
                         width: tile,
                         decoration: BoxDecoration(
+                          boxShadow: context.panelShadow,
                           color: context.palette.surface,
                           borderRadius:
                               BorderRadius.circular(context.shape.radiusXl),

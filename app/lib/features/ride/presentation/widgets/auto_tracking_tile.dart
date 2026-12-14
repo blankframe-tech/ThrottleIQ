@@ -32,6 +32,7 @@ class AutoTrackingTile extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.palette.border),
@@ -241,6 +242,7 @@ class AutoTrackingScheduleTile extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.palette.border),

@@ -1276,6 +1276,7 @@ class _NoPositionsHint extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 24),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: context.palette.surface,
           borderRadius: BorderRadius.circular(context.shape.radiusMd),
           border: Border.all(color: context.palette.border),

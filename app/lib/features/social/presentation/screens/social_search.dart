@@ -265,6 +265,7 @@ class _ForumResultTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: context.palette.surface,
           borderRadius: BorderRadius.circular(context.shape.radiusMd),
           border: Border.all(color: context.palette.border),
