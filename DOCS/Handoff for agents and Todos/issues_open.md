@@ -942,3 +942,11 @@ Every `pull_request_target` run of `cla.yml` and `greetings.yml` has ended in `s
 - **Likely cause:** a repo or `blankframe-tech` org Actions setting changed around 2026-12-02 (maximum workflow permissions, or the allowed-actions policy). The agent's `gh` token gets HTTP 403 on `actions/permissions`.
 - **Owner:** open a failed run (e.g. https://github.com/blankframe-tech/ThrottleIQ/actions/runs/48176819345) for the exact error, then check Settings → Actions → General for the repo and the org.
 - **Impact:** neither check is required, so merges aren't blocked, but outside contributors aren't asked to sign the CLA.
+
+## 133. Max speed and auto-ride follow-ups (2026-12-14, after #257–#262, #268)
+- **iOS accuracy unverified:** the max only counts fixes at ≤ 8 m accuracy (`SensorConstants.maxSpeedFixAccuracyM`). On the Android ride 3cf8c9b3, 207 of 235 moving fixes qualified; no iOS export with `accuracy_m` exists yet. If iOS riding runs mostly above 8 m, its max reads low. Owner: export one real iOS ride and check.
+- **First fix of a segment:** a spike on the first fix after start or resume has no previous fix to compare with; only the accuracy gate can catch it.
+- **Ungated fallback:** when no fix in a ride is ≤ 8 m, the max falls back to all non-clamped fixes, which can include a warm-up burst like #258.
+- **Old rides on other devices:** `RideMaxSpeedHeal` only heals rides whose `ride_points` are on this device; others wait for the recording device to sync. A shared ride's top-level snapshot keeps its old `maxSpeedKmh` until re-shared.
+- **Auto-detected trips older than 14 days** never become ride rows: their fixes are already purged (`AutoRidePromoter.lookback`). Detections split by a recorded ride stay summary-only.
+
