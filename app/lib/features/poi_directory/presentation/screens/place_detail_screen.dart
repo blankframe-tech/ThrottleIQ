@@ -420,6 +420,7 @@ class _PlaceHeader extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
+                boxShadow: context.panelShadow,
                 color: context.palette.surface,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: context.palette.border),

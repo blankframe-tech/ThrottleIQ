@@ -331,6 +331,7 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
                     width: 120,
                     height: 120,
                     decoration: BoxDecoration(
+                      boxShadow: context.panelShadow,
                       color: context.palette.surface,
                       borderRadius:
                           BorderRadius.circular(context.shape.radiusLg),

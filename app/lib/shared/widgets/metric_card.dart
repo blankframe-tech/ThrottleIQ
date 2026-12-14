@@ -35,6 +35,7 @@ class MetricCard extends StatelessWidget {
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusLg),
         border: Border.all(color: context.palette.border),
+        boxShadow: context.panelShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,7 +49,8 @@ class MetricCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
+                  style: TextStyle(
+                      color: context.palette.textSecondary, fontSize: 12),
                 ),
               ),
             ],
@@ -70,7 +72,8 @@ class MetricCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   unit,
-                  style: TextStyle(fontSize: 12, color: context.palette.textTertiary),
+                  style: TextStyle(
+                      fontSize: 12, color: context.palette.textTertiary),
                 ),
               ],
             ],

@@ -41,6 +41,7 @@ class SettingsAppearanceSection extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
+            boxShadow: context.panelShadow,
             color: palette.surface,
             borderRadius: BorderRadius.circular(context.shape.radiusMd),
             border: Border.all(color: palette.border),

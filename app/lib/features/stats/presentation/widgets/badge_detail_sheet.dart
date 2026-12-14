@@ -429,6 +429,7 @@ class _BadgeArtState extends State<BadgeArt>
                               child: Container(
                                 padding: const EdgeInsets.all(5),
                                 decoration: BoxDecoration(
+                                  boxShadow: context.panelShadow,
                                   shape: BoxShape.circle,
                                   color: p.surface,
                                   border: Border.all(color: p.border),

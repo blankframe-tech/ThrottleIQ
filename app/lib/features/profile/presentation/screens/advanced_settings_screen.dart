@@ -137,6 +137,7 @@ class _IndriyoSectionState extends ConsumerState<_IndriyoSection> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
+              boxShadow: context.panelShadow,
               color: context.palette.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: context.palette.border),
@@ -341,6 +342,7 @@ class _AppModulesSection extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
+              boxShadow: context.panelShadow,
               color: context.palette.surface,
               borderRadius: BorderRadius.circular(context.shape.radiusMd),
               border: Border.all(color: context.palette.border),
@@ -525,6 +527,7 @@ class _ModuleSwitchTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.palette.border),
@@ -584,6 +587,7 @@ class _CrashResearchToggleTileState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.palette.border),

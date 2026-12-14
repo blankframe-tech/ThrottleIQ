@@ -271,6 +271,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
         child: Container(
           height: 96,
           decoration: BoxDecoration(
+            boxShadow: context.panelShadow,
             color: context.palette.surface,
             borderRadius: BorderRadius.circular(context.shape.radiusXl),
             border: Border.all(color: context.palette.border),

@@ -524,6 +524,7 @@ class _SharedRideDetailScreenState
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
+                    boxShadow: context.panelShadow,
                     color: context.palette.surface.withValues(alpha: 0.85),
                     borderRadius:
                         BorderRadius.circular(context.shape.radiusFull),
@@ -628,6 +629,7 @@ class _SharedRideDetailScreenState
     return Container(
       padding: const EdgeInsets.all(AppDimensions.paddingMd),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusLg),
         border: Border.all(color: context.palette.border),
@@ -695,6 +697,7 @@ class _SharedRideDetailScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.paddingMd),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusLg),
         border: Border.all(color: context.palette.border),
@@ -791,6 +794,7 @@ class _SharedRideDetailScreenState
     return Container(
       padding: const EdgeInsets.all(AppDimensions.paddingMd),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusMd),
         border: Border.all(color: context.palette.border),
@@ -913,6 +917,7 @@ class _SharedRideDetailScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusLg),
         border: Border.all(color: context.palette.border),

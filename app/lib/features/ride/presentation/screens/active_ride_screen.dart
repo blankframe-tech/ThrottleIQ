@@ -134,6 +134,7 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
                 height: 32,
                 child: Container(
                   decoration: BoxDecoration(
+                    boxShadow: context.panelShadow,
                     color: context.palette.surface,
                     shape: BoxShape.circle,
                     border: Border.all(color: context.palette.border),
@@ -152,6 +153,7 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
                 height: 32,
                 child: Container(
                   decoration: BoxDecoration(
+                    boxShadow: context.panelShadow,
                     color: context.palette.surface,
                     shape: BoxShape.circle,
                     border: Border.all(color: context.palette.border),
@@ -857,6 +859,7 @@ class _SpeedPanel extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             decoration: BoxDecoration(
+              boxShadow: context.panelShadow,
               color: context.palette.surface.withValues(alpha: 0.94),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: context.palette.border),

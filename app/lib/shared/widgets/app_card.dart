@@ -28,12 +28,7 @@ class AppCard extends StatelessWidget {
         borderRadius: radius,
         border: Border.all(
             color: context.palette.border, width: hardShadow ? 2 : 1),
-        boxShadow: hardShadow
-            ? [
-                BoxShadow(
-                    color: context.palette.border, offset: const Offset(4, 4))
-              ]
-            : null,
+        boxShadow: context.panelShadow,
       ),
       // Transparent Material so InkWell still has somewhere to paint its
       // splash, above the decoration rather than beneath it.

@@ -32,12 +32,7 @@ class StatCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(context.shape.radiusLg),
         border: Border.all(
             color: borderColor, width: isPrimary || hardShadow ? 1.5 : 1),
-        boxShadow: hardShadow
-            ? [
-                BoxShadow(
-                    color: context.palette.border, offset: const Offset(3, 3))
-              ]
-            : null,
+        boxShadow: context.panelShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

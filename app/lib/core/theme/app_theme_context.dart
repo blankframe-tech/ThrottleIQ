@@ -27,6 +27,14 @@ extension AppThemeContext on BuildContext {
   AppShapeProfile get shape =>
       Theme.of(this).extension<AppShapeProfile>() ?? _fallbackShape;
 
+  /// Retro's hard offset shadow for a bordered panel
+  /// ([AppShapeProfile.hardShadow]), or null on every other theme. Put it in
+  /// the same [BoxDecoration] as the panel's fill: a blur-less shadow painted
+  /// behind a separately filled widget covers it (issues §74).
+  List<BoxShadow>? get panelShadow => shape.hardShadow
+      ? [BoxShadow(color: palette.border, offset: const Offset(4, 4))]
+      : null;
+
   /// Typefaces for the current theme.
   AppTypeSet get typeSet =>
       Theme.of(this).extension<AppTypeSet>() ??

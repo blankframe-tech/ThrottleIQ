@@ -48,6 +48,7 @@ class PhonePlacementSelector extends ConsumerWidget {
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: palette.surface.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: palette.border),

@@ -936,3 +936,9 @@ A release build installed with plain `flutter run --release` (no `--dart-define=
 
 - **Maintenance sheets (2026-11-19 review, `DOCS/thisweek/feedback.html`)**: still open: quick service and check details sheets are English-only (about 22 hardcoded labels); quick sheet has no Undo after saving; two logging UIs and two check-detail UIs overlap; `consumables_health_card.dart` may be dead code. Fixed since: CALIBRATE is hidden when a check has no config, the quick sheet warns on a low odometer, and it no longer guesses the shop kind.
 - **Key-screen goldens fail on the owner's Mac (2026-11-19)**: all 6 in `test/key_screens_golden_test.dart` (login, cockpit, Settings > Advanced) are off by ~0.4% pixels, so the macOS `scripts/check.sh` (and the pre-push hook) fails; CI skips the file. These screens didn't change, so it's probably font or Flutter version drift: confirmed: they fail the same on `39cac5c2` (before the maintenance work); regenerate with `--update-goldens`.
+
+## 132. `cla` and `Greetings` fail at startup on pull requests (2026-12-09)
+Every `pull_request_target` run of `cla.yml` and `greetings.yml` has ended in `startup_failure` since 2026-12-03 (15 on 2026-12-08, including release PR #255). The last good runs were on 2026-12-01. Neither file has changed since 2026-11-28, and both still pass on `issues` / `issue_comment` events.
+- **Likely cause:** a repo or `blankframe-tech` org Actions setting changed around 2026-12-02 (maximum workflow permissions, or the allowed-actions policy). The agent's `gh` token gets HTTP 403 on `actions/permissions`.
+- **Owner:** open a failed run (e.g. https://github.com/blankframe-tech/ThrottleIQ/actions/runs/48176819345) for the exact error, then check Settings → Actions → General for the repo and the org.
+- **Impact:** neither check is required, so merges aren't blocked, but outside contributors aren't asked to sign the CLA.

@@ -456,6 +456,7 @@ class _GarageSection extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.all(AppDimensions.paddingMd),
                 decoration: BoxDecoration(
+                  boxShadow: context.panelShadow,
                   color: context.palette.surface,
                   borderRadius: BorderRadius.circular(context.shape.radiusMd),
                   border: Border.all(color: context.palette.border),
@@ -663,6 +664,7 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusMd),
         border: Border.all(color: context.palette.border),

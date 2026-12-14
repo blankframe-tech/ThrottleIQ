@@ -154,6 +154,7 @@ class _RideModeSelectorState extends ConsumerState<RideModeSelector> {
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
+            boxShadow: context.panelShadow,
             color: context.palette.surface,
             borderRadius: BorderRadius.circular(context.shape.radiusMd),
             border: Border.all(color: context.palette.border),

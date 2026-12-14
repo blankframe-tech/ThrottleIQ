@@ -198,6 +198,7 @@ class _RideShareScreenState extends ConsumerState<RideShareScreen> {
         child: Container(
           height: 180,
           decoration: BoxDecoration(
+            boxShadow: context.panelShadow,
             color: context.palette.surface,
             borderRadius: BorderRadius.circular(context.shape.radiusXl),
             border: Border.all(color: context.palette.border),
@@ -266,6 +267,7 @@ class _RideShareScreenState extends ConsumerState<RideShareScreen> {
                 width: tile,
                 height: tile,
                 decoration: BoxDecoration(
+                  boxShadow: context.panelShadow,
                   color: context.palette.surface,
                   borderRadius: BorderRadius.circular(context.shape.radiusXl),
                   border: Border.all(color: context.palette.border),
