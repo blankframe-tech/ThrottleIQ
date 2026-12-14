@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/core/theme/app_theme.dart';
+import 'package:throttleiq/core/theme/app_theme_style.dart';
 import 'package:throttleiq/core/theme/theme_style_provider.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/auth/presentation/screens/onboarding_manifest.dart';
@@ -204,8 +205,11 @@ void main() {
   testWidgets('renders every step in both themes', (tester) async {
     await _setSize(tester, const Size(390, 844));
     for (final brightness in Brightness.values) {
-      await tester
-          .pumpWidget(_app(appearance: AppAppearance(brightness: brightness)));
+      await tester.pumpWidget(_app(
+          appearance: AppAppearance(
+              family: brightness == Brightness.dark
+                  ? AppThemeFamily.neoDark
+                  : AppThemeFamily.neoWhite)));
       await _settle(tester);
       for (var i = 1; i < kOnboardingSlideCount; i++) {
         await _tap(tester, 'tour-next');

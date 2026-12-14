@@ -4,18 +4,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_theme_style.dart';
 
-const _brightnessKey = 'brightness';
-
 /// The rider's [AppThemeFamily], by enum name.
 const _themeFamilyKey = 'theme_family';
 
 /// Keys older builds wrote. Only read, to migrate a rider's pick to the
-/// nearest of the two remaining themes — see [AppearanceNotifier._loadPersisted].
+/// nearest current theme (see [migrateLegacyTheme]), then deleted.
+/// `brightness` was the Light / Dark / System choice (removed 2026-12, #260);
 /// `color_mode`/`shape_vibe` held one of 7 color families x 2 shapes (cut
 /// 2026-10-14); `theme_style` is the single-key skin from before that.
+const _brightnessKey = 'brightness';
 const _colorModeKey = 'color_mode';
 const _shapeVibeKey = 'shape_vibe';
 const _legacyThemeStyleKey = 'theme_style';
+const _legacyKeys = [
+  _brightnessKey,
+  _colorModeKey,
+  _shapeVibeKey,
+  _legacyThemeStyleKey
+];
 
 /// The pre-split single-key skins that were dark. Every other value was a
 /// light skin (or `genesis`, which already fell back to the light default).
@@ -27,90 +33,29 @@ const _legacyDarkSkins = {
   'cuteAnalyst',
 };
 
-/// How the app decides between the light and dark palette.
-///
-/// [system] follows the OS setting and re-resolves whenever the platform
-/// flips — the option every other app on the phone has and this one didn't
-/// (issues §83.9). It is separate from the resolved [Brightness] because
-/// "the rider chose dark" and "the rider chose system, and the system is
-/// currently dark" have to be told apart when the OS changes underneath us.
-enum AppBrightnessMode { light, dark, system }
-
-/// The rider's appearance: a theme ([family]) and light or dark, chosen
-/// directly or by the OS. A single-brightness theme overrides the choice.
+/// The rider's appearance: one theme, which decides light or dark.
 @immutable
 class AppAppearance {
-  /// The brightness actually in force — already resolved, so every consumer
-  /// (palette lookup, `ThemeData`, status-bar icons) reads one value and
-  /// never has to know whether the rider picked it or the OS did.
-  final Brightness brightness;
-
-  /// What the rider chose. [AppBrightnessMode.system] means [brightness] was
-  /// resolved from the platform and will change with it.
-  ///
-  /// Optional at construction: omitting it means the caller picked a concrete
-  /// [brightness], so the mode is that same concrete choice. Only
-  /// [AppBrightnessMode.system] has to be stated, because it's the one case
-  /// the resolved brightness can't imply.
-  AppBrightnessMode get brightnessMode =>
-      _brightnessMode ??
-      (brightness == Brightness.dark
-          ? AppBrightnessMode.dark
-          : AppBrightnessMode.light);
-
-  final AppBrightnessMode? _brightnessMode;
-
-  /// The theme. Its [AppThemeFamily.fixedBrightness], when set, is already
-  /// folded into [brightness]; [brightnessMode] keeps the rider's own choice
-  /// for when they switch back to a two-brightness theme.
   final AppThemeFamily family;
 
-  const AppAppearance({
-    required this.brightness,
-    AppBrightnessMode? brightnessMode,
-    this.family = AppThemeFamily.neo,
-  }) : _brightnessMode = brightnessMode;
+  const AppAppearance({this.family = AppThemeFamily.darkClassic});
 
   /// The palette in force.
-  AppColorPalette get palette => family.palette(brightness);
+  AppColorPalette get palette => family.palette;
 
-  /// Light — the default for every new install.
-  static const defaultAppearance = AppAppearance(brightness: Brightness.light);
+  Brightness get brightness =>
+      palette.isDark ? Brightness.dark : Brightness.light;
+
+  /// Dark Classic — the default for every new install.
+  static const defaultAppearance = AppAppearance();
 
   @override
   bool operator ==(Object other) =>
-      other is AppAppearance &&
-      other.brightness == brightness &&
-      other.brightnessMode == brightnessMode &&
-      other.family == family;
+      other is AppAppearance && other.family == family;
 
   @override
-  int get hashCode => Object.hash(brightness, brightnessMode, family);
+  int get hashCode => family.hashCode;
 }
-
-AppBrightnessMode? _decodeBrightnessMode(String? saved) {
-  if (saved == 'dark') return AppBrightnessMode.dark;
-  if (saved == 'light') return AppBrightnessMode.light;
-  if (saved == 'system') return AppBrightnessMode.system;
-  return null;
-}
-
-/// The OS setting, read fresh. Only consulted for [AppBrightnessMode.system].
-Brightness _platformBrightness() =>
-    WidgetsBinding.instance.platformDispatcher.platformBrightness;
-
-Brightness _resolveBrightness(AppBrightnessMode mode) => switch (mode) {
-      AppBrightnessMode.light => Brightness.light,
-      AppBrightnessMode.dark => Brightness.dark,
-      AppBrightnessMode.system => _platformBrightness(),
-    };
-
-AppAppearance _resolve(AppBrightnessMode mode, AppThemeFamily family) =>
-    AppAppearance(
-      brightness: family.fixedBrightness ?? _resolveBrightness(mode),
-      brightnessMode: mode,
-      family: family,
-    );
 
 AppThemeFamily? _decodeFamily(String? saved) {
   for (final f in AppThemeFamily.values) {
@@ -119,75 +64,80 @@ AppThemeFamily? _decodeFamily(String? saved) {
   return null;
 }
 
-/// Persisted appearance preference: the theme, and Light, Dark or System.
+/// Maps prefs from before #260 (themes `neo`/`classic`/`nocturne` plus a
+/// separate Light / Dark / System choice) to a current theme, or null when
+/// nothing usable was saved. [platform] resolves a saved `system`.
 ///
-/// Defaults to [AppAppearance.defaultAppearance] (Light) until a saved
-/// choice loads from [SharedPreferences].
-class AppearanceNotifier extends StateNotifier<AppAppearance>
-    with WidgetsBindingObserver {
+/// `classic` (either brightness) and `nocturne` → Dark Classic, the nearest
+/// remaining classic/dark look. `neo`, or no theme with a saved brightness
+/// (the old default was Neo) → Neo White or Neo Dark by that brightness.
+@visibleForTesting
+AppThemeFamily? migrateLegacyTheme(
+    Map<String, String?> prefs, Brightness platform) {
+  final family = prefs[_themeFamilyKey];
+  if (family == 'classic' || family == 'nocturne') {
+    return AppThemeFamily.darkClassic;
+  }
+  bool? dark = switch (prefs[_brightnessKey]) {
+    'dark' => true,
+    'light' => false,
+    'system' => platform == Brightness.dark,
+    _ => null,
+  };
+  final legacy = prefs[_legacyThemeStyleKey];
+  final usedSplitScheme =
+      prefs[_colorModeKey] != null || prefs[_shapeVibeKey] != null;
+  if (dark == null && !usedSplitScheme && legacy != null) {
+    dark = _legacyDarkSkins.contains(legacy);
+  }
+  // A rider who only changed color or shape on the split scheme was on light.
+  if (dark == null && (family == 'neo' || usedSplitScheme)) dark = false;
+  if (dark == null) return null;
+  return dark ? AppThemeFamily.neoDark : AppThemeFamily.neoWhite;
+}
+
+/// Persisted appearance preference: the theme.
+///
+/// Defaults to [AppAppearance.defaultAppearance] (Dark Classic) until a
+/// saved choice loads from [SharedPreferences]. A pre-#260 choice is migrated
+/// once, written back as a current theme, and the old keys are dropped.
+class AppearanceNotifier extends StateNotifier<AppAppearance> {
   AppearanceNotifier() : super(AppAppearance.defaultAppearance) {
-    WidgetsBinding.instance.addObserver(this);
     _loadPersisted();
   }
 
-  /// The OS flipped between light and dark. Only acted on while the rider has
-  /// chosen [AppBrightnessMode.system].
-  @override
-  void didChangePlatformBrightness() {
-    if (state.brightnessMode != AppBrightnessMode.system) return;
-    final resolved = _resolve(AppBrightnessMode.system, state.family);
-    if (resolved == state) return;
-    state = resolved;
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  /// A rider on a removed color family or shape keeps their brightness
-  /// choice, which picks the nearest remaining theme: any light family →
-  /// the light theme, any dark one → the dark theme. A rider who only ever
-  /// changed color or shape was on light, so stays light.
   Future<void> _loadPersisted() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return; // disposed while the read was in flight
 
-    final family =
-        _decodeFamily(prefs.getString(_themeFamilyKey)) ?? AppThemeFamily.neo;
-    var mode = _decodeBrightnessMode(prefs.getString(_brightnessKey));
-    final usedSplitScheme =
-        prefs.containsKey(_colorModeKey) || prefs.containsKey(_shapeVibeKey);
-    final legacy = prefs.getString(_legacyThemeStyleKey);
-    if (mode == null && !usedSplitScheme && legacy != null) {
-      mode = _legacyDarkSkins.contains(legacy)
-          ? AppBrightnessMode.dark
-          : AppBrightnessMode.light;
+    final saved = prefs.getString(_themeFamilyKey);
+    var family = _decodeFamily(saved);
+    if (family == null) {
+      // Any non-string value under an old key is treated as absent.
+      String? read(String k) =>
+          switch (prefs.get(k)) { String v => v, _ => null };
+      family = migrateLegacyTheme({
+        _themeFamilyKey: saved,
+        for (final k in _legacyKeys) k: read(k),
+      }, WidgetsBinding.instance.platformDispatcher.platformBrightness);
+      if (family != null) {
+        await prefs.setString(_themeFamilyKey, family.name);
+      } else if (saved != null) {
+        await prefs.remove(_themeFamilyKey); // unknown name: back to default
+      }
+      for (final k in _legacyKeys) {
+        await prefs.remove(k);
+      }
+      if (!mounted || family == null) return;
     }
-    if (mode == null && family == AppThemeFamily.neo) return; // nothing saved
-
-    final resolved = _resolve(
-        mode ?? AppAppearance.defaultAppearance.brightnessMode, family);
-    if (resolved == state) return;
-    state = resolved;
+    if (family == state.family) return;
+    state = AppAppearance(family: family);
   }
 
-  /// Sets how brightness is chosen. [AppBrightnessMode.system] resolves
-  /// against the OS now and keeps tracking it via
-  /// [didChangePlatformBrightness].
-  Future<void> setBrightnessMode(AppBrightnessMode mode) async {
-    if (mode == state.brightnessMode) return;
-    state = _resolve(mode, state.family);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_brightnessKey, mode.name);
-  }
-
-  /// Switches theme. The rider's Light / Dark / System choice is kept and
-  /// applies again on a theme that has both brightnesses.
+  /// Switches theme.
   Future<void> setFamily(AppThemeFamily family) async {
     if (family == state.family) return;
-    state = _resolve(state.brightnessMode, family);
+    state = AppAppearance(family: family);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_themeFamilyKey, family.name);
   }

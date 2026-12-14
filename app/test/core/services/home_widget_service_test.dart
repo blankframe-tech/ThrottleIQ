@@ -647,7 +647,9 @@ void main() {
 
     test('on-primary matches the app\'s filled-button ink', () {
       for (final brightness in Brightness.values) {
-        final palette = AppColorPalette.forBrightness(brightness);
+        final palette = (brightness == Brightness.dark
+            ? AppColorPalette.sportDark
+            : AppColorPalette.sportLight);
         expect(widgetThemeData(palette)[kWidgetKeyThemeOnPrimary],
             widgetColorHex(AppTheme.primaryButtonForeground(palette)),
             reason: '$brightness');
@@ -700,12 +702,12 @@ void main() {
 
       container.read(homeWidgetThemeSyncProvider);
       await pumpEventQueue();
-      expect(fake.published.last, same(AppColorPalette.sportLight));
+      expect(fake.published.last, same(AppColorPalette.classicDark));
 
       await container
           .read(appearanceProvider.notifier)
-          .setBrightnessMode(AppBrightnessMode.dark);
-      expect(fake.published.last, same(AppColorPalette.sportDark));
+          .setFamily(AppThemeFamily.neoWhite);
+      expect(fake.published.last, same(AppColorPalette.sportLight));
     });
   });
 }

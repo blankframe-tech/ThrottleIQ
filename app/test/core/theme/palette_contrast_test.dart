@@ -17,10 +17,7 @@ double contrastRatio(Color a, Color b) {
 /// Calming/Light theme shipped at 2.62:1 before this guard existed.
 /// Every palette any theme can show, named for failure messages.
 final _palettes = {
-  for (final family in AppThemeFamily.values)
-    for (final brightness in Brightness.values)
-      '${family.name} ${family.palette(brightness).isDark ? 'dark' : 'light'}':
-          family.palette(brightness),
+  for (final family in AppThemeFamily.values) family.name: family.palette,
 };
 
 void main() {

@@ -51,33 +51,39 @@ void main() {
   }
 
   group('AppColorPalette', () {
-    test('forBrightness picks Calming for light and Carbon Mono for dark', () {
-      expect(AppColorPalette.forBrightness(Brightness.light),
-          same(AppColorPalette.sportLight));
-      expect(AppColorPalette.forBrightness(Brightness.dark),
-          same(AppColorPalette.sportDark));
+    test('the themes are the five #260 lists, Dark Classic first', () {
+      expect(AppThemeFamily.values, [
+        AppThemeFamily.darkClassic,
+        AppThemeFamily.neoWhite,
+        AppThemeFamily.neoDark,
+        AppThemeFamily.retro,
+        AppThemeFamily.editorial,
+      ]);
+      expect(AppThemeFamily.darkClassic.palette.isDark, isTrue);
+      expect(AppThemeFamily.neoDark.palette.isDark, isTrue);
+      expect(AppThemeFamily.neoWhite.palette.isDark, isFalse);
+      expect(AppThemeFamily.retro.palette.isDark, isFalse);
+      expect(AppThemeFamily.editorial.palette.isDark, isFalse);
     });
 
-    test('isDark agrees with the brightness and the background luminance', () {
+    test('isDark agrees with the background luminance', () {
       // isDark drives ThemeData.brightness, the ColorScheme variant, the
       // status-bar icon color and which app mark is shown. A palette that
       // lies about it renders black system icons on a black bar.
-      for (final brightness in Brightness.values) {
-        final p = AppColorPalette.forBrightness(brightness);
-        expect(p.isDark, brightness == Brightness.dark, reason: '$brightness');
-        expect(p.isDark, p.background.computeLuminance() < 0.5,
-            reason: '$brightness');
+      for (final f in AppThemeFamily.values) {
+        final p = f.palette;
+        expect(p.isDark, p.background.computeLuminance() < 0.5, reason: f.name);
       }
     });
 
     test('text and accents stay readable against their own background', () {
-      for (final brightness in Brightness.values) {
-        final p = AppColorPalette.forBrightness(brightness);
+      for (final f in AppThemeFamily.values) {
+        final p = f.palette;
         expect(_contrast(p.textPrimary, p.background), greaterThan(7.0),
-            reason: '$brightness textPrimary');
+            reason: '${f.name} textPrimary');
         expect(_contrast(p.primary, p.background), greaterThanOrEqualTo(3.0),
-            reason: '$brightness primary (AA for UI components)');
-        expect(p.secondary, isNot(p.primary), reason: '$brightness');
+            reason: '${f.name} primary (AA for UI components)');
+        expect(p.secondary, isNot(p.primary), reason: f.name);
       }
     });
 
@@ -130,10 +136,16 @@ void main() {
     test('registers the palette and shape for the brightness', () {
       // What `context.palette` / `context.shape` resolve through.
       for (final brightness in Brightness.values) {
-        final theme = themeFor(AppAppearance(brightness: brightness));
+        final theme = themeFor(AppAppearance(
+            family: brightness == Brightness.dark
+                ? AppThemeFamily.neoDark
+                : AppThemeFamily.neoWhite));
         expect(theme.brightness, brightness);
-        expect(theme.extension<AppColorPalette>(),
-            same(AppColorPalette.forBrightness(brightness)));
+        expect(
+            theme.extension<AppColorPalette>(),
+            same((brightness == Brightness.dark
+                ? AppColorPalette.sportDark
+                : AppColorPalette.sportLight)));
         expect(theme.extension<AppShapeProfile>(), same(AppShapeProfile.sport));
         final card = theme.cardTheme.shape! as RoundedRectangleBorder;
         expect((card.borderRadius as BorderRadius).topLeft.x,
@@ -147,7 +159,10 @@ void main() {
       // theme needs the bundled fallback appended or Bangla text silently
       // drops to whatever face the platform substitutes.
       for (final brightness in Brightness.values) {
-        final appearance = AppAppearance(brightness: brightness);
+        final appearance = AppAppearance(
+            family: brightness == Brightness.dark
+                ? AppThemeFamily.neoDark
+                : AppThemeFamily.neoWhite);
         final textTheme = themeFor(appearance).textTheme;
         for (final textStyle in [
           textTheme.displayLarge,

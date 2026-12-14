@@ -202,9 +202,7 @@ Future<void> loadKeyScreenFonts() async {
   // bundled fails here instead of throwing on an offline phone.
   GoogleFonts.config.allowRuntimeFetching = false;
   for (final family in AppThemeFamily.values) {
-    for (final brightness in Brightness.values) {
-      AppTheme.build(AppAppearance(brightness: brightness, family: family));
-    }
+    AppTheme.build(AppAppearance(family: family));
     // Every weight passed to display()/cockpitValue()/numeric(), the body
     // weights the app sets (400, 500) and Simple mode's (500-700).
     final type = family.typeSet;
@@ -234,7 +232,7 @@ Future<void> pumpKeyScreen(
   double textScale = 1,
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.light,
-  AppThemeFamily family = AppThemeFamily.neo,
+  AppThemeFamily? family,
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(390, 844);
@@ -301,7 +299,10 @@ Future<void> pumpKeyScreen(
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(AppAppearance(
-          brightness: family.fixedBrightness ?? brightness, family: family)),
+          family: family ??
+              (brightness == Brightness.dark
+                  ? AppThemeFamily.neoDark
+                  : AppThemeFamily.neoWhite))),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

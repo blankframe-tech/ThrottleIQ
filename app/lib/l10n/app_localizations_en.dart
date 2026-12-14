@@ -24,27 +24,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceSection => 'Appearance';
 
   @override
-  String get brightnessFieldLabel => 'Brightness';
-
-  @override
-  String get brightnessDarkLabel => 'Dark';
-
-  @override
-  String get brightnessDarkDescription => 'Dark base';
-
-  @override
-  String get brightnessLightLabel => 'Light';
-
-  @override
-  String get brightnessLightDescription => 'Light base';
-
-  @override
-  String get brightnessSystemLabel => 'System';
-
-  @override
-  String get brightnessSystemDescription => 'Match your phone';
-
-  @override
   String get languageSection => 'Language';
 
   @override
@@ -7629,42 +7608,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDescription => 'Colours, type and corners for the whole app.';
 
   @override
-  String get themeNeoLabel => 'Neo';
+  String get themeDarkClassicLabel => 'Dark Classic';
 
   @override
-  String get themeNeoDescription => 'Race red, condensed type. Light and dark.';
+  String get themeNeoWhiteLabel => 'Neo White';
 
   @override
-  String get themeClassicLabel => 'Classic';
+  String get themeNeoDarkLabel => 'Neo Dark';
 
   @override
-  String get themeClassicDescription =>
-      'Sage by day, lime by night. Light and dark.';
+  String get themeRetroWhiteLabel => 'Retro White';
 
   @override
-  String get themeRetroLabel => 'Retro';
-
-  @override
-  String get themeRetroDescription =>
-      'Mustard and rust, typewriter type, hard edges. Light only.';
-
-  @override
-  String get themeNocturneLabel => 'Nocturne';
-
-  @override
-  String get themeNocturneDescription =>
-      'Indigo, lavender and teal. Dark only.';
-
-  @override
-  String get themeEditorialLabel => 'Editorial';
-
-  @override
-  String get themeEditorialDescription =>
-      'Warm white paper, ink and blue. Light only.';
-
-  @override
-  String get brightnessFixedByTheme =>
-      'Your theme has only one look, so this choice applies again when you switch to Neo or Classic in Settings → Advanced → Theme.';
+  String get themeWhiteEditorialLabel => 'White Editorial';
 
   @override
   String get batchExportTitle => 'Batch export rides';
