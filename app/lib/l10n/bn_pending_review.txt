@@ -700,9 +700,6 @@ autoSummaryTodayTitle
 autoSummaryRides
 autoSummaryStats
 autoSummaryNotRecorded
-dailySummariesTitle
-dailySummariesSubtitle
-dailySummariesEmpty
 # batch: maintenance redesign (§95)
 adaptHardBraking
 adaptSevereRoads
@@ -1669,3 +1666,8 @@ brightnessFixedByTheme
 impactAnswerJump
 rideTerrainOffRoad
 rideTerrainTooltip
+
+# batch: auto-detected rides in the Rides list (#261)
+autoTrackingSeeRides
+autoDetectedBadge
+autoDetectedReportHint

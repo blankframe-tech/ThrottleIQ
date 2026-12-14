@@ -44,6 +44,15 @@ void main() {
       expect(drops.single['dropped'], 2);
     });
 
+    test('buildPayload carries details only when given (#261)', () async {
+      SharedPreferences.setMockInitialValues({});
+      final plain = await BugReportService.instance.buildPayload('x');
+      expect(plain.containsKey('details'), isFalse);
+      final withRide = await BugReportService.instance
+          .buildPayload('x', details: {'rideId': 'r1', 'isAuto': true});
+      expect(withRide['details'], {'rideId': 'r1', 'isAuto': true});
+    });
+
     test('buildPayload handles empty description cleanly', () async {
       final payload = await BugReportService.instance.buildPayload('');
       expect(payload['description'], equals(''));

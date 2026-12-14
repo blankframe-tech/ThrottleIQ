@@ -7102,17 +7102,17 @@
       }
     }
   },
-  "dailySummariesTitle": "Daily ride summaries",
-  "@dailySummariesTitle": {
-    "description": "Title of the auto-tracking history sheet and its entry row in Settings."
+  "autoTrackingSeeRides": "Detected rides are in your Rides list",
+  "@autoTrackingSeeRides": {
+    "description": "Settings row under the auto-tracking switch; opens the Rides list, where detected rides now appear (#261)."
   },
-  "dailySummariesSubtitle": "Riding auto-tracking caught is joined across traffic stops and counted once per journey, together with the rides you recorded.",
-  "@dailySummariesSubtitle": {
-    "description": "Subtitle of the auto-tracking daily summaries sheet."
+  "autoDetectedBadge": "Auto-detected",
+  "@autoDetectedBadge": {
+    "description": "Small mark on the ride detail screen for a ride auto-tracking detected rather than the rider recording it."
   },
-  "dailySummariesEmpty": "No riding in the last two weeks.",
-  "@dailySummariesEmpty": {
-    "description": "Empty state of the auto-tracking daily summaries sheet."
+  "autoDetectedReportHint": "Auto-detected ride. Tap to report a problem with it.",
+  "@autoDetectedReportHint": {
+    "description": "Tooltip and screen-reader label of the Auto-detected mark; tapping opens the bug report sheet for this ride."
   },
   "adaptHardBraking": "Hard braking {rate}/100 km \u00b7 \u2212{pct}%",
   "@adaptHardBraking": {

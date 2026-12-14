@@ -5084,14 +5084,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailySummariesTitle => 'Daily ride summaries';
+  String get autoTrackingSeeRides => 'Detected rides are in your Rides list';
 
   @override
-  String get dailySummariesSubtitle =>
-      'Riding auto-tracking caught is joined across traffic stops and counted once per journey, together with the rides you recorded.';
+  String get autoDetectedBadge => 'Auto-detected';
 
   @override
-  String get dailySummariesEmpty => 'No riding in the last two weeks.';
+  String get autoDetectedReportHint =>
+      'Auto-detected ride. Tap to report a problem with it.';
 
   @override
   String adaptHardBraking(String rate, int pct) {

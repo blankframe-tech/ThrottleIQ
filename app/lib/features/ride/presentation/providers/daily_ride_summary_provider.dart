@@ -22,15 +22,3 @@ final dailyRideSummaryProvider =
         DateTime.now(),
       );
 });
-
-/// The last two weeks of daily summaries, newest first, days with no riding
-/// left out. Backs the auto-tracking history sheet.
-final recentDailyRideSummariesProvider =
-    FutureProvider.autoDispose<List<DailyRideSummary>>((ref) async {
-  final uid = ref.watch(currentUserProvider)?.uid;
-  if (uid == null) return const [];
-  ref.watch(dailyRideSummaryProvider);
-  final days =
-      await ref.read(dailyRideSummaryRepositoryProvider).recentDays(uid);
-  return days.where((d) => !d.isEmpty).toList();
-});

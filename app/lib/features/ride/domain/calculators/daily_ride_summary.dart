@@ -52,6 +52,12 @@ class DaySegment {
   final ({double lat, double lng})? startPoint;
   final ({double lat, double lng})? endPoint;
 
+  /// The detection this stretch came from and its fixes, for a detected
+  /// segment read from disk. `AutoRidePromoter` needs them to turn a merged
+  /// ride into a ride row; the summary itself never reads them.
+  final String? detectionId;
+  final List<StagedFix>? fixes;
+
   const DaySegment({
     required this.source,
     required this.start,
@@ -62,6 +68,8 @@ class DaySegment {
     required this.maxSpeedMs,
     this.startPoint,
     this.endPoint,
+    this.detectionId,
+    this.fixes,
   });
 
   bool get isRecorded => source == DaySegmentSource.recorded;
