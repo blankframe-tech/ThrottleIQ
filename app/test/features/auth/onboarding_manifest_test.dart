@@ -205,7 +205,9 @@ void main() {
       // text sits in textPrimary/textSecondary — so the bar is WCAG's 3:1
       // for non-text UI, checked on both palettes.
       for (final brightness in Brightness.values) {
-        final palette = AppColorPalette.forBrightness(brightness);
+        final palette = (brightness == Brightness.dark
+            ? AppColorPalette.sportDark
+            : AppColorPalette.sportLight);
         expect(_contrast(tourAccent(palette), palette.surface),
             greaterThanOrEqualTo(3),
             reason: brightness.name);

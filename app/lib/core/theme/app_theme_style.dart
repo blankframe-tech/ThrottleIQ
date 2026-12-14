@@ -3,67 +3,52 @@ import 'package:flutter/material.dart';
 import 'app_shape_profile.dart';
 import 'app_typography.dart';
 
-/// The themes a rider can pick in Settings → Advanced → Theme. Each one sets
-/// palette, shape and type together. [neo] and [classic] have a light and a
-/// dark palette and follow the rider's Light / Dark / System choice; the
-/// others exist in one brightness only ([fixedBrightness]) and ignore it.
+/// The themes a rider can pick in Settings → Appearance. Each one sets
+/// palette, shape and type together, and has one brightness: the theme
+/// decides light or dark, there is no separate setting.
 ///
 /// Enum member names are persisted (`theme_style_provider.dart`): renaming
-/// one resets riders who picked it to [neo].
+/// one sends riders who picked it through the migration there.
 enum AppThemeFamily {
-  /// Neo v5 "sport": race red, Barlow Condensed italic, tight corners.
-  neo,
+  /// Carbon Mono: lime and magenta on carbon black, Space Grotesk and IBM
+  /// Plex, rounded corners. The default.
+  darkClassic,
 
-  /// The look before Neo: Calming light / Carbon Mono dark, Space Grotesk
-  /// and IBM Plex, rounded corners.
-  classic,
+  /// Neo v5 "sport", light: race red, Barlow Condensed italic, tight corners.
+  neoWhite,
+
+  /// Neo v5 "sport", dark.
+  neoDark,
 
   /// Retro light: mustard and rust, monospace, square corners, hard shadows.
   retro,
 
-  /// Nocturne dark: indigo, lavender and teal.
-  nocturne,
-
   /// Editorial white: warm paper, ink and blue.
   editorial;
 
-  /// The one brightness a single-brightness theme has, or null when the
-  /// theme has both.
-  Brightness? get fixedBrightness => switch (this) {
-        neo || classic => null,
-        retro || editorial => Brightness.light,
-        nocturne => Brightness.dark,
-      };
-
-  /// The palette for [brightness]; a single-brightness theme ignores it.
-  AppColorPalette palette(Brightness brightness) => switch (this) {
-        neo => brightness == Brightness.dark
-            ? AppColorPalette.sportDark
-            : AppColorPalette.sportLight,
-        classic => brightness == Brightness.dark
-            ? AppColorPalette.classicDark
-            : AppColorPalette.classicLight,
+  AppColorPalette get palette => switch (this) {
+        darkClassic => AppColorPalette.classicDark,
+        neoWhite => AppColorPalette.sportLight,
+        neoDark => AppColorPalette.sportDark,
         retro => AppColorPalette.retroLight,
-        nocturne => AppColorPalette.nocturneDark,
         editorial => AppColorPalette.editorialLight,
       };
 
   AppShapeProfile get shape => switch (this) {
-        neo => AppShapeProfile.sport,
+        neoWhite || neoDark => AppShapeProfile.sport,
         retro => AppShapeProfile.retro,
-        classic || nocturne || editorial => AppShapeProfile.curvy,
+        darkClassic || editorial => AppShapeProfile.curvy,
       };
 
   AppTypeSet get typeSet => switch (this) {
-        neo => AppTypeSet.neo,
+        neoWhite || neoDark => AppTypeSet.neo,
         retro => AppTypeSet.mono,
-        classic || nocturne || editorial => AppTypeSet.classic,
+        darkClassic || editorial => AppTypeSet.classic,
       };
 }
 
-/// One immutable set of color tokens. Each [AppThemeFamily] owns one or two
-/// of them; the default is Neo v5 "sport" ([sportLight]/[sportDark],
-/// DOCS/Neo/ThrottleIQ_Neo_v5.html).
+/// One immutable set of color tokens. Each [AppThemeFamily] owns one; the
+/// default is [classicDark].
 ///
 /// Registered on [ThemeData.extensions] by `AppTheme.build` and read with
 /// `context.palette` (see `app_theme_context.dart`). Because it travels
@@ -273,38 +258,6 @@ class AppColorPalette extends ThemeExtension<AppColorPalette> {
     isDark: true,
   );
 
-  /// Classic light (Calming, the pre-Neo default): cream, sage, tan.
-  static const AppColorPalette classicLight = AppColorPalette(
-    background: Color(0xFFF8F5EF),
-    surface: Color(0xFFFEFBF8),
-    border: Color(0xFFE1DDD8),
-    surfaceVariant: Color(0xFFEEEBE5),
-    ink: Color(0xFF2B2823),
-    onInk: Color(0xFFF8F5EF),
-    onInkMuted: Color(0xFFB1ADA7),
-    // Darker sage so white button text (4.97:1) and sage link text on the
-    // cream background (4.56:1) clear WCAG AA. The old, lighter #84A98B only
-    // reached 2.62:1, so it now lives on as the non-text highlight fill.
-    // Text and status tokens below are tuned to AA the same way (2026-10-22);
-    // test/core/theme/palette_contrast_test.dart keeps them there.
-    primary: Color(0xFF517959),
-    primaryHighlight: Color(0xFF84A98B),
-    primaryDark: Color(0xFF3D5E45),
-    secondary: Color(0xFFBD8D65),
-    secondaryLight: Color(0xFFDBB597),
-    attention: Color(0xFF7E5635),
-    success: Color(0xFF416849),
-    warning: Color(0xFF7F5727),
-    danger: Color(0xFFA33A36),
-    textPrimary: Color(0xFF2B2823),
-    textSecondary: Color(0xFF66635D),
-    textTertiary: Color(0xFF6C6964),
-    overlayDark: Color(0xCC24211C),
-    shimmerBase: Color(0xFFE7E4DF),
-    shimmerHighlight: Color(0xFFF5F1EC),
-    isDark: false,
-  );
-
   /// Classic dark (Carbon Mono, the pre-Neo flagship): lime and magenta on
   /// carbon black.
   static const AppColorPalette classicDark = AppColorPalette(
@@ -363,33 +316,6 @@ class AppColorPalette extends ThemeExtension<AppColorPalette> {
     isDark: false,
   );
 
-  /// Nocturne, dark only: deep indigo, lavender and teal.
-  static const AppColorPalette nocturneDark = AppColorPalette(
-    background: Color(0xFF0B0C16),
-    surface: Color(0xFF14151F),
-    border: Color(0xFF2C2D38),
-    surfaceVariant: Color(0xFF1C1E2D),
-    ink: Color(0xFF05050D),
-    onInk: Color(0xFFEDEEF5),
-    onInkMuted: Color(0xFF7D7F8C),
-    primary: Color(0xFFA0A6F3),
-    primaryHighlight: Color(0xFFC2C8FF),
-    primaryDark: Color(0xFF7377C6),
-    secondary: Color(0xFF56B6BB),
-    secondaryLight: Color(0xFF8DD2D6),
-    attention: Color(0xFFE6857E),
-    success: Color(0xFF62BB78),
-    warning: Color(0xFFE29E47),
-    danger: Color(0xFFE86D6B), // AA-tuned 2026-12-09
-    textPrimary: Color(0xFFEDEEF5),
-    textSecondary: Color(0xFFA2A4AE),
-    textTertiary: Color(0xFF858793), // AA-tuned 2026-12-09
-    overlayDark: Color(0xCC030309),
-    shimmerBase: Color(0xFF1D1E29),
-    shimmerHighlight: Color(0xFF31323D),
-    isDark: true,
-  );
-
   /// Editorial, light only: warm white paper, ink, blue links. Status tokens
   /// are darker than the original deck so they pass AA as text.
   static const AppColorPalette editorialLight = AppColorPalette(
@@ -417,8 +343,4 @@ class AppColorPalette extends ThemeExtension<AppColorPalette> {
     shimmerHighlight: Color(0xFFF0EEE9),
     isDark: false,
   );
-
-  /// The default theme ([AppThemeFamily.neo]) for [brightness].
-  static AppColorPalette forBrightness(Brightness brightness) =>
-      AppThemeFamily.neo.palette(brightness);
 }

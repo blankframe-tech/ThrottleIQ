@@ -29,7 +29,8 @@ extension AppThemeContext on BuildContext {
 
   /// Typefaces for the current theme.
   AppTypeSet get typeSet =>
-      Theme.of(this).extension<AppTypeSet>() ?? AppTypeSet.neo;
+      Theme.of(this).extension<AppTypeSet>() ??
+      AppAppearance.defaultAppearance.family.typeSet;
 }
 
 // A tree built without `AppTheme.build` — a widget test that pumps a bare
@@ -37,5 +38,6 @@ extension AppThemeContext on BuildContext {
 // appearance rather than throwing, so such a tree still renders. The real app
 // always registers both (see `AppTheme.build`).
 final AppColorPalette _fallbackPalette =
-    AppColorPalette.forBrightness(AppAppearance.defaultAppearance.brightness);
-const AppShapeProfile _fallbackShape = AppShapeProfile.sport;
+    AppAppearance.defaultAppearance.palette;
+final AppShapeProfile _fallbackShape =
+    AppAppearance.defaultAppearance.family.shape;

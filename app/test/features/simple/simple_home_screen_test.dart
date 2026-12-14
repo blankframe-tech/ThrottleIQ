@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/core/services/app_modules.dart';
 import 'package:throttleiq/core/theme/app_theme.dart';
+import 'package:throttleiq/core/theme/app_theme_style.dart';
 import 'package:throttleiq/core/theme/theme_style_provider.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
 import 'package:throttleiq/features/garage/presentation/providers/garage_provider.dart';
@@ -231,7 +232,8 @@ Future<ProviderContainer> _pump(
   await tester.pumpWidget(UncontrolledProviderScope(
     container: container,
     child: MaterialApp.router(
-      theme: AppTheme.build(const AppAppearance(brightness: Brightness.light)),
+      theme:
+          AppTheme.build(const AppAppearance(family: AppThemeFamily.neoWhite)),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

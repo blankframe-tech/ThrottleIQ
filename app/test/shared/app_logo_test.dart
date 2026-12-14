@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:throttleiq/core/theme/app_theme_style.dart';
 import 'package:throttleiq/core/theme/theme_style_provider.dart';
 import 'package:throttleiq/shared/widgets/app_logo.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
@@ -48,16 +49,13 @@ void main() {
         ),
       );
 
-      for (final brightness in Brightness.values) {
-        await container.read(appearanceProvider.notifier).setBrightnessMode(
-            brightness == Brightness.dark
-                ? AppBrightnessMode.dark
-                : AppBrightnessMode.light);
+      for (final family in AppThemeFamily.values) {
+        await container.read(appearanceProvider.notifier).setFamily(family);
         await tester.pump();
         expect(
           assetNameOf(tester),
           'assets/icons/throttleiq-icon-dark.svg',
-          reason: '$brightness',
+          reason: family.name,
         );
       }
     });

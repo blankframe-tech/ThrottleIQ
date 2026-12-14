@@ -34,7 +34,7 @@ double _contrast(Color a, Color b) {
 
 /// Sport/dark: the lime primary that white text failed on (issues §101.P1).
 final _sportDark =
-    AppTheme.build(const AppAppearance(brightness: Brightness.dark));
+    AppTheme.build(const AppAppearance(family: AppThemeFamily.neoDark));
 const _lng = 90.3900;
 
 class _FakeUser extends Fake implements User {
@@ -526,7 +526,9 @@ void main() {
 
       test('every palette accent meets 3:1', () {
         for (final b in Brightness.values) {
-          final p = AppColorPalette.forBrightness(b);
+          final p = (b == Brightness.dark
+              ? AppColorPalette.sportDark
+              : AppColorPalette.sportLight);
           for (final accent in [
             p.primary,
             p.secondary,

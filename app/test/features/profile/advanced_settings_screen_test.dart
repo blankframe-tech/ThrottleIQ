@@ -30,9 +30,10 @@ void main() {
     final container = await pump(tester);
     expect(find.byKey(const Key('indriyo_stream_url')), findsNothing);
 
-    // The list builds lazily; the Indriyo section sits below the Theme list.
+    // The list builds lazily; the Indriyo section sits below the modules.
     await tester.scrollUntilVisible(
-        find.byKey(const Key('indriyo_enable_switch')), 200);
+        find.byKey(const Key('indriyo_enable_switch')), 200,
+        scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(
         of: find.byKey(const Key('indriyo_enable_switch')),
@@ -51,7 +52,8 @@ void main() {
     final container = await pump(tester);
 
     await tester.scrollUntilVisible(
-        find.byKey(const Key('indriyo_stream_url')), 200);
+        find.byKey(const Key('indriyo_stream_url')), 200,
+        scrollable: find.byType(Scrollable).first);
     await tester.enterText(
         find.byKey(const Key('indriyo_stream_url')), 'not a url');
     await tester

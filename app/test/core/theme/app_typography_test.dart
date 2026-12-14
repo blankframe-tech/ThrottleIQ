@@ -30,7 +30,7 @@ void main() {
     // A bare `Theme`, not `MaterialApp`: MaterialApp animates theme changes,
     // so a second pumpWidget would still resolve the previous palette.
     await tester.pumpWidget(Theme(
-      data: ThemeData(extensions: [palette]),
+      data: ThemeData(extensions: [palette, AppTypeSet.neo]),
       child: Builder(builder: (context) {
         runZonedGuarded(
           () => result = read(context),
@@ -56,7 +56,9 @@ void main() {
       for (final brightness in Brightness.values) {
         final style = await resolve(
             tester,
-            AppColorPalette.forBrightness(brightness),
+            (brightness == Brightness.dark
+                ? AppColorPalette.sportDark
+                : AppColorPalette.sportLight),
             (c) => AppTypography.display(c, 20));
         expect(style.fontFamily, contains('BarlowCondensed'),
             reason: '$brightness');

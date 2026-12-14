@@ -24,27 +24,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appearanceSection => 'অ্যাপের চেহারা';
 
   @override
-  String get brightnessFieldLabel => 'উজ্জ্বলতা';
-
-  @override
-  String get brightnessDarkLabel => 'গাঢ়';
-
-  @override
-  String get brightnessDarkDescription => 'গাঢ় বেস';
-
-  @override
-  String get brightnessLightLabel => 'হালকা';
-
-  @override
-  String get brightnessLightDescription => 'হালকা বেস';
-
-  @override
-  String get brightnessSystemLabel => 'সিস্টেম';
-
-  @override
-  String get brightnessSystemDescription => 'ফোনের সেটিং অনুসরণ করুন';
-
-  @override
   String get languageSection => 'ভাষা';
 
   @override
@@ -7609,40 +7588,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get themeDescription => 'পুরো অ্যাপের রং, লেখা আর কোণের ধরন।';
 
   @override
-  String get themeNeoLabel => 'নিও';
+  String get themeDarkClassicLabel => 'ডার্ক ক্লাসিক';
 
   @override
-  String get themeNeoDescription => 'রেস লাল, চাপা লেখা। লাইট ও ডার্ক।';
+  String get themeNeoWhiteLabel => 'নিও হোয়াইট';
 
   @override
-  String get themeClassicLabel => 'ক্লাসিক';
+  String get themeNeoDarkLabel => 'নিও ডার্ক';
 
   @override
-  String get themeClassicDescription => 'দিনে সবুজাভ, রাতে লাইম। লাইট ও ডার্ক।';
+  String get themeRetroWhiteLabel => 'রেট্রো হোয়াইট';
 
   @override
-  String get themeRetroLabel => 'রেট্রো';
-
-  @override
-  String get themeRetroDescription =>
-      'সরিষা-হলুদ আর মরচে রং, টাইপরাইটারের লেখা, শক্ত কিনারা। শুধু লাইট।';
-
-  @override
-  String get themeNocturneLabel => 'নকটার্ন';
-
-  @override
-  String get themeNocturneDescription => 'নীল, ল্যাভেন্ডার আর টিল। শুধু ডার্ক।';
-
-  @override
-  String get themeEditorialLabel => 'এডিটোরিয়াল';
-
-  @override
-  String get themeEditorialDescription =>
-      'উষ্ণ সাদা কাগজ, কালি আর নীল। শুধু লাইট।';
-
-  @override
-  String get brightnessFixedByTheme =>
-      'আপনার থিমে একটাই রূপ, তাই সেটিংস → অ্যাডভান্সড → থিম থেকে নিও বা ক্লাসিক বেছে নিলে এই পছন্দ আবার কাজ করবে।';
+  String get themeWhiteEditorialLabel => 'হোয়াইট এডিটোরিয়াল';
 
   @override
   String get batchExportTitle => 'একসাথে অনেক রাইড এক্সপোর্ট';

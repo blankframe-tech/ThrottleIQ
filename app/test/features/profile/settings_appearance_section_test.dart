@@ -6,7 +6,6 @@ import 'package:throttleiq/core/theme/app_theme.dart';
 import 'package:throttleiq/core/theme/app_theme_style.dart';
 import 'package:throttleiq/core/theme/theme_style_provider.dart';
 import 'package:throttleiq/features/profile/presentation/widgets/settings_appearance_section.dart';
-import 'package:throttleiq/features/profile/presentation/widgets/settings_theme_picker.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 
 import '../../key_screens.dart';
@@ -14,12 +13,9 @@ import '../../key_screens.dart';
 void main() {
   setUpAll(loadKeyScreenFonts);
 
-  testWidgets('tapping a theme applies it; a fixed one shows the note',
+  testWidgets('the theme dropdown lists the five themes and applies a pick',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(390, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
@@ -30,33 +26,34 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.build(ref.watch(appearanceProvider)),
-          home: const Scaffold(
-            body: SingleChildScrollView(
-              child: Column(children: [
-                SettingsAppearanceSection(),
-                SettingsThemePicker(),
-              ]),
-            ),
-          ),
+          home: const Scaffold(body: SettingsAppearanceSection()),
         ),
       ),
     ));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('brightness_fixed_note')), findsNothing);
+    expect(find.text('Dark Classic'), findsOneWidget);
+    expect(find.text('Light'), findsNothing); // no brightness setting
 
-    await tester.tap(find.byKey(const Key('theme_nocturne')));
+    await tester.tap(find.byKey(const Key('theme_dropdown')));
     await tester.pumpAndSettle();
-    expect(container.read(appearanceProvider).family, AppThemeFamily.nocturne);
+    for (final label in [
+      'Dark Classic',
+      'Neo White',
+      'Neo Dark',
+      'Retro White',
+      'White Editorial',
+    ]) {
+      expect(find.text(label), findsWidgets, reason: label);
+    }
+
+    await tester.tap(find.text('Neo Dark').last);
+    await tester.pumpAndSettle();
+    expect(container.read(appearanceProvider).family, AppThemeFamily.neoDark);
     expect(
-        Theme.of(tester.element(find.byType(SettingsThemePicker)))
+        Theme.of(tester.element(find.byType(SettingsAppearanceSection)))
             .extension<AppColorPalette>(),
-        same(AppColorPalette.nocturneDark));
-    expect(find.byKey(const Key('brightness_fixed_note')), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('theme_classic')));
-    await tester.pumpAndSettle();
-    expect(container.read(appearanceProvider).palette,
-        same(AppColorPalette.classicLight));
-    expect(find.byKey(const Key('brightness_fixed_note')), findsNothing);
+        same(AppColorPalette.sportDark));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('theme_family'), 'neoDark');
   });
 }
