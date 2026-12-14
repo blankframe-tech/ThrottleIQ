@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// The app's shape tokens: corner radii, rule weights and the control
 /// metrics that go with them. Each `AppThemeFamily` picks one: [sport] (Neo
-/// v5), [curvy] (Classic, Nocturne, Editorial) or [retro]. Registered on
+/// v5), [curvy] (Dark Classic, Editorial) or [retro]. Registered on
 /// [ThemeData.extensions] by `AppTheme.build`, next to `AppColorPalette`, and
 /// read with `context.shape`.
 class AppShapeProfile extends ThemeExtension<AppShapeProfile> {

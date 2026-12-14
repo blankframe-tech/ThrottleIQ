@@ -110,7 +110,10 @@ FixKinematics evaluateFix({
     if (prev != null && hasValidDeltaT) {
       final maxAllowedSpeed =
           prev.speedMs + (SensorConstants.maxPhysicalAccelMs2 * deltaT);
-      clamped = rawSpeedMs > maxAllowedSpeed && prev.speedMs > 0;
+      // A rejected fix (0, clamped) still bounds the next one, or a second
+      // spike right behind the first would count in full (#268).
+      clamped =
+          rawSpeedMs > maxAllowedSpeed && (prev.speedMs > 0 || prev.clamped);
       speedMs = clamped ? maxAllowedSpeed : rawSpeedMs;
     } else {
       speedMs = rawSpeedMs;

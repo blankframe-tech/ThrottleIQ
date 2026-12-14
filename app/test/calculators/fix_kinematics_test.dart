@@ -217,6 +217,38 @@ void main() {
       expect(k.acceleration, isNull);
     });
 
+    test('a second Doppler spike right after a rejected one is clamped (#268)',
+        () {
+      final first = evaluateFix(
+        rawSpeedMs: 65.9,
+        prev: prevFixOf(0, acceleration: 0),
+        rawDistanceM: 198.6,
+        deltaTSeconds: 2.637,
+        accuracyM: 9.7,
+      );
+      expect(first.clamped, isTrue);
+      final second = evaluateFix(
+        rawSpeedMs: 60,
+        prev: prevFixOf(first.speedMs,
+            acceleration: first.acceleration, clamped: first.clamped),
+        rawDistanceM: 45,
+        deltaTSeconds: 0.75,
+        accuracyM: 5,
+      );
+      expect(second.speedMs, closeTo(9, 1e-9)); // 0 + 12 m/s² x 0.75 s
+      expect(second.clamped, isTrue); // so it can't set the ride max
+      // A real pull-away after a rejected fix is kept.
+      final real = evaluateFix(
+        rawSpeedMs: 8,
+        prev: prevFixOf(0, clamped: true),
+        rawDistanceM: 8,
+        deltaTSeconds: 1,
+        accuracyM: 5,
+      );
+      expect(real.speedMs, 8);
+      expect(real.clamped, isFalse);
+    });
+
     test('a Doppler pull-away from rest within 12 m/s² is kept', () {
       final a = evaluateFix(
         rawSpeedMs: 11,
