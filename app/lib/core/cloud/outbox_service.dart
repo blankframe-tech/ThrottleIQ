@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -11,11 +13,13 @@ import '../database/daos/fuel_log_dao.dart';
 import '../database/daos/maintenance_dao.dart';
 import '../database/daos/outbox_dao.dart';
 import '../database/database_helper.dart';
+import '../utils/bike_image_resolver.dart';
 import 'cloud_repository.dart';
 import 'firestore_quota.dart';
 import 'last_writer_wins.dart';
 import 'maintenance_settings_sync.dart';
 import '../../features/maintenance/data/models/fuel_log_model.dart';
+import '../../features/maintenance/data/services/receipt_backup_service.dart';
 import '../../features/social/data/repositories/ride_share_repository.dart';
 import '../realtime/realtime_providers.dart';
 
@@ -46,6 +50,13 @@ class OutboxKind {
   /// Syncing one fuel fill-up to `users/{uid}/fuelLogs/{id}`. Payload
   /// `{uid, log}`, where `log` is the local row (see FuelLogModel).
   static const String fuelLog = 'fuel_log';
+
+  /// Uploading a compressed receipt JPEG as base64 to
+  /// `users/{uid}/receipts/{receiptId}` (§95.5).
+  static const String receiptUpload = 'receipt_upload';
+
+  /// Deleting an orphaned receipt doc from `users/{uid}/receipts/{receiptId}`.
+  static const String receiptDelete = 'receipt_delete';
 }
 
 /// How long an attempt is given before we stop waiting on it.
@@ -456,6 +467,54 @@ class OutboxService {
     return entryId;
   }
 
+  /// Queues the compressed base64 backup of a maintenance receipt (§95.5).
+  Future<String> enqueueReceiptUpload({
+    required String uid,
+    required String receiptId,
+    required String localPath,
+    bool attemptNow = true,
+  }) async {
+    final entryId = 'receipt:$receiptId';
+    await _dao.delete('receipt-delete:$receiptId');
+    await _dao.enqueue(
+      id: entryId,
+      kind: OutboxKind.receiptUpload,
+      payload: {
+        'uid': uid,
+        'receiptId': receiptId,
+        'localPath': localPath,
+      },
+    );
+    _changes.add(null);
+    if (attemptNow) {
+      unawaited(_attemptOne(entryId));
+    }
+    return entryId;
+  }
+
+  /// Queues the deletion of an orphaned receipt doc in Firestore (§95.5).
+  Future<String> enqueueReceiptDelete({
+    required String uid,
+    required String receiptId,
+    bool attemptNow = true,
+  }) async {
+    final entryId = 'receipt-delete:$receiptId';
+    await _dao.delete('receipt:$receiptId');
+    await _dao.enqueue(
+      id: entryId,
+      kind: OutboxKind.receiptDelete,
+      payload: {
+        'uid': uid,
+        'receiptId': receiptId,
+      },
+    );
+    _changes.add(null);
+    if (attemptNow) {
+      unawaited(_attemptOne(entryId));
+    }
+    return entryId;
+  }
+
   Future<OutboxDeliveryResult> _attemptOne(String id) {
     return _serialized(() async {
       final entries = await _dao.all();
@@ -521,6 +580,8 @@ class OutboxService {
               OutboxKind.maintenanceSettings =>
                 await _deliverMaintenanceSettings(entry),
               OutboxKind.fuelLog => await _deliverFuelLog(entry),
+              OutboxKind.receiptUpload => await _deliverReceiptUpload(entry),
+              OutboxKind.receiptDelete => await _deliverReceiptDelete(entry),
               // An unrecognised kind is not going to start working later.
               _ => OutboxDeliveryResult.discarded,
             };
@@ -869,6 +930,81 @@ class OutboxService {
         {...payload, 'updatedAt': FieldValue.serverTimestamp()},
         SetOptions(merge: true),
       ).timeout(kOutboxAttemptTimeout);
+      return OutboxDeliveryResult.delivered;
+    } on TimeoutException {
+      return OutboxDeliveryResult.deferred;
+    } on SocketException {
+      return OutboxDeliveryResult.deferred;
+    }
+  }
+
+  Future<OutboxDeliveryResult> _deliverReceiptUpload(OutboxEntry entry) async {
+    final uid = entry.payload['uid'] as String?;
+    final receiptId = entry.payload['receiptId'] as String?;
+    final localPath = entry.payload['localPath'] as String?;
+    if (uid == null || receiptId == null || localPath == null) {
+      return OutboxDeliveryResult.discarded;
+    }
+
+    final resolved = await BikeImageResolver.resolveReceipt(
+      localPath,
+      receiptId: receiptId,
+    );
+    if (resolved == null) return OutboxDeliveryResult.discarded;
+    final file = File(resolved);
+    if (!await file.exists()) return OutboxDeliveryResult.discarded;
+
+    try {
+      var bytes = await file.readAsBytes();
+      if (bytes.length > kReceiptTargetBytes) {
+        bytes = await Isolate.run(() => compressReceiptImage(bytes));
+      }
+      var encoded = base64Encode(bytes);
+      if (encoded.length > kReceiptMaxBase64Chars) {
+        bytes = await Isolate.run(
+          () => compressReceiptImage(bytes, targetBytes: 150 * 1024),
+        );
+        encoded = base64Encode(bytes);
+        if (encoded.length > kReceiptMaxBase64Chars) {
+          return OutboxDeliveryResult.discarded;
+        }
+      }
+      await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('receipts')
+          .doc(receiptId)
+          .set({
+        'id': receiptId,
+        'data': encoded,
+        'mimeType': 'image/jpeg',
+        'sizeBytes': bytes.length,
+        'createdAt': FieldValue.serverTimestamp(),
+      }).timeout(kOutboxAttemptTimeout);
+      return OutboxDeliveryResult.delivered;
+    } on FormatException {
+      return OutboxDeliveryResult.discarded;
+    } on TimeoutException {
+      return OutboxDeliveryResult.deferred;
+    } on SocketException {
+      return OutboxDeliveryResult.deferred;
+    }
+  }
+
+  Future<OutboxDeliveryResult> _deliverReceiptDelete(OutboxEntry entry) async {
+    final uid = entry.payload['uid'] as String?;
+    final receiptId = entry.payload['receiptId'] as String?;
+    if (uid == null || receiptId == null) {
+      return OutboxDeliveryResult.discarded;
+    }
+    try {
+      await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('receipts')
+          .doc(receiptId)
+          .delete()
+          .timeout(kOutboxAttemptTimeout);
       return OutboxDeliveryResult.delivered;
     } on TimeoutException {
       return OutboxDeliveryResult.deferred;

@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 import '../../../features/garage/domain/hibernation.dart';
+import '../../cloud/outbox_service.dart';
 import '../database_helper.dart';
 
 class BikeDao {
@@ -154,10 +157,16 @@ class BikeDao {
       );
       if (archived && deleteServiceLogs) {
         final logs = await txn.query('maintenance_logs',
-            columns: ['id'], where: 'bike_id = ?', whereArgs: [id]);
+            columns: ['id', 'receipt_id'],
+            where: 'bike_id = ?',
+            whereArgs: [id]);
         final now = DateTime.now().toIso8601String();
+        final candidateReceipts = <String>{};
         for (final log in logs) {
           final logId = log['id'] as String;
+          if (log['receipt_id'] is String) {
+            candidateReceipts.add(log['receipt_id'] as String);
+          }
           await txn
               .delete('maintenance_logs', where: 'id = ?', whereArgs: [logId]);
           await txn.delete('outbox',
@@ -173,10 +182,24 @@ class BikeDao {
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
         }
+        await _queueOrphanReceiptDeletes(
+            txn, candidateReceipts, rows.first['user_id'] as String?);
       } else if (archived && deletePhotos) {
-        await txn.update(
-            'maintenance_logs', {'receipt_path': null, 'synced': 0},
-            where: 'bike_id = ? AND receipt_path IS NOT NULL', whereArgs: [id]);
+        final logs = await txn.query('maintenance_logs',
+            columns: ['receipt_id'],
+            where: 'bike_id = ? AND receipt_id IS NOT NULL',
+            whereArgs: [id]);
+        final candidateReceipts = {
+          for (final l in logs)
+            if (l['receipt_id'] is String) l['receipt_id'] as String,
+        };
+        await txn.update('maintenance_logs',
+            {'receipt_path': null, 'receipt_id': null, 'synced': 0},
+            where:
+                'bike_id = ? AND (receipt_path IS NOT NULL OR receipt_id IS NOT NULL)',
+            whereArgs: [id]);
+        await _queueOrphanReceiptDeletes(
+            txn, candidateReceipts, rows.first['user_id'] as String?);
       }
       if (archived && deleteFuelLogs) {
         await _tombstoneFuelLogs(txn, id, rows.first['user_id'] as String?);
@@ -256,8 +279,18 @@ class BikeDao {
             where: 'ride_id = ?', whereArgs: [ride['id']]);
       }
       await txn.delete('rides', where: 'bike_id = ?', whereArgs: [id]);
+      final receiptRows = await txn.query('maintenance_logs',
+          columns: ['receipt_id'],
+          where: 'bike_id = ? AND receipt_id IS NOT NULL',
+          whereArgs: [id]);
+      final bikeReceipts = {
+        for (final r in receiptRows)
+          if (r['receipt_id'] is String) r['receipt_id'] as String,
+      };
       await txn
           .delete('maintenance_logs', where: 'bike_id = ?', whereArgs: [id]);
+      await _queueOrphanReceiptDeletes(txn, bikeReceipts,
+          owner.isEmpty ? null : owner.first['user_id'] as String?);
       await txn.delete('bike_maintenance_configs',
           where: 'bike_id = ?', whereArgs: [id]);
       for (final table in const [
@@ -287,6 +320,39 @@ class BikeDao {
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
     });
+  }
+
+  static Future<void> _queueOrphanReceiptDeletes(
+      Transaction txn, Set<String> receiptIds, String? userId) async {
+    if (receiptIds.isEmpty) return;
+    final hasOutbox = (await txn.rawQuery(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='outbox'"))
+        .isNotEmpty;
+    if (!hasOutbox) return;
+    final now = DateTime.now().toIso8601String();
+    for (final rid in receiptIds) {
+      final stillUsed = await txn.query('maintenance_logs',
+          columns: ['id'], where: 'receipt_id = ?', whereArgs: [rid], limit: 1);
+      if (stillUsed.isNotEmpty) continue;
+      await txn.delete('outbox', where: 'id = ?', whereArgs: ['receipt:$rid']);
+      if (userId != null) {
+        await txn.insert(
+          'outbox',
+          {
+            'id': 'receipt-delete:$rid',
+            'kind': OutboxKind.receiptDelete,
+            'payload': jsonEncode({'uid': userId, 'receiptId': rid}),
+            'created_at': now,
+            'attempts': 0,
+            'next_attempt_at': null,
+            'last_error': null,
+            'status': 'pending',
+            'permanent_failures': 0,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    }
   }
 
   /// Deletes every fill-up of [bikeId] on [txn], dropping queued uploads and

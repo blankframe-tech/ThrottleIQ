@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'error_reporter.dart';
 
 /// Utilities for resolving and validating bike photo paths and URLs.
 class BikeImageResolver {
@@ -41,9 +43,63 @@ class BikeImageResolver {
       if (candidate.existsSync()) {
         return candidate.path;
       }
+      final receiptCandidate = File(p.join(docsPath, 'receipts', fileName));
+      if (receiptCandidate.existsSync()) {
+        return receiptCandidate.path;
+      }
     }
 
     return null;
+  }
+
+  /// Synchronously resolves a maintenance receipt, preferring the cached
+  /// `Documents/receipts/<receiptId>.jpg` file when [receiptId] is known so a
+  /// replaced or restored receipt never displays a stale local file.
+  static String? resolveReceiptSync(
+    String? receiptPath, {
+    String? receiptId,
+    Directory? documentsDirectory,
+  }) {
+    final docsPath = documentsDirectory?.path ?? cachedDocumentsDirectoryPath;
+    if (receiptId != null &&
+        receiptId.isNotEmpty &&
+        docsPath != null &&
+        docsPath.isNotEmpty) {
+      final cached = File(p.join(docsPath, 'receipts', '$receiptId.jpg'));
+      if (cached.existsSync()) return cached.path;
+    }
+    if (receiptPath == null || receiptPath.isEmpty) return null;
+    if (receiptId != null &&
+        receiptId.isNotEmpty &&
+        p.basenameWithoutExtension(receiptPath) != receiptId) {
+      return null;
+    }
+    return resolvePathSync(receiptPath, documentsDirectory: documentsDirectory);
+  }
+
+  /// Asynchronously resolves a maintenance receipt path, refreshing the
+  /// cached documents directory when needed.
+  static Future<String?> resolveReceipt(
+    String? receiptPath, {
+    String? receiptId,
+    Directory? documentsDirectory,
+  }) async {
+    Directory? dir = documentsDirectory;
+    if (dir == null && cachedDocumentsDirectoryPath == null) {
+      try {
+        dir = await getApplicationDocumentsDirectory();
+        cachedDocumentsDirectoryPath = dir.path;
+      } on MissingPluginException {
+        // Test environment without path_provider plugin.
+      } catch (e, st) {
+        reportSilently(e, st, where: 'imageResolver.docsDir');
+      }
+    }
+    return resolveReceiptSync(
+      receiptPath,
+      receiptId: receiptId,
+      documentsDirectory: dir,
+    );
   }
 
   /// Asynchronously resolves [path], fetching [getApplicationDocumentsDirectory]

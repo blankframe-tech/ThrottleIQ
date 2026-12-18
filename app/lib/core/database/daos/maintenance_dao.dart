@@ -1,9 +1,17 @@
 import 'dart:io';
 
 import 'package:sqflite/sqflite.dart';
+import '../../../features/maintenance/data/services/receipt_backup_service.dart';
+import '../../cloud/outbox_service.dart';
 import '../database_helper.dart';
+import 'outbox_dao.dart';
 
 class MaintenanceDao {
+  MaintenanceDao({
+    Future<void> Function(String receiptId)? onReceiptOrphaned,
+  }) : _onReceiptOrphaned = onReceiptOrphaned;
+
+  final Future<void> Function(String receiptId)? _onReceiptOrphaned;
   Future<void> insert(Map<String, dynamic> log) async {
     final db = await DatabaseHelper.instance.database;
     await db.insert('maintenance_logs', log,
@@ -32,11 +40,11 @@ class MaintenanceDao {
   /// Plain local delete with no tombstone. Only safe for rows that never
   /// reached the cloud; use [deleteWithTombstone] for anything the rider
   /// deletes (§94.2).
-  Future<void> delete(String id) async {
+  Future<void> delete(String id, {String? userId}) async {
     final db = await DatabaseHelper.instance.database;
-    final receipts = await _receiptPaths(db, [id]);
+    final refs = await _receiptRefs(db, [id]);
     await db.delete('maintenance_logs', where: 'id = ?', whereArgs: [id]);
-    await _deleteOrphanReceipts(db, receipts);
+    await _cleanupOrphanReceipts(db, refs, userId: userId);
   }
 
   /// Deletes logs locally AND records tombstones, in one transaction
@@ -47,7 +55,7 @@ class MaintenanceDao {
     if (ids.isEmpty) return;
     final db = await DatabaseHelper.instance.database;
     final now = DateTime.now().toIso8601String();
-    final receipts = await _receiptPaths(db, ids);
+    final refs = await _receiptRefs(db, ids);
     await db.transaction((txn) async {
       for (final id in ids) {
         await txn.delete('maintenance_logs', where: 'id = ?', whereArgs: [id]);
@@ -60,16 +68,74 @@ class MaintenanceDao {
         );
       }
     });
-    await _deleteOrphanReceipts(db, receipts);
+    await _cleanupOrphanReceipts(db, refs, userId: userId);
   }
 
-  Future<Set<String>> _receiptPaths(Database db, List<String> ids) async {
+  Future<bool> hasReceiptReference(String receiptId) async {
+    final db = await DatabaseHelper.instance.database;
     final rows = await db.query('maintenance_logs',
-        columns: ['receipt_path'],
-        where: 'id IN (${List.filled(ids.length, '?').join(',')}) '
-            'AND receipt_path IS NOT NULL',
+        columns: ['id'],
+        where: 'receipt_id = ?',
+        whereArgs: [receiptId],
+        limit: 1);
+    return rows.isNotEmpty;
+  }
+
+  Future<({Set<String> paths, Set<String> receiptIds})> _receiptRefs(
+      Database db, List<String> ids) async {
+    final placeholders = List.filled(ids.length, '?').join(',');
+    final rows = await db.query('maintenance_logs',
+        columns: ['receipt_path', 'receipt_id'],
+        where: 'id IN ($placeholders) '
+            'AND (receipt_path IS NOT NULL OR receipt_id IS NOT NULL)',
         whereArgs: ids);
-    return rows.map((r) => r['receipt_path'] as String).toSet();
+    return (
+      paths: {
+        for (final r in rows)
+          if (r['receipt_path'] is String) r['receipt_path'] as String,
+      },
+      receiptIds: {
+        for (final r in rows)
+          if (r['receipt_id'] is String) r['receipt_id'] as String,
+      },
+    );
+  }
+
+  Future<void> _cleanupOrphanReceipts(
+    Database db,
+    ({Set<String> paths, Set<String> receiptIds}) refs, {
+    String? userId,
+  }) async {
+    await _deleteOrphanReceipts(db, refs.paths);
+    if (refs.receiptIds.isEmpty) return;
+
+    final hasOutbox = (await db.rawQuery(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='outbox'"))
+        .isNotEmpty;
+
+    for (final receiptId in refs.receiptIds) {
+      final stillUsed = await db.query('maintenance_logs',
+          columns: ['id'],
+          where: 'receipt_id = ?',
+          whereArgs: [receiptId],
+          limit: 1);
+      if (stillUsed.isNotEmpty) continue;
+
+      await ReceiptBackupService.deleteLocalCache(receiptId);
+      if (hasOutbox) {
+        await db.delete('outbox',
+            where: 'id = ?', whereArgs: ['receipt:$receiptId']);
+      }
+      if (_onReceiptOrphaned != null) {
+        await _onReceiptOrphaned(receiptId);
+      } else if (userId != null && hasOutbox) {
+        await OutboxDao().enqueue(
+          id: 'receipt-delete:$receiptId',
+          kind: OutboxKind.receiptDelete,
+          payload: {'uid': userId, 'receiptId': receiptId},
+        );
+      }
+    }
   }
 
   /// Deletes receipt photos no remaining log points at (issue #41). A visit's
