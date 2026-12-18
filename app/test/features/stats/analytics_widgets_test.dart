@@ -144,8 +144,8 @@ void main() {
   });
 
   testWidgets(
-      'Rides tab: compact header leaves the first chart above the fold '
-      'and has no metric toggle', (t) async {
+      'Rides tab: level-only header, quick stats then charts in Analytics, '
+      'first chart above the fold, no metric toggle', (t) async {
     t.view.physicalSize = const Size(360, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -176,13 +176,19 @@ void main() {
     expect(tabBar.controller!.index, 0);
     expect((tabBar.tabs.first as Tab).text, 'History');
     expect(find.byType(AnalyticsChartCard), findsNothing);
+    // Header shows the level only: no year banner, quick stats in Analytics.
+    expect(find.byKey(const Key('year_in_review_banner')), findsNothing);
+    expect(find.byKey(const Key('stats_quick_stats')), findsNothing);
     await t.tap(find.text('Analytics'));
     await t.pumpAndSettle();
+    final quick = find.byKey(const Key('stats_quick_stats'));
+    expect(quick, findsOneWidget);
     // Room reserved for the bottom nav bar the shell draws under the tab.
     const bottomNavHeight = 80.0;
     final firstCard = find.byType(AnalyticsChartCard).first;
     expect(firstCard, findsOneWidget);
     final top = t.getTopLeft(firstCard).dy;
+    expect(t.getTopLeft(quick).dy, lessThan(top));
     expect(
       top,
       lessThan(800 - bottomNavHeight - 100),
