@@ -22,6 +22,7 @@ import '../../data/repositories/maintenance_forecast_repository.dart';
 import '../../data/repositories/maintenance_usage_repository.dart';
 import '../../data/services/maintenance_alerts.dart';
 import '../../data/services/receipt_backup_service.dart';
+import 'bike_notes_provider.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/calculators/maintenance_money.dart';
 import '../../domain/calculators/ride_cost_calculator.dart';
@@ -763,8 +764,10 @@ final maintenanceMoneyProvider =
   ref.watch(garageProvider);
   final logsF = ref.watch(maintenanceProvider(bikeId).future);
   final runningF = ref.watch(bikeRunningCostProvider(bikeId).future);
+  final notesF = ref.watch(bikeNotesProvider(bikeId).future);
   final logs = await logsF;
   final running = await runningF;
+  final notes = await notesF;
   final now = DateTime.now();
   final distance = await _usageRepo.distanceKmSince(
       bikeId, now.subtract(const Duration(days: 365)));
@@ -774,6 +777,10 @@ final maintenanceMoneyProvider =
     distanceKm12m: distance,
     fuelPricePerLitre: running.fuelPricePerLitre,
     kmPerLitre: running.kmPerLitre,
+    otherSpend: [
+      for (final n in notes)
+        if (n.counted) OtherSpend(n.createdAt, n.cost!),
+    ],
   );
 });
 
