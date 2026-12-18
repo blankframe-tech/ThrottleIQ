@@ -56,8 +56,8 @@ class FuelRow extends ConsumerWidget {
           Text(line,
               style: TextStyle(
                   fontSize: 14, color: context.palette.textSecondary)),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          Wrap(
+            alignment: WrapAlignment.end,
             children: [
               TextButton(
                 style: TextButton.styleFrom(minimumSize: const Size(48, 48)),

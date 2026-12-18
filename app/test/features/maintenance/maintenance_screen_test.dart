@@ -60,7 +60,10 @@ void main() {
       bikeId: 'b1', template: templateById('bajaj_pulsar_150'));
 
   Future<void> pump(WidgetTester tester,
-      {required bool onboarded, Widget? screen}) async {
+      {required bool onboarded,
+      Widget? screen,
+      List<BikeEntity> garage = const [],
+      List<BikeEntity> allBikes = const []}) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -73,7 +76,9 @@ void main() {
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        garageProvider.overrideWith(() => _Garage([bike])),
+        garageProvider
+            .overrideWith(() => _Garage(garage.isEmpty ? [bike] : garage)),
+        allBikesProvider.overrideWith((ref) async => allBikes),
         maintenanceProvider.overrideWith(() => _Logs(logs)),
         maintenanceConfigProvider.overrideWith(() => _Configs(configs)),
         maintenanceProfileProvider.overrideWith(() => _Profile(onboarded
@@ -144,12 +149,56 @@ void main() {
 
     expect(find.byKey(const Key('maintenanceRecordsLink')), findsOneWidget);
 
+    // Bike page pieces (#313): header, fuel row, rides link, bike menu.
+    expect(find.byKey(const Key('maintenanceBikeHeader')), findsOneWidget);
+    expect(find.text('Bajaj Pulsar 150'), findsWidgets);
+    expect(find.byKey(const Key('bikeFuelCard')), findsOneWidget);
+    expect(find.byKey(const Key('maintenanceRidesLink')), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Bike'), findsOneWidget);
+    expect(find.text('Hibernate'), findsOneWidget);
+    expect(find.text('Archive or delete bike'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5)); // close the menu
+    await tester.pumpAndSettle();
+
     // History, costs and paperwork moved to the records screen.
     await pump(tester,
         onboarded: true, screen: const MaintenanceRecordsScreen(bikeId: 'b1'));
     expect(find.text('Service visit'), findsOneWidget); // 3-item visit
     expect(find.byKey(const Key('maintenanceFuelLink')), findsOneWidget);
     expect(find.textContaining('Tax token'), findsOneWidget);
+  });
+
+  testWidgets('a hibernated bike shows the paused banner and a Wake action',
+      (tester) async {
+    final napping = BikeEntity(
+      id: 'b1',
+      userId: 'u1',
+      brand: 'Bajaj',
+      model: 'Pulsar 150',
+      createdAt: DateTime(2025, 1, 1),
+      hibernatedAt: now,
+    );
+    await pump(tester, onboarded: true, garage: [
+      BikeEntity(
+          id: 'other',
+          userId: 'u1',
+          brand: 'Honda',
+          model: 'CB',
+          createdAt: DateTime(2025, 1, 1))
+    ], allBikes: [
+      napping
+    ]);
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('maintenancePausedBanner')), findsOneWidget);
+    expect(find.text('UP NEXT'), findsNothing);
+    expect(find.byKey(const Key('logVisitFab')), findsNothing);
+    expect(find.byKey(const Key('maintenanceBikeHeader')), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    expect(find.text('Wake up'), findsOneWidget);
+    expect(find.text('Hibernate'), findsNothing);
   });
 
   testWidgets('log a visit: due items pre-ticked, bundles, oil details',

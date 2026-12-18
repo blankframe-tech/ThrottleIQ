@@ -9047,11 +9047,11 @@
   "@tourGarageActiveBody": {
     "description": "Feature tour, Garage tab step: explains the active bike."
   },
-  "tourGarageDetailTitle": "Bike details",
+  "tourGarageDetailTitle": "Your bike's page",
   "@tourGarageDetailTitle": {
     "description": "Feature tour, Garage tab step: callout about the bike detail screen."
   },
-  "tourGarageDetailBody": "Tap a bike to add a photo, edit its specs and see its rides.",
+  "tourGarageDetailBody": "Tap a bike to open its maintenance page: checks, fuel and rides. Edit its photo and specs from the ⋮ menu.",
   "@tourGarageDetailBody": {
     "description": "Feature tour, Garage tab step: explains the bike detail screen."
   },
@@ -9231,7 +9231,7 @@
   "@tourGarageActiveBodyNoTracking": {
     "description": "Feature tour, garage step, active bike, when ride tracking is off."
   },
-  "tourGarageDetailBodyNoTracking": "Tap a bike to add a photo and edit its specs.",
+  "tourGarageDetailBodyNoTracking": "Tap a bike to open its maintenance page: checks and fuel. Edit its photo and specs from the ⋮ menu.",
   "@tourGarageDetailBodyNoTracking": {
     "description": "Feature tour, garage step, bike details, when ride tracking is off."
   },
@@ -10646,5 +10646,7 @@
   "offerRemindWeek": "Remind me in a week",
   "@offerRemindWeek": {"description": "Snooze button in the second timed offer dialog."},
   "offerDontAskAgain": "Don't ask again",
-  "@offerDontAskAgain": {"description": "Opt-out button in the second timed offer dialog."}
+  "@offerDontAskAgain": {"description": "Opt-out button in the second timed offer dialog."},
+  "ridesOnThisBike": "Rides on this bike",
+  "@ridesOnThisBike": {"description": "Link on a bike's maintenance page to that bike's ride list."}
 }

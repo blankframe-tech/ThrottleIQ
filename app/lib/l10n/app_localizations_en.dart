@@ -6505,11 +6505,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'New rides and kilometres go to the active bike. Switch it any time.';
 
   @override
-  String get tourGarageDetailTitle => 'Bike details';
+  String get tourGarageDetailTitle => 'Your bike\'s page';
 
   @override
   String get tourGarageDetailBody =>
-      'Tap a bike to add a photo, edit its specs and see its rides.';
+      'Tap a bike to open its maintenance page: checks, fuel and rides. Edit its photo and specs from the ⋮ menu.';
 
   @override
   String get tourGarageArchiveTitle => 'Archive old bikes';
@@ -6667,7 +6667,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourGarageDetailBodyNoTracking =>
-      'Tap a bike to add a photo and edit its specs.';
+      'Tap a bike to open its maintenance page: checks and fuel. Edit its photo and specs from the ⋮ menu.';
 
   @override
   String get tourProfileSubtitleNoSocial =>
@@ -7821,4 +7821,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offerDontAskAgain => 'Don\'t ask again';
+
+  @override
+  String get ridesOnThisBike => 'Rides on this bike';
 }

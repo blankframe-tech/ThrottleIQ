@@ -6484,11 +6484,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'নতুন রাইড ও কিলোমিটার সক্রিয় বাইকে যোগ হয়। যেকোনো সময় বদলাতে পারবেন।';
 
   @override
-  String get tourGarageDetailTitle => 'বাইকের বিস্তারিত';
+  String get tourGarageDetailTitle => 'আপনার বাইকের পেজ';
 
   @override
   String get tourGarageDetailBody =>
-      'ছবি যোগ করতে, স্পেসিফিকেশন বদলাতে ও রাইড দেখতে বাইকে ট্যাপ করুন।';
+      'বাইকে ট্যাপ করলে মেইনটেন্যান্স পেজ খুলবে: চেক, ফুয়েল ও রাইড। ছবি ও স্পেসিফিকেশন বদলাতে ⋮ মেনু ব্যবহার করুন।';
 
   @override
   String get tourGarageArchiveTitle => 'পুরোনো বাইক আর্কাইভ করুন';
@@ -6646,7 +6646,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tourGarageDetailBodyNoTracking =>
-      'ছবি যোগ করতে ও স্পেসিফিকেশন বদলাতে বাইকে ট্যাপ করুন।';
+      'বাইকে ট্যাপ করলে মেইনটেন্যান্স পেজ খুলবে: চেক ও ফুয়েল। ছবি ও স্পেসিফিকেশন বদলাতে ⋮ মেনু ব্যবহার করুন।';
 
   @override
   String get tourProfileSubtitleNoSocial =>
@@ -7804,4 +7804,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get offerDontAskAgain => 'আর জিজ্ঞেস করবেন না';
+
+  @override
+  String get ridesOnThisBike => 'এই বাইকের রাইড';
 }

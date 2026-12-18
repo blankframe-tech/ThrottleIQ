@@ -11067,13 +11067,13 @@ abstract class AppLocalizations {
   /// Feature tour, Garage tab step: callout about the bike detail screen.
   ///
   /// In en, this message translates to:
-  /// **'Bike details'**
+  /// **'Your bike\'s page'**
   String get tourGarageDetailTitle;
 
   /// Feature tour, Garage tab step: explains the bike detail screen.
   ///
   /// In en, this message translates to:
-  /// **'Tap a bike to add a photo, edit its specs and see its rides.'**
+  /// **'Tap a bike to open its maintenance page: checks, fuel and rides. Edit its photo and specs from the ⋮ menu.'**
   String get tourGarageDetailBody;
 
   /// Feature tour, Garage tab step: callout about archiving bikes.
@@ -11343,7 +11343,7 @@ abstract class AppLocalizations {
   /// Feature tour, garage step, bike details, when ride tracking is off.
   ///
   /// In en, this message translates to:
-  /// **'Tap a bike to add a photo and edit its specs.'**
+  /// **'Tap a bike to open its maintenance page: checks and fuel. Edit its photo and specs from the ⋮ menu.'**
   String get tourGarageDetailBodyNoTracking;
 
   /// Feature tour, profile step subtitle when the rider turned off follows (community Forums only or Off).
@@ -13313,6 +13313,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t ask again'**
   String get offerDontAskAgain;
+
+  /// Link on a bike's maintenance page to that bike's ride list.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides on this bike'**
+  String get ridesOnThisBike;
 }
 
 class _AppLocalizationsDelegate

@@ -1694,3 +1694,4 @@ offerTurnOn
 offerNotNow
 offerRemindWeek
 offerDontAskAgain
+ridesOnThisBike

@@ -1827,8 +1827,8 @@
   "tourGarageSubtitle": "আপনার প্রতিটি বাইক, প্রত্যেকটির আলাদা রাইড, দূরত্ব ও সার্ভিস ইতিহাসসহ।",
   "tourGarageActiveTitle": "সক্রিয় বাইক বেছে নিন",
   "tourGarageActiveBody": "নতুন রাইড ও কিলোমিটার সক্রিয় বাইকে যোগ হয়। যেকোনো সময় বদলাতে পারবেন।",
-  "tourGarageDetailTitle": "বাইকের বিস্তারিত",
-  "tourGarageDetailBody": "ছবি যোগ করতে, স্পেসিফিকেশন বদলাতে ও রাইড দেখতে বাইকে ট্যাপ করুন।",
+  "tourGarageDetailTitle": "আপনার বাইকের পেজ",
+  "tourGarageDetailBody": "বাইকে ট্যাপ করলে মেইনটেন্যান্স পেজ খুলবে: চেক, ফুয়েল ও রাইড। ছবি ও স্পেসিফিকেশন বদলাতে ⋮ মেনু ব্যবহার করুন।",
   "tourGarageArchiveTitle": "পুরোনো বাইক আর্কাইভ করুন",
   "tourGarageArchiveBody": "বাইক বিক্রি করেছেন? আর্কাইভ করুন। এটি 90 দিন আর্কাইভ করা বাইকের তালিকায় থাকে, এর মধ্যে আবার ফিরিয়ে আনতে পারবেন।",
   "tourMaintenanceTitle": "সময়মতো রক্ষণাবেক্ষণ",
@@ -1873,7 +1873,7 @@
   "tourForumsBikeBody": "পোস্টে আপনার বাইক বা রক্ষণাবেক্ষণ লগ যুক্ত করুন, যাতে সবাই জানে আপনি ঠিক কোন বাইক চালান।",
   "tourGarageSubtitleNoTracking": "আপনার প্রতিটি বাইক, প্রত্যেকটির আলাদা ওডোমিটার ও সার্ভিস ইতিহাসসহ।",
   "tourGarageActiveBodyNoTracking": "মেইনটেন্যান্স সক্রিয় বাইক দিয়ে খোলে। যেকোনো সময় বদলাতে পারবেন।",
-  "tourGarageDetailBodyNoTracking": "ছবি যোগ করতে ও স্পেসিফিকেশন বদলাতে বাইকে ট্যাপ করুন।",
+  "tourGarageDetailBodyNoTracking": "বাইকে ট্যাপ করলে মেইনটেন্যান্স পেজ খুলবে: চেক ও ফুয়েল। ছবি ও স্পেসিফিকেশন বদলাতে ⋮ মেনু ব্যবহার করুন।",
   "tourProfileSubtitleNoSocial": "আপনার পাবলিক পেজ: পরিসংখ্যান ও গ্যারেজ।",
   "fuelTitle": "জ্বালানি",
   "fuelLogTitle": "জ্বালানির লগ",
@@ -2201,5 +2201,6 @@
   "offerTurnOn": "চালু করুন",
   "offerNotNow": "এখন না",
   "offerRemindWeek": "এক সপ্তাহ পর মনে করান",
-  "offerDontAskAgain": "আর জিজ্ঞেস করবেন না"
+  "offerDontAskAgain": "আর জিজ্ঞেস করবেন না",
+  "ridesOnThisBike": "এই বাইকের রাইড"
 }
