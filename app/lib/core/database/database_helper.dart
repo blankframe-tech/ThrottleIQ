@@ -65,7 +65,7 @@ class DatabaseHelper {
   /// Current schema version. One constant so the production open and the
   /// test schema builder can't drift apart when the next migration lands —
   /// bump this together with a new `if (oldVersion < N)` step in [_onUpgrade].
-  static const int schemaVersion = 32;
+  static const int schemaVersion = 33;
 
   bool _looksCorrupt(Object error) {
     final message = error.toString().toLowerCase();
@@ -441,6 +441,10 @@ class DatabaseHelper {
       await _addColumnIfMissing(
           db, 'bikes', 'odometer_confirmed_at', 'odometer_confirmed_at TEXT');
     }
+    if (oldVersion < 33 && newVersion >= 33) {
+      await db.execute(_createBikeNotesSql);
+      await db.execute(_createBikeNotesIndexSql);
+    }
   }
 
   /// A stored timestamp as UTC ISO-8601 (`…Z`). Strings without an offset
@@ -763,6 +767,31 @@ class DatabaseHelper {
       deleted_at TEXT NOT NULL,
       synced INTEGER NOT NULL DEFAULT 0
     )
+  ''';
+
+  /// Bike notes and to-dos (schema v33), synced last-writer-wins to
+  /// `users/{uid}/bikeNotes`. `deleted = 1` is the tombstone: the row stays so
+  /// the delete syncs and a stale cloud copy can't bring the note back.
+  /// `updated_at` is stamped by BikeNotesDao (not a touch trigger).
+  static const String _createBikeNotesSql = '''
+    CREATE TABLE IF NOT EXISTS bike_notes (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      bike_id TEXT NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'note',
+      text TEXT NOT NULL,
+      done INTEGER NOT NULL DEFAULT 0,
+      cost REAL,
+      pinned INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      synced INTEGER NOT NULL DEFAULT 0,
+      deleted INTEGER NOT NULL DEFAULT 0
+    )
+  ''';
+
+  static const String _createBikeNotesIndexSql = '''
+    CREATE INDEX IF NOT EXISTS idx_bike_notes_bike_id ON bike_notes(bike_id)
   ''';
 
   /// Per-bike maintenance setup — see MaintenanceProfileEntity.
@@ -1205,6 +1234,8 @@ class DatabaseHelper {
     await db.execute(_createDeletedFuelLogsSql);
     await db.execute(_createImpactEventsSql);
     await db.execute(_createImpactEventsIndexSql);
+    await db.execute(_createBikeNotesSql);
+    await db.execute(_createBikeNotesIndexSql);
     for (final sql in _touchTriggersSql()) {
       await db.execute(sql);
     }
@@ -1287,6 +1318,7 @@ class DatabaseHelper {
               .delete(table, where: 'bike_id = ?', whereArgs: [bike['id']]);
         }
       }
+      await txn.delete('bike_notes', where: 'user_id = ?', whereArgs: [userId]);
       await txn.delete('deleted_maintenance_logs',
           where: 'user_id = ?', whereArgs: [userId]);
       await txn.delete('deleted_fuel_logs',
