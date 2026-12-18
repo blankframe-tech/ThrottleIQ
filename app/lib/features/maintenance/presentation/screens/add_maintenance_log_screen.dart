@@ -24,6 +24,7 @@ import '../widgets/edit_maintenance_check_sheet.dart' show iconForServiceType;
 import '../widgets/forecast_text.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 import '../../../../core/utils/image_pick.dart';
+import '../widgets/maintenance_format.dart' show kmToMi;
 
 /// "Log a visit": one entry per trip to the mechanic, however many jobs were
 /// done (proposal: "the visit is the unit, not the item"). Everything is
@@ -82,6 +83,11 @@ class _AddMaintenanceLogScreenState
   bool _oneOff = false;
   bool _saving = false;
   bool _loaded = false;
+  // The odometer field is shown in the page's unit (km or mi); storage is km.
+  bool _imperial = false;
+  double _toDisplay(double km) => _imperial ? km * kmToMi : km;
+  double _toKm(double shown) => _imperial ? shown / kmToMi : shown;
+  double _baseOdometer = 0;
 
   bool get _editing => widget.visitId != null;
 
@@ -106,13 +112,15 @@ class _AddMaintenanceLogScreenState
         .firstOrNull;
     if (bike == null) return;
     _loaded = true;
+    _imperial = ref.read(maintenanceImperialProvider);
+    _baseOdometer = _toDisplay(bike.currentOdometerKm);
 
     if (_editing) {
       final items = logs.where((l) => l.visitKey == widget.visitId).toList();
       if (items.isNotEmpty) {
         final v = ServiceVisit(widget.visitId!, items);
         _date = v.date;
-        _odometerCtrl.text = v.odometerKm.toStringAsFixed(0);
+        _odometerCtrl.text = _toDisplay(v.odometerKm).toStringAsFixed(0);
         // The entered bill only; per-item prices stay on their items.
         final total =
             items.map((i) => i.visitTotal).whereType<double>().firstOrNull ??
@@ -141,7 +149,7 @@ class _AddMaintenanceLogScreenState
       return;
     }
 
-    _odometerCtrl.text = bike.currentOdometerKm.toStringAsFixed(0);
+    _odometerCtrl.text = _baseOdometer.toStringAsFixed(0);
     final initial = widget.initialServiceType;
     if (initial != null && initial.isNotEmpty) {
       if (initial == ServiceType.custom.name) {
@@ -284,7 +292,7 @@ class _AddMaintenanceLogScreenState
     setState(() => _saving = true);
     final draft = VisitDraft(
       date: _date,
-      odometerKm: parseLocalizedNumber(_odometerCtrl.text) ?? 0,
+      odometerKm: _toKm(parseLocalizedNumber(_odometerCtrl.text) ?? 0),
       items: items,
       totalCost: parseLocalizedNumber(_costCtrl.text),
       shopName: _shopCtrl.text,
@@ -336,12 +344,30 @@ class _AddMaintenanceLogScreenState
     }
   }
 
+  void _adjustOdometer(double delta) {
+    final current = parseLocalizedNumber(_odometerCtrl.text) ?? _baseOdometer;
+    setState(() => _odometerCtrl.text =
+        (current + delta).clamp(0.0, 999999.0).toStringAsFixed(0));
+  }
+
+  Widget _quickChips(List<(String, VoidCallback)> chips) =>
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          for (final c in chips)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: ActionChip(label: Text(c.$1), onPressed: c.$2),
+            ),
+        ]),
+      );
+
   /// Non-blocking: the rider can still save (odometers get replaced).
   bool _odometerLow(List<MaintenanceEntity> logs) {
     final n = parseLocalizedNumber(_odometerCtrl.text, min: 0, max: 2000000);
     return n != null &&
         odometerBelowEarlierLog(
-            odometerKm: n,
+            odometerKm: _toKm(n),
             date: _date,
             logs: logs,
             excludeVisitKey: widget.visitId);
@@ -573,8 +599,9 @@ class _AddMaintenanceLogScreenState
                     controller: _odometerCtrl,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: l10n.odometerKm,
-                      suffixText: l10n.distanceStatLabel,
+                      labelText: _imperial ? l10n.odometerMi : l10n.odometerKm,
+                      suffixText:
+                          _imperial ? l10n.unitMi : l10n.distanceStatLabel,
                       helperText: _odometerLow(logs)
                           ? l10n.visitOdometerBelowEarlier
                           : null,
@@ -613,6 +640,18 @@ class _AddMaintenanceLogScreenState
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            _quickChips([
+              ('-100', () => _adjustOdometer(-100)),
+              ('-50', () => _adjustOdometer(-50)),
+              (
+                l10n.odometerCurrentChip(_baseOdometer.toStringAsFixed(0)),
+                () => setState(
+                    () => _odometerCtrl.text = _baseOdometer.toStringAsFixed(0))
+              ),
+              ('+50', () => _adjustOdometer(50)),
+              ('+100', () => _adjustOdometer(100)),
+            ]),
             const SizedBox(height: 12),
             TextFormField(
               key: const Key('visitCost'),
@@ -630,6 +669,17 @@ class _AddMaintenanceLogScreenState
                     : null;
               },
             ),
+            const SizedBox(height: 8),
+            _quickChips([
+              for (final (label, v) in [
+                ('৳0 (${l10n.free})', '0'),
+                ('৳250', '250'),
+                ('৳650', '650'),
+                ('৳1,200', '1200'),
+                ('৳2,500', '2500'),
+              ])
+                (label, () => setState(() => _costCtrl.text = v)),
+            ]),
             const SizedBox(height: 12),
             SuggestField(
               controller: _shopCtrl,

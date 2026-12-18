@@ -5,19 +5,16 @@ import '../../../../core/constants/beta_testers.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../shared/widgets/editorial.dart';
-import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../../domain/entities/maintenance_profile.dart';
 import '../maintenance_l10n.dart';
 import '../providers/maintenance_provider.dart';
-import 'check_details_sheet.dart';
 import 'edit_maintenance_check_sheet.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 import 'forecast_text.dart';
 import 'order_part_sheet.dart';
-import 'quick_service_sheet.dart';
 
 /// Whether the signed-in rider sees the demo parts-order button.
 final canOrderPartsProvider = Provider<bool>((ref) {
@@ -57,17 +54,8 @@ class MaintenanceCheckRow extends ConsumerWidget {
       borderColor: f.status == ReminderStatus.overdue
           ? context.palette.danger
           : context.palette.border,
-      onTap: () {
-        final bikes = ref.read(garageProvider).valueOrNull ?? [];
-        final bike = bikes.where((b) => b.id == bikeId).firstOrNull;
-        if (bike != null) {
-          CheckDetailsSheet.show(context,
-              bike: bike, forecast: f, imperial: imperial);
-        } else {
-          context.push(
-              '/home/maintenance/check?bikeId=$bikeId&key=${Uri.encodeComponent(f.key)}');
-        }
-      },
+      onTap: () => context.push(
+          '/home/maintenance/check?bikeId=$bikeId&key=${Uri.encodeComponent(f.key)}'),
       child: Row(
         children: [
           Icon(iconForServiceType(f.serviceType),
@@ -138,20 +126,8 @@ class MaintenanceCheckRow extends ConsumerWidget {
               icon: Icon(Icons.add_task,
                   size: 20, color: context.palette.primary),
               onPressed: () {
-                final bikes = ref.read(garageProvider).valueOrNull ?? [];
-                final bike = bikes.where((b) => b.id == bikeId).firstOrNull;
-                if (bike != null) {
-                  QuickServiceSheet.show(
-                    context,
-                    bike: bike,
-                    initialForecast: f,
-                    initialTitle: forecastLabel(f, l10n),
-                    initialServiceType: f.serviceType,
-                  );
-                } else {
-                  context.push(
-                      '/home/maintenance/add?bikeId=$bikeId&serviceType=${Uri.encodeComponent(f.key)}');
-                }
+                context.push(
+                    '/home/maintenance/add?bikeId=$bikeId&serviceType=${Uri.encodeComponent(f.key)}');
               },
             ),
           ],

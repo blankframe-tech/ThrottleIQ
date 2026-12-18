@@ -18,6 +18,8 @@ import 'package:throttleiq/features/maintenance/presentation/screens/maintenance
 import 'package:throttleiq/features/maintenance/presentation/screens/maintenance_records_screen.dart';
 import 'package:throttleiq/features/maintenance/presentation/screens/maintenance_setup_screen.dart';
 import 'package:throttleiq/features/maintenance/presentation/widgets/maintenance_check_row.dart';
+import 'package:throttleiq/features/maintenance/presentation/widgets/up_next_card.dart'
+    show heroSnoozeProvider;
 import 'package:throttleiq/l10n/app_localizations.dart';
 
 /// Renders the redesigned page end to end from fixed data: hero, strip,
@@ -150,6 +152,24 @@ void main() {
     expect(find.text('Service visit'), findsOneWidget); // 3-item visit
     expect(find.byKey(const Key('maintenanceFuelLink')), findsOneWidget);
     expect(find.textContaining('Tax token'), findsOneWidget);
+  });
+
+  testWidgets('remind me later offers 3 days, 1 week or 500 km; km is stored',
+      (tester) async {
+    await pump(tester, onboarded: true);
+    await tester.tap(find.text('Remind me later'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 days'), findsOneWidget);
+    expect(find.text('1 week'), findsOneWidget);
+    expect(find.text('After 500 km'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('snoozeKm')));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaintenanceScreen)));
+    final snoozes = container.read(heroSnoozeProvider).values.single;
+    // 12,000 km + 1,500 km of rides + 500.
+    expect(snoozes.untilKm, 14000);
+    expect(snoozes.until, isNull);
   });
 
   testWidgets('log a visit: due items pre-ticked, bundles, oil details',

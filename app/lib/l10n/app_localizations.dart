@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,16 +86,16 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('bn'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// Label for the suggested users section.
@@ -2593,7 +2593,9 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick {minGroupRideFriends}–{maxGroupRideFriends} riders. Your ride starts recording right away; they join from their notifications.'**
   String pickRidersRideStarts(
-      Object minGroupRideFriends, Object maxGroupRideFriends);
+    Object minGroupRideFriends,
+    Object maxGroupRideFriends,
+  );
 
   /// HintText in group_ride_friend_picker.
   ///
@@ -6038,7 +6040,10 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hardBrakeCount} hard brakes · {rapidAccelCount} rapid accel · {highJerkCount} jerks'**
   String hardBrakesRapidAccel(
-      Object hardBrakeCount, Object rapidAccelCount, Object highJerkCount);
+    Object hardBrakeCount,
+    Object rapidAccelCount,
+    Object highJerkCount,
+  );
 
   /// Text in stats_screen.
   ///
@@ -6123,7 +6128,10 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{family}, {earnedCount} of {badgesCount} earned'**
   String badgeFamilyEarned(
-      Object family, Object earnedCount, Object badgesCount);
+    Object family,
+    Object earnedCount,
+    Object badgesCount,
+  );
 
   /// Text in badge_grid.
   ///
@@ -6154,7 +6162,11 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{threshold} You\'re at {progress} of {threshold2} {unit}.'**
   String youreAt(
-      Object threshold, Object progress, Object threshold2, Object unit);
+    Object threshold,
+    Object progress,
+    Object threshold2,
+    Object unit,
+  );
 
   /// Text in ride_line_chart.
   ///
@@ -13439,6 +13451,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get bikeNotesDelete;
+
+  /// Odometer field label in the visit logger when the page unit is miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer (mi) *'**
+  String get odometerMi;
+
+  /// Chip that resets the visit odometer to the bike's current reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Current ({value})'**
+  String odometerCurrentChip(String value);
+
+  /// Remind-me-later choice on the up-next card.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days'**
+  String get snoozeThreeDays;
+
+  /// Remind-me-later choice on the up-next card.
+  ///
+  /// In en, this message translates to:
+  /// **'1 week'**
+  String get snoozeOneWeek;
+
+  /// Remind-me-later choice: hide until the odometer has moved this far, e.g. 'After 500 km'.
+  ///
+  /// In en, this message translates to:
+  /// **'After {distance}'**
+  String snoozeAfterDistance(String distance);
+
+  /// Snackbar after a distance snooze.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, it\'ll be back after {distance}.'**
+  String snoozedForDistance(String distance);
 }
 
 class _AppLocalizationsDelegate
@@ -13468,8 +13516,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

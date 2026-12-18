@@ -17,17 +17,47 @@ import '../providers/maintenance_provider.dart';
 import 'edit_maintenance_check_sheet.dart' show iconForServiceType;
 import 'forecast_text.dart';
 import 'maintenance_format.dart';
-import 'quick_service_sheet.dart';
 
-/// "Remind me later" on the hero: hides that item from the headline for
-/// [snoozeDays], keyed to its last service so logging it clears the snooze.
-class HeroSnoozeNotifier extends StateNotifier<Map<String, DateTime>> {
+/// One snooze: until a date, until the odometer passes [untilKm], or both.
+class HeroSnooze {
+  final DateTime? until;
+  final double? untilKm;
+  const HeroSnooze({this.until, this.untilKm});
+
+  bool isActive(DateTime now, double odometerKm) =>
+      (until != null && until!.isAfter(now)) ||
+      (untilKm != null && odometerKm < untilKm!);
+
+  Map<String, dynamic> toJson() => {
+        if (until != null) 'until': until!.toIso8601String(),
+        if (untilKm != null) 'untilKm': untilKm,
+      };
+
+  /// Reads the current map form, or the legacy one: a bare ISO date string.
+  static HeroSnooze fromJson(Object? v) {
+    if (v is Map) {
+      return HeroSnooze(
+        until: DateTime.tryParse('${v['until'] ?? ''}'),
+        untilKm: (v['untilKm'] as num?)?.toDouble(),
+      );
+    }
+    return HeroSnooze(until: DateTime.tryParse('$v') ?? DateTime(0));
+  }
+}
+
+/// "Remind me later" on the hero: hides that item from the headline for a
+/// number of days or until the odometer moves on, keyed to its last service
+/// so logging it clears the snooze.
+class HeroSnoozeNotifier extends StateNotifier<Map<String, HeroSnooze>> {
   HeroSnoozeNotifier() : super(const {}) {
     _load();
   }
 
   static const _prefsKey = 'maintenance_hero_snooze';
   static const snoozeDays = 3;
+  static const snoozeWeekDays = 7;
+  static const snoozeKm = 500.0;
+  static const snoozeMi = 300.0;
 
   static String keyFor(String bikeId, CheckForecast f) =>
       '$bikeId|${f.key}|${f.lastServiceKm?.toStringAsFixed(0) ?? '-'}';
@@ -37,37 +67,42 @@ class HeroSnoozeNotifier extends StateNotifier<Map<String, DateTime>> {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_prefsKey);
       if (raw == null || !mounted) return;
-      final map = (jsonDecode(raw) as Map).map((k, v) =>
-          MapEntry(k as String, DateTime.tryParse(v as String) ?? DateTime(0)));
-      state = map;
+      state = (jsonDecode(raw) as Map)
+          .map((k, v) => MapEntry(k as String, HeroSnooze.fromJson(v)));
     } catch (e, st) {
       reportNonFatal(e, st, reason: 'Up next: snooze load failed');
     }
   }
 
-  Future<void> snooze(String key) async {
-    final until = DateTime.now().add(const Duration(days: snoozeDays));
+  /// Snoozes for [days] days, or until the odometer reaches [untilKm].
+  /// [odometerKm] lets expired entries be dropped from storage.
+  Future<void> snooze(String key,
+      {int? days, double? untilKm, double odometerKm = 0}) async {
+    assert(days != null || untilKm != null);
     final now = DateTime.now();
     state = {
       for (final e in state.entries)
-        if (e.value.isAfter(now)) e.key: e.value,
-      key: until,
+        if (e.value.isActive(now, odometerKm)) e.key: e.value,
+      key: HeroSnooze(
+        until: days == null ? null : now.add(Duration(days: days)),
+        untilKm: untilKm,
+      ),
     };
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefsKey,
-          jsonEncode(state.map((k, v) => MapEntry(k, v.toIso8601String()))));
+      await prefs.setString(
+          _prefsKey, jsonEncode(state.map((k, v) => MapEntry(k, v.toJson()))));
     } catch (e, st) {
       reportNonFatal(e, st, reason: 'Up next: snooze save failed');
     }
   }
 
-  bool isSnoozed(String key, DateTime now) =>
-      state[key] != null && state[key]!.isAfter(now);
+  bool isSnoozed(String key, DateTime now, double odometerKm) =>
+      state[key]?.isActive(now, odometerKm) ?? false;
 }
 
 final heroSnoozeProvider =
-    StateNotifierProvider<HeroSnoozeNotifier, Map<String, DateTime>>(
+    StateNotifierProvider<HeroSnoozeNotifier, Map<String, HeroSnooze>>(
         (ref) => HeroSnoozeNotifier());
 
 /// The page's answer in one second: what the bike needs next, and when.
@@ -76,6 +111,58 @@ class UpNextCard extends ConsumerWidget {
   final bool imperial;
   const UpNextCard({super.key, required this.bikeId, required this.imperial});
 
+  /// 3 days, 1 week, or a distance (500 km, shown as 300 mi when imperial).
+  Future<void> _askSnooze(BuildContext context, WidgetRef ref, CheckForecast f,
+      double odometerKm) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final notifier = ref.read(heroSnoozeProvider.notifier);
+    final key = HeroSnoozeNotifier.keyFor(bikeId, f);
+    final distKm = imperial
+        ? HeroSnoozeNotifier.snoozeMi / kmToMi
+        : HeroSnoozeNotifier.snoozeKm;
+    final distText = imperial
+        ? '${HeroSnoozeNotifier.snoozeMi.round()} ${l10n.unitMi}'
+        : '${HeroSnoozeNotifier.snoozeKm.round()} ${l10n.distanceStatLabel}';
+    final choice = await showModalBottomSheet<int>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+              key: const Key('snooze3d'),
+              title: Text(l10n.snoozeThreeDays),
+              onTap: () => Navigator.pop(ctx, 0)),
+          ListTile(
+              key: const Key('snooze1w'),
+              title: Text(l10n.snoozeOneWeek),
+              onTap: () => Navigator.pop(ctx, 1)),
+          ListTile(
+              key: const Key('snoozeKm'),
+              title: Text(l10n.snoozeAfterDistance(distText)),
+              onTap: () => Navigator.pop(ctx, 2)),
+        ]),
+      ),
+    );
+    if (choice == null) return;
+    switch (choice) {
+      case 0:
+        await notifier.snooze(key,
+            days: HeroSnoozeNotifier.snoozeDays, odometerKm: odometerKm);
+        messenger.showSnackBar(SnackBar(
+            content: Text(l10n.snoozedFor(HeroSnoozeNotifier.snoozeDays))));
+      case 1:
+        await notifier.snooze(key,
+            days: HeroSnoozeNotifier.snoozeWeekDays, odometerKm: odometerKm);
+        messenger.showSnackBar(SnackBar(
+            content: Text(l10n.snoozedFor(HeroSnoozeNotifier.snoozeWeekDays))));
+      default:
+        await notifier.snooze(key,
+            untilKm: odometerKm + distKm, odometerKm: odometerKm);
+        messenger.showSnackBar(
+            SnackBar(content: Text(l10n.snoozedForDistance(distText))));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -83,11 +170,19 @@ class UpNextCard extends ConsumerWidget {
     final forecasts = ref.watch(maintenanceForecastProvider(bikeId));
     final snoozes = ref.watch(heroSnoozeProvider.notifier);
     ref.watch(heroSnoozeProvider);
+    final odometerKm = ref
+            .watch(garageProvider)
+            .valueOrNull
+            ?.where((b) => b.id == bikeId)
+            .firstOrNull
+            ?.currentOdometerKm ??
+        0.0;
     final candidates = forecasts
         .where((f) =>
             !f.serviceType.isLowStakes &&
             f.status != ReminderStatus.unknown &&
-            !snoozes.isSnoozed(HeroSnoozeNotifier.keyFor(bikeId, f), now))
+            !snoozes.isSnoozed(
+                HeroSnoozeNotifier.keyFor(bikeId, f), now, odometerKm))
         .toList();
     final f = candidates.firstOrNull;
     if (f == null) return const SizedBox.shrink();
@@ -204,20 +299,8 @@ class UpNextCard extends ConsumerWidget {
                 child: ElevatedButton.icon(
                   key: const Key('heroDoneIt'),
                   onPressed: () {
-                    final bikes = ref.read(garageProvider).valueOrNull ?? [];
-                    final bike = bikes.where((b) => b.id == bikeId).firstOrNull;
-                    if (bike != null) {
-                      QuickServiceSheet.show(
-                        context,
-                        bike: bike,
-                        initialForecast: f,
-                        initialTitle: forecastLabel(f, l10n),
-                        initialServiceType: f.serviceType,
-                      );
-                    } else {
-                      context.push(
-                          '/home/maintenance/add?bikeId=$bikeId&serviceType=${Uri.encodeComponent(f.key)}');
-                    }
+                    context.push(
+                        '/home/maintenance/add?bikeId=$bikeId&serviceType=${Uri.encodeComponent(f.key)}');
                   },
                   icon: const Icon(Icons.bolt, size: 18),
                   label: Text(l10n.doneIt,
@@ -236,15 +319,7 @@ class UpNextCard extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () async {
-                    await ref
-                        .read(heroSnoozeProvider.notifier)
-                        .snooze(HeroSnoozeNotifier.keyFor(bikeId, f));
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text(
-                            l10n.snoozedFor(HeroSnoozeNotifier.snoozeDays))));
-                  },
+                  onPressed: () => _askSnooze(context, ref, f, odometerKm),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: onInk,
                     side: BorderSide(color: muted),
