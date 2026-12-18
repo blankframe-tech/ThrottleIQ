@@ -743,6 +743,12 @@ service cloud.firestore {
         allow read, write: if request.auth.uid == uid;
       }
 
+      // Bike notes and to-dos (schema v33). Owner-only like the maintenance
+      // logs above; a delete is a `deleted: 1` tombstone write.
+      match /bikeNotes/{noteId} {
+        allow read, write: if request.auth.uid == uid;
+      }
+
       // Backed-up maintenance receipts (§95.5): compressed JPEG base64 under
       // 900 KB, owner-only.
       match /receipts/{receiptId} {
