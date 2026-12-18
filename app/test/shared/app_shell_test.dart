@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/core/cloud/firestore_quota.dart';
+import 'package:throttleiq/core/services/module_offers.dart';
 import 'package:throttleiq/features/ride/presentation/providers/ride_recording_provider.dart';
 import 'package:throttleiq/features/ride/presentation/widgets/ride_in_progress_bar.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
@@ -79,7 +80,10 @@ void main() {
 
   group('AppShell RideInProgressBar integration', () {
     setUp(() {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        ModuleOffersStore.goalsDoneAtKey: DateTime.now().millisecondsSinceEpoch,
+        ModuleOffersStore.offerStageKey: 2,
+      });
     });
 
     testWidgets(
@@ -140,7 +144,10 @@ void main() {
   /// §104: the strip that tells riders Firestore is over its daily quota.
   group('AppShell OverQuotaBar', () {
     setUp(() {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        ModuleOffersStore.goalsDoneAtKey: DateTime.now().millisecondsSinceEpoch,
+        ModuleOffersStore.offerStageKey: 2,
+      });
     });
 
     Future<void> pumpShell(

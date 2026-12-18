@@ -96,14 +96,13 @@ class _ModuleOffersHostState extends ConsumerState<ModuleOffersHost>
         return;
       }
 
-      final doneAt = await ModuleOffersStore.goalsDoneAt();
+      final state = await ModuleOffersStore.read();
       if (!mounted) return;
+      final doneAt = state.goalsDoneAt;
       if (doneAt == null) {
         await context.push('/goals');
         return;
       }
-
-      final state = await ModuleOffersStore.read();
       if (state.stage >= 2) return;
 
       final uid = ref.read(currentUserProvider)?.uid;

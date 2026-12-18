@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/i18n/l10n_context.dart';
 import '../../core/services/app_modules.dart';
 import '../../core/services/module_offers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_theme_context.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Optional parts that can be re-enabled from a timed "turn more on" offer.
 enum OfferPart { tracking, connect, forums, places }

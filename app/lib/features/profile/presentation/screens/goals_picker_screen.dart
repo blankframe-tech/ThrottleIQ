@@ -25,17 +25,38 @@ class GoalsPickerScreen extends ConsumerStatefulWidget {
 class _GoalsPickerScreenState extends ConsumerState<GoalsPickerScreen> {
   bool _busy = false;
   bool _saved = false;
+  bool _modulesReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final notifier = ref.read(appModulesProvider.notifier);
+    if (notifier.loaded.isCompleted) {
+      _modulesReady = true;
+    } else {
+      notifier.loaded.future.then((_) {
+        if (mounted) setState(() => _modulesReady = true);
+      });
+    }
+  }
 
   Future<void> _submit(ModuleGoals goals) async {
     setState(() => _busy = true);
     try {
+      final prev = ref.read(appModulesProvider);
       await saveModuleGoals(ref, goals);
+      final next = ref.read(appModulesProvider);
       _saved = true;
       if (!mounted) return;
-      if (context.canPop()) {
-        context.pop();
+      // Turning a module off can invalidate the shell route underneath /goals;
+      // GoRouter does not re-run redirect on an imperative pop().
+      final turnedSomethingOff = (prev.rideTracking && !next.rideTracking) ||
+          (prev.places && !next.places) ||
+          prev.community.index < next.community.index;
+      if (turnedSomethingOff || !context.canPop()) {
+        context.go(next.home);
       } else {
-        context.go(ref.read(appModulesProvider).home);
+        context.pop();
       }
     } catch (e) {
       if (mounted) {
@@ -62,12 +83,14 @@ class _GoalsPickerScreenState extends ConsumerState<GoalsPickerScreen> {
         backgroundColor: context.palette.background,
         appBar: AppBar(title: Text(context.l10n.goalsTitle)),
         body: SafeArea(
-          child: SingleChildScrollView(
-            child: ModuleGoalsPicker(
-              busy: _busy,
-              onSubmit: _submit,
-            ),
-          ),
+          child: _modulesReady
+              ? SingleChildScrollView(
+                  child: ModuleGoalsPicker(
+                    busy: _busy,
+                    onSubmit: _submit,
+                  ),
+                )
+              : const Center(child: CircularProgressIndicator()),
         ),
       ),
     );

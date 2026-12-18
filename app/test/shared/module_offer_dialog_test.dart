@@ -185,4 +185,54 @@ void main() {
     final full = applyOfferParts(off, {OfferPart.connect, OfferPart.forums});
     expect(full.community, CommunityMode.full);
   });
+
+  testWidgets('offer 2 fits 320px width at 2.0x text scale in Bangla',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    SharedPreferences.setMockInitialValues({
+      'module_community': CommunityMode.off.name,
+      'module_places': false,
+      'module_ride_tracking': false,
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container.read(appModulesProvider.notifier).loaded.future;
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.build(AppAppearance.defaultAppearance),
+          locale: const Locale('bn'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: const TextScaler.linear(2.0),
+            ),
+            child: child!,
+          ),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => showDialog<(OfferAnswer, Set<OfferPart>)>(
+                    context: context,
+                    builder: (_) => const ModuleOfferDialog(second: true),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

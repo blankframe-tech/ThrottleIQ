@@ -246,4 +246,126 @@ void main() {
     await tester.pumpAndSettle();
     expect((await ModuleOffersStore.read()).opens, 2);
   });
+
+  testWidgets('offer 1 Not now advances to stage 1 without changing modules',
+      (tester) async {
+    final container = await _pumpHost(
+      tester,
+      now: baseNow,
+      prefs: {
+        'module_places': false,
+        ModuleOffersStore.goalsDoneAtKey:
+            baseNow.subtract(const Duration(days: 8)).millisecondsSinceEpoch,
+        ModuleOffersStore.offerStageKey: 0,
+        ModuleOffersStore.openCountKey: 0,
+      },
+    );
+
+    await tester.tap(find.byKey(const Key('offer_not_now')));
+    await tester.pumpAndSettle();
+
+    expect(container.read(appModulesProvider).places, isFalse);
+    final state = await ModuleOffersStore.read();
+    expect(state.stage, 1);
+    expect(state.offer1AnsweredAt, baseNow);
+  });
+
+  testWidgets('offer 2 Dont ask again sets stage 2', (tester) async {
+    await _pumpHost(
+      tester,
+      now: baseNow,
+      prefs: {
+        'module_places': false,
+        ModuleOffersStore.goalsDoneAtKey:
+            baseNow.subtract(const Duration(days: 31)).millisecondsSinceEpoch,
+        ModuleOffersStore.offerStageKey: 1,
+        ModuleOffersStore.offer1AnsweredAtKey:
+            baseNow.subtract(const Duration(days: 8)).millisecondsSinceEpoch,
+        ModuleOffersStore.openCountKey: 10,
+      },
+    );
+
+    await tester.tap(find.byKey(const Key('offer_dont_ask')));
+    await tester.pumpAndSettle();
+
+    final state = await ModuleOffersStore.read();
+    expect(state.stage, 2);
+    expect(state.snoozeUntil, isNull);
+  });
+
+  testWidgets('offer 2 Remind me in a week snoozes 7 days at stage 1',
+      (tester) async {
+    await _pumpHost(
+      tester,
+      now: baseNow,
+      prefs: {
+        'module_places': false,
+        ModuleOffersStore.goalsDoneAtKey:
+            baseNow.subtract(const Duration(days: 31)).millisecondsSinceEpoch,
+        ModuleOffersStore.offerStageKey: 1,
+        ModuleOffersStore.offer1AnsweredAtKey:
+            baseNow.subtract(const Duration(days: 8)).millisecondsSinceEpoch,
+        ModuleOffersStore.openCountKey: 10,
+      },
+    );
+
+    await tester.tap(find.byKey(const Key('offer_remind_week')));
+    await tester.pumpAndSettle();
+
+    final state = await ModuleOffersStore.read();
+    expect(state.stage, 1);
+    expect(state.snoozeUntil, baseNow.add(kSnooze));
+  });
+
+  testWidgets('null currentUser skips counting opens and shows no offer',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'module_places': false,
+      ModuleOffersStore.goalsDoneAtKey:
+          baseNow.subtract(const Duration(days: 8)).millisecondsSinceEpoch,
+      ModuleOffersStore.offerStageKey: 0,
+      ModuleOffersStore.openCountKey: 2,
+    });
+    final container = ProviderContainer(
+      overrides: [
+        currentUserProvider.overrideWithValue(null),
+        rideRecordingProvider.overrideWith(
+          (_) => _FakeRecorder(
+            const RideRecordingState(status: RecordingStatus.idle),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final router = GoRouter(
+      initialLocation: '/home/record',
+      routes: [
+        GoRoute(
+          path: '/home/record',
+          builder: (_, __) => ModuleOffersHost(
+            now: () => baseNow,
+            countRides: (_, __) async => 0,
+            child: const Scaffold(body: Center(child: Text('home'))),
+          ),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          theme: AppTheme.build(AppAppearance.defaultAppearance),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(_en.offerTitle1), findsNothing);
+    expect((await ModuleOffersStore.read()).opens, 2);
+  });
 }
