@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../domain/entities/bike_entity.dart';
 import '../../data/models/bike_model.dart';
 import '../../data/bike_archive_service.dart';
 import '../../../../core/database/daos/bike_dao.dart';
+import '../../../../core/services/home_widget_service.dart';
+import '../../../maintenance/data/services/maintenance_alerts.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 final _dao = BikeDao();
@@ -12,8 +16,8 @@ final bikeArchiveServiceProvider =
     Provider<BikeArchiveService>((ref) => BikeArchiveService());
 const _uuid = Uuid();
 
-/// The rider's garage: every bike they still ride. Archived bikes are left
-/// out, so the garage list and every bike picker built on this hide them
+/// The rider's garage: every bike they still ride. Archived and hibernated
+/// bikes are left out, so the garage list and every bike picker built on this hide them
 /// without each needing its own filter. Screens that must resolve a ride's
 /// bike whatever its state (stats, sharing) use [allBikesProvider].
 final garageProvider =
@@ -152,6 +156,23 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
     ref.invalidateSelf();
   }
 
+  /// Parks a bike (#304): kept whole, but out of the garage list, pickers,
+  /// auto-ride assignment and every reminder until [wakeBike].
+  Future<void> hibernateBike(String id) => _setHibernated(id, true);
+
+  /// Back in the garage; time-based intervals resume where they paused.
+  Future<void> wakeBike(String id) => _setHibernated(id, false);
+
+  Future<void> _setHibernated(String id, bool hibernated) async {
+    await _dao.setHibernated(id, hibernated);
+    ref.invalidateSelf();
+    ref.invalidate(allBikesProvider);
+    // Reminders and the home widget re-read the bike list: drop (or bring
+    // back) this bike's scheduled alerts and widget card.
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
+    MaintenanceAlerts.instance.scheduleEvaluate();
+  }
+
   Future<void> setActiveBike(String id) async {
     final uid = ref.read(currentUserProvider)?.uid;
     if (uid == null) return;
@@ -187,4 +208,10 @@ final allBikesProvider = FutureProvider<List<BikeEntity>>((ref) async {
 final archivedBikesProvider = Provider<List<BikeEntity>>((ref) {
   final bikes = ref.watch(allBikesProvider).valueOrNull ?? const [];
   return bikes.where((b) => b.isArchived).toList();
+});
+
+/// The "Hibernated bikes" section of the garage (#304).
+final hibernatedBikesProvider = Provider<List<BikeEntity>>((ref) {
+  final bikes = ref.watch(allBikesProvider).valueOrNull ?? const [];
+  return bikes.where((b) => b.isHibernated && !b.isArchived).toList();
 });

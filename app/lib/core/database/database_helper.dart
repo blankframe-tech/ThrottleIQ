@@ -65,7 +65,7 @@ class DatabaseHelper {
   /// Current schema version. One constant so the production open and the
   /// test schema builder can't drift apart when the next migration lands —
   /// bump this together with a new `if (oldVersion < N)` step in [_onUpgrade].
-  static const int schemaVersion = 29;
+  static const int schemaVersion = 30;
 
   bool _looksCorrupt(Object error) {
     final message = error.toString().toLowerCase();
@@ -406,6 +406,15 @@ class DatabaseHelper {
         await _addColumnIfMissing(db, 'rides', col[0], col[1]);
       }
       if (oldVersion == 28) await _migrateSyncStampsV28(db);
+    }
+    if (oldVersion < 30 && newVersion >= 30) {
+      // Bike hibernation (#304): `hibernated_at` is set while the bike sleeps;
+      // `hibernation_periods` keeps the finished naps (JSON) so time-based
+      // service intervals can skip the time the bike was put away.
+      await _addColumnIfMissing(
+          db, 'bikes', 'hibernated_at', 'hibernated_at TEXT');
+      await _addColumnIfMissing(
+          db, 'bikes', 'hibernation_periods', 'hibernation_periods TEXT');
     }
   }
 
@@ -1022,7 +1031,9 @@ class DatabaseHelper {
         created_at TEXT NOT NULL,
         is_ebike INTEGER NOT NULL DEFAULT 0,
         archived_at TEXT,
-        updated_at TEXT
+        updated_at TEXT,
+        hibernated_at TEXT,
+        hibernation_periods TEXT
       )
     ''');
 

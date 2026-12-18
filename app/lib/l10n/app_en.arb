@@ -3134,6 +3134,57 @@
   "@unarchive": {
     "description": "Text in garage_screen."
   },
+  "hibernatedBikes": "Hibernated bikes ({bikesCount})",
+  "@hibernatedBikes": {
+    "description": "Bike hibernation (#304), garage.",
+    "placeholders": {
+      "bikesCount": {
+        "type": "Object"
+      }
+    }
+  },
+  "hibernatedRemindersPaused": "Reminders paused",
+  "@hibernatedRemindersPaused": {
+    "description": "Bike hibernation (#304), garage."
+  },
+  "hibernatedRemindersPausedLong": "Hibernating: service reminders are paused. Wake the bike up to see what's due; time-based checks resume where they paused.",
+  "@hibernatedRemindersPausedLong": {
+    "description": "Bike hibernation (#304), garage."
+  },
+  "wakeBike": "Wake up",
+  "@wakeBike": {
+    "description": "Bike hibernation (#304), garage."
+  },
+  "hibernateBike": "Hibernate",
+  "@hibernateBike": {
+    "description": "Bike hibernation (#304), garage."
+  },
+  "hibernatedTitle": "{bikeName} (hibernating)",
+  "@hibernatedTitle": {
+    "description": "Bike hibernation (#304), garage.",
+    "placeholders": {
+      "bikeName": {
+        "type": "String"
+      }
+    }
+  },
+  "hibernateBikeTitle": "Hibernate {bikeName}?",
+  "@hibernateBikeTitle": {
+    "description": "Bike hibernation (#304), garage.",
+    "placeholders": {
+      "bikeName": {
+        "type": "String"
+      }
+    }
+  },
+  "hibernateBikeBody": "For a bike that's parked for a while, like during a rebuild. Nothing is deleted: rides, stories, logs and photos stay. It leaves the garage list and bike pickers, and all its service reminders pause. Wake it up any time from \"Hibernated bikes\" at the bottom of the garage; time-based checks pick up where they paused.",
+  "@hibernateBikeBody": {
+    "description": "Bike hibernation (#304), garage."
+  },
+  "bikeHibernatedSnack": "Bike hibernated. Reminders paused.",
+  "@bikeHibernatedSnack": {
+    "description": "Bike hibernation (#304), garage."
+  },
   "myFollowers": "My followers",
   "@myFollowers": {
     "description": "Text in bike_visibility."

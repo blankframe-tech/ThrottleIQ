@@ -357,6 +357,10 @@ class CloudRepository {
     if (out['archived'] != 1 || out['archived_at'] == null) {
       out.remove('archived_at');
     }
+    // Hibernation (#304), same rule: an awake, never-hibernated bike keeps
+    // the document shape older builds know.
+    if (out['hibernated_at'] == null) out.remove('hibernated_at');
+    if (out['hibernation_periods'] == null) out.remove('hibernation_periods');
     return out;
   }
 
@@ -658,6 +662,12 @@ class CloudRepository {
         columns)
       ..remove('is_active');
     if (row['image_path'] == null) row.remove('image_path');
+    // bikePayload drops `hibernated_at` once awake, and this is an UPDATE:
+    // without the explicit null, a bike woken on another device stayed
+    // asleep here.
+    if (columns.contains('hibernated_at')) {
+      row.putIfAbsent('hibernated_at', () => null);
+    }
     return row;
   }
 

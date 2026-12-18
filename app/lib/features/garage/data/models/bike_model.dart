@@ -1,4 +1,5 @@
 import '../../domain/entities/bike_entity.dart';
+import '../../domain/hibernation.dart';
 
 class BikeModel {
   static BikeEntity fromMap(Map<String, dynamic> m) => BikeEntity(
@@ -24,6 +25,10 @@ class BikeModel {
         archivedAt: m['archived_at'] != null
             ? DateTime.tryParse(m['archived_at'] as String)
             : null,
+        hibernatedAt: m['hibernated_at'] != null
+            ? DateTime.tryParse(m['hibernated_at'] as String)
+            : null,
+        hibernationPeriods: decodeNaps(m['hibernation_periods'] as String?),
         createdAt: DateTime.parse(m['created_at'] as String),
       );
 
@@ -44,6 +49,10 @@ class BikeModel {
         'archived': e.isArchived ? 1 : 0,
         'is_ebike': e.isEbike ? 1 : 0,
         'archived_at': e.archivedAt?.toIso8601String(),
+        'hibernated_at': e.hibernatedAt?.toIso8601String(),
+        'hibernation_periods': e.hibernationPeriods.isEmpty
+            ? null
+            : encodeNaps(e.hibernationPeriods),
         'synced': 0,
         'created_at': e.createdAt.toIso8601String(),
         // Every toMap is a local write: the edit time last-writer-wins

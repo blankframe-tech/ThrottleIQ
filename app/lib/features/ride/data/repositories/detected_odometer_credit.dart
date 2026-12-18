@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:sqflite/sqflite.dart';
 
 import '../../../../core/database/daos/auto_detection_dao.dart';
+import '../../../../core/database/daos/bike_dao.dart';
 import '../../../../core/database/daos/ride_dao.dart';
 import '../../../../core/database/database_helper.dart';
 import '../../domain/calculators/auto_detection_policy.dart';
@@ -105,7 +106,8 @@ class DetectedOdometerCredit {
   Future<String?> _creditBikeId(Database db, String userId) async {
     final rows = await db.query('bikes',
         columns: ['id'],
-        where: 'user_id = ? AND archived = 0',
+        // Hibernated bikes are parked: never credit a ride to one (#304).
+        where: 'user_id = ? AND ${BikeDao.kRideableBike}',
         whereArgs: [userId],
         orderBy: 'is_active DESC, last_ride_at DESC',
         limit: 1);

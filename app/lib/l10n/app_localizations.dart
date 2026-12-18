@@ -4053,6 +4053,60 @@ abstract class AppLocalizations {
   /// **'Unarchive'**
   String get unarchive;
 
+  /// Bike hibernation (#304), garage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hibernated bikes ({bikesCount})'**
+  String hibernatedBikes(Object bikesCount);
+
+  /// Bike hibernation (#304), garage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders paused'**
+  String get hibernatedRemindersPaused;
+
+  /// Bike hibernation (#304), garage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hibernating: service reminders are paused. Wake the bike up to see what\'s due; time-based checks resume where they paused.'**
+  String get hibernatedRemindersPausedLong;
+
+  /// Bike hibernation (#304), garage.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up'**
+  String get wakeBike;
+
+  /// Bike hibernation (#304), garage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hibernate'**
+  String get hibernateBike;
+
+  /// Bike hibernation (#304), garage.
+  ///
+  /// In en, this message translates to:
+  /// **'{bikeName} (hibernating)'**
+  String hibernatedTitle(String bikeName);
+
+  /// Bike hibernation (#304), garage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hibernate {bikeName}?'**
+  String hibernateBikeTitle(String bikeName);
+
+  /// Bike hibernation (#304), garage.
+  ///
+  /// In en, this message translates to:
+  /// **'For a bike that\'s parked for a while, like during a rebuild. Nothing is deleted: rides, stories, logs and photos stay. It leaves the garage list and bike pickers, and all its service reminders pause. Wake it up any time from \"Hibernated bikes\" at the bottom of the garage; time-based checks pick up where they paused.'**
+  String get hibernateBikeBody;
+
+  /// Bike hibernation (#304), garage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike hibernated. Reminders paused.'**
+  String get bikeHibernatedSnack;
+
   /// Text in bike_visibility.
   ///
   /// In en, this message translates to:

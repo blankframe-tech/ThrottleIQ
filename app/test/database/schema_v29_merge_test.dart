@@ -126,8 +126,8 @@ void main() {
     expect((await db.query('maintenance_logs')).single['odometer_km'], 1500);
   }
 
-  test('schemaVersion is 29', () {
-    expect(DatabaseHelper.schemaVersion, 29);
+  test('schemaVersion is 29 or later', () {
+    expect(DatabaseHelper.schemaVersion, greaterThanOrEqualTo(29));
   });
 
   test('27 → 29: both steps run', () async {

@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
+import '../hibernation.dart';
+
 /// How long an archived bike is kept before it is permanently deleted.
 const Duration kArchiveRetention = Duration(days: 90);
 
@@ -40,6 +42,14 @@ class BikeEntity extends Equatable {
   /// deleted [kArchiveRetention] after this.
   final DateTime? archivedAt;
 
+  /// When the bike was put into hibernation; null while it's awake. A
+  /// hibernated bike keeps everything but is out of the garage list, every
+  /// picker and every reminder; see `BikeDao.setHibernated`.
+  final DateTime? hibernatedAt;
+
+  /// Finished hibernations, so time-based service intervals skip them.
+  final List<Nap> hibernationPeriods;
+
   final DateTime createdAt;
 
   const BikeEntity({
@@ -59,8 +69,19 @@ class BikeEntity extends Equatable {
     this.isArchived = false,
     this.isEbike = false,
     this.archivedAt,
+    this.hibernatedAt,
+    this.hibernationPeriods = const [],
     required this.createdAt,
   });
+
+  bool get isHibernated => hibernatedAt != null;
+
+  /// Every nap including the current one (running until [now]), for the
+  /// maintenance forecast.
+  List<Nap> napsUntil(DateTime now) => [
+        ...hibernationPeriods,
+        if (hibernatedAt case final from?) (from: from, to: now),
+      ];
 
   double get totalDistanceKm => totalDistanceM / 1000;
 
@@ -118,6 +139,8 @@ class BikeEntity extends Equatable {
       isArchived: isArchived ?? this.isArchived,
       isEbike: isEbike ?? this.isEbike,
       archivedAt: archivedAt,
+      hibernatedAt: hibernatedAt,
+      hibernationPeriods: hibernationPeriods,
       createdAt: createdAt,
     );
   }
@@ -136,6 +159,8 @@ class BikeEntity extends Equatable {
         colorValue,
         isArchived,
         isEbike,
-        archivedAt
+        archivedAt,
+        hibernatedAt,
+        hibernationPeriods,
       ];
 }

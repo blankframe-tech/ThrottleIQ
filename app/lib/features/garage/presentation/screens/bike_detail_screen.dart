@@ -51,7 +51,9 @@ class BikeDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(bike.isArchived
             ? context.l10n.archived(bike.displayName)
-            : bike.displayName),
+            : bike.isHibernated
+                ? context.l10n.hibernatedTitle(bike.displayName)
+                : bike.displayName),
         actions: [
           IconButton(
             icon: const Icon(Icons.forum_outlined),
@@ -75,12 +77,27 @@ class BikeDetailScreen extends ConsumerWidget {
               tooltip: context.l10n.deleteNowAction,
               onPressed: () => _deleteNow(context, ref, bike),
             ),
-          ] else
+          ] else ...[
+            if (bike.isHibernated)
+              IconButton(
+                key: const Key('bike-wake'),
+                icon: const Icon(Icons.wb_sunny_outlined),
+                tooltip: context.l10n.wakeBike,
+                onPressed: () => _setHibernated(context, ref, false),
+              )
+            else
+              IconButton(
+                key: const Key('bike-hibernate'),
+                icon: const Icon(Icons.bedtime_outlined),
+                tooltip: context.l10n.hibernateBike,
+                onPressed: () => _confirmHibernate(context, ref, bike),
+              ),
             IconButton(
               icon: Icon(Icons.delete_outline, color: context.palette.danger),
               tooltip: context.l10n.archiveDeleteBike,
               onPressed: () => _confirmRemove(context, ref, bike),
             ),
+          ],
         ],
       ),
       body: SingleChildScrollView(
@@ -193,7 +210,7 @@ class BikeDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
             ],
-            _ServiceCard(bikeId: bikeId),
+            _ServiceCard(bikeId: bikeId, paused: bike.isHibernated),
             const SizedBox(height: 12),
             _FuelCard(bikeId: bikeId),
             // Ride history; hidden for maintenance-only riders.
@@ -443,6 +460,51 @@ class BikeDetailScreen extends ConsumerWidget {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _confirmHibernate(
+      BuildContext context, WidgetRef ref, BikeEntity bike) async {
+    final l10n = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.hibernateBikeTitle(bike.displayName)),
+        content: Text(l10n.hibernateBikeBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancelAction),
+          ),
+          FilledButton(
+            key: const Key('bike-hibernate-confirm'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.hibernateBike),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && context.mounted) {
+      await _setHibernated(context, ref, true);
+    }
+  }
+
+  Future<void> _setHibernated(
+      BuildContext context, WidgetRef ref, bool hibernated) async {
+    final notifier = ref.read(garageProvider.notifier);
+    try {
+      await (hibernated
+          ? notifier.hibernateBike(bikeId)
+          : notifier.wakeBike(bikeId));
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(hibernated
+              ? context.l10n.bikeHibernatedSnack
+              : context.l10n.bikeBackGarage)));
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.couldNotSaveChanges(e))));
+    }
   }
 
   Future<void> _unarchive(BuildContext context, WidgetRef ref) async {
@@ -709,7 +771,11 @@ class _TypeToDeleteBikeDialogState extends State<TypeToDeleteBikeDialog> {
 /// whichever bike happened to be active.
 class _ServiceCard extends ConsumerWidget {
   final String bikeId;
-  const _ServiceCard({required this.bikeId});
+
+  /// Hibernated: no due line (no nags) and no way into a maintenance page
+  /// that only lists garage bikes.
+  final bool paused;
+  const _ServiceCard({required this.bikeId, this.paused = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -737,25 +803,34 @@ class _ServiceCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 6),
-          NextDueLine(bikeId: bikeId, fontSize: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () =>
-                    context.push('/home/maintenance/add?bikeId=$bikeId'),
-                child: Text(context.l10n.logVisitTitle),
-              ),
-              TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () =>
-                    context.push('/home/maintenance?bikeId=$bikeId'),
-                icon: const Icon(Icons.arrow_forward, size: 18),
-                label: Text(context.l10n.viewAll),
-              ),
-            ],
-          ),
+          if (paused)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12, right: 8),
+              child: Text(context.l10n.hibernatedRemindersPausedLong,
+                  style: TextStyle(
+                      fontSize: 14, color: context.palette.textSecondary)),
+            )
+          else ...[
+            NextDueLine(bikeId: bikeId, fontSize: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: () =>
+                      context.push('/home/maintenance/add?bikeId=$bikeId'),
+                  child: Text(context.l10n.logVisitTitle),
+                ),
+                TextButton.icon(
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: () =>
+                      context.push('/home/maintenance?bikeId=$bikeId'),
+                  icon: const Icon(Icons.arrow_forward, size: 18),
+                  label: Text(context.l10n.viewAll),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

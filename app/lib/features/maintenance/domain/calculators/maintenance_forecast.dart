@@ -25,6 +25,7 @@ library;
 
 import 'dart:math' as math;
 
+import '../../../garage/domain/hibernation.dart';
 import '../entities/maintenance_entity.dart';
 import 'riding_conditions.dart';
 
@@ -46,6 +47,10 @@ class ForecastInput {
   /// is unknown (the bike already had km on it when it was added).
   final ({double km, DateTime date})? fallbackBaseline;
 
+  /// When the bike was hibernated (#304). Time-based due dates move forward
+  /// by the nap days after their anchor; km limits are untouched.
+  final List<Nap> naps;
+
   const ForecastInput({
     required this.currentOdometerKm,
     required this.now,
@@ -53,6 +58,7 @@ class ForecastInput {
     this.conditions = ConditionProfile.none,
     this.adapt = true,
     this.fallbackBaseline,
+    this.naps = const [],
   });
 }
 
@@ -190,10 +196,9 @@ CheckForecast forecastOne(
   final factor =
       input.adapt ? input.conditions.factorFor(config.serviceType) : 1.0;
   final kmLimit = config.intervalKm > 0 ? config.intervalKm * factor : 0.0;
-  final daysLimit =
-      (config.intervalDays != null && config.intervalDays! > 0)
-          ? config.intervalDays
-          : null;
+  final daysLimit = (config.intervalDays != null && config.intervalDays! > 0)
+      ? config.intervalDays
+      : null;
   final warnKm = config.warnKm ?? defaultWarnKm(kmLimit);
   final warnDays = config.warnDays ?? defaultWarnDays(daysLimit);
 
@@ -206,7 +211,8 @@ CheckForecast forecastOne(
   int? daysLeft;
   DateTime? timeDue;
   if (baseDate != null && daysLimit != null) {
-    timeDue = DateTime(baseDate.year, baseDate.month, baseDate.day + daysLimit);
+    timeDue = DateTime(baseDate.year, baseDate.month,
+        baseDate.day + daysLimit + pausedDaysSince(baseDate, input.naps));
     daysLeft = _dayDiff(input.now, timeDue);
   }
 
@@ -319,8 +325,8 @@ int compareForecasts(CheckForecast a, CheckForecast b) {
 /// The one item to headline: the most urgent that isn't low-stakes (fuel)
 /// and isn't unknown. Null when nothing is tracked or known.
 CheckForecast? upNext(List<CheckForecast> forecasts) => forecasts
-    .where((f) =>
-        !f.serviceType.isLowStakes && f.status != ReminderStatus.unknown)
+    .where(
+        (f) => !f.serviceType.isLowStakes && f.status != ReminderStatus.unknown)
     .firstOrNull;
 
 /// A bike added with at most this much on the clock counts as new: its
