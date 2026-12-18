@@ -146,7 +146,12 @@ void main() {
         () async {
       await BikeDao().confirmOdometer('b1', at: _now);
       final r = await row();
-      expect(DateTime.parse(r['odometer_confirmed_at'] as String), _now);
+      expect(
+          DateTime.parse(r['odometer_confirmed_at'] as String).isUtc, isTrue);
+      expect(
+          DateTime.parse(r['odometer_confirmed_at'] as String)
+              .isAtSameMomentAs(_now),
+          isTrue);
       expect(r['odometer_km'], 500.0);
       expect(r['synced'], 0);
     });

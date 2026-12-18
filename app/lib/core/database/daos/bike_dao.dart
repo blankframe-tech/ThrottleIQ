@@ -475,7 +475,7 @@ class BikeDao {
       'bikes',
       {
         'odometer_km': odometerKm,
-        'odometer_confirmed_at': DateTime.now().toIso8601String(),
+        'odometer_confirmed_at': DateTime.now().toUtc().toIso8601String(),
         'synced': 0,
       },
       where: 'id = ?',
@@ -489,7 +489,8 @@ class BikeDao {
     await db.update(
       'bikes',
       {
-        'odometer_confirmed_at': (at ?? DateTime.now()).toIso8601String(),
+        'odometer_confirmed_at':
+            (at ?? DateTime.now()).toUtc().toIso8601String(),
         'synced': 0,
       },
       where: 'id = ?',

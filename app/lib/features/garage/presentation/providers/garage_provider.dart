@@ -126,7 +126,7 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
       } else if (odometerReadingKm != null) ...{
         'odometer_km':
             (odometerReadingKm - trackedKm).clamp(0.0, double.infinity),
-        'odometer_confirmed_at': DateTime.now().toIso8601String(),
+        'odometer_confirmed_at': DateTime.now().toUtc().toIso8601String(),
       },
       // The touch trigger stamps updated_at for last-writer-wins (C4).
       'synced': 0,
