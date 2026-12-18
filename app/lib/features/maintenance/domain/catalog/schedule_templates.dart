@@ -12,15 +12,26 @@
 /// manufacturer service-coupon schedules and owner reports — and say so in
 /// the UI. BD-market manuals can differ from the Indian ones these came from;
 /// see DOCS/Handoff for agents and Todos/issues_open.md §95.
+///
+/// **Where the models come from.** Per-model templates are generated from
+/// suggest.bike's bike data into `schedule_templates.g.dart` (run
+/// `node scripts/sync_schedules.js`); [kScheduleTemplates] lists those first,
+/// then the few hand-written ones not yet replaced, then the generics.
 library;
 
 import '../entities/maintenance_entity.dart';
+
+part 'schedule_templates.g.dart';
 
 /// One item's interval: whichever of [km] and [days] comes first.
 class ItemSchedule {
   final double km;
   final int? days;
   const ItemSchedule(this.km, [this.days]);
+
+  /// A time-only interval (a manual that gives months but no km): the km
+  /// falls back to the type's generic distance, see [ScheduleTemplate.scheduleFor].
+  const ItemSchedule.daysOnly(int this.days) : km = 0;
 }
 
 /// A warranty free service: due by [maxKm] or [maxDays] from purchase,
@@ -38,6 +49,11 @@ class ScheduleTemplate {
 
   /// Shown as-is (model names aren't translated).
   final String name;
+
+  /// Maker and market of a generated template, for "From the {brand} manual
+  /// ({region})". Null for the hand-written and generic ones.
+  final String? brand;
+  final String? region;
 
   /// True only when the schedule was read off an owner's manual.
   final bool verified;
@@ -65,6 +81,8 @@ class ScheduleTemplate {
   const ScheduleTemplate({
     required this.id,
     required this.name,
+    this.brand,
+    this.region,
     this.verified = false,
     this.source,
     this.overrides = const {},
@@ -76,8 +94,13 @@ class ScheduleTemplate {
   });
 
   /// The interval for [type] under this template.
-  ItemSchedule scheduleFor(ServiceType type) =>
-      overrides[type] ?? ItemSchedule(type.defaultIntervalKm, type.defaultIntervalDays);
+  ItemSchedule scheduleFor(ServiceType type) {
+    final o = overrides[type];
+    if (o == null) {
+      return ItemSchedule(type.defaultIntervalKm, type.defaultIntervalDays);
+    }
+    return o.km > 0 ? o : ItemSchedule(type.defaultIntervalKm, o.days);
+  }
 
   bool get isGeneric => matchAny.isEmpty;
 }
@@ -115,7 +138,7 @@ const Set<ServiceType> _commonEnabled = {
   ServiceType.battery,
 };
 
-const List<ScheduleTemplate> kScheduleTemplates = [
+const List<ScheduleTemplate> _handWrittenModelTemplates = [
   // ── Model-specific ──────────────────────────────────────────────────────
   ScheduleTemplate(
     id: 'bajaj_pulsar_150',
@@ -259,7 +282,9 @@ const List<ScheduleTemplate> kScheduleTemplates = [
       FreeService(11000, 11500, 365),
     ],
   ),
+];
 
+const List<ScheduleTemplate> _genericTemplates = [
   // ── Generic, by engine size ─────────────────────────────────────────────
   ScheduleTemplate(
     id: 'generic_commuter',
@@ -314,12 +339,41 @@ const List<ScheduleTemplate> kScheduleTemplates = [
   ),
 ];
 
+/// Hand-written template id → the suggest.bike bike id whose generated
+/// template replaces it. A profile that stored an old id resolves to the
+/// replacement once it exists, and the old template is then dropped from
+/// [kScheduleTemplates]; until then the old one stays.
+const Map<String, String> kTemplateIdAliases = {
+  'bajaj_pulsar_150': 'bajaj-pulsar-150',
+  'honda_hornet_160': 'honda-hornet-2-0',
+  'yamaha_fz_v3': 'yamaha-fzs-fi-v4',
+  'yamaha_r15': 'yamaha-r15-v4',
+  'suzuki_gixxer': 'suzuki-gixxer-fi-abs',
+  'tvs_apache_160': 'tvs-apache-rtr-160-2v',
+};
+
+final Set<String> _generatedIds = {
+  for (final t in generatedScheduleTemplates) t.id,
+};
+
+/// Generated models, then hand-written ones nothing generated replaces yet,
+/// then the engine-size generics.
+final List<ScheduleTemplate> kScheduleTemplates = [
+  ...generatedScheduleTemplates,
+  for (final t in _handWrittenModelTemplates)
+    if (!_generatedIds.contains(kTemplateIdAliases[t.id])) t,
+  ..._genericTemplates,
+];
+
 /// Used when nothing about the bike is known (no cc, no model match).
 const String kDefaultTemplateId = 'generic_mid';
 
-ScheduleTemplate templateById(String? id) =>
-    kScheduleTemplates.where((t) => t.id == id).firstOrNull ??
-    kScheduleTemplates.firstWhere((t) => t.id == kDefaultTemplateId);
+ScheduleTemplate templateById(String? id) {
+  final target = kTemplateIdAliases[id];
+  final resolved = _generatedIds.contains(target) ? target : id;
+  return kScheduleTemplates.where((t) => t.id == resolved).firstOrNull ??
+      kScheduleTemplates.firstWhere((t) => t.id == kDefaultTemplateId);
+}
 
 /// The best template for a bike: a model match first, then engine size,
 /// then [kDefaultTemplateId].
