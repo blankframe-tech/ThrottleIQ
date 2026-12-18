@@ -556,10 +556,6 @@ part of the Bangla review in `needs_attention.md`. Still open:
   - floor 0.7.
 
   Validate them with 2–3 mechanics. The rider can switch adaptation off.
-- **[needs-you] 95.5 Receipt photos aren't backed up.** They are stored only in the app
-  documents folder; the path syncs, the image doesn't. There is no receipt OCR
-  either. Uploading private receipts needs a non-public store (Cloudinary
-  uploads here are public URLs).
 - **[doable-now] 95.9 Detected-trip credits go to the active bike**, since a detection carries
   no bike (`detected_odometer_credit.dart:28`, `:102-109` picks `is_active DESC, last_ride_at
   DESC`). A rider who switches bikes without changing the active one credits the wrong bike.
@@ -573,11 +569,7 @@ part of the Bangla review in `needs_attention.md`. Still open:
   `BetaTesters.partOrdering` (`beta_testers.dart:18`). It needs a parts partner before a real
   flow.
 - **[doable-now] 95.12 Still open from the 2026-10-07 code review** (not re-checked 2026-10-22
-  unless noted):
-  - The new-bike baseline is derived from `odometer_km − credits`. An odometer
-    sync or a reinstall (credits are local) can push "km at add" past 500, and
-    never-logged checks then flip to "unknown". Fix: store the odometer reading
-    at add time.
+  unless noted; the `odometer_at_add_km` baseline fix landed in schema v31):
   - The home-screen widget text is English and km-only (`home_widget_service.dart`). Alerts
     follow the km/mi choice since §101.R10.
   - On a fresh install, paperwork added *before* the first sync restores still

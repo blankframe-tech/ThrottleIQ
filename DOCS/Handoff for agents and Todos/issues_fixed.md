@@ -11,6 +11,13 @@ Where only part of a section is resolved, the still-open parts are in
 
 ---
 
+## GitHub #308 / §95.5 & §95.12: new-bike baseline survives sync/reinstall and receipt photos back up to Firestore — FIXED (2026-12-19)
+
+- **§95.12 baseline:** Schema v31 adds synced `bikes.odometer_at_add_km`, backfilled once from `MAX(0, COALESCE(odometer_km, 0) - SUM(credits))` while local `detection_odometer_credits` exist, and written on `addBike`. `newBikeBaseline` uses it when present and falls back to subtraction only for rows not yet backfilled.
+- **§95.5 receipt backup:** Receipts compress to `<= 1280 px` / `~200 KB` JPEG (`compressReceiptImage`), store `maintenance_logs.receipt_id`, upload as base64 to owner-only `users/{uid}/receipts/{receiptId}` (< 900,000 byte `data` rule) via `OutboxService`, restore lazily to `Documents/receipts/<receiptId>.jpg` when missing locally (tile, edit screen, PDF export), and delete the cloud doc when `MaintenanceDao.delete` / `deleteWithTombstone` removes the last reference. **Rules deploy needed:** `firestore.rules` (`receipts` match). *Tests:* `schema_v31_records_test.dart`, `receipt_backup_test.dart`, `scripts/test/rules/receipts_rules.test.js`.
+
+---
+
 ## GitHub #268: a second Doppler spike right after a rejected one set the max — FIXED (2026-12-14, PR #269)
 
 Found reviewing PR #266. A spike from rest is rejected as speed 0 with `clamped = true`; the next fix then skipped the jump rule (`prev.clamped`) and the 1.2 g clamp (`prev.speedMs > 0`), so a back-to-back spike (65.9 then 60 m/s) counted in full. *Fix:* `fix_kinematics.dart` clamps a Doppler speed when the previous fix was clamped even at 0, so it is held to 0 + 12 m/s² × dt and flagged clamped (never the max). Real pull-aways after a rejected fix are kept. *Test:* `fix_kinematics_test.dart` ("a second Doppler spike right after a rejected one is clamped").

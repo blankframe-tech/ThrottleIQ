@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
@@ -14,6 +14,7 @@ import '../../../../core/utils/image_pick.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 import '../../../garage/domain/entities/bike_entity.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
+import '../../data/services/receipt_backup_service.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/catalog/schedule_templates.dart';
 import '../../domain/entities/maintenance_entity.dart';
@@ -82,6 +83,7 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
   String? _customLabel;
   OilGrade? _selectedOilGrade;
   String? _receiptPath;
+  String? _receiptId;
   bool _saving = false;
 
   late final bool _imperial;
@@ -175,21 +177,21 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
     try {
       final picker = ImagePicker();
       final xfile = await ignoreActivePicker(
-        picker.pickImage(source: source, imageQuality: 85, maxWidth: 1600),
+        picker.pickImage(
+          source: source,
+          imageQuality: 85,
+          maxWidth: kReceiptMaxEdge.toDouble(),
+        ),
       );
       if (xfile == null || !mounted) return;
 
-      final dir = await getApplicationDocumentsDirectory();
-      final receiptDir = Directory(p.join(dir.path, 'receipts'));
-      if (!await receiptDir.exists()) {
-        await receiptDir.create(recursive: true);
-      }
-      final filename =
-          'receipt_${DateTime.now().millisecondsSinceEpoch}${p.extension(xfile.path)}';
-      final savedFile =
-          await File(xfile.path).copy(p.join(receiptDir.path, filename));
-
-      setState(() => _receiptPath = savedFile.path);
+      final saved =
+          await ReceiptBackupService.saveCompressedReceipt(File(xfile.path));
+      if (!mounted) return;
+      setState(() {
+        _receiptPath = saved.path;
+        _receiptId = saved.receiptId;
+      });
     } catch (e, st) {
       reportNonFatal(e, st, reason: 'Quick service: receipt capture failed');
     }
@@ -232,6 +234,7 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
       shopName: workshop.isNotEmpty ? workshop : null,
       // No guessing a shop kind from its name: set it in Log a visit.
       receiptPath: _receiptPath,
+      receiptId: _receiptId,
     );
 
     final messenger = ScaffoldMessenger.of(context);
@@ -763,7 +766,10 @@ class _QuickServiceSheetState extends ConsumerState<QuickServiceSheet> {
                         ),
                       ),
                       InkWell(
-                        onTap: () => setState(() => _receiptPath = null),
+                        onTap: () => setState(() {
+                          _receiptPath = null;
+                          _receiptId = null;
+                        }),
                         child:
                             Icon(Icons.close, color: palette.danger, size: 18),
                       ),
