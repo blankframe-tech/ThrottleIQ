@@ -7723,4 +7723,85 @@ class AppLocalizationsBn extends AppLocalizations {
   String forumTopicsLabel(int max) {
     return 'বিষয় (সর্বোচ্চ $maxটি)';
   }
+
+  @override
+  String get goalsTitle => 'ThrottleIQ থেকে আপনি কী চান?';
+
+  @override
+  String get goalsSubtitle =>
+      'যা দরকার বেছে নিন। বাকিগুলো পরেও চালু করতে পারবেন।';
+
+  @override
+  String get goalTracking => 'আমার রাইড ট্র্যাক করুন';
+
+  @override
+  String get goalTrackingDesc =>
+      'স্বয়ংক্রিয় রাইড ট্র্যাকিং, পরিসংখ্যান ও ভালোভাবে চালানোর পরামর্শ';
+
+  @override
+  String get goalMaintenance => 'মেইনটেন্যান্স ও দৈনন্দিন খরচ';
+
+  @override
+  String get goalMaintenanceDesc =>
+      'সার্ভিস রিমাইন্ডার, জ্বালানি ও প্রতিদিনের খরচ';
+
+  @override
+  String get goalFamily => 'পরিবারের সাথে লাইভ রাইড শেয়ার';
+
+  @override
+  String get goalFamilyDesc =>
+      'পাসওয়ার্ডযুক্ত লিংক যা দেখায় আপনি কোথায় আছেন';
+
+  @override
+  String get goalConnect => 'রাইডারদের সাথে যুক্ত হোন';
+
+  @override
+  String get goalConnectDesc => 'রাইড ফিড, চ্যাট ও গ্রুপ রাইড';
+
+  @override
+  String get goalHelp => 'বাইকের সমস্যায় সাহায্য পান';
+
+  @override
+  String get goalHelpDesc => 'ফোরামে প্রশ্ন করুন ও উত্তর দিন';
+
+  @override
+  String get goalLocal => 'কাছের গ্যারেজ ও পাম্প রেট করুন';
+
+  @override
+  String get goalLocalDesc => 'আপনার আশপাশের জায়গা দেখুন ও রেট দিন';
+
+  @override
+  String get goalAlwaysIncluded => 'সবসময় থাকে';
+
+  @override
+  String get goalsFootnote =>
+      'কিছুই মুছে যায় না। Settings → Advanced থেকে যেকোনো সময় বদলাতে পারবেন।';
+
+  @override
+  String get goalsContinue => 'এগিয়ে যান';
+
+  @override
+  String get goalsContinueMaintenanceOnly =>
+      'শুধু মেইনটেন্যান্স নিয়ে এগিয়ে যান';
+
+  @override
+  String get offerTitle1 => 'ThrottleIQ থেকে আরও সুবিধা চান?';
+
+  @override
+  String get offerTitle2 => 'এখনও কম ফিচারে চালাচ্ছেন?';
+
+  @override
+  String get offerBody => 'এই অংশগুলো বন্ধ আছে। যেগুলো চালু করতে চান টিক দিন।';
+
+  @override
+  String get offerTurnOn => 'চালু করুন';
+
+  @override
+  String get offerNotNow => 'এখন না';
+
+  @override
+  String get offerRemindWeek => 'এক সপ্তাহ পর মনে করান';
+
+  @override
+  String get offerDontAskAgain => 'আর জিজ্ঞেস করবেন না';
 }
