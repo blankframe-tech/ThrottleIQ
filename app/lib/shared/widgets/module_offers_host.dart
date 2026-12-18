@@ -100,7 +100,9 @@ class _ModuleOffersHostState extends ConsumerState<ModuleOffersHost>
       if (!mounted) return;
       final doneAt = state.goalsDoneAt;
       if (doneAt == null) {
-        await context.push('/goals');
+        // Not awaited: /goals may leave with go(), which never completes
+        // push(), and awaiting would keep _busy set for the session.
+        unawaited(context.push('/goals'));
         return;
       }
       if (state.stage >= 2) return;

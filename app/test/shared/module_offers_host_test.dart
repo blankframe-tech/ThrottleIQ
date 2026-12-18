@@ -89,6 +89,25 @@ void main() {
     expect(find.text('goals'), findsOneWidget);
   });
 
+  testWidgets('leaving /goals with go() does not leave the host stuck busy',
+      (tester) async {
+    var currentNow = baseNow;
+    await _pumpHost(tester, prefs: {}, now: baseNow, clock: () => currentNow);
+    expect(find.text('goals'), findsOneWidget);
+
+    // The picker turned a module off: it saves and leaves with go(), which
+    // never completes the host's push() future.
+    await ModuleOffersStore.markGoalsDone(currentNow);
+    GoRouter.of(tester.element(find.text('goals'))).go('/home/record');
+    await tester.pumpAndSettle();
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    currentNow = currentNow.add(const Duration(minutes: 31));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect((await ModuleOffersStore.read()).opens, 1);
+  });
+
   testWidgets('(b) done_at 8 days ago with places off shows offer 1 dialog',
       (tester) async {
     await _pumpHost(
