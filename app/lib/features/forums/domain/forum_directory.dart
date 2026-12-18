@@ -1,15 +1,15 @@
 import '../../../core/utils/slugify.dart';
 import 'entities/forum_entity.dart';
 
-/// The fixed part of the Hubs directory: brand paddocks and topic boards.
+/// The fixed forums: brand paddocks and topic boards.
 ///
 /// Both are deterministic forums (`bikeForumSlug(brand)` /
 /// `generalForumSlug(topic)`) that may not exist yet — opening one creates
 /// it. Their stored [topic]/[brand] strings ARE the forum identity, so they
 /// must never be renamed here; the board names riders see ("The Wrench
-/// Bench") are presentation, mapped in the Hubs view.
+/// Bench") are presentation, mapped in `forum_topic_style.dart`.
 
-/// A brand's paddock card. [accent] is an ARGB int (the brand's livery
+/// A brand with its own forum. [accent] is an ARGB int (the brand's livery
 /// color) so this file stays free of Flutter imports.
 class BrandPaddock {
   final String brand;
@@ -31,8 +31,8 @@ const List<BrandPaddock> kBrandPaddocks = [
   BrandPaddock('Hero', 0xFFE53935),
 ];
 
-/// Topic boards, in bento order. The first four are the featured
-/// "clusters" (rendered larger).
+/// Every topic board ever offered. Only [kShownTopicBoards] are on screen;
+/// never remove a value here (its forum and posts live on).
 enum TopicBoard {
   wrenchBench('Maintenance', 0xFF2E7D32),
   sparkPlugCorner('Spark Plug Corner', 0xFFF9A825),
@@ -49,8 +49,6 @@ enum TopicBoard {
   const TopicBoard(this.topic, this.accent);
 
   String get slug => generalForumSlug(topic);
-
-  bool get featured => index < 4;
 }
 
 /// The master group: its feed is every post from every group (a
@@ -60,8 +58,8 @@ const String kAllRidersTopic = 'All Riders';
 final String kAllRidersForumId = generalForumSlug(kAllRidersTopic);
 
 /// The owner's notice board: only the admin may post or reply there
-/// (firestore.rules hard-codes this id), and its newest post is pinned on
-/// Pulse.
+/// (firestore.rules hard-codes this id). No longer shown in the app
+/// (2026-12-19); its posts still reach the main feed.
 const String kNoticeBoardTopic = 'ThrottleIQ Notice Board';
 final String kNoticeBoardForumId = generalForumSlug(kNoticeBoardTopic);
 
@@ -82,47 +80,51 @@ const int kForumPostMaxGroups = 5;
   return (groups.first, groups.sublist(1));
 }
 
-/// Every directory forum id — the ids the Hubs view reads stats for in one
-/// bounded `documentId in [...]` query.
-List<String> directoryForumIds() => [
-      for (final b in kBrandPaddocks) b.slug,
-      for (final t in TopicBoard.values) t.slug,
-    ];
+/// The boards the Forums page and the composer offer (owner, 2026-12-19:
+/// "keep it very simple and useful"). The rest of [TopicBoard] is hidden in
+/// presentation only: those forums, their posts and their ids are untouched,
+/// and their posts still show in the main feed. See
+/// `DOCS/decisions/2026-12-19-forums-simplified.md`.
+const List<TopicBoard> kShownTopicBoards = [
+  TopicBoard.wrenchBench,
+  TopicBoard.oilReviews,
+  TopicBoard.mileageLab,
+  TopicBoard.sparkPlugCorner,
+  TopicBoard.apexLab,
+];
 
-/// A brand paddock's activity: the brand forum plus every model forum under
-/// that brand. Riders post and follow in model forums ("Yamaha MT-15"), and
-/// the brand thread merges those posts in, so the brand doc's own counts
-/// alone read as zero while the paddock is busy.
-class BrandPaddockStats {
-  final int riders;
-  final int posts;
-  const BrandPaddockStats({required this.riders, required this.posts});
-
-  static const empty = BrandPaddockStats(riders: 0, posts: 0);
+/// The paddock for a forum's stored `brand` (case/space-insensitive), or
+/// null when the brand has no paddock.
+BrandPaddock? brandPaddockFor(String brand) {
+  final key = brand.trim().toLowerCase();
+  if (key.isEmpty) return null;
+  for (final p in kBrandPaddocks) {
+    if (p.brand.toLowerCase() == key) return p;
+  }
+  return null;
 }
 
-/// Sums follower and post counts per paddock slug over [forums] (brand and
-/// model forums, matched on `brand`, case-insensitively). General/custom
-/// forums are left out even if they share a brand string. `riders` sums
-/// follows across forums, so a rider following two of a brand's forums
-/// counts twice.
-Map<String, BrandPaddockStats> aggregateBrandPaddockStats(
+/// Most forums the Brands board reads per page: each costs up to a page of
+/// post reads, so this is its read ceiling (10 × 10 posts).
+const int kBrandsBoardMaxSources = 10;
+
+/// The forums the Brands board reads: brand and model forums of the
+/// [kBrandPaddocks] brands that have posts, busiest first, capped at [max].
+/// Empty forums are skipped (a read for nothing); general/custom forums are
+/// skipped even if they share a brand string.
+List<String> brandsBoardSourceIds(
   List<ForumEntity> forums, {
-  List<BrandPaddock> paddocks = kBrandPaddocks,
+  int max = kBrandsBoardMaxSources,
 }) {
-  final byBrand = {for (final p in paddocks) p.brand.toLowerCase(): p.slug};
-  final riders = <String, int>{};
-  final posts = <String, int>{};
-  for (final f in forums) {
-    if (f.type != ForumType.brand && f.type != ForumType.bikeModel) continue;
-    final slug = byBrand[f.brand.trim().toLowerCase()];
-    if (slug == null) continue;
-    riders[slug] = (riders[slug] ?? 0) + f.followerCount;
-    posts[slug] = (posts[slug] ?? 0) + f.postCount;
-  }
-  return {
-    for (final slug in {...riders.keys, ...posts.keys})
-      slug:
-          BrandPaddockStats(riders: riders[slug] ?? 0, posts: posts[slug] ?? 0),
-  };
+  final picked = [
+    for (final f in forums)
+      if ((f.type == ForumType.brand || f.type == ForumType.bikeModel) &&
+          f.postCount > 0 &&
+          brandPaddockFor(f.brand) != null)
+        f,
+  ]..sort((a, b) {
+      final c = b.postCount.compareTo(a.postCount);
+      return c != 0 ? c : a.id.compareTo(b.id);
+    });
+  return [for (final f in picked.take(max)) f.id];
 }

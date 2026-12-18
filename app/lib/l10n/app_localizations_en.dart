@@ -6577,14 +6577,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourForumsFindBody =>
-      'Brand and model hubs, plus forums other riders started. Search by bike or topic.';
+      'Recent posts open first. Scroll a little for your bike\'s forum, Brands and topic boards, or search by bike or topic.';
 
   @override
   String get tourForumsAskTitle => 'Ask and answer';
 
   @override
   String get tourForumsAskBody =>
-      'Post a problem, a DIY guide or a gear review. The answer that fixed it is marked as the solution.';
+      'Tap Post to ask about a problem or share a DIY guide or gear review. The answer that fixed it is marked as the solution.';
 
   @override
   String get tourForumsBikeTitle => 'Show your bike';
@@ -7651,4 +7651,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get batchExportNoRides => 'No finished rides match these filters';
+
+  @override
+  String get forumsFeedEmpty => 'No posts yet. Tap Post to start one!';
+
+  @override
+  String get boardBrands => 'Brands';
+
+  @override
+  String get forumPostButton => 'Post';
+
+  @override
+  String get forumPostTypeOthers => 'Others';
+
+  @override
+  String get forumTopicSearchHint => 'Search topics, e.g. Yamaha or oil';
+
+  @override
+  String get forumSuggested => 'Suggested';
+
+  @override
+  String get forumEveryPostInFeed =>
+      'Every post shows in the Forums feed, with or without a topic.';
+
+  @override
+  String forumTopicsLabel(int max) {
+    return 'Topics (up to $max)';
+  }
 }

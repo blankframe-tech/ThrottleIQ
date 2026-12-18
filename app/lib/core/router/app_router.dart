@@ -36,7 +36,7 @@ import '../../features/social/presentation/screens/social_screen.dart';
 import '../../features/social/presentation/screens/notifications_screen.dart';
 import '../../features/social/presentation/screens/group_ride_map_screen.dart';
 import '../../features/forums/domain/entities/forum_post_entity.dart';
-import '../../features/forums/presentation/screens/create_forum_screen.dart';
+import '../../features/forums/presentation/screens/brands_board_screen.dart';
 import '../../features/forums/presentation/screens/forum_thread_screen.dart';
 import '../../features/forums/presentation/screens/new_forum_post_screen.dart';
 import '../../features/forums/presentation/screens/forum_post_detail_screen.dart';
@@ -225,13 +225,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             RideShareScreen(rideId: state.pathParameters['rideId']!),
       ),
       // Forum routes (full-screen, no shell — same treatment as ride/summary).
-      // '/forums/create' MUST stay above '/forums/:forumId': go_router tries
+      // '/forums/brands' MUST stay above '/forums/:forumId': go_router tries
       // routes in listed order, so the param route would otherwise swallow
-      // 'create' and try to open a forum whose slug is literally "create"
+      // 'brands' and try to open a forum whose slug is literally "brands"
       // (same ordering hazard as '/profile/edit' vs '/profile/:uid' above).
+      // '/forums/create' (rider clubs) was removed 2026-12-19, see
+      // DOCS/decisions/2026-12-19-forums-simplified.md.
       GoRoute(
-        path: '/forums/create',
-        builder: (_, __) => const CreateForumScreen(),
+        path: '/forums/brands',
+        builder: (_, __) => const BrandsBoardScreen(),
       ),
       // Same ordering hazard: '/forums/new' must precede '/forums/:forumId'.
       // `?group=` starts that forum ticked in the share step; `extra` may

@@ -14,6 +14,7 @@ import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../data/repositories/forum_repository.dart';
 import '../../domain/entities/forum_post_entity.dart';
 import '../../domain/entities/forum_reply_entity.dart';
+import '../../domain/forum_directory.dart';
 import '../../domain/forum_permissions.dart';
 import '../../domain/forum_solution.dart';
 import '../providers/forum_bookmarks_provider.dart';
@@ -92,12 +93,20 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
   /// already exist, so this never spins up (and pays for) a list nobody is
   /// showing.
   void _patchLists(ForumPostEntity post) {
-    final thread = forumPostsNotifierProvider(widget.forumId);
-    if (ref.exists(thread)) ref.read(thread.notifier).patchPost(post);
-    if (ref.exists(pulseFeedNotifierProvider)) {
-      ref.read(pulseFeedNotifierProvider.notifier).patchPost(post);
+    for (final list in _liveLists()) {
+      ref.read(list.notifier).patchPost(post);
     }
   }
+
+  /// This forum's thread, the main feed (All Riders) and the Brands board —
+  /// whichever exist.
+  Iterable<
+      AutoDisposeStateNotifierProvider<ForumPostsNotifier,
+          List<ForumPostEntity>>> _liveLists() => {
+        forumPostsNotifierProvider(widget.forumId),
+        forumPostsNotifierProvider(kAllRidersForumId),
+        brandsBoardNotifierProvider,
+      }.where(ref.exists);
 
   Future<void> _applySolution(
       ({bool isSolved, String? solutionReplyId}) next) async {
@@ -147,14 +156,8 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
       );
       await _load();
       if (!mounted) return;
-      final thread = forumPostsNotifierProvider(widget.forumId);
-      if (ref.exists(thread)) {
-        ref.read(thread.notifier).incrementReplyCount(widget.postId);
-      }
-      if (ref.exists(pulseFeedNotifierProvider)) {
-        ref
-            .read(pulseFeedNotifierProvider.notifier)
-            .incrementReplyCount(widget.postId);
+      for (final list in _liveLists()) {
+        ref.read(list.notifier).incrementReplyCount(widget.postId);
       }
     } catch (e) {
       if (!mounted) return;

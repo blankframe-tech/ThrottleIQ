@@ -11205,7 +11205,7 @@ abstract class AppLocalizations {
   /// Feature tour, forums-only community step: finding a forum.
   ///
   /// In en, this message translates to:
-  /// **'Brand and model hubs, plus forums other riders started. Search by bike or topic.'**
+  /// **'Recent posts open first. Scroll a little for your bike\'s forum, Brands and topic boards, or search by bike or topic.'**
   String get tourForumsFindBody;
 
   /// Feature tour, forums-only community step: posting.
@@ -11217,7 +11217,7 @@ abstract class AppLocalizations {
   /// Feature tour, forums-only community step: posting.
   ///
   /// In en, this message translates to:
-  /// **'Post a problem, a DIY guide or a gear review. The answer that fixed it is marked as the solution.'**
+  /// **'Tap Post to ask about a problem or share a DIY guide or gear review. The answer that fixed it is marked as the solution.'**
   String get tourForumsAskBody;
 
   /// Feature tour, forums-only community step: attachments.
@@ -13019,6 +13019,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No finished rides match these filters'**
   String get batchExportNoRides;
+
+  /// Empty state of the Forums feed and the Brands board.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet. Tap Post to start one!'**
+  String get forumsFeedEmpty;
+
+  /// Topic board that shows posts from every brand's forums.
+  ///
+  /// In en, this message translates to:
+  /// **'Brands'**
+  String get boardBrands;
+
+  /// Floating button on the Forums page that opens the new-post screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get forumPostButton;
+
+  /// Post type chip: something else; points the rider at the topic field.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get forumPostTypeOthers;
+
+  /// Hint in the new-post topic search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search topics, e.g. Yamaha or oil'**
+  String get forumTopicSearchHint;
+
+  /// Label above the topic suggestion chips on the new-post screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get forumSuggested;
+
+  /// Note under the topics on the new-post screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Every post shows in the Forums feed, with or without a topic.'**
+  String get forumEveryPostInFeed;
+
+  /// Label above the topic picker on the new-post screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics (up to {max})'**
+  String forumTopicsLabel(int max);
 }
 
 class _AppLocalizationsDelegate

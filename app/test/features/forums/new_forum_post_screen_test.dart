@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
+import 'package:throttleiq/features/forums/domain/entities/forum_entity.dart';
 import 'package:throttleiq/features/forums/domain/forum_directory.dart';
 import 'package:throttleiq/features/forums/presentation/providers/forum_providers.dart';
 import 'package:throttleiq/features/forums/presentation/screens/new_forum_post_screen.dart';
@@ -14,7 +15,7 @@ class _FakeUser extends Fake implements User {
   String get uid => 'rider-1';
 }
 
-/// Write first, pick groups on Share (owner, 2026-10-25).
+/// One page: write, pick a type and topics, share (owner, 2026-12-19).
 void main() {
   group('forumPostTargets', () {
     test('no group lands in All Riders', () {
@@ -46,11 +47,17 @@ void main() {
         overrides: [
           currentUserProvider.overrideWithValue(_FakeUser()),
           activeBikeProvider.overrideWithValue(null),
-          pulseSourcesProvider.overrideWith((ref) async => const PulseSources(
-                forumIds: ['honda-shine'],
-                names: {'honda-shine': 'Honda Shine'},
-                garageForumIds: {'honda-shine'},
-              )),
+          forumsForGarageProvider.overrideWith(
+            (ref) async => [
+              ForumEntity(
+                id: 'honda__shine',
+                type: ForumType.bikeModel,
+                brand: 'Honda',
+                displayName: 'Honda Shine',
+                createdAt: DateTime(2026),
+              ),
+            ],
+          ),
         ],
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -62,55 +69,87 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('opens straight on the title and body, no group question first',
-      (tester) async {
+  testWidgets('opens on the title and body, with Others and the topic field', (
+    tester,
+  ) async {
     await pumpComposer(tester);
     expect(find.byKey(const Key('post_title')), findsOneWidget);
     expect(find.byKey(const Key('post_body')), findsOneWidget);
     expect(find.byKey(const Key('post_add_photo')), findsOneWidget);
-    expect(find.byKey(const Key('share_group_all_riders')), findsNothing);
+    expect(find.byKey(const Key('post_type_others')), findsOneWidget);
+    expect(find.byKey(const Key('post_topic_field')), findsOneWidget);
   });
 
-  testWidgets('Share with an empty post shows the errors, not the groups',
-      (tester) async {
+  testWidgets('Share with an empty post shows the errors', (tester) async {
     await pumpComposer(tester);
     await tester.tap(find.byKey(const Key('post_share')));
     await tester.pumpAndSettle();
     expect(find.text('Title is required'), findsOneWidget);
-    expect(find.byKey(const Key('share_group_all_riders')), findsNothing);
   });
 
-  testWidgets('Share asks for groups: All Riders always, five picks at most',
-      (tester) async {
+  testWidgets('keywords suggest topics; nothing is picked until tapped', (
+    tester,
+  ) async {
     await pumpComposer(tester);
-    await tester.enterText(find.byKey(const Key('post_title')), 'Chain noise');
-    await tester.enterText(find.byKey(const Key('post_body')), 'Clicks at 40');
-    await tester.tap(find.byKey(const Key('post_share')));
+    await tester.enterText(
+      find.byKey(const Key('post_title')),
+      'Yamaha oil leak',
+    );
     await tester.pumpAndSettle();
+    final yamaha = brandPaddockFor('Yamaha')!.slug;
+    expect(find.byKey(Key('post_suggest_$yamaha')), findsOneWidget);
+    expect(
+      find.byKey(Key('post_suggest_${TopicBoard.oilReviews.slug}')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('post_suggest_type_troubleshoot')),
+      findsOneWidget,
+    );
+    expect(find.byKey(Key('post_topic_$yamaha')), findsNothing);
 
-    final allRiders = tester.widget<CheckboxListTile>(
-        find.byKey(const Key('share_group_all_riders')));
-    expect(allRiders.value, isTrue);
-    expect(allRiders.onChanged, isNull, reason: 'cannot be unticked');
-    expect(find.byKey(const Key('share_group_honda-shine')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(Key('post_suggest_$yamaha')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('post_suggest_$yamaha')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(Key('post_topic_$yamaha')), findsOneWidget);
+    expect(find.byKey(Key('post_suggest_$yamaha')), findsNothing);
+  });
 
-    final ids = [
-      'honda-shine',
-      for (final b in TopicBoard.values.take(5)) b.slug,
-    ];
-    for (final id in ids.take(kForumPostMaxGroups)) {
-      final tile = find.byKey(Key('share_group_$id'));
-      await tester.scrollUntilVisible(tile, 80,
-          scrollable: find.byType(Scrollable).last);
-      await tester.tap(tile);
-      await tester.pump();
-    }
-    expect(find.text('5 of 5 groups'), findsOneWidget);
+  testWidgets('the topic field filters as you type and adds the pick', (
+    tester,
+  ) async {
+    await pumpComposer(tester);
+    final field = find.byKey(const Key('post_topic_field'));
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    await tester.enterText(field, 'shi');
+    await tester.pumpAndSettle();
+    expect(find.text('Honda Shine'), findsOneWidget);
+    expect(find.text('Yamaha'), findsNothing);
+    await tester.tap(find.text('Honda Shine'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('post_topic_honda__shine')), findsOneWidget);
+  });
 
-    final sixth = find.byKey(Key('share_group_${ids.last}'));
-    await tester.scrollUntilVisible(sixth, 80,
-        scrollable: find.byType(Scrollable).last);
-    expect(tester.widget<CheckboxListTile>(sixth).onChanged, isNull,
-        reason: 'a sixth group is refused');
+  testWidgets('Others selects alone and points at the topic field', (
+    tester,
+  ) async {
+    await pumpComposer(tester);
+    final others = find.byKey(const Key('post_type_others'));
+    await tester.ensureVisible(others);
+    await tester.tap(others);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(others).selected, isTrue);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const Key('post_type_general')))
+          .selected,
+      isFalse,
+    );
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('post_topic_field')),
+    );
+    expect(field.focusNode?.hasFocus, isTrue);
   });
 }

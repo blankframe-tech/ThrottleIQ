@@ -162,10 +162,7 @@ class _SocialScreenState extends State<SocialScreen> {
       return Scaffold(
         backgroundColor: context.palette.background,
         appBar: _appBar(context, context.l10n.forums, bell: false),
-        body: ForumsHomeScreen(
-          onOpenSearch: () =>
-              showSearch(context: context, delegate: _SocialSearchDelegate()),
-        ),
+        body: const ForumsHomeScreen(),
       );
     });
   }
@@ -196,16 +193,11 @@ class _SocialScreenState extends State<SocialScreen> {
             ],
           ),
         ),
-        body: TabBarView(
+        body: const TabBarView(
           children: [
-            const _FeedTab(),
-            const SocialPeopleTab(),
-            // The Hubs lens's search shortcut opens this same AppBar search
-            // rather than carrying a second, forum-only search box.
-            ForumsHomeScreen(
-              onOpenSearch: () => showSearch(
-                  context: context, delegate: _SocialSearchDelegate()),
-            ),
+            _FeedTab(),
+            SocialPeopleTab(),
+            ForumsHomeScreen(),
           ],
         ),
       ),
