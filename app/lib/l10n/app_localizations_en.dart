@@ -7847,4 +7847,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get odometerConfirmedToast => 'Odometer confirmed';
+
+  @override
+  String get spendOther => 'Other (notes and to-dos)';
+
+  @override
+  String get serviceRecordOther => 'Other';
+
+  @override
+  String get bikeNotesTitle => 'Notes';
+
+  @override
+  String get bikeNotesAll => 'All notes';
+
+  @override
+  String get bikeNotesCardEmpty => 'Jot down a note or a to-do for this bike.';
+
+  @override
+  String get bikeNotesEmpty => 'Nothing here yet.';
+
+  @override
+  String get bikeNotesNote => 'Note';
+
+  @override
+  String get bikeNotesTodo => 'To-do';
+
+  @override
+  String get bikeNotesTextHint => 'What do you want to remember?';
+
+  @override
+  String get bikeNotesCostHint => 'Cost in ৳ (optional)';
+
+  @override
+  String get bikeNotesPin => 'Pin to the maintenance page';
+
+  @override
+  String get bikeNotesAdd => 'Add';
+
+  @override
+  String get bikeNotesSave => 'Save';
+
+  @override
+  String get bikeNotesDelete => 'Delete';
 }

@@ -1701,3 +1701,17 @@ odometerCheckYesRight
 odometerCheckFixIt
 odometerCheckNotNow
 odometerConfirmedToast
+spendOther
+serviceRecordOther
+bikeNotesTitle
+bikeNotesAll
+bikeNotesCardEmpty
+bikeNotesEmpty
+bikeNotesNote
+bikeNotesTodo
+bikeNotesTextHint
+bikeNotesCostHint
+bikeNotesPin
+bikeNotesAdd
+bikeNotesSave
+bikeNotesDelete

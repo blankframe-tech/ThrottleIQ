@@ -7,7 +7,7 @@ import '../entities/service_visit.dart';
 
 /// Where a ৳ went. Visits billed as one total can't be split by item, so
 /// they land in [visit] rather than being guessed apart.
-enum SpendBucket { oil, parts, visit }
+enum SpendBucket { oil, parts, visit, other }
 
 class MonthSpend {
   final int year;
@@ -45,6 +45,13 @@ class MaintenanceMoney {
   bool get isEmpty => spend12m <= 0 && fuelPerKm == null;
 }
 
+/// A costed bike note or done to-do, counted as "Other" spend.
+class OtherSpend {
+  final DateTime date;
+  final double amount;
+  const OtherSpend(this.date, this.amount);
+}
+
 const _oilTypes = {ServiceType.oilChange, ServiceType.oilFilter};
 
 MaintenanceMoney computeMoney({
@@ -54,8 +61,10 @@ MaintenanceMoney computeMoney({
   double? fuelPricePerLitre,
   double? kmPerLitre,
   int months = 6,
+  List<OtherSpend> otherSpend = const [],
 }) {
   final visits = groupVisits(logs);
+  final other = otherSpend.where((o) => o.amount > 0).toList();
   final yearAgo = now.subtract(const Duration(days: 365));
 
   final monthly = <MonthSpend>[];
@@ -65,7 +74,10 @@ MaintenanceMoney computeMoney({
         .where((v) => v.date.year == m.year && v.date.month == m.month)
         .map((v) => v.totalCost ?? 0)
         .fold<double>(0, (a, b) => a + b);
-    monthly.add(MonthSpend(m.year, m.month, amount));
+    final extra = other
+        .where((o) => o.date.year == m.year && o.date.month == m.month)
+        .fold<double>(0, (a, o) => a + o.amount);
+    monthly.add(MonthSpend(m.year, m.month, amount + extra));
   }
 
   var spend12m = 0.0;
@@ -80,10 +92,16 @@ MaintenanceMoney computeMoney({
     }
     for (final i in v.items) {
       final c = i.cost ?? (v.items.length == 1 ? total : 0);
-      final bucket =
-          _oilTypes.contains(i.serviceType) ? SpendBucket.oil : SpendBucket.parts;
+      final bucket = _oilTypes.contains(i.serviceType)
+          ? SpendBucket.oil
+          : SpendBucket.parts;
       split[bucket] = split[bucket]! + c;
     }
+  }
+
+  for (final o in other.where((o) => o.date.isAfter(yearAgo))) {
+    spend12m += o.amount;
+    split[SpendBucket.other] = split[SpendBucket.other]! + o.amount;
   }
 
   final fuelPerKm = (fuelPricePerLitre != null &&
@@ -96,9 +114,10 @@ MaintenanceMoney computeMoney({
   return MaintenanceMoney(
     monthly: monthly,
     spend12m: spend12m,
-    maintenancePerKm: (distanceKm12m != null && distanceKm12m >= 50 && spend12m > 0)
-        ? spend12m / distanceKm12m
-        : null,
+    maintenancePerKm:
+        (distanceKm12m != null && distanceKm12m >= 50 && spend12m > 0)
+            ? spend12m / distanceKm12m
+            : null,
     fuelPerKm: fuelPerKm,
     split: split,
   );

@@ -168,6 +168,26 @@ void main() {
       expect(money.monthly, hasLength(6));
     });
 
+    test('costed notes and done to-dos count as Other spend (#311)', () {
+      final money = computeMoney(
+        now: now,
+        distanceKm12m: 1000,
+        logs: [
+          row('1', 'a', ServiceType.oilChange, DateTime(2026, 10, 2),
+              cost: 500),
+        ],
+        otherSpend: [
+          OtherSpend(DateTime(2026, 10, 5), 300),
+          OtherSpend(DateTime(2025, 1, 1), 999), // older than 12 months
+          OtherSpend(DateTime(2026, 10, 6), 0), // free: ignored
+        ],
+      );
+      expect(money.split[SpendBucket.other], 300);
+      expect(money.spend12m, 800);
+      expect(money.monthly.last.amount, 800);
+      expect(money.maintenancePerKm, closeTo(0.8, 1e-9));
+    });
+
     test('too little distance gives no per-km figure', () {
       final money = computeMoney(
         now: now,

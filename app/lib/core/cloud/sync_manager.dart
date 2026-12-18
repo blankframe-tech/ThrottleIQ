@@ -9,11 +9,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/daos/bike_dao.dart';
+import '../database/daos/bike_notes_dao.dart';
 import '../database/daos/maintenance_dao.dart';
 import '../database/daos/fuel_log_dao.dart';
 import '../database/daos/impact_event_dao.dart';
 import '../database/daos/ride_dao.dart';
 import '../../features/garage/presentation/providers/garage_provider.dart';
+import '../../features/maintenance/presentation/providers/bike_notes_provider.dart';
 import '../../features/maintenance/presentation/providers/fuel_provider.dart';
 import '../../features/maintenance/presentation/providers/maintenance_provider.dart';
 import '../../features/ride/presentation/providers/ride_recording_provider.dart';
@@ -424,6 +426,16 @@ class SyncManager {
           _ref?.invalidate(fuelLogsProvider);
           _ref?.invalidate(userFuelLogsProvider);
         }
+        if (await _pull(
+          uid,
+          'bikeNotes',
+          () => _hasRows(
+              'SELECT 1 FROM bike_notes WHERE user_id = ? LIMIT 1', [uid]),
+          ({DateTime? since}) =>
+              _cloudRepository.downloadBikeNotes(uid, since: since),
+        )) {
+          _ref?.invalidate(bikeNotesProvider);
+        }
         // After downloadBikes: a settings row needs its bike to exist.
         if (await _cloudRepository.downloadMaintenanceSettings(uid)) {
           _ref?.invalidate(maintenanceConfigProvider);
@@ -509,6 +521,7 @@ class SyncManager {
       ''', [uid]);
 
       final unsyncedFuel = await FuelLogDao().unsyncedForUser(uid);
+      final unsyncedNotes = await BikeNotesDao().unsyncedForUser(uid);
 
       // Push deletions BEFORE uploads. A bike deleted locally still has its
       // rides in the local DB removed, but the remote copies linger — and the
@@ -583,6 +596,10 @@ class SyncManager {
 
       if (unsyncedFuel.isNotEmpty) {
         await _cloudRepository.uploadFuelLogs(uid, unsyncedFuel);
+      }
+
+      if (unsyncedNotes.isNotEmpty) {
+        await _cloudRepository.uploadBikeNotes(uid, unsyncedNotes);
       }
 
       // Shadow-mode impacts and the rider's answers about them: after the

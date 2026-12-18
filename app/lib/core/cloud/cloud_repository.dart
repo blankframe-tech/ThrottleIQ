@@ -79,6 +79,11 @@ class CloudRepository {
       refs.addAll(track.docs.map((d) => d.reference));
     }
     refs.addAll(rides.docs.map((d) => d.reference));
+    final notes = await userDoc
+        .collection('bikeNotes')
+        .where('bike_id', isEqualTo: bikeId)
+        .get(_serverOnly);
+    refs.addAll(notes.docs.map((d) => d.reference));
     // Its maintenance settings backup (issues §88.2) — otherwise orphaned.
     refs.add(MaintenanceSettingsSync.docRef(_firestore, uid, bikeId));
     refs.add(userDoc.collection('bikes').doc(bikeId));
@@ -424,6 +429,63 @@ class CloudRepository {
     if (logs.isEmpty) return;
     await _uploadLastWriterWins(uid, 'maintenance', 'maintenance_logs', logs,
         (log) => log, maintenanceOverwriteRow);
+  }
+
+  /// Uploads unsynced bike notes and to-dos (deleted ones carry
+  /// `deleted: 1`, the tombstone). Last-writer-wins, see
+  /// [_uploadLastWriterWins].
+  Future<void> uploadBikeNotes(
+      String uid, List<Map<String, dynamic>> notes) async {
+    if (notes.isEmpty) return;
+    await _uploadLastWriterWins(
+        uid, 'bikeNotes', 'bike_notes', notes, (n) => n, bikeNoteLocalRow);
+  }
+
+  /// A cloud bike-note document as a local row.
+  static Map<String, dynamic> bikeNoteLocalRow(Map<String, dynamic> doc) =>
+      Map<String, dynamic>.from(doc)
+        ..remove('syncedAt')
+        ..['synced'] = 1;
+
+  /// Pulls bike notes missing locally or edited later elsewhere, skipping
+  /// ones whose bike was deleted here. Deleted notes arrive as `deleted: 1`
+  /// rows. Same incremental contract as [downloadMaintenance].
+  Future<PullResult> downloadBikeNotes(String uid, {DateTime? since}) async {
+    final db = await DatabaseHelper.instance.database;
+    final local = await _localStamps(db, 'bike_notes');
+    final deletedBikes = await _bikeDao.deletedIds();
+    final snap = await _sinceQuery(
+            _firestore.collection('users').doc(uid).collection('bikeNotes'),
+            since)
+        .get();
+    final maxSyncedAt = newestSyncedAt(snap.docs.map((d) => d.data()));
+
+    var pulledAny = false;
+    DateTime? firstFailed;
+    for (final doc in snap.docs) {
+      final mine = local[doc.id];
+      if (mine != null && !downloadReplacesLocal(doc.data(), mine)) continue;
+      final row = bikeNoteLocalRow({...doc.data(), 'id': doc.id});
+      if (deletedBikes.contains(row['bike_id'])) continue;
+      try {
+        if (mine == null) {
+          await db.insert('bike_notes', row,
+              conflictAlgorithm: ConflictAlgorithm.replace);
+          pulledAny = true;
+        } else if (await LastWriterWins.adopt(db, 'bike_notes', row,
+            localUpdatedAt: mine['updated_at'], onlyIfSynced: true)) {
+          pulledAny = true;
+        }
+      } catch (e) {
+        debugPrint(
+            '[CloudRepository] bike note download skipped for ${doc.id}: $e');
+        firstFailed = earlierFailure(firstFailed, doc.data());
+      }
+    }
+    return (
+      pulledAny: pulledAny,
+      maxSyncedAt: markShortOfFailures(maxSyncedAt, firstFailed),
+    );
   }
 
   /// Uploads unsynced fuel fill-ups and marks them synced. Last-writer-wins
