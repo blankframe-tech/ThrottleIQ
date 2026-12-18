@@ -565,10 +565,8 @@ part of the Bangla review in `needs_attention.md`. Still open:
   *Mitigated 2026-12-19 (#310):* a weekly "Is N km still right?" check lets the rider catch a
   wrong credit (`issues_fixed.md` #310). Attribution itself is unchanged.
 - **[needs-you] 95.10 Open product questions:**
-  - Should Maintenance get a bottom-nav tab? Garage cards now show "next due".
   - ~~Should snooze also support "100 km later"?~~ Addressed in GitHub #312: Remind me later offers 3 days, 1 week or 500 km (`issues_fixed.md`).
   - Should Maintenance get a bottom-nav tab? Garage cards now show "next due". *Addressed by GitHub #313: tapping a bike now lands on its Maintenance page, so a separate tab matters less; the question stays open for the owner.*
-  - Should snooze also support "100 km later"?
   - Should the hero hide when everything is unknown?
 - **[needs-you] 95.11 The order button is still a demo.** It is gated to
   `BetaTesters.partOrdering` (`beta_testers.dart:18`). It needs a parts partner before a real
