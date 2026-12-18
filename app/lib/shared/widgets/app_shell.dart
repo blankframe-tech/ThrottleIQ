@@ -6,6 +6,7 @@ import '../../core/theme/app_theme_context.dart';
 import '../../features/auth/presentation/widgets/tour_floating_banner.dart';
 import '../../features/ride/presentation/widgets/ride_in_progress_bar.dart';
 import '../../l10n/app_localizations.dart';
+import 'module_offers_host.dart';
 import 'over_quota_bar.dart';
 
 /// Every bottom-nav destination with all modules on, in display order. The
@@ -123,45 +124,47 @@ class AppShell extends ConsumerWidget {
           activeIcon: const Icon(Icons.people),
           label: l10n.peopleTabLabel),
     };
-    return Scaffold(
-      body: Stack(
-        children: [
-          child,
-          if (!modules.simple)
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: TourFloatingBanner(),
+    return ModuleOffersHost(
+      child: Scaffold(
+        body: Stack(
+          children: [
+            child,
+            if (!modules.simple)
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: TourFloatingBanner(),
+              ),
+          ],
+        ),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const OverQuotaBar(),
+            const RideInProgressBar(),
+            Container(
+              decoration: BoxDecoration(
+                color: context.palette.surface,
+                border: Border(
+                    top: BorderSide(color: context.palette.border, width: 1)),
+              ),
+              child: BottomNavigationBar(
+                currentIndex: idx,
+                onTap: (i) => context.go(tabs[i]),
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                type: BottomNavigationBarType.fixed,
+                selectedItemColor: context.palette.primary,
+                unselectedItemColor: context.palette.textTertiary,
+                selectedLabelStyle:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                unselectedLabelStyle: const TextStyle(fontSize: 11),
+                items: [for (final t in tabs) items[t]!],
+              ),
             ),
-        ],
-      ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const OverQuotaBar(),
-          const RideInProgressBar(),
-          Container(
-            decoration: BoxDecoration(
-              color: context.palette.surface,
-              border: Border(
-                  top: BorderSide(color: context.palette.border, width: 1)),
-            ),
-            child: BottomNavigationBar(
-              currentIndex: idx,
-              onTap: (i) => context.go(tabs[i]),
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              type: BottomNavigationBarType.fixed,
-              selectedItemColor: context.palette.primary,
-              unselectedItemColor: context.palette.textTertiary,
-              selectedLabelStyle:
-                  const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-              unselectedLabelStyle: const TextStyle(fontSize: 11),
-              items: [for (final t in tabs) items[t]!],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
