@@ -146,7 +146,7 @@ function validatePosts(posts) {
     if (!['troubleshoot', 'diyGuide', 'gearReview', 'general'].includes(p.postType)) errors.push(`${where}: bad postType`);
     if (typeof p.title !== 'string' || !p.title.trim() || p.title.length > MAX_TITLE) errors.push(`${where}: title empty or > ${MAX_TITLE}`);
     if (typeof p.body !== 'string' || !p.body.trim() || p.body.length > MAX_BODY) errors.push(`${where}: body empty or > ${MAX_BODY}`);
-    if (typeof p.body === 'string' && !p.body.includes(SITE)) errors.push(`${where}: body has no suggest.bike link`);
+    if (typeof p.body === 'string' && !/https:\/\/suggest\.bike\//.test(p.body)) errors.push(`${where}: body has no suggest.bike link`);
   }
   return errors;
 }
