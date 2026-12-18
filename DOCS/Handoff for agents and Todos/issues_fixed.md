@@ -11,6 +11,10 @@ Where only part of a section is resolved, the still-open parts are in
 
 ---
 
+## GitHub #310 / §95.9 & §108.1 (partial): periodic odometer check — FIXED in code (2026-12-19), not checked on a device
+
+Schema v32 adds synced `bikes.odometer_confirmed_at`, stamped by every odometer save (`BikeDao.updateOdometer`, the Edit Bike reading) and by "Yes, right". `needsOdometerCheck(bike, now, lastPromptAt:)` (`maintenance_forecast.dart`) is true when a reading exists, it is ≥ 7 days since confirmation (or the add date), and no prompt was shown in 24 h (per-bike prefs key `odometer_check_prompted_<id>`). `OdometerCheckSheet` asks "Is 12,430 km still right?", with "Includes N km from auto-detected trips since last check" from `BikeDao.creditedKmSince`. **Yes, right** stamps `confirmed_at`; **Fix it** opens `OdometerSyncSheet`; **Not now** (or a swipe-away) stamps only the prompt time. Triggers: the ride summary after a ride ends (`?justEnded=1`, ride's bike), the Garage tab (active bike) and a bike's maintenance page (that bike). It does not fix the wrong-bike attribution itself; it gives the rider a weekly chance to catch it. *Tests:* `app/test/features/maintenance/odometer_check_test.dart`.
+
 ## GitHub #308 / §95.5 & §95.12: new-bike baseline survives sync/reinstall and receipt photos back up to Firestore — FIXED (2026-12-19)
 
 - **§95.12 baseline:** Schema v31 adds synced `bikes.odometer_at_add_km`, backfilled once from `MAX(0, COALESCE(odometer_km, 0) - SUM(credits))` while local `detection_odometer_credits` exist, and written on `addBike`. `newBikeBaseline` uses it when present and falls back to subtraction only for rows not yet backfilled.

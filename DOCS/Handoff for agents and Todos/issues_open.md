@@ -561,6 +561,8 @@ part of the Bangla review in `needs_attention.md`. Still open:
   DESC`). A rider who switches bikes without changing the active one credits the wrong bike.
   The credits table is local; the bike's `odometer_km`, which holds the total, does sync. If the
   rider has no bike, the trip credits nothing (`:78`).
+  *Mitigated 2026-12-19 (#310):* a weekly "Is N km still right?" check lets the rider catch a
+  wrong credit (`issues_fixed.md` #310). Attribution itself is unchanged.
 - **[needs-you] 95.10 Open product questions:**
   - Should Maintenance get a bottom-nav tab? Garage cards now show "next due".
   - Should snooze also support "100 km later"?
@@ -806,7 +808,7 @@ Those six files are deleted (text in git history: `git show 3ebbd21d:"DOCS/Hando
 
 The five grill files (2026-09-20 critique plus the `claude_sol.md` verification pass) and `issues_solved.md` were deleted. Fixed parts: `issues_fixed.md` §78. Still-open parts were already in §78 and §91. Code comments that say `grill §N` or `claude_sol §N` point into the deleted text; read it with `git show 3ebbd21d:"DOCS/Handoff for agents and Todos/grillings/claude_sol.md"`. Only items checked against the code on 2026-10-22 and found neither fixed nor tracked are listed here. All LOW.
 
-- **108.1 Auto rides credit a bus or car trip to the bike at once.** `auto_ride_reconciler.dart` attributes the trip to the active bike and calls `incrementStats` at once, even at `bike_confidence='low'`. The "Not a motorcycle ride" action is done (`issues_fixed.md` §108.1, GitHub #56). Still open: defer odometer and maintenance increments until confirmed or 48 h pass; add a bus-pattern and max-speed filter. Source: grill `claude_sol` §2 item 4.2.
+- **108.1 Auto rides credit a bus or car trip to the bike at once.** `auto_ride_reconciler.dart` attributes the trip to the active bike and calls `incrementStats` at once, even at `bike_confidence='low'`. The "Not a motorcycle ride" action is done (`issues_fixed.md` §108.1, GitHub #56). Still open: defer odometer and maintenance increments until confirmed or 48 h pass; add a bus-pattern and max-speed filter. Source: grill `claude_sol` §2 item 4.2. *Partly mitigated 2026-12-19 (#310):* the weekly odometer check shows km added by auto-detected trips so the rider can correct them.
 - **108.2 Forum transactions fail offline: post and reply FIXED 2026-10-29 (#46, `issues_fixed.md` "Lane G").** Still transactions, so still fail offline (with the mapped "You're offline" text): `followForum`/`unfollowForum`, `votePost`, `createCustomForum`, and creating a forum this phone has never seen. An offline reply now shows after the 8 s `ackOrQueued` wait with no "will post when online" note. The `firestore.rules` comments on the reply counter still say "addReply's transaction" (behaviour unchanged; fix the wording with the next rules change).
 - **108.3 Haversine: already done** (`3f206216`; `geo_math.dart` is the one copy). Found 2026-11-06: nothing left to change.
 - **108.4 FIXED 2026-10-29 (#33, `issues_fixed.md` §103.3): the pace row was removed.** Was: the shared-ride detail still showed runner pace. `shared_ride_detail_screen.dart:358` builds `m'ss" /km`; the ride summary already shows average moving speed. Fix: show km/h there too. Source: `claude_sol` §3 item 3.4.
