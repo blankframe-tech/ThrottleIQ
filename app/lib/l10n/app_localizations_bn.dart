@@ -7840,10 +7840,10 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get snoozeThreeDays => '৩ দিন';
+  String get snoozeThreeDays => '3 দিন';
 
   @override
-  String get snoozeOneWeek => '১ সপ্তাহ';
+  String get snoozeOneWeek => '1 সপ্তাহ';
 
   @override
   String snoozeAfterDistance(String distance) {

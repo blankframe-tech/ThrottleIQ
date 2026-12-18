@@ -2211,8 +2211,8 @@
   "odometerConfirmedToast": "ওডোমিটার নিশ্চিত হয়েছে",
   "odometerMi": "ওডোমিটার (মাইল) *",
   "odometerCurrentChip": "বর্তমান ({value})",
-  "snoozeThreeDays": "৩ দিন",
-  "snoozeOneWeek": "১ সপ্তাহ",
+  "snoozeThreeDays": "3 দিন",
+  "snoozeOneWeek": "1 সপ্তাহ",
   "snoozeAfterDistance": "{distance} পর",
   "snoozedForDistance": "ঠিক আছে, {distance} পর আবার দেখানো হবে।"
 }
