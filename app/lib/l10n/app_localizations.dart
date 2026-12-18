@@ -13355,6 +13355,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Odometer confirmed'**
   String get odometerConfirmedToast;
+
+  /// Pill on a service schedule read off the maker's owner's manual; region is a market code like BD or IN.
+  ///
+  /// In en, this message translates to:
+  /// **'From the {brand} manual ({region})'**
+  String scheduleFromManual(String brand, String region);
+
+  /// Subtitle of the Adapt to my riding switch while it is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate: shortens intervals for dust/stop-and-go, not from the manual'**
+  String get maintAdaptEstimate;
 }
 
 class _AppLocalizationsDelegate

@@ -1701,3 +1701,6 @@ odometerCheckYesRight
 odometerCheckFixIt
 odometerCheckNotNow
 odometerConfirmedToast
+# batch: manual-backed schedules (#314)
+scheduleFromManual
+maintAdaptEstimate

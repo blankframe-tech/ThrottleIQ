@@ -10674,5 +10674,9 @@
   "odometerCheckNotNow": "Not now",
   "@odometerCheckNotNow": {"description": "Dismiss button in the odometer check sheet that snoozes the prompt for 24 hours."},
   "odometerConfirmedToast": "Odometer confirmed",
-  "@odometerConfirmedToast": {"description": "Snackbar confirmation shown after confirming the current odometer reading."}
+  "@odometerConfirmedToast": {"description": "Snackbar confirmation shown after confirming the current odometer reading."},
+  "scheduleFromManual": "From the {brand} manual ({region})",
+  "@scheduleFromManual": {"description": "Pill on a service schedule read off the maker's owner's manual; region is a market code like BD or IN.", "placeholders": {"brand": {"type": "String"}, "region": {"type": "String"}}},
+  "maintAdaptEstimate": "Estimate: shortens intervals for dust/stop-and-go, not from the manual",
+  "@maintAdaptEstimate": {"description": "Subtitle of the Adapt to my riding switch while it is on."}
 }

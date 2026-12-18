@@ -27,7 +27,7 @@ class MaintenanceProfileEntity extends Equatable {
     required this.templateId,
     this.ridingProfile = RidingProfile.normal,
     this.oilGrade,
-    this.adaptIntervals = true,
+    this.adaptIntervals = false,
     this.onboardedAt,
     this.lastPrecheckAt,
   });
@@ -69,7 +69,7 @@ class MaintenanceProfileEntity extends Equatable {
         ridingProfile:
             RidingProfileExt.fromString(m['riding_profile'] as String?),
         oilGrade: OilGradeExt.fromString(m['oil_grade'] as String?),
-        adaptIntervals: (m['adapt_intervals'] as int? ?? 1) == 1,
+        adaptIntervals: (m['adapt_intervals'] as int? ?? 0) == 1,
         onboardedAt: DateTime.tryParse(m['onboarded_at'] as String? ?? ''),
         lastPrecheckAt:
             DateTime.tryParse(m['last_precheck_at'] as String? ?? ''),
@@ -88,7 +88,13 @@ class MaintenanceProfileEntity extends Equatable {
 }
 
 /// Bike papers a BD rider can be stopped for, each with an expiry.
-enum PaperworkKind { taxToken, insurance, fitness, registration, drivingLicence }
+enum PaperworkKind {
+  taxToken,
+  insurance,
+  fitness,
+  registration,
+  drivingLicence
+}
 
 extension PaperworkKindExt on PaperworkKind {
   static PaperworkKind? fromString(String? s) =>

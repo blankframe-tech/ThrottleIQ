@@ -81,6 +81,7 @@ void main() {
                 bikeId: 'b1',
                 templateId: 'bajaj_pulsar_150',
                 ridingProfile: RidingProfile.severe,
+                adaptIntervals: true,
                 onboardedAt: now,
               )
             : null)),

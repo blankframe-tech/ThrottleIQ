@@ -85,9 +85,11 @@ class MaintenanceSettingsSection extends ConsumerWidget {
               _SettingsTile(
                 icon: Icons.auto_graph,
                 title: l10n.maintAdaptTitle,
-                subtitle: l10n.maintAdaptSubtitle,
+                subtitle: (profile?.adaptIntervals ?? false)
+                    ? l10n.maintAdaptEstimate
+                    : l10n.maintAdaptSubtitle,
                 trailing: Switch.adaptive(
-                  value: profile?.adaptIntervals ?? true,
+                  value: profile?.adaptIntervals ?? false,
                   onChanged: (v) => ref
                       .read(maintenanceProfileProvider(bike.id).notifier)
                       .setAdaptIntervals(v),

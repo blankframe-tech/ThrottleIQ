@@ -2208,5 +2208,7 @@
   "odometerCheckYesRight": "হ্যাঁ, সঠিক",
   "odometerCheckFixIt": "ঠিক করুন",
   "odometerCheckNotNow": "এখন না",
-  "odometerConfirmedToast": "ওডোমিটার নিশ্চিত হয়েছে"
+  "odometerConfirmedToast": "ওডোমিটার নিশ্চিত হয়েছে",
+  "scheduleFromManual": "{brand}-এর ম্যানুয়াল থেকে ({region})",
+  "maintAdaptEstimate": "আনুমানিক: ধুলো ও থেমে থেমে চলার জন্য ব্যবধান কমায়, ম্যানুয়ালে নেই"
 }

@@ -7830,4 +7830,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get odometerConfirmedToast => 'ওডোমিটার নিশ্চিত হয়েছে';
+
+  @override
+  String scheduleFromManual(String brand, String region) {
+    return '$brand-এর ম্যানুয়াল থেকে ($region)';
+  }
+
+  @override
+  String get maintAdaptEstimate =>
+      'আনুমানিক: ধুলো ও থেমে থেমে চলার জন্য ব্যবধান কমায়, ম্যানুয়ালে নেই';
 }

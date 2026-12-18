@@ -7847,4 +7847,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get odometerConfirmedToast => 'Odometer confirmed';
+
+  @override
+  String scheduleFromManual(String brand, String region) {
+    return 'From the $brand manual ($region)';
+  }
+
+  @override
+  String get maintAdaptEstimate =>
+      'Estimate: shortens intervals for dust/stop-and-go, not from the manual';
 }
