@@ -14,6 +14,15 @@ Where only part of a section is resolved, the still-open parts are in
 ## GitHub #310 / §95.9 & §108.1 (partial): periodic odometer check — FIXED in code (2026-12-19), not checked on a device
 
 Schema v32 adds synced `bikes.odometer_confirmed_at`, stamped by every odometer save (`BikeDao.updateOdometer`, the Edit Bike reading) and by "Yes, right". `needsOdometerCheck(bike, now, lastPromptAt:)` (`maintenance_forecast.dart`) is true when a reading exists, it is ≥ 7 days since confirmation (or the add date), and no prompt was shown in 24 h (per-bike prefs key `odometer_check_prompted_<id>`). `OdometerCheckSheet` asks "Is 12,430 km still right?", with "Includes N km from auto-detected trips since last check" from `BikeDao.creditedKmSince`. **Yes, right** stamps `confirmed_at`; **Fix it** opens `OdometerSyncSheet`; **Not now** (or a swipe-away) stamps only the prompt time. Triggers: the ride summary after a ride ends (`?justEnded=1`, ride's bike), the Garage tab (active bike) and a bike's maintenance page (that bike). It does not fix the wrong-bike attribution itself; it gives the rider a weekly chance to catch it. *Tests:* `app/test/features/maintenance/odometer_check_test.dart`.
+## GitHub #312 / §95.2 & §95.10: one way to log a visit, one part detail, km snooze (2026-12-19)
+
+- **One logger:** `QuickServiceSheet` (923 lines, about 22 English-only labels) is deleted. The FAB, Up next, the row's log button and the simple bike screen push `/home/maintenance/add`. `AddMaintenanceLogScreen` gained the sheet's odometer delta chips and cost chips (Free label and "Current (n)" localized, EN and BN) and now shows and stores the odometer in km or mi (it was km-only). Last workshop, oil memory and receipt pick were already there.
+- **One part detail:** `CheckDetailsSheet` is deleted; a row tap opens `CheckDetailScreen`, which already had Order part (beta-gated) and the adaptation breakdown.
+- **Snooze (§95.10):** `HeroSnoozeNotifier` stores `{until?, untilKm?}` per item; "Remind me later" asks 3 days, 1 week or 500 km (300 mi when imperial, converted to km before storing). A km snooze ends when `currentOdometerKm >= untilKm`; old prefs entries holding a bare date still load. Expired entries are dropped on the next snooze.
+- *Tests:* `hero_snooze_test.dart`, `check_detail_screen_test.dart`, chip and imperial cases in `add_maintenance_log_validation_test.dart`, the snooze sheet in `maintenance_screen_test.dart`, `simple_bike_screen_test.dart` (routes). `quick_service_sheet_test.dart` and `check_details_sheet_test.dart` went with their widgets; their assertions moved.
+- New BN strings are queued in `bn_pending_review.txt`. Not checked on a device.
+
+---
 
 ## GitHub #308 / §95.5 & §95.12: new-bike baseline survives sync/reinstall and receipt photos back up to Firestore — FIXED (2026-12-19)
 
