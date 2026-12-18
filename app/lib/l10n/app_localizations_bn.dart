@@ -2273,6 +2273,41 @@ class AppLocalizationsBn extends AppLocalizations {
   String get unarchive => 'আর্কাইভ থেকে ফেরান';
 
   @override
+  String hibernatedBikes(Object bikesCount) {
+    return 'হাইবারনেটে থাকা বাইক ($bikesCount)';
+  }
+
+  @override
+  String get hibernatedRemindersPaused => 'রিমাইন্ডার বন্ধ';
+
+  @override
+  String get hibernatedRemindersPausedLong =>
+      'হাইবারনেটে আছে: সার্ভিস রিমাইন্ডার বন্ধ। কী বাকি আছে দেখতে বাইকটি জাগান; সময়ভিত্তিক চেকগুলো যেখানে থেমেছিল সেখান থেকে চলবে।';
+
+  @override
+  String get wakeBike => 'জাগান';
+
+  @override
+  String get hibernateBike => 'হাইবারনেট';
+
+  @override
+  String hibernatedTitle(String bikeName) {
+    return '$bikeName (হাইবারনেটে)';
+  }
+
+  @override
+  String hibernateBikeTitle(String bikeName) {
+    return '$bikeName হাইবারনেট করবেন?';
+  }
+
+  @override
+  String get hibernateBikeBody =>
+      'যে বাইক কিছুদিন পড়ে থাকবে, যেমন ইঞ্জিন রিবিল্ডের সময়, তার জন্য। কিছুই মুছবে না: রাইড, গল্প, লগ আর ছবি থাকবে। বাইকটি গ্যারেজ তালিকা ও বাইক বাছাই থেকে সরে যাবে, আর এর সব সার্ভিস রিমাইন্ডার থেমে থাকবে। গ্যারেজের নিচে \"হাইবারনেটে থাকা বাইক\" থেকে যেকোনো সময় জাগান; সময়ভিত্তিক চেকগুলো যেখানে থেমেছিল সেখান থেকে চলবে।';
+
+  @override
+  String get bikeHibernatedSnack => 'বাইক হাইবারনেটে গেছে। রিমাইন্ডার বন্ধ।';
+
+  @override
   String get myFollowers => 'আমার ফলোয়াররা';
 
   @override

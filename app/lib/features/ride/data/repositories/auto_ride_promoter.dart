@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/constants/sensor_constants.dart';
 import '../../../../core/database/daos/auto_detection_dao.dart';
+import '../../../../core/database/daos/bike_dao.dart';
 import '../../../../core/database/database_helper.dart';
 import '../../domain/calculators/auto_ride_reconciler.dart';
 import '../../domain/calculators/daily_ride_summary.dart';
@@ -167,7 +168,8 @@ class AutoRidePromoter {
   Future<String?> _activeBikeId(Database db, String userId) async {
     final rows = await db.query('bikes',
         columns: ['id'],
-        where: 'user_id = ? AND archived = 0',
+        // Hibernated bikes are parked: never credit a ride to one (#304).
+        where: 'user_id = ? AND ${BikeDao.kRideableBike}',
         whereArgs: [userId],
         orderBy: 'is_active DESC, last_ride_at DESC',
         limit: 1);

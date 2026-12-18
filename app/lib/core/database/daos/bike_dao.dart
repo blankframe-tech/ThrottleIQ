@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import '../../../features/garage/domain/hibernation.dart';
 import '../database_helper.dart';
 
 class BikeDao {
@@ -8,18 +9,95 @@ class BikeDao {
         conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
-  /// The rider's bikes. Archived bikes are left out unless [includeArchived]
-  /// — the garage, every bike picker and the home widget want only bikes the
-  /// rider still rides, while stats want every bike their rides point at.
+  /// The rider's bikes. Archived and hibernated bikes are left out — the
+  /// garage, every bike picker, reminders and the home widget want only bikes
+  /// the rider still rides. [includeArchived] returns every bike (stats want
+  /// every bike their rides point at); [includeHibernated] adds only the
+  /// hibernated ones.
   Future<List<Map<String, dynamic>>> getAllForUser(
     String userId, {
     bool includeArchived = false,
+    bool includeHibernated = false,
   }) async {
     final db = await DatabaseHelper.instance.database;
     return db.query('bikes',
-        where: includeArchived ? 'user_id = ?' : 'user_id = ? AND archived = 0',
+        where: includeArchived
+            ? 'user_id = ?'
+            : includeHibernated
+                ? 'user_id = ? AND archived = 0'
+                : 'user_id = ? AND $kRideableBike',
         whereArgs: [userId],
         orderBy: 'created_at DESC');
+  }
+
+  /// SQL condition for a bike that can be ridden, picked or nag: neither
+  /// archived nor hibernated.
+  static const kRideableBike = 'archived = 0 AND hibernated_at IS NULL';
+
+  /// Puts a bike into hibernation or wakes it (#304). Nothing else on the bike
+  /// or hanging off it changes. Hibernating the active bike hands "active" to
+  /// the newest rideable bike, like [setArchived]; waking a bike makes it
+  /// active when the rider has no active bike. Waking moves the nap into
+  /// `hibernation_periods` so time-based intervals skip it.
+  Future<void> setHibernated(String id, bool hibernated,
+      {DateTime? now}) async {
+    final at = (now ?? DateTime.now()).toIso8601String();
+    final db = await DatabaseHelper.instance.database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('bikes',
+          columns: [
+            'user_id',
+            'is_active',
+            'hibernated_at',
+            'hibernation_periods'
+          ],
+          where: 'id = ?',
+          whereArgs: [id]);
+      if (rows.isEmpty) return;
+      final row = rows.first;
+      final userId = row['user_id'];
+      if (hibernated) {
+        if (row['hibernated_at'] != null) return;
+        await txn.update(
+            'bikes', {'hibernated_at': at, 'is_active': 0, 'synced': 0},
+            where: 'id = ?', whereArgs: [id]);
+        if (row['is_active'] == 1) {
+          final next = await txn.query('bikes',
+              columns: ['id'],
+              where: 'user_id = ? AND $kRideableBike',
+              whereArgs: [userId],
+              orderBy: 'created_at DESC',
+              limit: 1);
+          if (next.isNotEmpty) {
+            await txn.update('bikes', {'is_active': 1},
+                where: 'id = ?', whereArgs: [next.first['id']]);
+          }
+        }
+        return;
+      }
+      final from = DateTime.tryParse('${row['hibernated_at']}');
+      if (from == null) return;
+      final naps = [
+        ...decodeNaps(row['hibernation_periods'] as String?),
+        (from: from, to: DateTime.parse(at)),
+      ];
+      final hasActive = (await txn.query('bikes',
+              columns: ['id'],
+              where: 'user_id = ? AND is_active = 1',
+              whereArgs: [userId],
+              limit: 1))
+          .isNotEmpty;
+      await txn.update(
+          'bikes',
+          {
+            'hibernated_at': null,
+            'hibernation_periods': encodeNaps(naps),
+            if (!hasActive) 'is_active': 1,
+            'synced': 0,
+          },
+          where: 'id = ?',
+          whereArgs: [id]);
+    });
   }
 
   Future<List<Map<String, dynamic>>> getArchivedForUser(String userId) async {
@@ -106,7 +184,7 @@ class BikeDao {
       if (archived && wasActive) {
         final next = await txn.query('bikes',
             columns: ['id'],
-            where: 'user_id = ? AND archived = 0',
+            where: 'user_id = ? AND $kRideableBike',
             whereArgs: [rows.first['user_id']],
             orderBy: 'created_at DESC',
             limit: 1);

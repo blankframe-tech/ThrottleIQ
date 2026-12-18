@@ -79,22 +79,27 @@ class GarageScreen extends ConsumerWidget {
                 ),
                 data: (bikes) {
                   final archived = ref.watch(archivedBikesProvider);
-                  if (bikes.isEmpty && archived.isEmpty) {
+                  final hibernated = ref.watch(hibernatedBikesProvider);
+                  if (bikes.isEmpty && archived.isEmpty && hibernated.isEmpty) {
                     return const _EmptyGarage();
                   }
+                  final items = <Widget>[
+                    for (final b in bikes) _BikeCard(bike: b),
+                    DashedAddButton(
+                      label: context.l10n.addABike,
+                      onTap: () => context.go('/home/profile/add'),
+                    ),
+                    if (hibernated.isNotEmpty)
+                      HibernatedBikesSection(bikes: hibernated),
+                    if (archived.isNotEmpty)
+                      _ArchivedBikesSection(bikes: archived),
+                  ];
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(AppDimensions.paddingMd,
                         4, AppDimensions.paddingMd, AppDimensions.paddingLg),
-                    itemCount: bikes.length + 1 + (archived.isEmpty ? 0 : 1),
+                    itemCount: items.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (_, i) => i < bikes.length
-                        ? _BikeCard(bike: bikes[i])
-                        : i == bikes.length
-                            ? DashedAddButton(
-                                label: context.l10n.addABike,
-                                onTap: () => context.go('/home/profile/add'),
-                              )
-                            : _ArchivedBikesSection(bikes: archived),
+                    itemBuilder: (_, i) => items[i],
                   );
                 },
               ),
@@ -355,6 +360,50 @@ class _BikeCard extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Bikes the rider hibernated (#304): parked, with every reminder paused.
+/// Collapsed by default; "Wake up" puts a bike back in the garage.
+class HibernatedBikesSection extends ConsumerWidget {
+  final List<BikeEntity> bikes;
+  const HibernatedBikesSection({super.key, required this.bikes});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return EditorialCard(
+      padding: EdgeInsets.zero,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: const Key('hibernated-bikes-section'),
+          leading: Icon(Icons.bedtime_outlined,
+              color: context.palette.textSecondary),
+          title: Text(context.l10n.hibernatedBikes(bikes.length),
+              style: display(context, 16, letterSpacing: 0)),
+          children: [
+            for (final bike in bikes)
+              ListTile(
+                title: Text(bike.displayName),
+                subtitle: Text(
+                    [
+                      context.l10n.ridesAndDistance(bike.rideCount,
+                          SpeedFormatter.distanceKm(bike.totalDistanceM)),
+                      context.l10n.hibernatedRemindersPaused,
+                    ].join(' · '),
+                    style: TextStyle(color: context.palette.textSecondary)),
+                onTap: () => context.go('/home/profile/${bike.id}'),
+                trailing: TextButton(
+                  key: Key('wake-${bike.id}'),
+                  onPressed: () =>
+                      ref.read(garageProvider.notifier).wakeBike(bike.id),
+                  child: Text(context.l10n.wakeBike),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

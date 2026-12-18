@@ -211,7 +211,9 @@ class RidePersistenceCoordinator {
   Future<void> updatePublicStats(String uid) async {
     try {
       final rideRows = await _rideDao.getAllForUser(uid);
-      final bikeRows = await _bikeDao.getAllForUser(uid);
+      // A hibernated bike is still in the rider's public garage totals.
+      final bikeRows =
+          await _bikeDao.getAllForUser(uid, includeHibernated: true);
       final stats = computeRiderStats(
         rides: rideRows.map(RideModel.fromMap).toList(),
         bikes: bikeRows.map(BikeModel.fromMap).toList(),

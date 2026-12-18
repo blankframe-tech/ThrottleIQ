@@ -54,6 +54,7 @@ ForecastInput buildForecastInput({
       creditedKm: creditedKm,
       addedAt: bike.createdAt,
     ),
+    naps: bike.napsUntil(now),
   );
 }
 

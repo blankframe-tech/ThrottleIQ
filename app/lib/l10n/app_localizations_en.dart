@@ -2266,6 +2266,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unarchive => 'Unarchive';
 
   @override
+  String hibernatedBikes(Object bikesCount) {
+    return 'Hibernated bikes ($bikesCount)';
+  }
+
+  @override
+  String get hibernatedRemindersPaused => 'Reminders paused';
+
+  @override
+  String get hibernatedRemindersPausedLong =>
+      'Hibernating: service reminders are paused. Wake the bike up to see what\'s due; time-based checks resume where they paused.';
+
+  @override
+  String get wakeBike => 'Wake up';
+
+  @override
+  String get hibernateBike => 'Hibernate';
+
+  @override
+  String hibernatedTitle(String bikeName) {
+    return '$bikeName (hibernating)';
+  }
+
+  @override
+  String hibernateBikeTitle(String bikeName) {
+    return 'Hibernate $bikeName?';
+  }
+
+  @override
+  String get hibernateBikeBody =>
+      'For a bike that\'s parked for a while, like during a rebuild. Nothing is deleted: rides, stories, logs and photos stay. It leaves the garage list and bike pickers, and all its service reminders pause. Wake it up any time from \"Hibernated bikes\" at the bottom of the garage; time-based checks pick up where they paused.';
+
+  @override
+  String get bikeHibernatedSnack => 'Bike hibernated. Reminders paused.';
+
+  @override
   String get myFollowers => 'My followers';
 
   @override
