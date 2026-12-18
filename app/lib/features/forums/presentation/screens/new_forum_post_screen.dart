@@ -17,15 +17,15 @@ import '../../domain/entities/forum_post_entity.dart';
 import '../../domain/forum_author_bike.dart';
 import '../../domain/forum_directory.dart';
 import '../../domain/forum_permissions.dart';
+import '../../domain/forum_topic_suggester.dart';
 import '../providers/forum_providers.dart';
 import '../widgets/forum_post_badges.dart';
 import '../widgets/forum_post_images.dart';
 import '../widgets/forum_topic_style.dart';
 import '../../../../core/utils/image_pick.dart';
 
-/// Opens the new-post page. [group] starts ticked in the share step ("Ask
-/// owners", a forum's own "New post"); [attachment] is a shared ride or
-/// maintenance visit.
+/// Opens the new-post page. [group] starts picked as a topic (a forum's
+/// own "New post"); [attachment] is a shared ride or maintenance visit.
 void openNewForumPost(BuildContext context,
     {String? group, ForumAttachment? attachment}) {
   context.push(
@@ -34,10 +34,10 @@ void openNewForumPost(BuildContext context,
   );
 }
 
-/// Write first, pick groups last (owner, 2026-10-25): title, what's going
-/// on, photos and the bike byline on a full page; "Share" then asks which
-/// groups (up to [kForumPostMaxGroups]). Every post is in the All Riders
-/// feed whatever is picked, so picking nothing is fine.
+/// One page (owner, 2026-12-19): title, what's going on, photos, the bike
+/// byline, the post type and up to [kForumPostMaxGroups] topics, picked from
+/// a searchable field or from keyword suggestions ([suggestForumTopics]).
+/// Every post is in the main feed whatever is picked, so no topic is fine.
 class NewForumPostScreen extends ConsumerStatefulWidget {
   const NewForumPostScreen({super.key, this.initialGroup, this.attachment});
 
@@ -65,13 +65,42 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
   // Only set once the rider has tried to share (issues §54).
   bool _titleError = false;
   bool _bodyError = false;
+  // "Others": stored as a general post (firestore.rules' postType set has no
+  // other value); it just sends the rider to the topic field.
+  bool _others = false;
+  late final List<String> _topics = [
+    if (widget.initialGroup case final g?
+        when canPostIn(g,
+            isAdmin: ref.read(isAdminProvider).valueOrNull ?? false))
+      g
+  ];
+  final _topicFocus = FocusNode();
+  final _topicController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Suggestions follow the text.
+    _titleController.addListener(_onText);
+    _bodyController.addListener(_onText);
+  }
+
+  void _onText() => setState(() {});
 
   @override
   void dispose() {
     _titleController.dispose();
     _bodyController.dispose();
+    _topicFocus.dispose();
+    _topicController.dispose();
     super.dispose();
   }
+
+  void _addTopic(String id) => setState(() {
+        if (!_topics.contains(id) && _topics.length < kForumPostMaxGroups) {
+          _topics.add(id);
+        }
+      });
 
   Future<void> _pickPhoto() async {
     if (_photoPaths.length >= kForumPostMaxImages) return;
@@ -139,8 +168,14 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
         : id == kNoticeBoardForumId
             ? kNoticeBoardTopic
             : TopicBoard.values.where((b) => b.slug == id).firstOrNull?.topic;
-    if (topic == null) return id;
-    return (await repo.getOrCreateGeneralForum(topic: topic)).id;
+    if (topic != null) {
+      return (await repo.getOrCreateGeneralForum(topic: topic)).id;
+    }
+    final brand = kBrandPaddocks.where((p) => p.slug == id).firstOrNull;
+    if (brand != null) {
+      return (await repo.getOrCreateForum(brand: brand.brand)).id;
+    }
+    return id;
   }
 
   Future<void> _share() async {
@@ -157,29 +192,9 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
-    final picked = await showModalBottomSheet<List<String>>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.palette.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(context.shape.radiusLg)),
-      ),
-      builder: (_) => _ShareGroupsSheet(
-        initial: [
-          if (widget.initialGroup case final g?
-              when canPostIn(g,
-                  isAdmin: ref.read(isAdminProvider).valueOrNull ?? false))
-            g
-        ],
-        attachment: _attachment,
-      ),
-    );
-    if (picked == null || !mounted) return;
-
     final bike = _attachBike ? ref.read(activeBikeProvider) : null;
     final authorBike = bike == null ? null : authorBikeLabel(bike);
-    var (home, alsoIn) = forumPostTargets(picked);
+    var (home, alsoIn) = forumPostTargets(_topics);
 
     setState(() => _submitting = true);
     final ({String id, bool queued}) created;
@@ -247,9 +262,9 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
       }
     }
     ref.invalidate(forumsForGarageProvider);
-    ref.invalidate(forumsPulseFeedProvider);
-    if (widget.initialGroup != null) {
-      context.pop(); // back to the forum it was opened from
+    if (widget.initialGroup != null || home == kAllRidersForumId) {
+      // Back to the forum or the feed it was opened from: both show it.
+      context.pop();
     } else {
       context.pushReplacement('/forums/$home');
     }
@@ -386,183 +401,166 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
                   key: Key('post_type_${type.name}'),
                   avatar: Icon(forumPostTypeIcon(type), size: 16),
                   label: Text(forumPostTypeLabel(context.l10n, type)),
-                  selected: _postType == type,
-                  onSelected: (_) => setState(() => _postType = type),
+                  selected: !_others && _postType == type,
+                  onSelected: (_) => setState(() {
+                    _postType = type;
+                    _others = false;
+                  }),
                 ),
+              ChoiceChip(
+                key: const Key('post_type_others'),
+                avatar: const Icon(Icons.more_horiz, size: 16),
+                label: Text(context.l10n.forumPostTypeOthers),
+                selected: _others,
+                onSelected: (_) {
+                  setState(() {
+                    _postType = ForumPostType.general;
+                    _others = true;
+                  });
+                  _topicFocus.requestFocus();
+                },
+              ),
             ],
           ),
+          const SizedBox(height: 16),
+          _topicsSection(context),
         ],
       ),
     );
   }
-}
 
-/// "Share to groups": All Riders always, plus up to [kForumPostMaxGroups]
-/// of the rider's own groups (garage and followed, already known to Pulse,
-/// so no extra reads) and the topic boards. Pops the picked forum ids.
-class _ShareGroupsSheet extends ConsumerStatefulWidget {
-  const _ShareGroupsSheet({required this.initial, this.attachment});
-
-  final List<String> initial;
-  final ForumAttachment? attachment;
-
-  @override
-  ConsumerState<_ShareGroupsSheet> createState() => _ShareGroupsSheetState();
-}
-
-class _ShareGroupsSheetState extends ConsumerState<_ShareGroupsSheet> {
-  late final List<String> _picked = [...widget.initial];
-
-  void _toggle(String id, bool on) => setState(() {
-        if (!on) {
-          _picked.remove(id);
-        } else if (_picked.length < kForumPostMaxGroups) {
-          _picked.add(id);
-        }
-      });
-
-  Widget _tile(String id, String name, Widget icon) {
-    final on = _picked.contains(id);
-    final full = _picked.length >= kForumPostMaxGroups;
-    return CheckboxListTile(
-      key: Key('share_group_$id'),
-      contentPadding: EdgeInsets.zero,
-      secondary: icon,
-      value: on,
-      onChanged: on || !full ? (v) => _toggle(id, v ?? false) : null,
-      title: Text(name, style: TextStyle(color: context.palette.textPrimary)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  /// Everything the topic field offers: the rider's garage forums, the
+  /// shown topic boards and the brands. [_TopicOption.id] is a forum id.
+  List<_TopicOption> _options() {
     final l10n = context.l10n;
-    final palette = context.palette;
-    final sourcesAsync = ref.watch(pulseSourcesProvider);
-    final sources = sourcesAsync.valueOrNull ?? PulseSources.empty;
-    final topicIds = {for (final b in TopicBoard.values) b.slug};
-    final isAdmin = ref.watch(isAdminProvider).valueOrNull ?? false;
-    final yours = [
-      for (final id in widget.initial)
-        if (!sources.forumIds.contains(id) && !topicIds.contains(id)) id,
-      for (final id in sources.forumIds)
-        if (!topicIds.contains(id) &&
-            id != kAllRidersForumId &&
-            canPostIn(id, isAdmin: isAdmin))
-          id,
+    final garage = ref.watch(forumsForGarageProvider).valueOrNull ?? const [];
+    return [
+      for (final f in garage) _TopicOption(f.id, f.displayName, null),
+      for (final b in kShownTopicBoards)
+        _TopicOption(b.slug, topicBoardTitle(l10n, b), Color(b.accent)),
+      for (final p in kBrandPaddocks)
+        _TopicOption(p.slug, p.brand, Color(p.accent)),
     ];
-    // A maintenance visit most naturally belongs on the Wrench Bench.
-    final boards = [...TopicBoard.values]..sort((a, b) {
-        if (widget.attachment?.kind == ForumAttachmentKind.maintenance) {
-          if (a == TopicBoard.wrenchBench) return -1;
-          if (b == TopicBoard.wrenchBench) return 1;
-        }
-        return a.index.compareTo(b.index);
-      });
+  }
 
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.75,
-      maxChildSize: 0.95,
-      builder: (_, controller) => SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                controller: controller,
-                padding: const EdgeInsets.fromLTRB(AppDimensions.paddingMd,
-                    AppDimensions.paddingMd, AppDimensions.paddingMd, 0),
-                children: [
-                  Text(
-                    l10n.forumShareToGroupsTitle,
-                    style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: palette.textPrimary),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.forumShareAllRidersNote(kForumPostMaxGroups),
-                    style:
-                        TextStyle(fontSize: 13, color: palette.textSecondary),
-                  ),
-                  CheckboxListTile(
-                    key: const Key('share_group_all_riders'),
-                    contentPadding: EdgeInsets.zero,
-                    secondary: Icon(Icons.public, color: palette.primary),
-                    value: true,
-                    onChanged: null,
-                    title: Text(l10n.allRidersGroup,
-                        style: TextStyle(color: palette.textPrimary)),
-                  ),
-                  if (sourcesAsync.isLoading)
-                    Center(
-                        child:
-                            CircularProgressIndicator(color: palette.primary))
-                  else if (yours.isNotEmpty) ...[
-                    Divider(color: palette.border),
-                    Text(l10n.forumShareYourGroups,
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: palette.textSecondary)),
-                    for (final id in yours)
-                      _tile(
-                        id,
-                        sources.names[id] ??
-                            ref
-                                .watch(forumByIdProvider(id))
-                                .valueOrNull
-                                ?.displayName ??
-                            id,
-                        Icon(
-                          sources.garageForumIds.contains(id)
-                              ? Icons.two_wheeler
-                              : Icons.forum_outlined,
-                          color: palette.primary,
-                        ),
-                      ),
-                  ],
-                  Divider(color: palette.border),
-                  Text(l10n.topicBoards,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: palette.textSecondary)),
-                  for (final board in boards)
-                    _tile(
-                      board.slug,
-                      topicBoardTitle(l10n, board),
-                      Icon(topicBoardIcon(board), color: Color(board.accent)),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppDimensions.paddingMd),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.forumShareCount(_picked.length, kForumPostMaxGroups),
-                      key: const Key('share_group_count'),
-                      style: TextStyle(color: palette.textSecondary),
-                    ),
-                  ),
-                  ElevatedButton(
-                    key: const Key('share_groups_confirm'),
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: palette.primary),
-                    onPressed: () => Navigator.of(context).pop(_picked),
-                    child: Text(l10n.forumShare,
-                        style: const TextStyle(color: Colors.white)),
-                  ),
-                ],
-              ),
-            ),
-          ],
+  Widget _topicsSection(BuildContext context) {
+    final palette = context.palette;
+    final l10n = context.l10n;
+    final options = _options();
+    final byId = {for (final o in options) o.id: o};
+    String nameOf(String id) =>
+        byId[id]?.label ??
+        ref.watch(forumByIdProvider(id)).valueOrNull?.displayName ??
+        id;
+    final full = _topics.length >= kForumPostMaxGroups;
+    final suggested = suggestForumTopics(
+      '${_titleController.text}\n${_bodyController.text}',
+    );
+    final topicHints = [
+      for (final id in suggested.topics)
+        if (!_topics.contains(id) && byId.containsKey(id)) id,
+    ];
+    final typeHint = suggested.postType != null &&
+            (_others || suggested.postType != _postType)
+        ? suggested.postType
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.forumTopicsLabel(kForumPostMaxGroups),
+          style: TextStyle(fontSize: 12, color: palette.textSecondary),
         ),
-      ),
+        const SizedBox(height: 6),
+        if (_topics.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final id in _topics)
+                InputChip(
+                  key: Key('post_topic_$id'),
+                  label: Text(nameOf(id)),
+                  onDeleted: () => setState(() => _topics.remove(id)),
+                ),
+            ],
+          ),
+        Autocomplete<_TopicOption>(
+          displayStringForOption: (o) => o.label,
+          optionsBuilder: (value) {
+            if (full) return const [];
+            final q = value.text.trim().toLowerCase();
+            return options.where(
+              (o) =>
+                  !_topics.contains(o.id) &&
+                  (q.isEmpty || o.label.toLowerCase().contains(q)),
+            );
+          },
+          onSelected: (o) {
+            _addTopic(o.id);
+            _topicController.clear();
+          },
+          fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
+            return TextField(
+              key: const Key('post_topic_field'),
+              controller: controller,
+              focusNode: focusNode,
+              enabled: !full,
+              style: TextStyle(color: palette.textPrimary),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.forumTopicSearchHint,
+              ),
+            );
+          },
+          focusNode: _topicFocus,
+          textEditingController: _topicController,
+        ),
+        if (topicHints.isNotEmpty || typeHint != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.forumSuggested,
+            style: TextStyle(fontSize: 12, color: palette.textTertiary),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              if (typeHint case final t?)
+                ActionChip(
+                  key: Key('post_suggest_type_${t.name}'),
+                  avatar: Icon(forumPostTypeIcon(t), size: 16),
+                  label: Text(forumPostTypeLabel(l10n, t)),
+                  onPressed: () => setState(() {
+                    _postType = t;
+                    _others = false;
+                  }),
+                ),
+              for (final id in topicHints)
+                ActionChip(
+                  key: Key('post_suggest_$id'),
+                  avatar: Icon(Icons.add, size: 16, color: byId[id]!.color),
+                  label: Text(byId[id]!.label),
+                  onPressed: full ? null : () => _addTopic(id),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 8),
+        Text(
+          l10n.forumEveryPostInFeed,
+          style: TextStyle(fontSize: 12, color: palette.textTertiary),
+        ),
+      ],
     );
   }
+}
+
+class _TopicOption {
+  const _TopicOption(this.id, this.label, this.color);
+  final String id;
+  final String label;
+  final Color? color;
 }

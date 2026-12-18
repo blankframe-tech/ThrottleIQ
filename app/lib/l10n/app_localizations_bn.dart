@@ -6556,14 +6556,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tourForumsFindBody =>
-      'ব্র্যান্ড ও মডেলের হাব, আর অন্য রাইডারদের খোলা ফোরাম। বাইক বা বিষয় দিয়ে খুঁজুন।';
+      'শুরুতেই সাম্প্রতিক পোস্ট। একটু নিচে আপনার বাইকের ফোরাম, ব্র্যান্ড ও বিষয়ভিত্তিক বোর্ড, অথবা বাইক বা বিষয় দিয়ে খুঁজুন।';
 
   @override
   String get tourForumsAskTitle => 'প্রশ্ন করুন, উত্তর দিন';
 
   @override
   String get tourForumsAskBody =>
-      'সমস্যা, DIY গাইড বা গিয়ার রিভিউ পোস্ট করুন। যে উত্তরে সমাধান হয়েছে, সেটি সমাধান হিসেবে চিহ্নিত হয়।';
+      'সমস্যা জানাতে, DIY গাইড বা গিয়ার রিভিউ দিতে পোস্ট চাপুন। যে উত্তরে সমাধান হয়েছে, সেটি সমাধান হিসেবে চিহ্নিত হয়।';
 
   @override
   String get tourForumsBikeTitle => 'আপনার বাইক দেখান';
@@ -7632,4 +7632,31 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get batchExportNoRides => 'এই ফিল্টারে কোনো শেষ হওয়া রাইড নেই';
+
+  @override
+  String get forumsFeedEmpty => 'এখনও কোনো পোস্ট নেই। পোস্ট চেপে শুরু করুন!';
+
+  @override
+  String get boardBrands => 'ব্র্যান্ড';
+
+  @override
+  String get forumPostButton => 'পোস্ট';
+
+  @override
+  String get forumPostTypeOthers => 'অন্যান্য';
+
+  @override
+  String get forumTopicSearchHint => 'বিষয় খুঁজুন, যেমন Yamaha বা অয়েল';
+
+  @override
+  String get forumSuggested => 'প্রস্তাবিত';
+
+  @override
+  String get forumEveryPostInFeed =>
+      'বিষয় থাকুক বা না থাকুক, সব পোস্ট ফোরাম ফিডে দেখা যায়।';
+
+  @override
+  String forumTopicsLabel(int max) {
+    return 'বিষয় (সর্বোচ্চ $maxটি)';
+  }
 }

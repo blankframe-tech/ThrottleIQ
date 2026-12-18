@@ -14,7 +14,6 @@ import '../../data/repositories/forum_repository.dart';
 import '../../domain/entities/forum_entity.dart';
 import '../../domain/entities/forum_post_entity.dart';
 import '../../domain/forum_directory.dart';
-import '../../domain/forum_pulse.dart';
 
 final _forumRepository = ForumRepository();
 
@@ -181,12 +180,6 @@ Future<void> refreshGarageForums(WidgetRef ref) async {
   ref.invalidate(forumsForGarageProvider);
 }
 
-/// Rider-created forums, newest first — the "Rider forums" discovery list
-/// on the forums home screen.
-final customForumsProvider = FutureProvider<List<ForumEntity>>((ref) {
-  return _forumRepository.getCustomForums();
-});
-
 /// A single forum's metadata by id, for screens that only have the slug
 /// (e.g. arriving via a route parameter).
 final forumByIdProvider =
@@ -245,8 +238,8 @@ class ForumPostsNotifier extends StateNotifier<List<ForumPostEntity>> {
   final Ref _ref;
   late final _repo = ForumRepository();
 
-  /// Posts read per source forum per page — a thread's 25, or Pulse's
-  /// smaller [kPulsePerSourceLimit].
+  /// Posts read per source forum per page — a thread's 25, or the Brands
+  /// board's smaller [kBrandsBoardPageSize].
   final int pageSize;
 
   final List<String> _sourceIds;
@@ -405,7 +398,6 @@ Future<void> setForumFollowing(
   }
   if (!context.mounted) return;
   ref.invalidate(forumFollowingProvider(forumId));
-  ref.invalidate(pulseSourcesProvider);
   ref.invalidate(forumsForGarageProvider);
 }
 
@@ -418,135 +410,54 @@ void _keepFor(Ref ref, Duration ttl) {
   ref.onDispose(timer.cancel);
 }
 
-/// How long Pulse's source list and directory stats are reused.
-const Duration kForumsHubTtl = Duration(minutes: 10);
+/// How long the Brands board's source list is reused.
+const Duration kBrandsBoardTtl = Duration(minutes: 10);
 
-/// How long Pulse's first page is reused before a revisit re-reads it.
-const Duration kPulseFirstPageTtl = Duration(minutes: 2);
+/// Posts read per source forum per Brands board page (it fans out over up
+/// to [kBrandsBoardMaxSources] forums at once).
+const int kBrandsBoardPageSize = 10;
 
-/// The forums Pulse reads from, with display names for the origin chips.
-class PulseSources {
-  const PulseSources({
-    required this.forumIds,
-    required this.names,
-    required this.garageForumIds,
-  });
-
-  final List<String> forumIds;
-  final Map<String, String> names;
-  final Set<String> garageForumIds;
-
-  static const empty =
-      PulseSources(forumIds: [], names: {}, garageForumIds: {});
-}
-
-/// Garage forums (from the SharedPreferences-cached
-/// [forumsForGarageProvider] — zero reads when the garage is unchanged) plus
-/// followed forums (one follow query, and one `documentId in` query for the
-/// names of those not already known), capped by [pulseSourceForumIds].
-final pulseSourcesProvider =
-    FutureProvider.autoDispose<PulseSources>((ref) async {
-  final garage = await ref.watch(forumsForGarageProvider.future);
-  final uid = ref.watch(currentUserProvider)?.uid;
-  final followedIds = uid == null
-      ? const <String>[]
-      : await _forumRepository.getFollowedForumIds(uid);
-  final ids = pulseSourceForumIds(
-    garageForumIds: [for (final f in garage) f.id],
-    followedForumIds: followedIds,
-  );
-  final names = {for (final f in garage) f.id: f.displayName};
-  final unknown = [
-    for (final id in ids)
-      if (!names.containsKey(id)) id
-  ];
-  for (final f in await _forumRepository.getForumsByIds(unknown)) {
-    names[f.id] = f.displayName;
-  }
-  _keepFor(ref, kForumsHubTtl);
-  return PulseSources(
-    forumIds: ids,
-    names: names,
-    garageForumIds: {for (final f in garage) f.id},
-  );
-});
-
-/// Pulse's first page plus the sources behind it.
-class PulseFirstPage {
-  const PulseFirstPage({required this.sources, required this.page});
-  final PulseSources sources;
-  final ForumPostsPage page;
-}
-
-/// The Pulse feed's first page: at most [kPulsePerSourceLimit] posts from
-/// each of at most [kPulseMaxSources] forums, merged hole-free by
-/// `mergeForumPostPages`. Older pages load via [pulseFeedNotifierProvider].
-final forumsPulseFeedProvider =
-    FutureProvider.autoDispose<PulseFirstPage>((ref) async {
-  final sources = await ref.watch(pulseSourcesProvider.future);
-  if (sources.forumIds.isEmpty) {
-    return const PulseFirstPage(
-      sources: PulseSources.empty,
-      page: ForumPostsPage(posts: [], cursor: null, hasMore: false),
-    );
-  }
-  final page = await _forumRepository.getPostsPage(
-    sources.forumIds,
-    limit: kPulsePerSourceLimit,
-  );
-  _keepFor(ref, kPulseFirstPageTtl);
-  return PulseFirstPage(sources: sources, page: page);
-});
-
-/// The newest notice board post, pinned above Pulse. One read, reused like
-/// Pulse's first page.
-final pinnedNoticeProvider =
-    FutureProvider.autoDispose<ForumPostEntity?>((ref) async {
-  final post = await _forumRepository.getLatestPost(kNoticeBoardForumId);
-  _keepFor(ref, kPulseFirstPageTtl);
-  return post;
-});
-
-/// Pulse's post list, held locally for optimistic votes and paging — the
-/// same [ForumPostsNotifier] a thread uses, at Pulse's page size.
-final pulseFeedNotifierProvider = StateNotifierProvider.autoDispose<
-    ForumPostsNotifier, List<ForumPostEntity>>((ref) {
-  final first = ref.watch(forumsPulseFeedProvider).valueOrNull;
-  return ForumPostsNotifier(
-    ref,
-    first?.page.posts ?? const [],
-    sourceIds: first?.sources.forumIds ?? const [],
-    cursor: first?.page.cursor,
-    hasMore: first?.page.hasMore ?? false,
-    pageSize: kPulsePerSourceLimit,
-  );
-});
-
-/// Stats (followers, posts) for the fixed directory forums — brand paddocks
-/// and topic boards — keyed by forum id. One bounded `documentId in` query
-/// for ~17 ids, reused for [kForumsHubTtl]. A board with no doc yet is
-/// missing from the map and shows no stats.
-final directoryForumStatsProvider =
-    FutureProvider.autoDispose<Map<String, ForumEntity>>((ref) async {
-  final forums = await _forumRepository.getForumsByIds(directoryForumIds());
-  _keepFor(ref, kForumsHubTtl);
-  return {for (final f in forums) f.id: f};
-});
-
-/// Aggregate rider/post counts for each brand paddock — the brand forum plus
-/// its model forums ([aggregateBrandPaddockStats]). One capped `brand
-/// whereIn` query, reused for [kForumsHubTtl]. A forum's `brand` is whatever
-/// its first rider typed, so the query also asks for the lower- and
+/// The forums behind the Brands board ([brandsBoardSourceIds]): one capped
+/// `brand whereIn` query, reused for [kBrandsBoardTtl]. A forum's `brand` is
+/// whatever its first rider typed, so it also asks for the lower- and
 /// upper-case spellings (9 brands × 3 stays under whereIn's 30).
-final brandPaddockStatsProvider =
-    FutureProvider.autoDispose<Map<String, BrandPaddockStats>>((ref) async {
+final brandsBoardSourcesProvider = FutureProvider.autoDispose<List<String>>((
+  ref,
+) async {
   final forums = await _forumRepository.getForumsForBrands([
     for (final p in kBrandPaddocks) ...[
       p.brand,
       p.brand.toLowerCase(),
-      p.brand.toUpperCase()
+      p.brand.toUpperCase(),
     ],
   ]);
-  _keepFor(ref, kForumsHubTtl);
-  return aggregateBrandPaddockStats(forums);
+  _keepFor(ref, kBrandsBoardTtl);
+  return brandsBoardSourceIds(forums);
+});
+
+/// The Brands board's first page across its sources, merged hole-free.
+final brandsBoardFirstPageProvider =
+    FutureProvider.autoDispose<ForumPostsFirstPage>((ref) async {
+  final sourceIds = await ref.watch(brandsBoardSourcesProvider.future);
+  final page = sourceIds.isEmpty
+      ? const ForumPostsPage(posts: [], cursor: null, hasMore: false)
+      : await _forumRepository.getPostsPage(
+          sourceIds,
+          limit: kBrandsBoardPageSize,
+        );
+  return ForumPostsFirstPage(sourceIds: sourceIds, page: page);
+});
+
+/// The Brands board's post list, held for optimistic votes and paging.
+final brandsBoardNotifierProvider = StateNotifierProvider.autoDispose<
+    ForumPostsNotifier, List<ForumPostEntity>>((ref) {
+  final first = ref.watch(brandsBoardFirstPageProvider).valueOrNull;
+  return ForumPostsNotifier(
+    ref,
+    first?.page.posts ?? const [],
+    sourceIds: first?.sourceIds ?? const [],
+    cursor: first?.page.cursor,
+    hasMore: first?.page.hasMore ?? false,
+    pageSize: kBrandsBoardPageSize,
+  );
 });

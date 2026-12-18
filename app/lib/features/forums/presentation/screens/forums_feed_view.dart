@@ -7,237 +7,282 @@ import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/extensions/datetime_extensions.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_card.dart';
-import '../widgets/forum_post_images.dart';
 import '../../../../shared/widgets/error_view.dart';
+import '../../../../shared/widgets/pending_upload_label.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
+import '../../data/repositories/forum_repository.dart';
 import '../../domain/entities/forum_post_entity.dart';
-import '../../domain/forum_pulse.dart';
+import '../../domain/forum_directory.dart';
 import '../providers/forum_bookmarks_provider.dart';
 import '../providers/forum_providers.dart';
 import '../widgets/forum_post_badges.dart';
-import '../../../../shared/widgets/pending_upload_label.dart';
+import '../widgets/forum_post_images.dart';
+import '../widgets/forum_topic_style.dart';
 
-String pulseFilterLabel(AppLocalizations l10n, PulseFilter filter) {
-  switch (filter) {
-    case PulseFilter.all:
-      return l10n.pulseFilterAll;
-    case PulseFilter.myBikes:
-      return l10n.pulseFilterMyBikes;
-    case PulseFilter.help:
-      return l10n.pulseFilterHelp;
-    case PulseFilter.diy:
-      return l10n.pulseFilterDiy;
-    case PulseFilter.mostVoted:
-      return l10n.pulseFilterMostVoted;
-    case PulseFilter.saved:
-      return l10n.pulseFilterSaved;
-  }
-}
+/// A post list a [ForumFeedPostCard] votes through.
+typedef ForumPostList = AutoDisposeStateNotifierProvider<ForumPostsNotifier,
+    List<ForumPostEntity>>;
 
-/// The Pulse lens: recent discussions across the rider's garage and
-/// followed forums, filterable by chip. See `forumsPulseFeedProvider` for
-/// the read budget.
-class ForumsPulseView extends ConsumerStatefulWidget {
-  /// Switches the Forums tab to the Hubs lens (from the empty state).
-  final VoidCallback onExploreHubs;
-  const ForumsPulseView({super.key, required this.onExploreHubs});
+/// Posts shown before the suggestions ("scroll a bit, then suggestions").
+const int kFeedPostsBeforeSuggestions = 3;
+
+/// The Forums page body: every rider's recent posts, newest first (the All
+/// Riders `collectionGroup('posts')` read, so posts in hidden boards stay
+/// reachable), with compact suggestions after the first few.
+class ForumsFeedView extends ConsumerStatefulWidget {
+  const ForumsFeedView({super.key});
 
   @override
-  ConsumerState<ForumsPulseView> createState() => _ForumsPulseViewState();
+  ConsumerState<ForumsFeedView> createState() => _ForumsFeedViewState();
 }
 
-class _ForumsPulseViewState extends ConsumerState<ForumsPulseView> {
-  PulseFilter _filter = PulseFilter.all;
+class _ForumsFeedViewState extends ConsumerState<ForumsFeedView>
+    with AutomaticKeepAliveClientMixin {
+  // Kept alive inside the Social TabBarView, so flipping tabs costs no re-read.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
-    final firstAsync = ref.watch(forumsPulseFeedProvider);
-    // A failed read just hides the pin; the feed below has its own error.
-    final notice = ref.watch(pinnedNoticeProvider).valueOrNull;
-
-    return Column(
-      children: [
-        if (notice != null) PinnedNoticeCard(post: notice),
-        SizedBox(
-          height: 48,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.paddingMd, vertical: 6),
-            children: [
-              for (final f in PulseFilter.values) ...[
-                ChoiceChip(
-                  key: Key('pulse_filter_${f.name}'),
-                  label: Text(pulseFilterLabel(context.l10n, f)),
-                  selected: _filter == f,
-                  onSelected: (_) => setState(() => _filter = f),
-                  selectedColor:
-                      context.palette.primary.withValues(alpha: 0.18),
-                  labelStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: _filter == f
-                        ? context.palette.primary
-                        : context.palette.textSecondary,
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-            ],
-          ),
-        ),
-        Expanded(
-          child: _filter == PulseFilter.saved
-              ? const _SavedList()
-              : firstAsync.when(
-                  loading: () => Center(
-                      child: CircularProgressIndicator(
-                          color: context.palette.primary)),
-                  error: (e, _) => ErrorView(
-                    error: e,
-                    onRetry: () => ref.invalidate(pulseSourcesProvider),
-                  ),
-                  data: (first) => _buildFeed(first),
-                ),
-        ),
-      ],
+    super.build(context);
+    final firstAsync = ref.watch(forumPostsProvider(kAllRidersForumId));
+    return firstAsync.when(
+      loading: () => Center(
+        child: CircularProgressIndicator(color: context.palette.primary),
+      ),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(forumPostsProvider(kAllRidersForumId)),
+      ),
+      data: (_) => _buildFeed(),
     );
   }
 
-  Widget _buildFeed(PulseFirstPage first) {
+  Widget _buildFeed() {
+    final feed = forumPostsNotifierProvider(kAllRidersForumId);
     final blocked =
         ref.watch(blockedUsersProvider).valueOrNull ?? const <String>{};
-    // Already pinned above when the rider follows the notice board.
-    final pinnedId = ref.watch(pinnedNoticeProvider).valueOrNull?.id;
-    final all = ref
-        .watch(pulseFeedNotifierProvider)
-        .where((p) => !blocked.contains(p.userId) && p.id != pinnedId)
-        .toList();
-    final notifier = ref.read(pulseFeedNotifierProvider.notifier);
+    final posts =
+        ref.watch(feed).where((p) => !blocked.contains(p.userId)).toList();
+    final notifier = ref.read(feed.notifier);
+    final split = posts.length < kFeedPostsBeforeSuggestions
+        ? posts.length
+        : kFeedPostsBeforeSuggestions;
 
-    Future<void> refresh() async {
-      ref.invalidate(pulseSourcesProvider);
-      ref.invalidate(pinnedNoticeProvider);
-      await ref.read(forumsPulseFeedProvider.future);
-    }
-
-    if (first.sources.forumIds.isEmpty) {
-      return _PulseEmpty(onExploreHubs: widget.onExploreHubs);
-    }
-    final posts = filterPulsePosts(all, _filter,
-        garageForumIds: first.sources.garageForumIds);
-    final showMore = notifier.hasMore && _filter != PulseFilter.mostVoted;
+    Widget card(ForumPostEntity p) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: ForumFeedPostCard(post: p, list: feed),
+        );
 
     return RefreshIndicator(
       color: context.palette.primary,
-      onRefresh: refresh,
-      child: posts.isEmpty && !showMore
-          ? ListView(
-              padding: const EdgeInsets.all(AppDimensions.paddingLg),
-              children: [
-                const SizedBox(height: 48),
-                Icon(Icons.filter_alt_off_outlined,
-                    size: 48, color: context.palette.textTertiary),
-                const SizedBox(height: 12),
-                Text(
-                  all.isEmpty
-                      ? context.l10n.pulseNoPostsYet
-                      : context.l10n.pulseNoMatches,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: context.palette.textSecondary),
-                ),
-              ],
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(AppDimensions.paddingMd, 4,
-                  AppDimensions.paddingMd, AppDimensions.paddingLg),
-              itemCount: posts.length + (showMore ? 1 : 0),
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (_, i) {
-                if (i == posts.length) {
-                  return Center(
-                    child: notifier.isLoadingMore
-                        ? Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: CircularProgressIndicator(
-                                color: context.palette.primary),
-                          )
-                        : OutlinedButton(
-                            onPressed: () async {
-                              try {
-                                await notifier.loadMore();
-                              } catch (e) {
-                                if (!mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                      content: Text(
-                                          mapFirestoreError(e, context.l10n))),
-                                );
-                              }
-                            },
-                            child: Text(context.l10n.loadMore),
-                          ),
-                  );
-                }
-                final post = posts[i];
-                return PulsePostCard(
-                  post: post,
-                  originName: first.sources.names[post.forumId] ?? '',
-                );
-              },
-            ),
-    );
-  }
-}
-
-class _PulseEmpty extends StatelessWidget {
-  final VoidCallback onExploreHubs;
-  const _PulseEmpty({required this.onExploreHubs});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.paddingLg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.sensors, size: 56, color: context.palette.textTertiary),
-            const SizedBox(height: 12),
-            Text(
-              context.l10n.pulseEmptyTitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: context.palette.textPrimary),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.l10n.pulseEmptyBody,
-              textAlign: TextAlign.center,
-              style:
-                  TextStyle(fontSize: 13, color: context.palette.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onExploreHubs,
-              icon: const Icon(Icons.explore_outlined),
-              label: Text(context.l10n.pulseExploreHubs),
-            ),
-          ],
+      onRefresh: () async {
+        ref.invalidate(forumPostsProvider(kAllRidersForumId));
+        await ref.read(forumPostsProvider(kAllRidersForumId).future);
+      },
+      child: ListView(
+        key: const Key('forums_feed'),
+        // Bottom room so the Post button never covers the last card.
+        padding: const EdgeInsets.fromLTRB(
+          AppDimensions.paddingMd,
+          AppDimensions.paddingMd,
+          AppDimensions.paddingMd,
+          88,
         ),
+        children: [
+          if (posts.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Text(
+                context.l10n.forumsFeedEmpty,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.palette.textSecondary),
+              ),
+            ),
+          for (final p in posts.take(split)) card(p),
+          const ForumsSuggestions(),
+          const SizedBox(height: 12),
+          for (final p in posts.skip(split)) card(p),
+          if (notifier.hasMore)
+            Center(
+              child: notifier.isLoadingMore
+                  ? Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: CircularProgressIndicator(
+                        color: context.palette.primary,
+                      ),
+                    )
+                  : OutlinedButton(
+                      onPressed: () async {
+                        try {
+                          await notifier.loadMore();
+                        } catch (e) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(mapFirestoreError(e, context.l10n)),
+                            ),
+                          );
+                        }
+                      },
+                      child: Text(context.l10n.loadMore),
+                    ),
+            ),
+        ],
       ),
     );
   }
 }
 
+/// The compact block under the first posts: the rider's garage forums, the
+/// topic boards (Brands first) and saved posts, all as chips.
+class ForumsSuggestions extends ConsumerStatefulWidget {
+  const ForumsSuggestions({super.key});
+
+  @override
+  ConsumerState<ForumsSuggestions> createState() => _ForumsSuggestionsState();
+}
+
+class _ForumsSuggestionsState extends ConsumerState<ForumsSuggestions> {
+  // The board being created/opened (getOrCreateGeneralForum can take a few
+  // seconds on first open), so its chip shows a spinner (issues §54).
+  String? _resolving;
+
+  Future<void> _openBoard(TopicBoard board) async {
+    if (_resolving != null) return;
+    setState(() => _resolving = board.slug);
+    try {
+      final forum = await ForumRepository().getOrCreateGeneralForum(
+        topic: board.topic,
+      );
+      if (!mounted) return;
+      context.push('/forums/${forum.id}');
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.couldNotOpenForum(e))),
+      );
+    } finally {
+      if (mounted) setState(() => _resolving = null);
+    }
+  }
+
+  Widget _title(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: context.palette.textSecondary,
+          ),
+        ),
+      );
+
+  Widget _chip(String key, String label, Widget avatar, VoidCallback onTap) =>
+      ActionChip(
+        key: Key(key),
+        avatar: avatar,
+        label: Text(label, style: const TextStyle(fontSize: 12)),
+        visualDensity: VisualDensity.compact,
+        onPressed: onTap,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final garage = ref.watch(forumsForGarageProvider).valueOrNull ?? const [];
+    final l10n = context.l10n;
+    return Column(
+      key: const Key('forums_suggestions'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (garage.isNotEmpty) ...[
+          _title(l10n.yourGarageHubs),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: garage.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => _chip(
+                'garage_hub_${garage[i].id}',
+                garage[i].displayName,
+                Icon(
+                  Icons.two_wheeler,
+                  size: 16,
+                  color: context.palette.primary,
+                ),
+                () => context.push('/forums/${garage[i].id}'),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        _title(l10n.topicBoards),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            _chip(
+              'topic_brands',
+              l10n.boardBrands,
+              Icon(
+                Icons.local_offer_outlined,
+                size: 16,
+                color: context.palette.primary,
+              ),
+              () => context.push('/forums/brands'),
+            ),
+            for (final board in kShownTopicBoards)
+              _chip(
+                'topic_${board.slug}',
+                topicBoardTitle(l10n, board),
+                _resolving == board.slug
+                    ? SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(board.accent),
+                        ),
+                      )
+                    : Icon(
+                        topicBoardIcon(board),
+                        size: 16,
+                        color: Color(board.accent),
+                      ),
+                () => _openBoard(board),
+              ),
+            _chip(
+              'forums_saved',
+              l10n.pulseFilterSaved,
+              Icon(
+                Icons.bookmark_border,
+                size: 16,
+                color: context.palette.primary,
+              ),
+              () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: context.palette.background,
+                builder: (_) => const FractionallySizedBox(
+                  heightFactor: 0.8,
+                  child: SavedForumPostsList(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// Saved posts — local snapshots, so this list costs no reads.
-class _SavedList extends ConsumerWidget {
-  const _SavedList();
+class SavedForumPostsList extends ConsumerWidget {
+  const SavedForumPostsList({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -309,76 +354,17 @@ class _SavedList extends ConsumerWidget {
   }
 }
 
-/// The newest notice board post, pinned above the Pulse chips.
-class PinnedNoticeCard extends StatelessWidget {
+/// One discussion in a feed: origin forum (a brand's forums tagged in that
+/// brand's colour), post tag, title + snippet, author with their bike,
+/// score, replies, age, and a bookmark. Votes go through [list].
+class ForumFeedPostCard extends ConsumerWidget {
   final ForumPostEntity post;
-  const PinnedNoticeCard({super.key, required this.post});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          AppDimensions.paddingMd, 8, AppDimensions.paddingMd, 0),
-      child: AppCard(
-        key: const Key('pulse_pinned_notice'),
-        onTap: () => context.push('/forums/${post.forumId}/post/${post.id}'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.push_pin, size: 14, color: context.palette.primary),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(context.l10n.pinnedNotice,
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: context.palette.primary)),
-                ),
-                Text(displayTime(post.createdAt, post.writtenAt).timeAgo,
-                    style: TextStyle(
-                        fontSize: 11, color: context.palette.textTertiary)),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              post.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: context.palette.textPrimary),
-            ),
-            if (post.body.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                post.body,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 13, color: context.palette.textSecondary),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One Pulse discussion: origin forum, post tag, title + snippet, author
-/// with their bike, score, replies, age, and a bookmark.
-class PulsePostCard extends ConsumerWidget {
-  final ForumPostEntity post;
-  final String originName;
-  const PulsePostCard(
-      {super.key, required this.post, required this.originName});
+  final ForumPostList list;
+  const ForumFeedPostCard({super.key, required this.post, required this.list});
 
   Future<void> _vote(BuildContext context, WidgetRef ref, int value) async {
     try {
-      await ref.read(pulseFeedNotifierProvider.notifier).vote(post.id, value);
+      await ref.read(list.notifier).vote(post.id, value);
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -389,11 +375,17 @@ class PulsePostCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Session-cached per forum, the same read the All Riders thread makes.
+    final forum = post.forumId == kAllRidersForumId
+        ? null
+        : ref.watch(forumByIdProvider(post.forumId)).valueOrNull;
+    final originName = forum?.displayName ?? '';
+    final brand = forum == null ? null : brandPaddockFor(forum.brand);
     final saved = ref.watch(forumBookmarksProvider.select((list) =>
         list.any((b) => b.forumId == post.forumId && b.postId == post.id)));
 
     return AppCard(
-      key: Key('pulse_post_${post.id}'),
+      key: Key('feed_post_${post.id}'),
       onTap: () => context.push('/forums/${post.forumId}/post/${post.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,7 +401,9 @@ class PulsePostCard extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: context.palette.surfaceVariant,
+                        color: brand == null
+                            ? context.palette.surfaceVariant
+                            : Color(brand.accent).withValues(alpha: 0.16),
                         borderRadius:
                             BorderRadius.circular(context.shape.radiusSm),
                       ),
@@ -420,7 +414,9 @@ class PulsePostCard extends ConsumerWidget {
                         style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: context.palette.textSecondary),
+                            color: brand == null
+                                ? context.palette.textSecondary
+                                : Color(brand.accent)),
                       ),
                     ),
                   ),

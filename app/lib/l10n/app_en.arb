@@ -9114,7 +9114,7 @@
   "@tourForumsFindTitle": {
     "description": "Feature tour, forums-only community step: finding a forum."
   },
-  "tourForumsFindBody": "Brand and model hubs, plus forums other riders started. Search by bike or topic.",
+  "tourForumsFindBody": "Recent posts open first. Scroll a little for your bike's forum, Brands and topic boards, or search by bike or topic.",
   "@tourForumsFindBody": {
     "description": "Feature tour, forums-only community step: finding a forum."
   },
@@ -9122,7 +9122,7 @@
   "@tourForumsAskTitle": {
     "description": "Feature tour, forums-only community step: posting."
   },
-  "tourForumsAskBody": "Post a problem, a DIY guide or a gear review. The answer that fixed it is marked as the solution.",
+  "tourForumsAskBody": "Tap Post to ask about a problem or share a DIY guide or gear review. The answer that fixed it is marked as the solution.",
   "@tourForumsAskBody": {
     "description": "Feature tour, forums-only community step: posting."
   },
@@ -10491,5 +10491,21 @@
   "batchExportAction": "Export",
   "@batchExportAction": {"description": "Button that runs the batch export."},
   "batchExportNoRides": "No finished rides match these filters",
-  "@batchExportNoRides": {"description": "Snackbar when the batch export filters match nothing."}
+  "@batchExportNoRides": {"description": "Snackbar when the batch export filters match nothing."},
+  "forumsFeedEmpty": "No posts yet. Tap Post to start one!",
+  "@forumsFeedEmpty": {"description": "Empty state of the Forums feed and the Brands board."},
+  "boardBrands": "Brands",
+  "@boardBrands": {"description": "Topic board that shows posts from every brand's forums."},
+  "forumPostButton": "Post",
+  "@forumPostButton": {"description": "Floating button on the Forums page that opens the new-post screen."},
+  "forumPostTypeOthers": "Others",
+  "@forumPostTypeOthers": {"description": "Post type chip: something else; points the rider at the topic field."},
+  "forumTopicSearchHint": "Search topics, e.g. Yamaha or oil",
+  "@forumTopicSearchHint": {"description": "Hint in the new-post topic search field."},
+  "forumSuggested": "Suggested",
+  "@forumSuggested": {"description": "Label above the topic suggestion chips on the new-post screen."},
+  "forumEveryPostInFeed": "Every post shows in the Forums feed, with or without a topic.",
+  "@forumEveryPostInFeed": {"description": "Note under the topics on the new-post screen."},
+  "forumTopicsLabel": "Topics (up to {max})",
+  "@forumTopicsLabel": {"description": "Label above the topic picker on the new-post screen.", "placeholders": {"max": {"type": "int", "example": "5"}}}
 }
