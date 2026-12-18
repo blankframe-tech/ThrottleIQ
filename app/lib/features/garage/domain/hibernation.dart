@@ -6,6 +6,8 @@ library;
 
 import 'dart:convert';
 
+import '../../../core/utils/error_reporter.dart';
+
 /// One stretch of time a bike spent hibernated.
 typedef Nap = ({DateTime from, DateTime to});
 
@@ -19,13 +21,14 @@ List<Nap> decodeNaps(String? raw) {
         if (DateTime.tryParse('${e[0]}') case final from?)
           if (DateTime.tryParse('${e[1]}') case final to?) (from: from, to: to),
     ];
-  } catch (_) {
+  } catch (e, st) {
+    reportSilently(e, st, where: 'hibernation.decodeNaps');
     return const [];
   }
 }
 
 String encodeNaps(List<Nap> naps) => jsonEncode([
-      for (final n in naps) [n.from.toIso8601String(), n.to.toIso8601String()]
+      for (final n in naps) [n.from.toIso8601String(), n.to.toIso8601String()],
     ]);
 
 /// Whole days of [naps] that fall after [anchor] (the last service or
