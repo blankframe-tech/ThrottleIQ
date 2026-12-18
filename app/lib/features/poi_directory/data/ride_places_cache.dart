@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -25,6 +26,7 @@ class RidePlacesCache {
   RidePlacesCache({
     required this.fetchCell,
     required this.fetchSince,
+    this.fetchRange,
     Future<File>? file,
     DateTime Function()? clock,
   })  : _file = file ?? _defaultFile(),
@@ -37,6 +39,11 @@ class RidePlacesCache {
   /// such `updatedAt`.
   final Future<(List<PlaceEntity>, DateTime?)> Function(DateTime since)
       fetchSince;
+
+  /// At most `limit` places with `start <= geohash < end`, from the server.
+  /// Only [widen] uses it; null in callers that never widen.
+  final Future<List<PlaceEntity>> Function(String start, String end, int limit)?
+      fetchRange;
 
   final Future<File> _file;
   final DateTime Function() _clock;
@@ -51,6 +58,9 @@ class RidePlacesCache {
   Future<void> _queue = Future.value();
   final Map<String, DateTime> _cellReadAt = {};
   final Map<String, PlaceEntity> _places = {};
+  // Ranges [widen] read only partly (hit their limit), by "start|end".
+  // In memory only: a restart re-reads them once, and the limiter caps that.
+  final Map<String, DateTime> _partialReadAt = {};
   bool _loaded = false;
 
   static Future<File> _defaultFile() async => File(
@@ -79,10 +89,101 @@ class RidePlacesCache {
   Future<void> refresh(double lat, double lng, double radiusKm) =>
       _serial(() => _refresh(lat, lng, radiusKm));
 
+  /// Whether [widen] would read anything for this circle.
+  Future<bool> needsWiden(double lat, double lng, double radiusKm) async {
+    await _load();
+    return _widenRanges(lat, lng, radiusKm, _clock()).isNotEmpty;
+  }
+
+  /// The Places hub's bounded "Search wider" read (issue #300): reads at most
+  /// about [maxDocs] places (plus one read per empty range) in the parts of
+  /// the circle not already cached. A range that comes back under its limit
+  /// is complete, so its cells count as read whole, like [refresh]'s.
+  ///
+  /// shortcut: a range over its limit keeps only its first places in
+  /// geohash order (one corner of the cell, not the nearest); fine while
+  /// places outside Dhaka are few, revisit with a server-side search.
+  Future<void> widen(
+    double lat,
+    double lng,
+    double radiusKm, {
+    required int maxDocs,
+  }) =>
+      _serial(() async {
+        await _load();
+        final now = _clock();
+        final ranges = _widenRanges(lat, lng, radiusKm, now);
+        if (ranges.isEmpty) return;
+        final limit = math.max(1, maxDocs ~/ ranges.length);
+        try {
+          for (final r in ranges) {
+            final places = await fetchRange!(r.start, r.end, limit);
+            if (places.length < limit) {
+              _places.removeWhere(
+                  (_, p) => r.cells.any((c) => p.geohash.startsWith(c)));
+              for (final cell in r.cells) {
+                _cellReadAt[cell] = now;
+              }
+            } else {
+              _partialReadAt['${r.start}|${r.end}'] = now;
+            }
+            for (final p in places) {
+              _places[p.id] = p;
+            }
+          }
+        } finally {
+          _places.removeWhere((_, p) => p.isExpiredAt(now));
+          await _save();
+        }
+      });
+
+  /// Geohash ranges covering the circle minus what is cached: each stale
+  /// cover cell whole, or, when some of its children are fresh, the runs of
+  /// stale children between them (so 100 km around Dhaka skips the city
+  /// cells the 10 km load already holds).
+  List<({String start, String end, List<String> cells})> _widenRanges(
+      double lat, double lng, double radiusKm, DateTime now) {
+    bool fresh(String cell) {
+      final t = _readAt(cell);
+      return t != null && now.difference(t) < cellMaxAge;
+    }
+
+    final out = <({String start, String end, List<String> cells})>[];
+    void add(List<String> run) {
+      if (run.isEmpty) return;
+      final r = (start: run.first, end: '${run.last}~', cells: run);
+      final partial = _partialReadAt['${r.start}|${r.end}'];
+      if (partial == null || now.difference(partial) >= cellMaxAge) out.add(r);
+    }
+
+    for (final cell in GeohashUtil.coverCircle(lat, lng, radiusKm)) {
+      if (fresh(cell)) continue;
+      final children = [
+        for (final c in GeohashUtil.base32.split('')) '$cell$c'
+      ];
+      if (!children.any(fresh)) {
+        add([cell]);
+        continue;
+      }
+      var run = <String>[];
+      for (final child in children) {
+        if (fresh(child)) {
+          add(run);
+          run = [];
+        } else {
+          run.add(child);
+        }
+      }
+      add(run);
+    }
+    return out;
+  }
+
   /// Forgets every cached place, on the device and on disk.
   Future<void> clear() => _serial(() async {
         _loaded = true;
         _lastPull = null;
+        _partialReadAt.clear();
         _cellReadAt.clear();
         _places.clear();
         final file = await _file;

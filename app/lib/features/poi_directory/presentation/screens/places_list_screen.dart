@@ -9,11 +9,13 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../domain/entities/place_entity.dart';
 import '../../domain/places_query.dart';
+import '../../domain/wide_search.dart';
 import '../place_category_l10n.dart';
 import '../place_category_style.dart';
 import '../place_tag_l10n.dart';
 import '../providers/places_provider.dart';
 import '../providers/places_search_provider.dart';
+import '../providers/places_wide_search_provider.dart';
 import '../providers/saved_places_provider.dart';
 import '../widgets/place_card.dart';
 import '../widgets/places_filter_sheet.dart';
@@ -23,7 +25,7 @@ import '../widgets/saved_places_tab.dart';
 
 /// Places bottom-nav tab — the rider's waypoint & exploration hub.
 ///
-/// Search, a horizontal chip ribbon with counts, and a map (default) or list
+/// Search, a horizontal chip ribbon with counts, and a list (default) or map
 /// of nearby stops, each with one-tap Directions / Call / Save. The "Saved"
 /// chip, right after "All", swaps the results for the rider's local bookmarks
 /// (work offline) and the places they added. It replaced a Places / Routes /
@@ -262,13 +264,19 @@ class _PlacesExplorer extends ConsumerWidget {
         ref.watch(placesFullMapProvider);
     final savedCount = ref.watch(savedPlacesProvider).valueOrNull?.length ?? 0;
     final l10n = context.l10n;
+    final wide = ref.watch(placesWideSearchProvider);
+    final wideFound = wide.foundFor(query.text);
+    // What the list shows: the loaded radius, or the tier "Search wider" hit.
+    final shown = wideFound == null
+        ? query
+        : query.copyWith(radiusKm: wideFound.radiusKm);
 
     String categoryLabel(PlaceCategory c) => c.localizedName(l10n);
 
     final batch = batchAsync.valueOrNull ?? const <PlaceEntity>[];
     final counts = countByCategory(
       batch,
-      query,
+      shown,
       originLat: position?.latitude,
       originLng: position?.longitude,
       categoryLabel: categoryLabel,
@@ -414,7 +422,7 @@ class _PlacesExplorer extends ConsumerWidget {
               data: (places) {
                 final hits = applyPlacesQuery(
                   places,
-                  query,
+                  shown,
                   originLat: position?.latitude,
                   originLng: position?.longitude,
                   categoryLabel: categoryLabel,
@@ -423,13 +431,78 @@ class _PlacesExplorer extends ConsumerWidget {
                 final nextRadius = placesRadiusOptionsKm
                     .where((km) => km > query.radiusKm)
                     .firstOrNull;
+                // Empty text widens too: then any place within the tier
+                // (and the chip and filters) counts as a match.
+                final canWiden = WideSearchTier.values
+                    .any((t) => t.radiusKm > shown.radiusKm);
+                final wideRunning =
+                    wide.text == query.text && wide.searchingKm != null;
+                final wideNote = wide.text != query.text
+                    ? null
+                    : wide.searchingKm != null
+                        ? l10n.placesSearchingWider(
+                            formatRadiusKm(wide.searchingKm!))
+                        : wide.failed
+                            ? l10n.placesWideSearchFailed
+                            : switch (wide.outcome) {
+                                WideSearchOutcome(
+                                  result: WideSearchResult.nothing,
+                                  :final radiusKm
+                                ) =>
+                                  l10n.placesNothingWithin(
+                                      formatRadiusKm(radiusKm)),
+                                WideSearchOutcome(
+                                  result: WideSearchResult.capped,
+                                  block: WideSearchBlock.coolDown
+                                ) =>
+                                  l10n.placesWideSearchCoolDown,
+                                WideSearchOutcome(
+                                  result: WideSearchResult.capped
+                                ) =>
+                                  l10n.placesWideSearchCapped,
+                                WideSearchOutcome(
+                                  result: WideSearchResult.paused
+                                ) =>
+                                  l10n.placesWideSearchPaused,
+                                _ => null,
+                              };
+
+                Widget widerButton() => ElevatedButton.icon(
+                      key: const Key('places_search_wider'),
+                      onPressed: wideRunning
+                          ? null
+                          : () => ref
+                              .read(placesWideSearchProvider.notifier)
+                              .searchWider(
+                                text: query.text,
+                                fromRadiusKm: shown.radiusKm,
+                                hasMatch: (places, km) => applyPlacesQuery(
+                                  places,
+                                  query.copyWith(radiusKm: km),
+                                  originLat: position?.latitude,
+                                  originLng: position?.longitude,
+                                  categoryLabel: categoryLabel,
+                                  tagLabel: (t) => t.localizedName(l10n),
+                                ).isNotEmpty,
+                              ),
+                      icon: wideRunning
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Icon(Icons.travel_explore, size: 18),
+                      label: Text(l10n.placesSearchWider),
+                    );
 
                 Widget content;
                 if (places.where((p) => !p.category.isSafetyPoint).isEmpty) {
                   content = PlacesStatusPanel(
                     icon: Icons.travel_explore_outlined,
                     title: l10n.placesScanOsmTitle,
-                    body: l10n.placesScanOsmBody,
+                    body: wideNote ?? l10n.placesScanOsmBody,
                     actions: [
                       ElevatedButton.icon(
                         onPressed: importing ? null : onImport,
@@ -449,6 +522,7 @@ class _PlacesExplorer extends ConsumerWidget {
                           importing ? l10n.placesScanning : l10n.placesScanOsm,
                         ),
                       ),
+                      if (canWiden) widerButton(),
                       if (nextRadius != null)
                         OutlinedButton.icon(
                           onPressed: () => notifier.setRadius(nextRadius),
@@ -468,8 +542,9 @@ class _PlacesExplorer extends ConsumerWidget {
                   content = PlacesStatusPanel(
                     icon: Icons.search_off,
                     title: l10n.placesNoMatches,
-                    body: l10n.placesNoMatchesHint,
+                    body: wideNote ?? l10n.placesNoMatchesHint,
                     actions: [
+                      if (canWiden) widerButton(),
                       OutlinedButton.icon(
                         onPressed: () {
                           searchController.clear();
@@ -500,7 +575,7 @@ class _PlacesExplorer extends ConsumerWidget {
                     origin: position == null
                         ? null
                         : LatLng(position.latitude, position.longitude),
-                    radiusKm: query.radiusKm,
+                    radiusKm: shown.radiusKm,
                     onAddPlace: onAddPlace,
                   );
                 } else {
@@ -545,7 +620,7 @@ class _PlacesExplorer extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 '${l10n.placesResultCount(hits.length)} · '
-                                '${l10n.radarWithin(formatRadiusKm(query.radiusKm))}',
+                                '${l10n.radarWithin(formatRadiusKm(shown.radiusKm))}',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: context.palette.textSecondary,

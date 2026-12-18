@@ -2992,6 +2992,35 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get placesSearchWider => 'আরও দূরে খুঁজুন';
+
+  @override
+  String placesSearchingWider(String km) {
+    return 'আরও দূরে খোঁজা হচ্ছে: $km কিমি…';
+  }
+
+  @override
+  String placesNothingWithin(String km) {
+    return '$km কিমির মধ্যে কিছু পাওয়া যায়নি।';
+  }
+
+  @override
+  String get placesWideSearchCapped =>
+      'আপাতত আরও দূরে খোঁজার সীমা শেষ। শুধু কাছের জায়গা দেখানো হচ্ছে; পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get placesWideSearchCoolDown =>
+      'আবার আরও দূরে খোঁজার আগে কয়েক সেকেন্ড অপেক্ষা করুন।';
+
+  @override
+  String get placesWideSearchPaused =>
+      'ThrottleIQ দৈনিক সার্ভার সীমা পেরিয়ে যাওয়ায় আপাতত আরও দূরে খোঁজা বন্ধ।';
+
+  @override
+  String get placesWideSearchFailed =>
+      'আরও দূরে খোঁজা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।';
+
+  @override
   String get placeTagOpen24h => '24/7 খোলা';
 
   @override
