@@ -11,7 +11,6 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../ride/domain/entities/ride_entity.dart';
 import '../../domain/ride_sort.dart';
-import '../../domain/year_in_review.dart';
 import '../providers/badge_sync_provider.dart';
 import '../providers/rider_stats_provider.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -105,7 +104,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
               headerSliverBuilder: (context, innerBoxIsScrolled) {
                 return [
                   SliverToBoxAdapter(
-                    child: _buildHeroAndQuickStats(
+                    child: _buildHeroAndLevel(
                       context,
                       stats: stats,
                       level: level,
@@ -209,25 +208,18 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
     );
   }
 
-  Widget _buildHeroAndQuickStats(
+  Widget _buildHeroAndLevel(
     BuildContext context, {
     required dynamic stats,
     required int level,
     required String rank,
     required double kmIntoLevel,
   }) {
-    // Deliberately compact (one slim level bar + one dense stats strip) so
-    // the analytics charts start above the fold on a ~800dp phone.
-    // December and January only: a banner for the year in review.
-    final seasonYear = reviewSeasonYear(DateTime.now());
-    final RiderStatsSummary summary = stats;
-    final rides =
-        summary.allRides.isNotEmpty ? summary.allRides : summary.recentRides;
-    void openReview(int? year) =>
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute<void>(
-            builder: (_) => YearInReviewScreen(initialYear: year),
-          ),
+    // Level only: the quick stats live in Analytics and the year-in-review
+    // banner was dropped (the header button covers it), so History's recent
+    // rides show right away.
+    void openReview() => Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute<void>(builder: (_) => const YearInReviewScreen()),
         );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -251,35 +243,10 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
                 key: const Key('year_in_review_button'),
                 icon: const Icon(Icons.auto_awesome_outlined, size: 18),
                 label: Text(context.l10n.yearInReviewTitle),
-                onPressed: () => openReview(null),
+                onPressed: openReview,
               ),
             ],
           ),
-          if (seasonYear != null && rideYears(rides).contains(seasonYear)) ...[
-            const SizedBox(height: 8),
-            EditorialCard(
-              key: const Key('year_in_review_banner'),
-              color: context.palette.ink,
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              onTap: () => openReview(seasonYear),
-              child: Row(
-                children: [
-                  Icon(Icons.auto_awesome,
-                      color: context.palette.primaryHighlight),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      context.l10n.yearInReviewBanner('$seasonYear'),
-                      style: TextStyle(
-                          color: context.palette.onInk,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: context.palette.onInkMuted),
-                ],
-              ),
-            ),
-          ],
           const SizedBox(height: 8),
           EditorialCard(
             padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
@@ -348,8 +315,36 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          EditorialCard(
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnalyticsTab(BuildContext context, RiderStatsSummary stats) {
+    final rides =
+        stats.allRides.isNotEmpty ? stats.allRides : stats.recentRides;
+    final bikes = ref.watch(allBikesProvider).valueOrNull ?? const [];
+    final bikeNames = {for (final b in bikes) b.id: b.displayName};
+    final l10n = context.l10n;
+    final imperial = ref.watch(maintenanceImperialProvider);
+    String bikeName(String id) => bikeNames[id] ?? l10n.analyticsUnknownBike;
+    final now = DateTime.now();
+    final fuelLogs = ref.watch(userFuelLogsProvider).valueOrNull ?? const [];
+
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimensions.paddingMd,
+        10,
+        AppDimensions.paddingMd,
+        24,
+      ),
+      itemCount: analyticsCharts.length + 2,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, i) {
+        if (i == 0) {
+          // The four quick stats, moved here from the Rides header.
+          return EditorialCard(
+            key: const Key('stats_quick_stats'),
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
             child: IntrinsicHeight(
               child: Row(
@@ -378,40 +373,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
                 ],
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAnalyticsTab(BuildContext context, RiderStatsSummary stats) {
-    final rides =
-        stats.allRides.isNotEmpty ? stats.allRides : stats.recentRides;
-    final bikes = ref.watch(allBikesProvider).valueOrNull ?? const [];
-    final bikeNames = {for (final b in bikes) b.id: b.displayName};
-    final l10n = context.l10n;
-    final imperial = ref.watch(maintenanceImperialProvider);
-    String bikeName(String id) => bikeNames[id] ?? l10n.analyticsUnknownBike;
-    final now = DateTime.now();
-    final fuelLogs = ref.watch(userFuelLogsProvider).valueOrNull ?? const [];
-
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(
-        AppDimensions.paddingMd,
-        10,
-        AppDimensions.paddingMd,
-        24,
-      ),
-      itemCount: analyticsCharts.length + 1,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, i) {
-        if (i == 0) {
+          );
+        }
+        if (i == 1) {
           return Text(
             l10n.analyticsTapForDetails,
             style: TextStyle(fontSize: 11, color: context.palette.textTertiary),
           );
         }
-        final chart = analyticsCharts[i - 1];
+        final chart = analyticsCharts[i - 2];
         final preview = chart.preview(
           ChartInput(rides: rides, fuelLogs: fuelLogs),
           now: now,
