@@ -10674,5 +10674,9 @@
   "odometerCheckNotNow": "Not now",
   "@odometerCheckNotNow": {"description": "Dismiss button in the odometer check sheet that snoozes the prompt for 24 hours."},
   "odometerConfirmedToast": "Odometer confirmed",
-  "@odometerConfirmedToast": {"description": "Snackbar confirmation shown after confirming the current odometer reading."}
+  "@odometerConfirmedToast": {"description": "Snackbar confirmation shown after confirming the current odometer reading."},
+  "odometerMi": "Odometer (mi) *",
+  "@odometerMi": {"description": "Odometer field label in the visit logger when the page unit is miles."},
+  "odometerCurrentChip": "Current ({value})",
+  "@odometerCurrentChip": {"description": "Chip that resets the visit odometer to the bike's current reading.", "placeholders": {"value": {"type": "String"}}}
 }

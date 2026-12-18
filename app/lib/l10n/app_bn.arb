@@ -2208,5 +2208,7 @@
   "odometerCheckYesRight": "হ্যাঁ, সঠিক",
   "odometerCheckFixIt": "ঠিক করুন",
   "odometerCheckNotNow": "এখন না",
-  "odometerConfirmedToast": "ওডোমিটার নিশ্চিত হয়েছে"
+  "odometerConfirmedToast": "ওডোমিটার নিশ্চিত হয়েছে",
+  "odometerMi": "ওডোমিটার (মাইল) *",
+  "odometerCurrentChip": "বর্তমান ({value})"
 }

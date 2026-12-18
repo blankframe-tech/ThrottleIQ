@@ -13355,6 +13355,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Odometer confirmed'**
   String get odometerConfirmedToast;
+
+  /// Odometer field label in the visit logger when the page unit is miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer (mi) *'**
+  String get odometerMi;
+
+  /// Chip that resets the visit odometer to the bike's current reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Current ({value})'**
+  String odometerCurrentChip(String value);
 }
 
 class _AppLocalizationsDelegate

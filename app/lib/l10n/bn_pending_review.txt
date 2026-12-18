@@ -1701,3 +1701,5 @@ odometerCheckYesRight
 odometerCheckFixIt
 odometerCheckNotNow
 odometerConfirmedToast
+odometerMi
+odometerCurrentChip

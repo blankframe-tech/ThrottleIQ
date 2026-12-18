@@ -7847,4 +7847,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get odometerConfirmedToast => 'Odometer confirmed';
+
+  @override
+  String get odometerMi => 'Odometer (mi) *';
+
+  @override
+  String odometerCurrentChip(String value) {
+    return 'Current ($value)';
+  }
 }

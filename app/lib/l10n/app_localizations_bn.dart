@@ -7830,4 +7830,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get odometerConfirmedToast => 'ওডোমিটার নিশ্চিত হয়েছে';
+
+  @override
+  String get odometerMi => 'ওডোমিটার (মাইল) *';
+
+  @override
+  String odometerCurrentChip(String value) {
+    return 'বর্তমান ($value)';
+  }
 }
