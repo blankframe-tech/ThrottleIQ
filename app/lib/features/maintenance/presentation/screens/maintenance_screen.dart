@@ -173,8 +173,8 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
           ? null
           : FloatingActionButton.extended(
               key: const Key('logVisitFab'),
-              onPressed: () => context
-                  .push('/home/maintenance/add?bikeId=${activeBike.id}'),
+              onPressed: () =>
+                  context.push('/home/maintenance/add?bikeId=${activeBike.id}'),
               icon: const Icon(Icons.add, color: Colors.black),
               label: Text(
                 context.l10n.logVisitTitle,
