@@ -7918,4 +7918,7 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get maintAdaptEstimate =>
       'আনুমানিক: ধুলো ও থেমে থেমে চলার জন্য ব্যবধান কমায়, ম্যানুয়ালে নেই';
+
+  @override
+  String get ridesOnThisBike => 'এই বাইকের রাইড';
 }

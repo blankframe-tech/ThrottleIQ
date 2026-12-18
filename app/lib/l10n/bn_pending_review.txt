@@ -1724,3 +1724,4 @@ snoozedForDistance
 # batch: manual-backed schedules (#314)
 scheduleFromManual
 maintAdaptEstimate
+ridesOnThisBike

@@ -6,15 +6,20 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/app_modules.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/domain/entities/bike_entity.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
+import '../../../garage/presentation/widgets/bike_photo.dart';
+import '../../../garage/presentation/widgets/bike_remove_dialogs.dart';
+import '../../../forums/data/repositories/forum_repository.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../providers/maintenance_provider.dart';
 import '../widgets/bike_notes_card.dart';
+import '../widgets/fuel_row.dart';
 import '../widgets/maintenance_check_row.dart';
 import '../widgets/maintenance_format.dart';
 import '../widgets/maintenance_settings_section.dart' show exportServiceRecord;
@@ -89,12 +94,21 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
   Widget build(BuildContext context) {
     ref.watch(maintenanceTodayProvider); // rebuild day counts at midnight
     final bikes = ref.watch(garageProvider).valueOrNull ?? [];
-    final activeBike = _selectedBikeId != null
-        ? bikes.where((b) => b.id == _selectedBikeId).firstOrNull
-        : (widget.bikeId != null
-            ? bikes.where((b) => b.id == widget.bikeId).firstOrNull
-            : ref.watch(activeBikeProvider));
+    final openedId = _selectedBikeId ?? widget.bikeId;
+    var found = openedId != null
+        ? bikes.where((b) => b.id == openedId).firstOrNull
+        : ref.watch(activeBikeProvider);
+    // The garage list leaves hibernated bikes out, but their page still opens
+    // here (#313): look the opened bike up among all bikes.
+    if (found == null && openedId != null) {
+      found = ref
+          .watch(allBikesProvider)
+          .valueOrNull
+          ?.where((b) => b.id == openedId && !b.isArchived)
+          .firstOrNull;
+    }
 
+    final activeBike = found;
     if (activeBike != null && _odoCheckedBikeId != activeBike.id) {
       _odoCheckedBikeId = activeBike.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -144,6 +158,7 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
     }
 
     final imperial = ref.watch(maintenanceImperialProvider);
+    final paused = activeBike.isHibernated;
     final profile =
         ref.watch(maintenanceProfileProvider(activeBike.id)).valueOrNull;
     final customized =
@@ -154,18 +169,20 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
     return Scaffold(
       backgroundColor: context.palette.background,
       appBar: _buildAppBar(bikes, activeBike, imperial),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('logVisitFab'),
-        onPressed: () =>
-            context.push('/home/maintenance/add?bikeId=${activeBike.id}'),
-        icon: const Icon(Icons.add, color: Colors.black),
-        label: Text(
-          context.l10n.logVisitTitle,
-          style:
-              const TextStyle(fontWeight: FontWeight.w700, color: Colors.black),
-        ),
-        backgroundColor: context.palette.primary,
-      ),
+      floatingActionButton: paused
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('logVisitFab'),
+              onPressed: () => context
+                  .push('/home/maintenance/add?bikeId=${activeBike.id}'),
+              icon: const Icon(Icons.add, color: Colors.black),
+              label: Text(
+                context.l10n.logVisitTitle,
+                style: const TextStyle(
+                    fontWeight: FontWeight.w700, color: Colors.black),
+              ),
+              backgroundColor: context.palette.primary,
+            ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -177,20 +194,30 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildOdometer(activeBike, imperial),
+              _buildHeader(activeBike, imperial),
               const SizedBox(height: 12),
-              if (needsSetup) ...[
-                _SetupCard(bike: activeBike),
-                const SizedBox(height: 12),
+              if (paused)
+                _PausedBanner()
+              else ...[
+                if (needsSetup) ...[
+                  _SetupCard(bike: activeBike),
+                  const SizedBox(height: 12),
+                ],
+                UpNextCard(bikeId: activeBike.id, imperial: imperial),
+                const SizedBox(height: 18),
+                _buildChecks(activeBike, imperial),
+                const SizedBox(height: 18),
+                PrecheckCard(bikeId: activeBike.id),
+                const SizedBox(height: 10),
               ],
-              UpNextCard(bikeId: activeBike.id, imperial: imperial),
-              const SizedBox(height: 18),
-              _buildChecks(activeBike, imperial),
-              const SizedBox(height: 18),
-              PrecheckCard(bikeId: activeBike.id),
-              const SizedBox(height: 18),
+              FuelRow(bikeId: activeBike.id),
+              const SizedBox(height: 10),
               BikeNotesCard(bikeId: activeBike.id),
               const SizedBox(height: 10),
+              if (ref.watch(appModulesProvider).rideTracking) ...[
+                _buildRidesLink(activeBike),
+                const SizedBox(height: 10),
+              ],
               _buildRecordsLink(activeBike),
             ],
           ),
@@ -199,33 +226,103 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
     );
   }
 
-  /// One tap to correct the reading; it drives every due date below.
-  Widget _buildOdometer(BikeEntity bike, bool imperial) {
+  /// Compact bike header: photo, name, cc/year, and the odometer. One tap on
+  /// the reading corrects it; it drives every due date below.
+  Widget _buildHeader(BikeEntity bike, bool imperial) {
     final palette = context.palette;
-    return InkWell(
-      key: const Key('maintenanceManualOdometer'),
-      onTap: () => OdometerSyncSheet.show(context, bike),
-      borderRadius: BorderRadius.circular(context.shape.radiusMd),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Icon(Icons.speed, size: 18, color: palette.textSecondary),
-            const SizedBox(width: 8),
-            Text(
-              distLabelLong(bike.currentOdometerKm, imperial),
-              style: context.typeSet.numeric(TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: palette.textPrimary,
-              )),
-            ),
-            const Spacer(),
-            Icon(Icons.edit_outlined, size: 16, color: palette.textTertiary),
-          ],
+    final meta = [
+      if (bike.cc != null) '${bike.cc}cc',
+      if (bike.year != null) '${bike.year}',
+    ].join(' · ');
+    return Row(
+      key: const Key('maintenanceBikeHeader'),
+      children: [
+        BikePhoto(
+          imagePath: bike.imagePath,
+          width: 56,
+          height: 56,
+          iconSize: 28,
+          borderRadius: BorderRadius.circular(context.shape.radiusMd),
         ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(bike.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.display(context, 18, letterSpacing: 0)),
+              if (meta.isNotEmpty)
+                Text(meta,
+                    style:
+                        TextStyle(fontSize: 12, color: palette.textSecondary)),
+              InkWell(
+                key: const Key('maintenanceManualOdometer'),
+                onTap: () => OdometerSyncSheet.show(context, bike),
+                borderRadius: BorderRadius.circular(context.shape.radiusMd),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.speed, size: 16, color: palette.textSecondary),
+                      const SizedBox(width: 6),
+                      Text(
+                        distLabelLong(bike.currentOdometerKm, imperial),
+                        style: context.typeSet.numeric(TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: palette.textPrimary,
+                        )),
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(Icons.edit_outlined,
+                          size: 14, color: palette.textTertiary),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRidesLink(BikeEntity bike) {
+    final palette = context.palette;
+    return EditorialCard(
+      key: const Key('maintenanceRidesLink'),
+      radius: context.shape.radiusLg,
+      padding: const EdgeInsets.all(14),
+      onTap: () => context.push('/home/profile/${bike.id}/rides'),
+      child: Row(
+        children: [
+          Icon(Icons.route, color: palette.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(context.l10n.ridesOnThisBike,
+                style: AppTypography.display(context, 15, letterSpacing: 0)),
+          ),
+          Icon(Icons.chevron_right, color: palette.textTertiary),
+        ],
       ),
     );
+  }
+
+  Future<void> _openForum(BikeEntity bike) async {
+    try {
+      final forum = await ForumRepository()
+          .getOrCreateForum(brand: bike.brand, model: bike.model);
+      if (!mounted) return;
+      context.push('/forums/${forum.id}');
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.couldNotOpenForum(e))),
+      );
+    }
   }
 
   Widget _buildRecordsLink(BikeEntity bike) {
@@ -291,61 +388,69 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
               case 'toggle_units':
                 ref.read(maintenanceImperialProvider.notifier).set(!imperial);
                 break;
+              case 'edit_bike':
+                context.push('/home/profile/${activeBike.id}/edit');
+                break;
+              case 'discuss':
+                _openForum(activeBike);
+                break;
+              case 'hibernate':
+                confirmHibernateBike(context, ref, activeBike);
+                break;
+              case 'wake':
+                setBikeHibernated(context, ref, activeBike.id, false);
+                break;
+              case 'remove':
+                confirmRemoveBike(context, ref, activeBike);
+                break;
             }
           },
           itemBuilder: (ctx) => [
-            PopupMenuItem(
-              value: 'export_pdf',
-              child: Row(
-                children: [
-                  const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                  const SizedBox(width: 10),
-                  Text(context.l10n.exportServiceRecord,
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              value: 'calibrate_intervals',
-              child: Row(
-                children: [
-                  const Icon(Icons.settings_outlined, size: 18),
-                  const SizedBox(width: 10),
-                  Text(context.l10n.maintScheduleTitle,
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              value: 'custom_checks',
-              child: Row(
-                children: [
-                  const Icon(Icons.tune, size: 18),
-                  const SizedBox(width: 10),
-                  Text(context.l10n.maintCustomizeChecks,
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              value: 'toggle_units',
-              child: Row(
-                children: [
-                  const Icon(Icons.straighten, size: 18),
-                  const SizedBox(width: 10),
-                  Text(
-                      '${context.l10n.maintDistanceUnits}: ${imperial ? 'mi' : 'km'}',
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ),
+            _bikeMenuItem('export_pdf', Icons.picture_as_pdf_outlined,
+                context.l10n.exportServiceRecord),
+            _bikeMenuItem('calibrate_intervals', Icons.settings_outlined,
+                context.l10n.maintScheduleTitle),
+            _bikeMenuItem(
+                'custom_checks', Icons.tune, context.l10n.maintCustomizeChecks),
+            _bikeMenuItem('toggle_units', Icons.straighten,
+                '${context.l10n.maintDistanceUnits}: ${imperial ? 'mi' : 'km'}'),
+            _bikeMenuItem(
+                'edit_bike', Icons.edit_outlined, context.l10n.editBike),
+            if (ref.read(appModulesProvider).forums)
+              _bikeMenuItem('discuss', Icons.forum_outlined,
+                  context.l10n.discussThisBike),
+            if (activeBike.isHibernated)
+              _bikeMenuItem(
+                  'wake', Icons.wb_sunny_outlined, context.l10n.wakeBike)
+            else
+              _bikeMenuItem('hibernate', Icons.bedtime_outlined,
+                  context.l10n.hibernateBike),
+            _bikeMenuItem(
+                'remove', Icons.delete_outline, context.l10n.archiveDeleteBike,
+                color: palette.danger),
           ],
         ),
       ],
+    );
+  }
+
+  /// Ellipsised so a long Bangla label can't overflow the popup.
+  PopupMenuItem<String> _bikeMenuItem(String value, IconData icon, String label,
+      {Color? color}) {
+    return PopupMenuItem(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -586,6 +691,30 @@ class _SetupCard extends StatelessWidget {
             ),
           ),
           Icon(Icons.chevron_right, color: context.palette.textTertiary),
+        ],
+      ),
+    );
+  }
+}
+
+/// A hibernated bike (#304) has no due dates and no reminders; this stands in
+/// for the checks.
+class _PausedBanner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return EditorialCard(
+      key: const Key('maintenancePausedBanner'),
+      radius: context.shape.radiusLg,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Icon(Icons.bedtime_outlined, color: context.palette.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(context.l10n.hibernatedRemindersPausedLong,
+                style: TextStyle(
+                    fontSize: 14, color: context.palette.textSecondary)),
+          ),
         ],
       ),
     );

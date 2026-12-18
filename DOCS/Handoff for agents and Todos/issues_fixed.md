@@ -33,6 +33,13 @@ Schema v33 adds `bike_notes` (`id, user_id, bike_id, kind note|todo, text, done,
 - **§95.4:** "Adapt to my riding" now defaults off for new profiles and rows without the flag (stored choices are kept); when on, the switch reads "Estimate: shortens intervals for dust/stop-and-go, not from the manual" (EN + BN, BN queued in `bn_pending_review.txt`).
 - Tests: `scripts/test/sync_schedules.test.js` (fixture, `--check` stale detection), `schedule_templates_test.dart` (every generated template resolves for its own brand+model, alias, label), `maintenance_profile_adapt_default_test.dart`.
 - Still open: the data itself (§95.2 / §95.3 stay open until suggest.bike has manual-backed `maintenance` for the common BD bikes and the sync is re-run), and the §95.4 factors still need mechanic validation.
+## GitHub #313: tapping a bike opens its Maintenance page — FIXED (2026-12-19)
+
+- `/home/profile/:bikeId` now lands on `MaintenanceScreen` for live and hibernated bikes; `BikeDetailScreen` is only the archived view (unarchive, delete now, export). Every garage tap (card, hibernated and archived rows) goes there; the garage card's separate "next due" push is now a read-only line. `/home/maintenance?bikeId=` still works.
+- Maintenance page: compact header (photo, name, cc/year, odometer tap → sheet), `FuelRow` (moved from bike detail), "Rides on this bike" link (only with ride tracking) to the new `/home/profile/:bikeId/rides` (`BikeRidesScreen`: ride list + GPX import), and ⋮ items Edit bike, Discuss this bike, Hibernate/Wake, Archive or delete. A hibernated bike shows the "reminders paused" banner in place of the checks and has no Log visit button. The popup items now ellipsise so a long label cannot overflow.
+- Removed from bike detail: stat grid, forum button row, `_ServiceCard`, hero photo. `ArchiveBikeDialog`, `TypeToDeleteBikeDialog`, `ArchivedNoticeDialog` and the remove/hibernate flows moved to `garage/presentation/widgets/bike_remove_dialogs.dart`.
+- Onboarding tour: the Garage "Bike details" callout now describes the maintenance page (EN + BN, queued in `bn_pending_review.txt`); `kOnboardingManifestVersion` 7 → 8, so the tour shows again once.
+- Tests: `bike_detail_screen_test.dart` (archived view, not found, rides screen), new cases in `maintenance_screen_test.dart` (header, fuel row, rides link, menu, hibernated banner), `app_shell_test.dart` (`/rides` highlights Profile). Not checked on a device. Related: `issues_open.md` §95.10 (bottom-nav tab question, addressed in part).
 
 ---
 

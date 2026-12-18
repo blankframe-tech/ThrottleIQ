@@ -13499,6 +13499,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Estimate: shortens intervals for dust/stop-and-go, not from the manual'**
   String get maintAdaptEstimate;
+
+  /// Link on a bike's maintenance page to that bike's ride list.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides on this bike'**
+  String get ridesOnThisBike;
 }
 
 class _AppLocalizationsDelegate

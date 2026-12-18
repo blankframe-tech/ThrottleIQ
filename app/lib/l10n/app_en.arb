@@ -10718,5 +10718,7 @@
   "scheduleFromManual": "From the {brand} manual ({region})",
   "@scheduleFromManual": {"description": "Pill on a service schedule read off the maker's owner's manual; region is a market code like BD or IN.", "placeholders": {"brand": {"type": "String"}, "region": {"type": "String"}}},
   "maintAdaptEstimate": "Estimate: shortens intervals for dust/stop-and-go, not from the manual",
-  "@maintAdaptEstimate": {"description": "Subtitle of the Adapt to my riding switch while it is on."}
+  "@maintAdaptEstimate": {"description": "Subtitle of the Adapt to my riding switch while it is on."},
+  "ridesOnThisBike": "Rides on this bike",
+  "@ridesOnThisBike": {"description": "Link on a bike's maintenance page to that bike's ride list."}
 }

@@ -7934,4 +7934,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get maintAdaptEstimate =>
       'Estimate: shortens intervals for dust/stop-and-go, not from the manual';
+
+  @override
+  String get ridesOnThisBike => 'Rides on this bike';
 }
