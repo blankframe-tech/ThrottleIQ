@@ -950,3 +950,14 @@ Every `pull_request_target` run of `cla.yml` and `greetings.yml` has ended in `s
 - **Old rides on other devices:** `RideMaxSpeedHeal` only heals rides whose `ride_points` are on this device; others wait for the recording device to sync. A shared ride's top-level snapshot keeps its old `maxSpeedKmh` until re-shared.
 - **Auto-detected trips older than 14 days** never become ride rows: their fixes are already purged (`AutoRidePromoter.lookback`). Detections split by a recorded ride stay summary-only.
 
+## 134. Follow-ups from the 2026-12-18 parallel session (#284–#288)
+
+- Recapture `app/assets/images/tour_places.jpg` (old Places/Routes/Saved switcher) and `tour_rides.jpg` (old Badges tab) and re-place their `SlidePointer.at` values; the Rides charts pointer now describes the non-default Analytics tab.
+- Review photos (#286): rules deployed 2026-12-19; the functions part (account deletion removes review photos) waits on Blaze.
+- CI `dependencies` fails on every branch: GHSA-rfgr-cjwv-66j6, semver 7.8.5 → 7.8.6 in `functions/` and `scripts/` lockfiles.
+- `app/test/features/routes/navigation_replay_test.dart` (if still present) uses a fixed temp path `tiq_no_speed.gpx`; overlapping gates delete each other's file.
+- Overlapping `check.sh` runs clash on emulator port 8080; workaround `CHECK_FIREBASE_CONFIG=<copy of firebase.json on other ports>`.
+- Forum post bodies render as plain `Text`: links (e.g. the suggest.bike guide posts) are not tappable.
+- A single review photo renders as a full-width 160 px banner (reused forum widget).
+- Own-profile badge section has no widget test; nothing from this session was checked on a device.
+

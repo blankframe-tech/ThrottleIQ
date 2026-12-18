@@ -190,6 +190,16 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 
 ## Recent sessions (newest first)
 
+### 2026-12-18/19
+
+- **Five parallel agents, merged one by one:** settings #284 (PR #289), Places #285 (PR #291), rides/profile #287 (PR #292), Hubs seed #288 (PR #290), review photos #286 (PR #295). See `features.md`.
+- **Settings (#289):** overspeed limit, map alert flash, batch export and the password link moved to Advanced; one Simple mode switch on the main page (same `appModulesProvider.simple`). "Password link" was read as the public live link tile; move it back if the owner meant something else.
+- **Places (#291):** Routes archived (decision: `DOCS/decisions/2026-12-18-routes-archived.md`, last commit with it `d27a567b`). Removed with it: the `features/routes/` module, `/routes*` routes, every "Save as route" button, the followed-route line, `NavigationBanner` and "ridden N×" on the active ride. Kept: `users/{uid}/routes` data, its rules and index, `RouteRepository`, `routeId` fields, ~40 unused routes l10n keys. Saved is a chip after All.
+- **Rides/profile (#292):** History-first Rides tab, avatar → profile with badges, shared rides behind a button. Followers/following "—": `count()` is server-only and failed or hung (quota, flaky link); `countWithFallback` times out after 6 s and falls back to a plain read, refusing a cache-only answer (stays "—" offline). Code review fixes in `246246ac`.
+- **Review photos (#295):** see `features.md`. Rules deployed 2026-12-19; the `onUserAccountDeleted` change waits on Blaze like the rest of `functions/`.
+- **Hubs:** 36 suggest.bike articles (32 maintenance/riding guides + 4 /guide/ pages, EN + BN) **posted to production** on 2026-12-18 as the owner's admin account (`the.abraar.rar@gmail.com`) via `scripts/oneoff/seed_suggest_bike_guides.js` (idempotent, `seedSource: 'suggest.bike'` on every post). Links in post bodies are not tappable (plain `Text`).
+- **Release beta-v4.19.0 (`1.0.0-beta.4.19.0+44`):** `deploy.sh --skip-ios` (gate passed 179 s), release PR #296 merged, GitHub release `beta-v4.19.0` created, AAB 102.6 MB built from `e2b6e2f1`, EN/BN notes in `release-notes-44.md` (412 / 392 chars). Not installed on the iPhone (not reachable). Owner: upload the AAB + notes to Play. `firestore.rules` deployed 2026-12-19 (review photos live; only rules change since the 12-08 deploy). Functions deploy refused: Spark plan, needs Blaze (owner item 3), so `onUserAccountDeleted` still doesn't delete review photos.
+
 ### 2026-12-14
 
 - **GitHub #259, merged in PR #267:** `RideMaxSpeedHeal` runs once per version from `app.dart`, caps any stored finished-ride `max_speed_ms` above the thinned-gap 12 m/s² physical ceiling down to `max(rebuildRideAggregates, avg_speed_ms)` with `synced = 0` so Firestore updates too (`3cf8c9b3`: 65.94 → 11.24 m/s).

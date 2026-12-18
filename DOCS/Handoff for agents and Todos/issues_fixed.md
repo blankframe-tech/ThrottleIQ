@@ -7873,3 +7873,7 @@ Follows §42. A pool sample (`roadSpeedSamples/{cell}/samples`) no longer carrie
 ## Bangla empty-search message showed a literal `\n` — FIXED (2026-12-01)
 
 Issue #23 (native review). PR #245 (social batch, RanaKhan77) was merged 2026-12-01 with the admin bypass, after the-abraar's approval. Review found `nothingFoundTryUsername` still double-escaped (`\\n`) in `app_bn.arb`, so the empty search state showed a literal backslash-n. The follow-up fix (PR #246, branch `fix/bn-nothing-found-newline`, one line in `app_bn.arb` plus the regenerated `app_localizations_bn.dart`) makes it a real newline, matching `app_en.arb`. *Status:* PR #246 is open, not yet merged to `main`. The generated Dart was stale on `main`; the PR's regenerated file brings it in line with the ARB. *Tests:* placeholder and newline check over all `app_bn.arb` keys against `app_en.arb`. Not checked on a device.
+
+## Profile followers/following showed "—" (2026-12-18, #287, PR #292)
+
+`FollowRepository` used `count()` only: server-only, refused once the read quota is spent and silent on a flaky link, so any failure fell through to the dash. `countWithFallback` gives it 6 s, then counts with a plain query read; a cache-only answer is refused so offline stays "—" instead of a wrong number. Rules were fine (emulator test in `access_matrix_rules.test.js`).
