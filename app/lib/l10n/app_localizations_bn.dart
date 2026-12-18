@@ -7909,4 +7909,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String snoozedForDistance(String distance) {
     return 'ঠিক আছে, $distance পর আবার দেখানো হবে।';
   }
+
+  @override
+  String scheduleFromManual(String brand, String region) {
+    return '$brand-এর ম্যানুয়াল থেকে ($region)';
+  }
+
+  @override
+  String get maintAdaptEstimate =>
+      'আনুমানিক: ধুলো ও থেমে থেমে চলার জন্য ব্যবধান কমায়, ম্যানুয়ালে নেই';
 }

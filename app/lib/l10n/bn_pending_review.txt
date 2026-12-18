@@ -1721,3 +1721,6 @@ snoozeThreeDays
 snoozeOneWeek
 snoozeAfterDistance
 snoozedForDistance
+# batch: manual-backed schedules (#314)
+scheduleFromManual
+maintAdaptEstimate

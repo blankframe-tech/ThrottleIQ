@@ -2228,5 +2228,7 @@
   "snoozeThreeDays": "3 দিন",
   "snoozeOneWeek": "1 সপ্তাহ",
   "snoozeAfterDistance": "{distance} পর",
-  "snoozedForDistance": "ঠিক আছে, {distance} পর আবার দেখানো হবে।"
+  "snoozedForDistance": "ঠিক আছে, {distance} পর আবার দেখানো হবে।",
+  "scheduleFromManual": "{brand}-এর ম্যানুয়াল থেকে ({region})",
+  "maintAdaptEstimate": "আনুমানিক: ধুলো ও থেমে থেমে চলার জন্য ব্যবধান কমায়, ম্যানুয়ালে নেই"
 }

@@ -48,7 +48,7 @@ ForecastInput buildForecastInput({
       usage: usage,
       profile: profile?.ridingProfile ?? RidingProfile.normal,
     ),
-    adapt: profile?.adaptIntervals ?? true,
+    adapt: profile?.adaptIntervals ?? false,
     fallbackBaseline: newBikeBaseline(
       odometerAtAddKm: bike.odometerAtAddKm,
       baselineOdometerKm: bike.odometerKm,

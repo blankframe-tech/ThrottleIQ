@@ -9,6 +9,8 @@ node_modules/
 !package-lock.json
 # Reviewed forum-post snapshot (public content, no secrets).
 !oneoff/data/suggest_bike_posts.json
+# Fixture for the sync_schedules test (fake bikes, no secrets).
+!test/fixtures/suggest_bikes_maintenance.json
 service-account*.json
 *serviceaccount*.json
 *-admin*.json

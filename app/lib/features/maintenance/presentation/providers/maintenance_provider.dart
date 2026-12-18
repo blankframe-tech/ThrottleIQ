@@ -496,7 +496,7 @@ class MaintenanceProfileNotifier
       templateId: d.template.id,
       ridingProfile: d.ridingProfile,
       oilGrade: d.oilGrade,
-      adaptIntervals: existing?.adaptIntervals ?? true,
+      adaptIntervals: existing?.adaptIntervals ?? false,
       onboardedAt: DateTime.now(),
       lastPrecheckAt: existing?.lastPrecheckAt,
     ));

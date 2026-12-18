@@ -7925,4 +7925,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String snoozedForDistance(String distance) {
     return 'OK, it\'ll be back after $distance.';
   }
+
+  @override
+  String scheduleFromManual(String brand, String region) {
+    return 'From the $brand manual ($region)';
+  }
+
+  @override
+  String get maintAdaptEstimate =>
+      'Estimate: shortens intervals for dust/stop-and-go, not from the manual';
 }

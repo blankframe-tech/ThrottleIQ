@@ -10714,5 +10714,9 @@
   "snoozeAfterDistance": "After {distance}",
   "@snoozeAfterDistance": {"description": "Remind-me-later choice: hide until the odometer has moved this far, e.g. 'After 500 km'.", "placeholders": {"distance": {"type": "String"}}},
   "snoozedForDistance": "OK, it'll be back after {distance}.",
-  "@snoozedForDistance": {"description": "Snackbar after a distance snooze.", "placeholders": {"distance": {"type": "String"}}}
+  "@snoozedForDistance": {"description": "Snackbar after a distance snooze.", "placeholders": {"distance": {"type": "String"}}},
+  "scheduleFromManual": "From the {brand} manual ({region})",
+  "@scheduleFromManual": {"description": "Pill on a service schedule read off the maker's owner's manual; region is a market code like BD or IN.", "placeholders": {"brand": {"type": "String"}, "region": {"type": "String"}}},
+  "maintAdaptEstimate": "Estimate: shortens intervals for dust/stop-and-go, not from the manual",
+  "@maintAdaptEstimate": {"description": "Subtitle of the Adapt to my riding switch while it is on."}
 }

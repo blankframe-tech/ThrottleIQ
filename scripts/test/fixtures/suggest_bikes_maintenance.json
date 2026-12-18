@@ -1,0 +1,80 @@
+[
+  {
+    "id": "acme-roadster-150",
+    "brand": "Acme",
+    "model": "Roadster 150",
+    "variant": "Disc",
+    "aliases": [
+      "roadstar",
+      "acme",
+      "অ্যাকমি রোডস্টার",
+      "rd",
+      "roadster one fifty",
+      "acme roadster one fifty disc",
+      "roadster 150 disc brake"
+    ],
+    "maintenance": {
+      "source": {
+        "title": "Acme Roadster 150 owner's manual",
+        "url": "https://example.com/manual.pdf",
+        "region": "BD",
+        "kind": "manual",
+        "checkedAt": "2026-12"
+      },
+      "freeServices": [
+        {
+          "minKm": 500,
+          "maxKm": 750,
+          "maxDays": 45
+        },
+        {
+          "minKm": 4500,
+          "maxKm": 5000
+        }
+      ],
+      "items": {
+        "oilChange": {
+          "km": 3000,
+          "days": 180
+        },
+        "brakeFluid": {
+          "days": 730
+        },
+        "valveClearance": {
+          "km": 10000
+        }
+      }
+    }
+  },
+  {
+    "id": "acme-city-110",
+    "brand": "Acme",
+    "model": "City 110",
+    "maintenance": {
+      "source": {
+        "title": "Acme dealer's coupon",
+        "url": "https://example.com/coupon",
+        "region": "IN",
+        "kind": "coupon",
+        "checkedAt": "2026-11-05"
+      },
+      "items": {
+        "oilChange": {
+          "km": 2000,
+          "days": 120
+        },
+        "valveClearance": {
+          "km": 3000
+        }
+      }
+    }
+  },
+  {
+    "id": "acme-no-data",
+    "brand": "Acme",
+    "model": "Plain 100",
+    "aliases": [
+      "plain"
+    ]
+  }
+]
