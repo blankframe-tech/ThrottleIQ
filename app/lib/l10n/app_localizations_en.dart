@@ -6419,7 +6419,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourRidesBadgesBody =>
-      'Earn badges for milestones. Tap any badge to see what it takes to unlock.';
+      'Tap your photo next to Your Journey to open your profile. Your badges are there; tap any badge to see what it takes to unlock.';
 
   @override
   String get tourGarageTitle => 'Your garage';

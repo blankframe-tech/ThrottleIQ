@@ -262,7 +262,9 @@ List<OnboardingSlide> onboardingSlides(
               title: l10n.tourRidesBadgesTitle,
               description: l10n.tourRidesBadgesBody,
               icon: Icons.emoji_events_outlined,
-              at: const Offset(0.70, 0.26),
+              // The avatar beside "Your journey" (#287); badges moved to the
+              // profile. tour_rides.jpg still shows the old Badges tab.
+              at: const Offset(0.08, 0.08),
             ),
           ],
         ),

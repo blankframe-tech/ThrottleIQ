@@ -255,6 +255,22 @@ test('follow graph: a public rider\'s followers and following stay readable (pro
     where('followeeUid', '==', BOB), where('followerUid', 'in', [ALICE, CAROL]))));
 });
 
+test('follow graph: profile counts (count() both ways) load for own, public and private-own profiles', async () => {
+  await seedGraph();
+  const count = async (uid, field, of) =>
+    (await assertSucceeds(getCountFromServer(query(collection(db(uid), 'follows'),
+      where(field, '==', of))))).data().count;
+  // Own profile, public and private.
+  assert.strictEqual(await count(BOB, 'followeeUid', BOB), 2);
+  assert.strictEqual(await count(BOB, 'followerUid', BOB), 1);
+  assert.strictEqual(await count(CAROL, 'followeeUid', CAROL), 2);
+  assert.strictEqual(await count(CAROL, 'followerUid', CAROL), 1);
+  // Someone else's public profile.
+  assert.strictEqual(await count(ALICE, 'followerUid', BOB), 1);
+  // A rider with no profile doc yet and no edges reads 0, not denied.
+  assert.strictEqual(await count('new-uid', 'followeeUid', 'new-uid'), 0);
+});
+
 test('follow graph: a private rider\'s lists are closed to strangers, open to them', async () => {
   await seedGraph();
   const f = collection(db(ALICE), 'follows');

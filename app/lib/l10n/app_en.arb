@@ -8929,7 +8929,7 @@
   "@tourRidesBadgesTitle": {
     "description": "Feature tour, Rides tab step: callout about badges."
   },
-  "tourRidesBadgesBody": "Earn badges for milestones. Tap any badge to see what it takes to unlock.",
+  "tourRidesBadgesBody": "Tap your photo next to Your Journey to open your profile. Your badges are there; tap any badge to see what it takes to unlock.",
   "@tourRidesBadgesBody": {
     "description": "Feature tour, Rides tab step: explains badges and the badge detail sheet."
   },

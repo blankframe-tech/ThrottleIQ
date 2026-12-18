@@ -6398,7 +6398,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tourRidesBadgesBody =>
-      'মাইলফলক ছুঁয়ে ব্যাজ অর্জন করুন। কোনো ব্যাজ আনলক করতে কী লাগে দেখতে সেটিতে ট্যাপ করুন।';
+      'প্রোফাইল খুলতে \'আপনার যাত্রা\'র পাশে আপনার ছবিতে ট্যাপ করুন। আপনার ব্যাজ সেখানে আছে; কোনো ব্যাজ আনলক করতে কী লাগে দেখতে সেটিতে ট্যাপ করুন।';
 
   @override
   String get tourGarageTitle => 'আপনার গ্যারেজ';

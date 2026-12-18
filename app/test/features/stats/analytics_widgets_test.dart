@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/core/utils/rider_stats.dart';
+import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
+import 'package:throttleiq/features/profile/presentation/providers/profile_providers.dart';
 import 'package:throttleiq/features/garage/presentation/providers/garage_provider.dart';
 import 'package:throttleiq/features/maintenance/presentation/providers/fuel_provider.dart';
 import 'package:throttleiq/features/stats/presentation/providers/badge_sync_provider.dart';
@@ -157,6 +159,8 @@ void main() {
           allBikesProvider.overrideWith((ref) async => const []),
           badgeSyncProvider.overrideWith((ref) async {}),
           userFuelLogsProvider.overrideWith((ref) async => const []),
+          currentUserProvider.overrideWithValue(null),
+          myProfileProvider.overrideWith((ref) => Stream.value(null)),
         ],
         child: _app(const StatsScreen()),
       ),
@@ -164,6 +168,16 @@ void main() {
     await t.pump();
     await t.pump();
     expect(t.takeException(), isNull);
+    // History | Analytics, History selected; Badges moved to the profile.
+    expect(find.byType(Tab), findsNWidgets(2));
+    expect(find.text('Badges'), findsNothing);
+    expect(find.byKey(const Key('stats_profile_avatar')), findsOneWidget);
+    final tabBar = t.widget<TabBar>(find.byType(TabBar));
+    expect(tabBar.controller!.index, 0);
+    expect((tabBar.tabs.first as Tab).text, 'History');
+    expect(find.byType(AnalyticsChartCard), findsNothing);
+    await t.tap(find.text('Analytics'));
+    await t.pumpAndSettle();
     // Room reserved for the bottom nav bar the shell draws under the tab.
     const bottomNavHeight = 80.0;
     final firstCard = find.byType(AnalyticsChartCard).first;
