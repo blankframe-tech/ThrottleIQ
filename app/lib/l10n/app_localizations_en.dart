@@ -7821,4 +7821,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offerDontAskAgain => 'Don\'t ask again';
+
+  @override
+  String odometerCheckQuestion(String reading) {
+    return 'Is $reading still right?';
+  }
+
+  @override
+  String odometerCheckCreditsNote(String delta) {
+    return 'Includes $delta from auto-detected trips since last check';
+  }
+
+  @override
+  String get odometerCheckPromptHint =>
+      'Confirm your bike\'s reading so maintenance countdowns stay accurate.';
+
+  @override
+  String get odometerCheckYesRight => 'Yes, right';
+
+  @override
+  String get odometerCheckFixIt => 'Fix it';
+
+  @override
+  String get odometerCheckNotNow => 'Not now';
+
+  @override
+  String get odometerConfirmedToast => 'Odometer confirmed';
 }

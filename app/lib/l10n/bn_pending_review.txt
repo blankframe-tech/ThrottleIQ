@@ -1694,3 +1694,10 @@ offerTurnOn
 offerNotNow
 offerRemindWeek
 offerDontAskAgain
+odometerCheckQuestion
+odometerCheckCreditsNote
+odometerCheckPromptHint
+odometerCheckYesRight
+odometerCheckFixIt
+odometerCheckNotNow
+odometerConfirmedToast

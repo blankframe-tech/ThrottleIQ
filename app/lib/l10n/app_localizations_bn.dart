@@ -7804,4 +7804,30 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get offerDontAskAgain => 'আর জিজ্ঞেস করবেন না';
+
+  @override
+  String odometerCheckQuestion(String reading) {
+    return '$reading কি এখনো সঠিক?';
+  }
+
+  @override
+  String odometerCheckCreditsNote(String delta) {
+    return 'শেষ যাচাইয়ের পর স্বয়ংক্রিয়ভাবে শনাক্ত রাইড থেকে $delta যুক্ত হয়েছে';
+  }
+
+  @override
+  String get odometerCheckPromptHint =>
+      'সার্ভিস রিমাইন্ডার সঠিক রাখতে আপনার বাইকের ওডোমিটার নিশ্চিত করুন।';
+
+  @override
+  String get odometerCheckYesRight => 'হ্যাঁ, সঠিক';
+
+  @override
+  String get odometerCheckFixIt => 'ঠিক করুন';
+
+  @override
+  String get odometerCheckNotNow => 'এখন না';
+
+  @override
+  String get odometerConfirmedToast => 'ওডোমিটার নিশ্চিত হয়েছে';
 }

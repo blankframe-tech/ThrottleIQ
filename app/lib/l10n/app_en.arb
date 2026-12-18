@@ -10646,5 +10646,33 @@
   "offerRemindWeek": "Remind me in a week",
   "@offerRemindWeek": {"description": "Snooze button in the second timed offer dialog."},
   "offerDontAskAgain": "Don't ask again",
-  "@offerDontAskAgain": {"description": "Opt-out button in the second timed offer dialog."}
+  "@offerDontAskAgain": {"description": "Opt-out button in the second timed offer dialog."},
+  "odometerCheckQuestion": "Is {reading} still right?",
+  "@odometerCheckQuestion": {
+    "description": "Question shown in the periodic odometer check bottom sheet.",
+    "placeholders": {
+      "reading": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerCheckCreditsNote": "Includes {delta} from auto-detected trips since last check",
+  "@odometerCheckCreditsNote": {
+    "description": "Subtitle in the odometer check sheet showing auto-tracked distance added since the last check.",
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerCheckPromptHint": "Confirm your bike's reading so maintenance countdowns stay accurate.",
+  "@odometerCheckPromptHint": {"description": "Fallback subtitle in the odometer check sheet when no auto-detected distance was added."},
+  "odometerCheckYesRight": "Yes, right",
+  "@odometerCheckYesRight": {"description": "Primary confirm button in the odometer check sheet."},
+  "odometerCheckFixIt": "Fix it",
+  "@odometerCheckFixIt": {"description": "Secondary button in the odometer check sheet that opens odometer sync."},
+  "odometerCheckNotNow": "Not now",
+  "@odometerCheckNotNow": {"description": "Dismiss button in the odometer check sheet that snoozes the prompt for 24 hours."},
+  "odometerConfirmedToast": "Odometer confirmed",
+  "@odometerConfirmedToast": {"description": "Snackbar confirmation shown after confirming the current odometer reading."}
 }
