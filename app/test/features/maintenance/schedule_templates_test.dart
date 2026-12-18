@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/maintenance/domain/calculators/riding_conditions.dart';
 import 'package:throttleiq/features/maintenance/domain/catalog/schedule_templates.dart';
 import 'package:throttleiq/features/maintenance/domain/entities/maintenance_entity.dart';
+import 'package:throttleiq/features/maintenance/presentation/maintenance_l10n.dart';
+import 'package:throttleiq/l10n/app_localizations_en.dart';
 
 void main() {
   group('suggestTemplate', () {
@@ -12,13 +14,15 @@ void main() {
           'suzuki_gixxer');
       expect(suggestTemplate(brand: 'TVS', model: 'Apache RTR 160 4V').id,
           'tvs_apache_160');
-      expect(suggestTemplate(brand: 'Yamaha', model: 'R15 V4').id, 'yamaha_r15');
+      expect(
+          suggestTemplate(brand: 'Yamaha', model: 'R15 V4').id, 'yamaha_r15');
     });
 
     test('falls back to engine size', () {
       expect(suggestTemplate(brand: 'Hero', model: 'Splendor', cc: 100).id,
           'generic_commuter');
-      expect(suggestTemplate(brand: 'Runner', model: 'Knight Rider', cc: 150).id,
+      expect(
+          suggestTemplate(brand: 'Runner', model: 'Knight Rider', cc: 150).id,
           'generic_mid');
       expect(suggestTemplate(brand: 'KTM', model: 'Duke', cc: 390).id,
           'generic_large');
@@ -38,9 +42,78 @@ void main() {
           reason: t.id);
       expect(t.enabledByDefault, contains(ServiceType.oilChange), reason: t.id);
     }
-    // Only manual-checked schedules may claim to be verified.
-    expect(kScheduleTemplates.where((t) => t.verified).map((t) => t.id),
+    // Hand-written templates: only the manual-checked Pulsar may be verified.
+    final generated = generatedScheduleTemplates.map((t) => t.id).toSet();
+    expect(
+        kScheduleTemplates
+            .where((t) => t.verified && !generated.contains(t.id))
+            .map((t) => t.id),
         ['bajaj_pulsar_150']);
+  });
+
+  test('every generated template resolves for its own brand and model', () {
+    for (final t in generatedScheduleTemplates) {
+      final key = t.matchAny.first; // "brand model", lower-case
+      final model = key.substring(t.brand!.length).trim();
+      final hit = suggestTemplate(brand: t.brand!, model: model);
+      // Two bikes can share brand+model (variants): the first listed wins.
+      final firstWithKey =
+          generatedScheduleTemplates.firstWhere((o) => o.matchAny.first == key);
+      expect(hit.id, firstWithKey.id, reason: t.id);
+      expect(
+          t.verified, t.source != null && !t.source!.startsWith('Approximate'),
+          reason: t.id);
+      expect(t.enabledByDefault, isNot(contains(ServiceType.fuel)),
+          reason: t.id);
+    }
+  });
+
+  test(
+      'an old template id resolves to its generated replacement once it exists',
+      () {
+    for (final e in kTemplateIdAliases.entries) {
+      final replacement =
+          generatedScheduleTemplates.where((t) => t.id == e.value).firstOrNull;
+      if (replacement == null) {
+        // Not generated yet: the old template stays and keeps its id.
+        expect(templateById(e.key).id, e.key);
+        expect(kScheduleTemplates.map((t) => t.id), contains(e.key));
+      } else {
+        expect(templateById(e.key).id, replacement.id);
+        expect(kScheduleTemplates.map((t) => t.id), isNot(contains(e.key)));
+      }
+    }
+    expect(templateById('bajaj_pulsar_150').id,
+        anyOf('bajaj_pulsar_150', 'bajaj-pulsar-150'));
+  });
+
+  test('source label: brand + region for a manual, Approximate otherwise', () {
+    final l10n = AppLocalizationsEn();
+    const manual = ScheduleTemplate(
+        id: 'm',
+        name: 'M',
+        brand: 'Bajaj',
+        region: 'BD',
+        verified: true,
+        enabledByDefault: {});
+    const coupon = ScheduleTemplate(
+        id: 'c', name: 'C', brand: 'Honda', region: 'IN', enabledByDefault: {});
+    expect(scheduleSourceLabel(l10n, manual), 'From the Bajaj manual (BD)');
+    expect(scheduleSourceLabel(l10n, coupon), 'Approximate');
+    expect(scheduleSourceLabel(l10n, templateById('bajaj_pulsar_150')),
+        anyOf('From the manual', startsWith('From the Bajaj manual')));
+  });
+
+  test('days-only manual intervals keep the type\'s km', () {
+    const t = ScheduleTemplate(
+      id: 't',
+      name: 't',
+      enabledByDefault: {},
+      overrides: {ServiceType.brakeFluid: ItemSchedule.daysOnly(365)},
+    );
+    final s = t.scheduleFor(ServiceType.brakeFluid);
+    expect(s.km, ServiceType.brakeFluid.defaultIntervalKm);
+    expect(s.days, 365);
   });
 
   test('configsFromTemplate lists every built-in type, oil from the grade', () {
@@ -50,7 +123,8 @@ void main() {
       oilGrade: OilGrade.fullSynthetic,
     );
     expect(configs.length, ServiceType.values.length - 1); // minus custom
-    final oil = configs.firstWhere((c) => c.serviceType == ServiceType.oilChange);
+    final oil =
+        configs.firstWhere((c) => c.serviceType == ServiceType.oilChange);
     expect(oil.intervalKm, 3500);
     expect(oil.intervalDays, 365);
     final valves =
@@ -59,16 +133,22 @@ void main() {
     expect(valves.intervalKm, 10000);
   });
 
-  test('retuneToTemplate leaves the rider\'s own intervals and custom checks', () {
+  test('retuneToTemplate leaves the rider\'s own intervals and custom checks',
+      () {
     final current = [
       const MaintenanceConfigEntity(
-          bikeId: 'b', serviceType: ServiceType.oilChange, intervalKm: 1800,
+          bikeId: 'b',
+          serviceType: ServiceType.oilChange,
+          intervalKm: 1800,
           source: IntervalSource.user),
       const MaintenanceConfigEntity(
           bikeId: 'b', serviceType: ServiceType.airFilter, intervalKm: 1),
       const MaintenanceConfigEntity(
-          bikeId: 'b', serviceType: ServiceType.custom, intervalKm: 777,
-          customId: 'c', customLabel: 'Horn'),
+          bikeId: 'b',
+          serviceType: ServiceType.custom,
+          intervalKm: 777,
+          customId: 'c',
+          customLabel: 'Horn'),
     ];
     final out = retuneToTemplate(
         current: current, template: templateById('generic_large'));

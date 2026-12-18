@@ -18,6 +18,16 @@ String configLabel(MaintenanceConfigEntity c, AppLocalizations l10n) =>
         ? c.customLabel!.trim()
         : c.serviceType.localizedLabel(l10n);
 
+/// "From the Bajaj manual (BD)" for a generated manual-backed schedule,
+/// "From the manual" for a hand-checked one, "Approximate" for the rest.
+String scheduleSourceLabel(AppLocalizations l10n, ScheduleTemplate t) {
+  if (!t.verified) return l10n.scheduleApproximate;
+  if (t.brand != null && t.region != null) {
+    return l10n.scheduleFromManual(t.brand!, t.region!);
+  }
+  return l10n.scheduleVerified;
+}
+
 String paperworkLabel(PaperworkKind k, AppLocalizations l10n) => switch (k) {
       PaperworkKind.taxToken => l10n.paperworkTaxToken,
       PaperworkKind.insurance => l10n.paperworkInsurance,
