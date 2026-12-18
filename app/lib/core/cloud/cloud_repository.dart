@@ -362,6 +362,9 @@ class CloudRepository {
     if (out['hibernated_at'] == null) out.remove('hibernated_at');
     if (out['hibernation_periods'] == null) out.remove('hibernation_periods');
     if (out['odometer_at_add_km'] == null) out.remove('odometer_at_add_km');
+    if (out['odometer_confirmed_at'] == null) {
+      out.remove('odometer_confirmed_at');
+    }
     return out;
   }
 
@@ -663,6 +666,9 @@ class CloudRepository {
         columns)
       ..remove('is_active');
     if (row['image_path'] == null) row.remove('image_path');
+    if (row['odometer_confirmed_at'] == null) {
+      row.remove('odometer_confirmed_at');
+    }
     // bikePayload drops `hibernated_at` once awake, and this is an UPDATE:
     // without the explicit null, a bike woken on another device stayed
     // asleep here.

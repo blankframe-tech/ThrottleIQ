@@ -2201,5 +2201,12 @@
   "offerTurnOn": "চালু করুন",
   "offerNotNow": "এখন না",
   "offerRemindWeek": "এক সপ্তাহ পর মনে করান",
-  "offerDontAskAgain": "আর জিজ্ঞেস করবেন না"
+  "offerDontAskAgain": "আর জিজ্ঞেস করবেন না",
+  "odometerCheckQuestion": "{reading} কি এখনো সঠিক?",
+  "odometerCheckCreditsNote": "শেষ যাচাইয়ের পর স্বয়ংক্রিয়ভাবে শনাক্ত রাইড থেকে {delta} যুক্ত হয়েছে",
+  "odometerCheckPromptHint": "সার্ভিস রিমাইন্ডার সঠিক রাখতে আপনার বাইকের ওডোমিটার নিশ্চিত করুন।",
+  "odometerCheckYesRight": "হ্যাঁ, সঠিক",
+  "odometerCheckFixIt": "ঠিক করুন",
+  "odometerCheckNotNow": "এখন না",
+  "odometerConfirmedToast": "ওডোমিটার নিশ্চিত হয়েছে"
 }

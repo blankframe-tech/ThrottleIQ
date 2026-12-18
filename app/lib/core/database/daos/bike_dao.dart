@@ -463,11 +463,50 @@ class BikeDao {
       'bikes',
       {
         'odometer_km': odometerKm,
+        'odometer_confirmed_at': DateTime.now().toIso8601String(),
         'synced': 0,
       },
       where: 'id = ?',
       whereArgs: [id],
     );
+  }
+
+  /// Stamps [odometer_confirmed_at] without changing the stored odometer.
+  Future<void> confirmOdometer(String id, {DateTime? at}) async {
+    final db = await DatabaseHelper.instance.database;
+    await db.update(
+      'bikes',
+      {
+        'odometer_confirmed_at': (at ?? DateTime.now()).toIso8601String(),
+        'synced': 0,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// Total distance (in km) credited from auto-detected trips on [bikeId]
+  /// after [since].
+  Future<double> creditedKmSince(String bikeId, DateTime since) async {
+    final db = await DatabaseHelper.instance.database;
+    final hasTable = (await db.rawQuery(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='detection_odometer_credits'"))
+        .isNotEmpty;
+    if (!hasTable) return 0.0;
+    final rows = await db.query(
+      'detection_odometer_credits',
+      columns: ['distance_m', 'credited_at'],
+      where: 'bike_id = ?',
+      whereArgs: [bikeId],
+    );
+    var totalM = 0.0;
+    for (final r in rows) {
+      final creditedAt = DateTime.tryParse('${r['credited_at']}');
+      if (creditedAt != null && !creditedAt.isBefore(since)) {
+        totalM += (r['distance_m'] as num?)?.toDouble() ?? 0.0;
+      }
+    }
+    return totalM / 1000.0;
   }
 
   Future<void> updateImagePath(String id, String? imagePath) async {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,7 @@ import '../../../../shared/widgets/notification_bell_button.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../maintenance/presentation/widgets/next_due_line.dart';
+import '../../../maintenance/presentation/widgets/odometer_check_sheet.dart';
 
 /// The Profile tab's root screen (route `/home/profile`).
 ///
@@ -25,11 +27,18 @@ import '../../../maintenance/presentation/widgets/next_due_line.dart';
 /// account-level chrome lives on the tab actually named "Profile" rather than
 /// floating over the ride-recording screen. The bike garage stays underneath:
 /// it's still the tab's main content, just no longer the *only* thing on it.
-class GarageScreen extends ConsumerWidget {
+class GarageScreen extends ConsumerStatefulWidget {
   const GarageScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GarageScreen> createState() => _GarageScreenState();
+}
+
+class _GarageScreenState extends ConsumerState<GarageScreen> {
+  bool _odoCheckTriggered = false;
+
+  @override
+  Widget build(BuildContext context) {
     final bikesAsync = ref.watch(garageProvider);
 
     return Scaffold(
@@ -78,6 +87,15 @@ class GarageScreen extends ConsumerWidget {
                   onRetry: () => ref.invalidate(garageProvider),
                 ),
                 data: (bikes) {
+                  final activeBike = bikes.where((b) => b.isActive).firstOrNull;
+                  if (!_odoCheckTriggered && activeBike != null) {
+                    _odoCheckTriggered = true;
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      unawaited(OdometerCheckSheet.maybePrompt(
+                          context, ref, activeBike));
+                    });
+                  }
                   final archived = ref.watch(archivedBikesProvider);
                   final hibernated = ref.watch(hibernatedBikesProvider);
                   if (bikes.isEmpty && archived.isEmpty && hibernated.isEmpty) {

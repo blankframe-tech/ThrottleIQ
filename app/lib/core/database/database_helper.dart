@@ -65,7 +65,7 @@ class DatabaseHelper {
   /// Current schema version. One constant so the production open and the
   /// test schema builder can't drift apart when the next migration lands —
   /// bump this together with a new `if (oldVersion < N)` step in [_onUpgrade].
-  static const int schemaVersion = 31;
+  static const int schemaVersion = 32;
 
   bool _looksCorrupt(Object error) {
     final message = error.toString().toLowerCase();
@@ -436,6 +436,10 @@ class DatabaseHelper {
             synced = 0
         WHERE odometer_at_add_km IS NULL
       ''');
+    }
+    if (oldVersion < 32 && newVersion >= 32) {
+      await _addColumnIfMissing(
+          db, 'bikes', 'odometer_confirmed_at', 'odometer_confirmed_at TEXT');
     }
   }
 
@@ -1055,7 +1059,8 @@ class DatabaseHelper {
         updated_at TEXT,
         hibernated_at TEXT,
         hibernation_periods TEXT,
-        odometer_at_add_km REAL
+        odometer_at_add_km REAL,
+        odometer_confirmed_at TEXT
       )
     ''');
 

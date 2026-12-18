@@ -221,8 +221,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/ride/summary/:rideId',
-        builder: (_, state) =>
-            RideSummaryScreen(rideId: state.pathParameters['rideId']!),
+        builder: (_, state) => RideSummaryScreen(
+          rideId: state.pathParameters['rideId']!,
+          justEnded: state.uri.queryParameters['justEnded'] == '1',
+        ),
       ),
       GoRoute(
         path: '/ride/share/:rideId',

@@ -17,6 +17,7 @@ import '../providers/maintenance_provider.dart';
 import '../widgets/maintenance_check_row.dart';
 import '../widgets/maintenance_format.dart';
 import '../widgets/maintenance_settings_section.dart' show exportServiceRecord;
+import '../widgets/odometer_check_sheet.dart';
 import '../widgets/odometer_sync_sheet.dart';
 import '../widgets/precheck_sheet.dart';
 import '../widgets/quick_service_sheet.dart';
@@ -40,6 +41,7 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
     with WidgetsBindingObserver {
   static const _comingUpDays = 60;
   String? _selectedBikeId;
+  String? _odoCheckedBikeId;
   bool _showAllGood = false;
   bool _showUnknown = false;
   Timer? _midnightTimer;
@@ -92,6 +94,19 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
         : (widget.bikeId != null
             ? bikes.where((b) => b.id == widget.bikeId).firstOrNull
             : ref.watch(activeBikeProvider));
+
+    if (activeBike != null && _odoCheckedBikeId != activeBike.id) {
+      _odoCheckedBikeId = activeBike.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(OdometerCheckSheet.maybePrompt(
+          context,
+          ref,
+          activeBike,
+          clock: widget.clock,
+        ));
+      });
+    }
 
     if (activeBike == null) {
       return Scaffold(

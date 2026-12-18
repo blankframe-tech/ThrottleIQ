@@ -25,6 +25,7 @@ library;
 
 import 'dart:math' as math;
 
+import '../../../garage/domain/entities/bike_entity.dart';
 import '../../../garage/domain/hibernation.dart';
 import '../entities/maintenance_entity.dart';
 import 'riding_conditions.dart';
@@ -347,4 +348,28 @@ const double kNewBikeMaxKm = 500;
   final preApp = odometerAtAddKm ?? ((baselineOdometerKm ?? 0) - creditedKm);
   if (preApp > kNewBikeMaxKm) return null;
   return (km: preApp < 0 ? 0.0 : preApp, date: addedAt);
+}
+
+const Duration kOdometerCheckAge = Duration(days: 7);
+const Duration kOdometerPromptCooldown = Duration(hours: 24);
+
+/// Whether we should ask the rider if [bike]'s odometer reading is still
+/// right. True when a baseline reading exists, is at least 7 days old from its
+/// last confirmation (or when the bike was added), and no check prompt was
+/// shown in the last 24 hours.
+bool needsOdometerCheck(
+  BikeEntity bike,
+  DateTime now, {
+  DateTime? lastPromptAt,
+}) {
+  if (bike.odometerKm == null || bike.isArchived || bike.isHibernated) {
+    return false;
+  }
+  final checkedAt = bike.odometerConfirmedAt ?? bike.createdAt;
+  if (now.difference(checkedAt) < kOdometerCheckAge) return false;
+  if (lastPromptAt != null &&
+      now.difference(lastPromptAt) < kOdometerPromptCooldown) {
+    return false;
+  }
+  return true;
 }

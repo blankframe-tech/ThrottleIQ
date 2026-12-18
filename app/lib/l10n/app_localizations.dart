@@ -13313,6 +13313,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t ask again'**
   String get offerDontAskAgain;
+
+  /// Question shown in the periodic odometer check bottom sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Is {reading} still right?'**
+  String odometerCheckQuestion(String reading);
+
+  /// Subtitle in the odometer check sheet showing auto-tracked distance added since the last check.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {delta} from auto-detected trips since last check'**
+  String odometerCheckCreditsNote(String delta);
+
+  /// Fallback subtitle in the odometer check sheet when no auto-detected distance was added.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your bike\'s reading so maintenance countdowns stay accurate.'**
+  String get odometerCheckPromptHint;
+
+  /// Primary confirm button in the odometer check sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, right'**
+  String get odometerCheckYesRight;
+
+  /// Secondary button in the odometer check sheet that opens odometer sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix it'**
+  String get odometerCheckFixIt;
+
+  /// Dismiss button in the odometer check sheet that snoozes the prompt for 24 hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get odometerCheckNotNow;
+
+  /// Snackbar confirmation shown after confirming the current odometer reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer confirmed'**
+  String get odometerConfirmedToast;
 }
 
 class _AppLocalizationsDelegate
