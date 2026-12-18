@@ -14,6 +14,7 @@ import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../providers/maintenance_provider.dart';
+import '../widgets/bike_notes_card.dart';
 import '../widgets/maintenance_check_row.dart';
 import '../widgets/maintenance_format.dart';
 import '../widgets/maintenance_settings_section.dart' show exportServiceRecord;
@@ -187,6 +188,8 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
               _buildChecks(activeBike, imperial),
               const SizedBox(height: 18),
               PrecheckCard(bikeId: activeBike.id),
+              const SizedBox(height: 18),
+              BikeNotesCard(bikeId: activeBike.id),
               const SizedBox(height: 10),
               _buildRecordsLink(activeBike),
             ],

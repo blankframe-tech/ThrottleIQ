@@ -13355,6 +13355,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Odometer confirmed'**
   String get odometerConfirmedToast;
+
+  /// Where spend goes: costed notes and done to-dos.
+  ///
+  /// In en, this message translates to:
+  /// **'Other (notes and to-dos)'**
+  String get spendOther;
+
+  /// PDF row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get serviceRecordOther;
+
+  /// Notes card title on the maintenance page.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get bikeNotesTitle;
+
+  /// Opens the notes sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes'**
+  String get bikeNotesAll;
+
+  /// Empty Notes card.
+  ///
+  /// In en, this message translates to:
+  /// **'Jot down a note or a to-do for this bike.'**
+  String get bikeNotesCardEmpty;
+
+  /// Empty notes list in the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get bikeNotesEmpty;
+
+  /// Kind chip: a free-text note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get bikeNotesNote;
+
+  /// Kind chip: a to-do.
+  ///
+  /// In en, this message translates to:
+  /// **'To-do'**
+  String get bikeNotesTodo;
+
+  /// Text field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to remember?'**
+  String get bikeNotesTextHint;
+
+  /// Cost field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost in ৳ (optional)'**
+  String get bikeNotesCostHint;
+
+  /// Pin switch label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to the maintenance page'**
+  String get bikeNotesPin;
+
+  /// Add button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get bikeNotesAdd;
+
+  /// Save button when editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get bikeNotesSave;
+
+  /// Delete action tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get bikeNotesDelete;
 }
 
 class _AppLocalizationsDelegate

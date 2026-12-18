@@ -2208,5 +2208,19 @@
   "odometerCheckYesRight": "হ্যাঁ, সঠিক",
   "odometerCheckFixIt": "ঠিক করুন",
   "odometerCheckNotNow": "এখন না",
-  "odometerConfirmedToast": "ওডোমিটার নিশ্চিত হয়েছে"
+  "odometerConfirmedToast": "ওডোমিটার নিশ্চিত হয়েছে",
+  "spendOther": "অন্যান্য (নোট ও করণীয়)",
+  "serviceRecordOther": "অন্যান্য",
+  "bikeNotesTitle": "নোট",
+  "bikeNotesAll": "সব নোট",
+  "bikeNotesCardEmpty": "এই বাইকের জন্য একটি নোট বা করণীয় লিখে রাখুন।",
+  "bikeNotesEmpty": "এখনো কিছু নেই।",
+  "bikeNotesNote": "নোট",
+  "bikeNotesTodo": "করণীয়",
+  "bikeNotesTextHint": "কী মনে রাখতে চান?",
+  "bikeNotesCostHint": "খরচ ৳ (ঐচ্ছিক)",
+  "bikeNotesPin": "রক্ষণাবেক্ষণ পাতায় পিন করুন",
+  "bikeNotesAdd": "যোগ করুন",
+  "bikeNotesSave": "সংরক্ষণ",
+  "bikeNotesDelete": "মুছুন"
 }

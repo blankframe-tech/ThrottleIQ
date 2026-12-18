@@ -7830,4 +7830,47 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get odometerConfirmedToast => 'ওডোমিটার নিশ্চিত হয়েছে';
+
+  @override
+  String get spendOther => 'অন্যান্য (নোট ও করণীয়)';
+
+  @override
+  String get serviceRecordOther => 'অন্যান্য';
+
+  @override
+  String get bikeNotesTitle => 'নোট';
+
+  @override
+  String get bikeNotesAll => 'সব নোট';
+
+  @override
+  String get bikeNotesCardEmpty =>
+      'এই বাইকের জন্য একটি নোট বা করণীয় লিখে রাখুন।';
+
+  @override
+  String get bikeNotesEmpty => 'এখনো কিছু নেই।';
+
+  @override
+  String get bikeNotesNote => 'নোট';
+
+  @override
+  String get bikeNotesTodo => 'করণীয়';
+
+  @override
+  String get bikeNotesTextHint => 'কী মনে রাখতে চান?';
+
+  @override
+  String get bikeNotesCostHint => 'খরচ ৳ (ঐচ্ছিক)';
+
+  @override
+  String get bikeNotesPin => 'রক্ষণাবেক্ষণ পাতায় পিন করুন';
+
+  @override
+  String get bikeNotesAdd => 'যোগ করুন';
+
+  @override
+  String get bikeNotesSave => 'সংরক্ষণ';
+
+  @override
+  String get bikeNotesDelete => 'মুছুন';
 }
