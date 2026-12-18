@@ -334,15 +334,17 @@ CheckForecast? upNext(List<CheckForecast> forecasts) => forecasts
 const double kNewBikeMaxKm = 500;
 
 /// Where a never-logged check on this bike counts from, or null when that's
-/// unknown (§94.3). [baselineOdometerKm] is the bike's stored baseline,
-/// which also holds detected-trip credits ([creditedKm]); subtracting them
-/// recovers what the clock read when the bike was added.
+/// unknown (§94.3). Uses [odometerAtAddKm] when present so reinstalls and
+/// odometer syncs cannot erase a new-bike baseline (§95.12); falls back to
+/// subtracting local [creditedKm] from [baselineOdometerKm] only for bikes not
+/// yet backfilled (e.g. pulled from an older build).
 ({double km, DateTime date})? newBikeBaseline({
+  double? odometerAtAddKm,
   required double? baselineOdometerKm,
   required double creditedKm,
   required DateTime addedAt,
 }) {
-  final preApp = (baselineOdometerKm ?? 0) - creditedKm;
+  final preApp = odometerAtAddKm ?? ((baselineOdometerKm ?? 0) - creditedKm);
   if (preApp > kNewBikeMaxKm) return null;
   return (km: preApp < 0 ? 0.0 : preApp, date: addedAt);
 }
