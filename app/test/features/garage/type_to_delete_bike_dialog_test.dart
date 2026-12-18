@@ -20,8 +20,8 @@ void main() {
   Future<List<bool?>> pump(WidgetTester tester) async {
     final results = <bool?>[];
     await tester.pumpWidget(MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () async => results.add(await showDialog<bool>(
@@ -37,8 +37,8 @@ void main() {
     return results;
   }
 
-  TextButton deleteButton(WidgetTester tester) => tester
-      .widget<TextButton>(find.byKey(const Key('bike-delete-confirm')));
+  TextButton deleteButton(WidgetTester tester) =>
+      tester.widget<TextButton>(find.byKey(const Key('bike-delete-confirm')));
 
   testWidgets('Delete is disabled until the name matches', (tester) async {
     final results = await pump(tester);
