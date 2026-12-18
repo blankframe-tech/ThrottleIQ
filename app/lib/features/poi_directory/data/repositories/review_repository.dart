@@ -1,12 +1,45 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:throttleiq/core/services/cloudinary_upload_service.dart';
 import 'package:throttleiq/features/poi_directory/data/models/review_model.dart';
 import 'package:throttleiq/features/poi_directory/domain/entities/review_entity.dart';
 
 class ReviewRepository {
   final FirebaseFirestore _firestore;
+  final CloudinaryUploadService? _uploadService;
 
-  ReviewRepository({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+  ReviewRepository({
+    FirebaseFirestore? firestore,
+    CloudinaryUploadService? uploadService,
+  })  : _firestore = firestore ?? FirebaseFirestore.instance,
+        _uploadService = uploadService;
+
+  /// Uploads one review photo (Cloudinary, like place and forum photos;
+  /// metadata stripped and downscaled by [CloudinaryUploadService.upload])
+  /// and returns its public URL for [ReviewEntity.imageUrls]. Foldered per
+  /// author: `firestore.rules` only accepts URLs in the rider's own
+  /// `reviewPhotos/<uid>/` folder, and the account-deletion sweep destroys
+  /// that folder's ledgered assets.
+  Future<String> uploadReviewPhoto(String uid, File file) {
+    return (_uploadService ?? CloudinaryUploadService())
+        .upload(file, folder: 'reviewPhotos/$uid');
+  }
+
+  /// Uploads each of [paths] not already in [uploaded] (local path → URL)
+  /// and returns the URLs in [paths] order. Each success is cached in
+  /// [uploaded] before the next upload starts, so when one fails (and this
+  /// throws) a retry only re-sends the photos that didn't make it.
+  Future<List<String>> uploadReviewPhotos(
+    String uid,
+    List<String> paths,
+    Map<String, String> uploaded,
+  ) async {
+    for (final path in paths) {
+      uploaded[path] ??= await uploadReviewPhoto(uid, File(path));
+    }
+    return [for (final path in paths) uploaded[path]!];
+  }
 
   static const String _collection = 'reviews';
 
@@ -24,8 +57,8 @@ class ReviewRepository {
     final docId = '${review.userId}_${review.placeId}';
     final model = ReviewModel.fromEntity(review).copyWith(id: docId);
     await _firestore.collection(_collection).doc(docId).set(
-      model.toFirestore(),
-    );
+          model.toFirestore(),
+        );
     return docId;
   }
 
@@ -46,8 +79,8 @@ class ReviewRepository {
   Future<void> updateReview(String reviewId, ReviewEntity review) async {
     final model = ReviewModel.fromEntity(review);
     await _firestore.collection(_collection).doc(reviewId).update(
-      model.toFirestore(),
-    );
+          model.toFirestore(),
+        );
   }
 
   /// Get a review by ID

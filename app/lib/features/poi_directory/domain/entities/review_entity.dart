@@ -1,5 +1,9 @@
 import 'package:equatable/equatable.dart';
 
+/// Most photos one review may carry; `firestore.rules` (reviewImagesValid)
+/// enforces the same cap.
+const int kReviewMaxPhotos = 4;
+
 class ReviewEntity extends Equatable {
   final String id;
   final String placeId;
@@ -23,13 +27,13 @@ class ReviewEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-    id,
-    placeId,
-    userId,
-    stars,
-    text,
-    imageUrls,
-    createdAt,
-    flagged,
-  ];
+        id,
+        placeId,
+        userId,
+        stars,
+        text,
+        imageUrls,
+        createdAt,
+        flagged,
+      ];
 }

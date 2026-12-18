@@ -5007,6 +5007,12 @@ abstract class AppLocalizations {
   /// **'Could not submit review: {e}'**
   String couldNotSubmitReview(Object e);
 
+  /// Place detail screen: a review photo failed to upload; the review text and photos stay in the composer for a retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos didn\'t upload ({e}). Your review is kept — tap Submit to try again.'**
+  String reviewPhotoUploadFailed(String e);
+
   /// Text in place_detail_screen.
   ///
   /// In en, this message translates to:

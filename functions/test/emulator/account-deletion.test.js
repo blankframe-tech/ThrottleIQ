@@ -566,7 +566,8 @@ test("the rider's votes are deleted and the tallies drop to match", async () => 
 test("the rider's place reviews are kept, detached, under an id without the uid", async () => {
   await seedAndEraseTwice({
     'places/pl1': { name: 'Pump', ratingSum: 9, ratingCount: 2 },
-    [`reviews/${UID}_pl1`]: { placeId: 'pl1', userId: UID, stars: 4, text: 'good', flagged: false },
+    [`reviews/${UID}_pl1`]: { placeId: 'pl1', userId: UID, stars: 4, text: 'good', flagged: false,
+      imageUrls: [`https://res.cloudinary.com/vjvcigkt/image/upload/v1/reviewPhotos/${UID}/p.jpg`] },
     [`reviews/${OTHER}_pl1`]: { placeId: 'pl1', userId: OTHER, stars: 5, text: 'great', flagged: false },
   }, async () => {
     assert.equal(await exists(`reviews/${UID}_pl1`), false);
@@ -575,7 +576,8 @@ test("the rider's place reviews are kept, detached, under an id without the uid"
     assert.equal(reviews.length, 2, 'moved once, not copied on the retry');
     const moved = reviews.find((d) => d.id !== `${OTHER}_pl1`);
     assert.ok(!moved.id.includes(UID));
-    assert.deepEqual(moved.data(), { placeId: 'pl1', userId: '', stars: 4, text: 'good', flagged: false });
+    assert.deepEqual(moved.data(), { placeId: 'pl1', userId: '', stars: 4, text: 'good', flagged: false, imageUrls: [] },
+      'the photos are destroyed with the account, so the kept copy drops their URLs');
     const place = (await db.doc('places/pl1').get()).data();
     assert.deepEqual([place.ratingSum, place.ratingCount], [9, 2], 'rating aggregate still matches the reviews');
   });

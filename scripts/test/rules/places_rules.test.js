@@ -185,3 +185,64 @@ test('B5: mistyped place fields are denied', async () => {
   // An OSM import's id (overpass_service: '<type>/<id>').
   await assertSucceeds(setDoc(doc(aliceDb(), 'places', 'osm_way_1'), place({ osmId: 'way/123456789' })));
 });
+
+// #286: review photos. Only the author's own reviewPhotos/ Cloudinary
+// folder, at most four, and still no update/delete on a review.
+const BOB = 'bob-uid';
+const REVIEW_PHOTO = (uid, n = 1) =>
+  `https://res.cloudinary.com/vjvcigkt/image/upload/v1712345/reviewPhotos/${uid}/p${n}.jpg`;
+
+function review(overrides) {
+  return {
+    placeId: 'rp', userId: ALICE, stars: 4, text: 'Good', imageUrls: [],
+    createdAt: Timestamp.now(), flagged: false, ...overrides,
+  };
+}
+
+const aliceReview = () => doc(aliceDb(), 'reviews', `${ALICE}_rp`);
+
+test('#286: a review with up to four own-folder photos is allowed', async () => {
+  await assertSucceeds(
+    setDoc(aliceReview(), review({ imageUrls: [1, 2, 3, 4].map((n) => REVIEW_PHOTO(ALICE, n)) }))
+  );
+});
+
+test('#286: a review without photos (older builds) is still allowed', async () => {
+  await assertSucceeds(setDoc(aliceReview(), review({ imageUrls: null })));
+});
+
+test('#286: more than four review photos is denied', async () => {
+  await assertFails(
+    setDoc(aliceReview(), review({ imageUrls: [1, 2, 3, 4, 5].map((n) => REVIEW_PHOTO(ALICE, n)) }))
+  );
+});
+
+test("#286: another rider's photos, other folders, foreign hosts and non-images are denied", async () => {
+  for (const bad of [
+    [REVIEW_PHOTO(BOB)],
+    [REVIEW_PHOTO(ALICE), REVIEW_PHOTO(BOB, 2)],
+    [`https://res.cloudinary.com/vjvcigkt/image/upload/v1/forumPhotos/${ALICE}/p.jpg`],
+    [`https://res.cloudinary.com/vjvcigkt/video/upload/v1/reviewPhotos/${ALICE}/p.mp4`],
+    [`https://res.cloudinary.com/othercloud/image/upload/v1/reviewPhotos/${ALICE}/p.jpg`],
+    [`http://res.cloudinary.com/vjvcigkt/image/upload/v1/reviewPhotos/${ALICE}/p.jpg`],
+    ['https://evil.example/p.gif'],
+    [REVIEW_PHOTO(ALICE) + 'x'.repeat(1000)],
+    [{ url: REVIEW_PHOTO(ALICE) }],
+  ]) {
+    await assertFails(setDoc(aliceReview(), review({ imageUrls: bad })));
+  }
+  await assertFails(setDoc(aliceReview(), review({ imageUrls: REVIEW_PHOTO(ALICE) })));
+});
+
+test("#286: nobody can add photos to an existing review, their own or someone else's", async () => {
+  await testEnv.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), 'reviews', `${BOB}_rp`), review({ userId: BOB, placeId: 'rp' }))
+  );
+  await testEnv.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), 'reviews', `${ALICE}_rp`), review({}))
+  );
+  await assertFails(
+    setDoc(doc(aliceDb(), 'reviews', `${BOB}_rp`), review({ userId: BOB, imageUrls: [REVIEW_PHOTO(ALICE)] }))
+  );
+  await assertFails(setDoc(aliceReview(), review({ imageUrls: [REVIEW_PHOTO(ALICE)] })));
+});

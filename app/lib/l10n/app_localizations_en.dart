@@ -2810,6 +2810,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reviewPhotoUploadFailed(String e) {
+    return 'Photos didn\'t upload ($e). Your review is kept — tap Submit to try again.';
+  }
+
+  @override
   String get place => 'Place';
 
   @override
