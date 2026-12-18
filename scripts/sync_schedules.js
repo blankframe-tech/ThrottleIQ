@@ -37,6 +37,11 @@ const KEYS = new Set([
   'wheelBearings', 'suspension', 'tire', 'battery', 'driveBelt',
 ]);
 
+// Mirror of _commonEnabled in schedule_templates.dart: a const set can't repeat
+// an element, so these are not listed again (a drift fails the Dart build).
+const COMMON = new Set(['oilChange', 'chain', 'chainTension', 'tire', 'airFilter',
+  'sparkPlug', 'brakeFluid', 'battery']);
+
 const q = (s) =>
   `'${String(s).replace(/[\\'$]/g, '\\$&').replace(/\r?\n/g, ' ')}'`;
 const num = (n) => String(n);
@@ -94,7 +99,7 @@ function templateCode(b) {
   L.push('    },');
   L.push('    enabledByDefault: {');
   L.push('      ..._commonEnabled,');
-  for (const k of keys) L.push(`      ServiceType.${k},`);
+  for (const k of keys) if (!COMMON.has(k)) L.push(`      ServiceType.${k},`);
   L.push('    },');
   if (m.freeServices && m.freeServices.length) {
     L.push('    freeServices: [');

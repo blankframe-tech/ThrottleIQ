@@ -37,7 +37,8 @@ test('items, free services and enabled-by-default are mapped', () => {
   assert.match(manual, /ServiceType\.oilChange: ItemSchedule\(3000, 180\),/);
   assert.match(manual, /ServiceType\.brakeFluid: ItemSchedule\.daysOnly\(730\),/);
   assert.match(manual, /ServiceType\.valveClearance: ItemSchedule\(10000\),/);
-  assert.match(manual, /\.\.\._commonEnabled,\n\s+ServiceType\.brakeFluid,/);
+  assert.match(manual, /\.\.\._commonEnabled,\n\s+ServiceType\.valveClearance,\n\s+\},/);
+  assert.doesNotMatch(manual, /enabledByDefault: \{[^}]*ServiceType\.oilChange/);
   assert.match(manual, /FreeService\(500, 750, 45\),/);
   assert.match(manual, /FreeService\(4500, 5000\),/);
 });
