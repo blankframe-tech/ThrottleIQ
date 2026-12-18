@@ -23,6 +23,7 @@ import '../../../social/domain/profile_rides.dart';
 import '../../../social/presentation/widgets/shared_ride_feed_card.dart';
 import '../../../stats/domain/ride_sort.dart';
 import '../../../stats/presentation/screens/all_rides_screen.dart';
+import '../../../stats/presentation/providers/rider_stats_provider.dart';
 import '../../../stats/presentation/widgets/badge_grid.dart';
 import '../../../../core/utils/badges.dart';
 import '../../../../core/utils/error_reporter.dart';
@@ -34,8 +35,11 @@ import '../widgets/profile_load_error_view.dart';
 import '../../../chat/presentation/providers/chat_providers.dart';
 
 /// A rider's profile: avatar, bio, follow button, total km/rides and
-/// (permission allowing) their garage. Badges are not listed here — they live
-/// on the Rides (stats) tab's Badges view. Reached by tapping a
+/// (permission allowing) their garage and badges: your own profile shows the
+/// full badge grid with progress (it moved off the Rides tab, #287), other
+/// riders' show only what they earned. Shared rides open behind a button so
+/// the page stays short and they aren't fetched until asked. Reached by
+/// tapping the avatar beside "Your journey" on the Rides tab, or a
 /// rider's name/avatar in "Find riders" search results or on a forum post —
 /// and, with [uid] omitted, it's the signed-in rider's OWN profile view,
 /// reached from the garage header menu ('/profile').
@@ -357,8 +361,10 @@ class _ProfileBody extends ConsumerWidget {
               ],
             ),
           ],
-          if (earnedBadgeFamiliesFromIds(profile.badgeIds) case final families
-              when families.isNotEmpty) ...[
+          if (isMe)
+            _MyBadgesSection(fallbackIds: profile.badgeIds)
+          else if (earnedBadgeFamiliesFromIds(profile.badgeIds)
+              case final families when families.isNotEmpty) ...[
             const SizedBox(height: 24),
             Text(context.l10n.badges,
                 style: TextStyle(
@@ -382,7 +388,17 @@ class _ProfileBody extends ConsumerWidget {
           ],
           if (ref.watch(appModulesProvider).social) ...[
             const SizedBox(height: 24),
-            _SharedRidesSection(profile: profile, isMe: isMe),
+            OutlinedButton.icon(
+              key: const Key('profile_shared_rides_button'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      _SharedRidesScreen(profile: profile, isMe: isMe),
+                ),
+              ),
+              icon: const Icon(Icons.ios_share, size: 18),
+              label: Text(context.l10n.sharedRidesHeading),
+            ),
           ],
         ],
       ),
@@ -496,6 +512,71 @@ class _GarageSection extends ConsumerWidget {
   }
 }
 
+/// Your own badges with progress, the grid the Rides tab's Badges view used
+/// to show. Until local stats load it falls back to the earned ids on the
+/// profile doc, so the section never flickers empty.
+class _MyBadgesSection extends ConsumerWidget {
+  final List<String> fallbackIds;
+  const _MyBadgesSection({required this.fallbackIds});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(riderStatsProvider).valueOrNull;
+    final families = stats != null
+        ? computeBadgeProgress(stats)
+        : earnedBadgeFamiliesFromIds(fallbackIds);
+    if (families.isEmpty) return const SizedBox.shrink();
+    final badges = stats != null ? computeBadges(stats) : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Expanded(
+              child: Text(context.l10n.badges,
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: context.palette.textPrimary)),
+            ),
+            if (badges != null)
+              Text(
+                context.l10n.badgesEarnedCount(
+                    badges.where((b) => b.earned).length, badges.length),
+                style: TextStyle(
+                    fontSize: 11, color: context.palette.textTertiary),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        BadgeGrid(families: families, readOnly: stats == null),
+      ],
+    );
+  }
+}
+
+/// The shared rides list on its own page, opened from the profile's button.
+/// Re-reads the profile so a pin made here shows straight away.
+class _SharedRidesScreen extends ConsumerWidget {
+  final UserProfileEntity profile;
+  final bool isMe;
+  const _SharedRidesScreen({required this.profile, required this.isMe});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final live = ref.watch(profileProvider(profile.uid)).valueOrNull;
+    return Scaffold(
+      backgroundColor: context.palette.background,
+      appBar: AppBar(title: Text(context.l10n.sharedRidesHeading)),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppDimensions.paddingMd),
+        child: _SharedRidesSection(profile: live ?? profile, isMe: isMe),
+      ),
+    );
+  }
+}
+
 /// The rider's shared rides this viewer may see (see
 /// [riderSharedRidesProvider]), drawn as feed cards: pinned rides first in pin
 /// order, then the rest under the Stats tab's sort chips. On your own profile
@@ -576,12 +657,6 @@ class _SharedRidesSectionState extends ConsumerState<_SharedRidesSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(context.l10n.sharedRidesHeading,
-            style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: context.palette.textPrimary)),
-        const SizedBox(height: 12),
         ridesAsync.when(
           loading: () => Center(
               child: CircularProgressIndicator(color: context.palette.primary)),

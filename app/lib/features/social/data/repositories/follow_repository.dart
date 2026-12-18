@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/utils/error_reporter.dart';
+
 /// The user↔user follow graph (open follow — no accept step).
 ///
 /// One document per edge at `follows/{followerUid}_{followeeUid}` so a rider
@@ -47,9 +49,7 @@ class FollowRepository {
   /// Uids [uid] follows.
   Future<List<String>> getFollowing(String uid) async {
     final snap = await _follows.where('followerUid', isEqualTo: uid).get();
-    return snap.docs
-        .map((d) => d.data()['followeeUid'] as String)
-        .toList();
+    return snap.docs.map((d) => d.data()['followeeUid'] as String).toList();
   }
 
   /// Live view of [getFollowing]. The feed keys its "followed authors" source
@@ -68,9 +68,7 @@ class FollowRepository {
   /// Uids that follow [uid].
   Future<List<String>> getFollowers(String uid) async {
     final snap = await _follows.where('followeeUid', isEqualTo: uid).get();
-    return snap.docs
-        .map((d) => d.data()['followerUid'] as String)
-        .toList();
+    return snap.docs.map((d) => d.data()['followerUid'] as String).toList();
   }
 
   /// Up to [limit] uids that follow [uid] — a bounded sample for
@@ -122,15 +120,35 @@ class FollowRepository {
     };
   }
 
-  Future<int> followerCount(String uid) async {
-    final agg =
-        await _follows.where('followeeUid', isEqualTo: uid).count().get();
-    return agg.count ?? 0;
-  }
+  Future<int> followerCount(String uid) =>
+      _count(_follows.where('followeeUid', isEqualTo: uid));
 
-  Future<int> followingCount(String uid) async {
-    final agg =
-        await _follows.where('followerUid', isEqualTo: uid).count().get();
-    return agg.count ?? 0;
+  Future<int> followingCount(String uid) =>
+      _count(_follows.where('followerUid', isEqualTo: uid));
+
+  Future<int> _count(Query<Map<String, dynamic>> q) => countWithFallback(
+        () async => (await q.count().get()).count ?? 0,
+        () async => (await q.get()).size,
+      );
+}
+
+/// [aggregate] (a `count()`), or [fallback] (a plain query read) when it
+/// fails or stalls. `count()` is a unary server-only call: no offline cache,
+/// not served once the daily read quota is spent (quota-rehearsal-2026-10-21)
+/// and no answer on a flaky link, and every such failure used to leave the
+/// profile's followers/following as "—" (#287). The plain read goes through
+/// the realtime stream and the local cache instead.
+/// shortcut: the fallback bills one read per edge; fine at today's follower
+/// counts, cap it with a limit if a rider ever has thousands.
+Future<int> countWithFallback(
+  Future<int> Function() aggregate,
+  Future<int> Function() fallback, {
+  Duration timeout = const Duration(seconds: 6),
+}) async {
+  try {
+    return await aggregate().timeout(timeout);
+  } catch (e, st) {
+    reportSilently(e, st, where: 'follow.count');
+    return fallback();
   }
 }

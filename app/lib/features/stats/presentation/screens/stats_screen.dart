@@ -4,15 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/utils/badges.dart';
 import '../../../../core/utils/rider_stats.dart';
 import '../../../../shared/widgets/editorial.dart';
+import '../../../../shared/widgets/user_avatar.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../ride/domain/entities/ride_entity.dart';
 import '../../domain/ride_sort.dart';
 import '../../domain/year_in_review.dart';
 import '../providers/badge_sync_provider.dart';
 import '../providers/rider_stats_provider.dart';
-import '../widgets/badge_grid.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../../maintenance/presentation/providers/fuel_provider.dart';
 import '../../../maintenance/presentation/providers/maintenance_provider.dart';
@@ -53,7 +54,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    // History first and selected; badges moved to the profile (#287).
+    _tabController = TabController(length: 2, vsync: this);
   }
 
   @override
@@ -125,9 +127,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
                           fontSize: 13,
                         ),
                         tabs: [
-                          Tab(text: context.l10n.ridesAnalyticsTab),
-                          Tab(text: context.l10n.badges),
                           Tab(text: context.l10n.ridesHistoryTab),
+                          Tab(text: context.l10n.ridesAnalyticsTab),
                         ],
                       ),
                       context.palette.background,
@@ -138,9 +139,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
               body: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildAnalyticsTab(context, stats),
-                  _buildBadgesTab(context, stats),
                   _buildHistoryTab(context, visibleRides, sort, source.length),
+                  _buildAnalyticsTab(context, stats),
                 ],
               ),
             );
@@ -161,7 +161,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
             AppDimensions.paddingMd,
             8,
           ),
-          child: Text(context.l10n.journey, style: display(context, 28)),
+          child: Row(
+            children: [
+              const _ProfileAvatarButton(),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(context.l10n.journey, style: display(context, 28)),
+              ),
+            ],
+          ),
         ),
         Expanded(
           child: Center(
@@ -233,6 +241,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
         children: [
           Row(
             children: [
+              const _ProfileAvatarButton(),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(context.l10n.journey, style: display(context, 22)),
               ),
@@ -434,32 +444,6 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
     );
   }
 
-  Widget _buildBadgesTab(BuildContext context, dynamic stats) {
-    final badges = computeBadges(stats);
-    final earnedCount = badges.where((b) => b.earned).length;
-    final badgeFamiliesProgress = computeBadgeProgress(stats);
-
-    return ListView(
-      padding: const EdgeInsets.all(AppDimensions.paddingMd),
-      children: [
-        Row(
-          children: [
-            Expanded(child: EditorialLabel(context.l10n.badges)),
-            Text(
-              context.l10n.badgesEarnedCount(earnedCount, badges.length),
-              style: TextStyle(
-                fontSize: 11,
-                color: context.palette.textTertiary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        BadgeGrid(families: badgeFamiliesProgress),
-      ],
-    );
-  }
-
   Widget _buildHistoryTab(
     BuildContext context,
     List<RideEntity> visibleRides,
@@ -528,6 +512,35 @@ String _daysSinceLastRide(List<RideEntity> rides) {
   if (rides.isEmpty) return '—';
   final days = DateTime.now().difference(rides.first.startTime).inDays;
   return '${days < 0 ? 0 : days}d';
+}
+
+/// The rider's own avatar beside "Your journey"; opens their profile, where
+/// the badges live.
+class _ProfileAvatarButton extends ConsumerWidget {
+  const _ProfileAvatarButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    final profile = ref.watch(myProfileProvider).valueOrNull;
+    final name = profile?.bestName ??
+        user?.displayName ??
+        context.l10n.riderFallbackName;
+    return Semantics(
+      button: true,
+      label: context.l10n.navProfileLabel,
+      child: InkWell(
+        key: const Key('stats_profile_avatar'),
+        customBorder: const CircleBorder(),
+        onTap: () => context.push('/profile'),
+        child: UserAvatar(
+          photoUrl: profile?.photoUrl ?? user?.photoURL,
+          name: name,
+          radius: 18,
+        ),
+      ),
+    );
+  }
 }
 
 class _QuickStatCard extends StatelessWidget {

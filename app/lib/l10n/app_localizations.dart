@@ -10935,7 +10935,7 @@ abstract class AppLocalizations {
   /// Feature tour, Rides tab step: explains badges and the badge detail sheet.
   ///
   /// In en, this message translates to:
-  /// **'Earn badges for milestones. Tap any badge to see what it takes to unlock.'**
+  /// **'Tap your photo next to Your Journey to open your profile. Your badges are there; tap any badge to see what it takes to unlock.'**
   String get tourRidesBadgesBody;
 
   /// Feature tour, Garage tab step: title.
