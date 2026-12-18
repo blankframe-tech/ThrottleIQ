@@ -30,7 +30,13 @@ class PullWatermark {
   static final DateTime floorForUnstamped =
       DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
 
-  static const collections = ['bikes', 'rides', 'maintenance', 'fuelLogs'];
+  static const collections = [
+    'bikes',
+    'rides',
+    'maintenance',
+    'fuelLogs',
+    'bikeNotes'
+  ];
 
   static String key(String uid, String collection) =>
       'cloud_pull_watermark_${collection}_$uid';
