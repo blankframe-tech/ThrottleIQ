@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../../core/utils/error_reporter.dart';
+
 import 'entities/place_entity.dart';
 
 /// "Search wider" for the Places hub (issue #300). The hub loads places
@@ -91,7 +93,8 @@ class WideSearchLimiter {
                 DateTime.fromMillisecondsSinceEpoch(ms as int),
             ],
       });
-    } catch (_) {
+    } catch (e, st) {
+      reportSilently(e, st, where: 'wideSearch.decode');
       return WideSearchLimiter();
     }
   }
@@ -140,8 +143,11 @@ Future<WideSearchOutcome> runWideSearch({
     widest = tier.radiusKm;
     var places = await cached(tier.radiusKm);
     if (hasMatch(places, tier.radiusKm)) {
-      return WideSearchOutcome(WideSearchResult.found, tier.radiusKm,
-          places: places);
+      return WideSearchOutcome(
+        WideSearchResult.found,
+        tier.radiusKm,
+        places: places,
+      );
     }
     if (!await needsServer(tier.radiusKm)) continue;
     if (quotaPaused()) {
@@ -149,8 +155,11 @@ Future<WideSearchOutcome> runWideSearch({
     }
     final block = limiter.check(tier, now());
     if (block != null) {
-      return WideSearchOutcome(WideSearchResult.capped, tier.radiusKm,
-          block: block);
+      return WideSearchOutcome(
+        WideSearchResult.capped,
+        tier.radiusKm,
+        block: block,
+      );
     }
     // Counted before the read, so a failed read still counts.
     limiter.record(tier, now());
@@ -158,8 +167,11 @@ Future<WideSearchOutcome> runWideSearch({
     await fetch(tier);
     places = await cached(tier.radiusKm);
     if (hasMatch(places, tier.radiusKm)) {
-      return WideSearchOutcome(WideSearchResult.found, tier.radiusKm,
-          places: places);
+      return WideSearchOutcome(
+        WideSearchResult.found,
+        tier.radiusKm,
+        places: places,
+      );
     }
   }
   return WideSearchOutcome(WideSearchResult.nothing, widest);
