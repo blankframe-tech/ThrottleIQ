@@ -7,6 +7,8 @@ node_modules/
 *.json
 !package.json
 !package-lock.json
+# Reviewed forum-post snapshot (public content, no secrets).
+!oneoff/data/suggest_bike_posts.json
 service-account*.json
 *serviceaccount*.json
 *-admin*.json
