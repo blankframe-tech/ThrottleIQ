@@ -18,6 +18,9 @@ class BikeModel {
             : null,
         odometerKm: (m['odometer_km'] as num?)?.toDouble(),
         odometerAtAddKm: (m['odometer_at_add_km'] as num?)?.toDouble(),
+        odometerConfirmedAt: m['odometer_confirmed_at'] != null
+            ? DateTime.tryParse(m['odometer_confirmed_at'] as String)
+            : null,
         colorValue: m['color_value'] as int?,
         // Absent on cloud docs written before v15 and on any bike that was
         // never archived (see CloudRepository.bikePayload).
@@ -47,6 +50,7 @@ class BikeModel {
         'last_ride_at': e.lastRideAt?.toIso8601String(),
         'odometer_km': e.odometerKm,
         'odometer_at_add_km': e.odometerAtAddKm,
+        'odometer_confirmed_at': e.odometerConfirmedAt?.toIso8601String(),
         'color_value': e.colorValue,
         'archived': e.isArchived ? 1 : 0,
         'is_ebike': e.isEbike ? 1 : 0,

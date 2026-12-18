@@ -30,6 +30,10 @@ class BikeEntity extends Equatable {
   /// keep their new-bike baseline across reinstalls.
   final double? odometerAtAddKm;
 
+  /// When the rider last confirmed or corrected the odometer reading. Null
+  /// until the first check/sync; prompts fall back to [createdAt].
+  final DateTime? odometerConfirmedAt;
+
   /// The bike's own color (as an ARGB int, `Color.toARGB32()`), picked by the
   /// rider when adding/editing it. Used to tint screens to the bike actually
   /// being ridden — see `RecordScreen` — rather than everything reading the
@@ -72,6 +76,7 @@ class BikeEntity extends Equatable {
     this.lastRideAt,
     this.odometerKm,
     this.odometerAtAddKm,
+    this.odometerConfirmedAt,
     this.colorValue,
     this.isArchived = false,
     this.isEbike = false,
@@ -125,6 +130,8 @@ class BikeEntity extends Equatable {
     double? odometerKm,
     bool clearOdometer = false,
     double? odometerAtAddKm,
+    DateTime? odometerConfirmedAt,
+    bool clearOdometerConfirmedAt = false,
     int? colorValue,
     bool clearColor = false,
     bool? isArchived,
@@ -144,6 +151,9 @@ class BikeEntity extends Equatable {
       lastRideAt: lastRideAt ?? this.lastRideAt,
       odometerKm: clearOdometer ? null : (odometerKm ?? this.odometerKm),
       odometerAtAddKm: odometerAtAddKm ?? this.odometerAtAddKm,
+      odometerConfirmedAt: clearOdometerConfirmedAt
+          ? null
+          : (odometerConfirmedAt ?? this.odometerConfirmedAt),
       colorValue: clearColor ? null : (colorValue ?? this.colorValue),
       isArchived: isArchived ?? this.isArchived,
       isEbike: isEbike ?? this.isEbike,
@@ -166,6 +176,7 @@ class BikeEntity extends Equatable {
         isActive,
         odometerKm,
         odometerAtAddKm,
+        odometerConfirmedAt,
         colorValue,
         isArchived,
         isEbike,

@@ -94,6 +94,12 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
     return newBaseline + trackedKm;
   }
 
+  /// Marks [bikeId]'s current odometer reading as verified by the rider.
+  Future<void> confirmOdometer(String bikeId, {DateTime? at}) async {
+    await _dao.confirmOdometer(bikeId, at: at);
+    ref.invalidateSelf();
+  }
+
   /// Saves the Edit Bike form. Writes only the columns the form edits: the
   /// [bike] it holds was loaded when the screen opened, and writing it whole
   /// undid km, ride counts and the active flag changed meanwhile, e.g. by
@@ -114,11 +120,14 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
       'image_path': bike.imagePath,
       'color_value': bike.colorValue,
       'is_ebike': bike.isEbike ? 1 : 0,
-      if (clearOdometer)
-        'odometer_km': null
-      else if (odometerReadingKm != null)
+      if (clearOdometer) ...{
+        'odometer_km': null,
+        'odometer_confirmed_at': null,
+      } else if (odometerReadingKm != null) ...{
         'odometer_km':
             (odometerReadingKm - trackedKm).clamp(0.0, double.infinity),
+        'odometer_confirmed_at': DateTime.now().toIso8601String(),
+      },
       // The touch trigger stamps updated_at for last-writer-wins (C4).
       'synced': 0,
     });
