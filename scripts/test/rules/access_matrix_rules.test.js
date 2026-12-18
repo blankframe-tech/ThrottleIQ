@@ -424,7 +424,7 @@ test('seeded places: a rider reviews one once, with the rating bump in the same 
   await assertFails(again.commit());
 });
 
-test('reviews: own id and uid only, whole stars, capped text, no extra keys or image URLs', async () => {
+test('reviews: own id and uid only, whole stars, capped text, no extra keys or foreign image URLs', async () => {
   const d = db(ALICE);
   await assertFails(setDoc(doc(d, `reviews/${BOB}_seed1`), review({ userId: BOB })));
   await assertFails(setDoc(doc(d, `reviews/${ALICE}_seed1`), review({ stars: 4.5 })));

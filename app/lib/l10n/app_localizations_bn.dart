@@ -2820,6 +2820,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String reviewPhotoUploadFailed(String e) {
+    return 'ছবি আপলোড হয়নি ($e)। আপনার রিভিউ রাখা আছে — আবার চেষ্টা করতে জমা দিন চাপুন।';
+  }
+
+  @override
   String get place => 'জায়গা';
 
   @override

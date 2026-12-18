@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
+import '../../../../core/services/cloudinary_upload_service.dart';
+import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
+import '../../../../core/utils/image_pick.dart';
+import '../../../forums/presentation/widgets/forum_post_images.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/repositories/review_repository.dart';
@@ -20,7 +26,8 @@ import '../widgets/place_card.dart';
 import '../widgets/place_launch_actions.dart';
 import '../widgets/place_rating_badges.dart';
 
-/// Place info header + reviews list + "Add your review" (star picker + text).
+/// Place info header + reviews list + "Add your review" (star picker, text
+/// and up to [kReviewMaxPhotos] photos).
 ///
 /// Submitting a review writes the new review doc and recomputes the
 /// place's ratingSum/ratingCount in one transaction
@@ -39,11 +46,73 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
   int _selectedStars = 5;
   final _reviewController = TextEditingController();
   bool _submitting = false;
+  final List<String> _photoPaths = [];
+
+  /// Local path → uploaded URL, so a retry after a failed upload doesn't
+  /// re-send (and orphan a second copy of) the photos that already landed.
+  final Map<String, String> _uploadedPhotos = {};
 
   @override
   void dispose() {
     _reviewController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPhotos() async {
+    final remaining = kReviewMaxPhotos - _photoPaths.length;
+    if (remaining <= 0) return;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: context.palette.surface,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.photo_camera_outlined,
+                  color: sheetContext.palette.primary),
+              title: Text(sheetContext.l10n.takeAPhoto,
+                  style: TextStyle(color: sheetContext.palette.textPrimary)),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+            ),
+            ListTile(
+              leading: Icon(Icons.photo_library_outlined,
+                  color: sheetContext.palette.primary),
+              title: Text(sheetContext.l10n.chooseFromGallery,
+                  style: TextStyle(color: sheetContext.palette.textPrimary)),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+    try {
+      final picker = ImagePicker();
+      const edge = kMaxUploadImageEdge * 1.0;
+      final List<XFile> picked;
+      if (source == ImageSource.gallery && remaining > 1) {
+        picked = (await ignoreActivePicker(picker.pickMultiImage(
+                imageQuality: 80,
+                maxWidth: edge,
+                maxHeight: edge,
+                limit: remaining)) ??
+            const []);
+      } else {
+        final one = await ignoreActivePicker(picker.pickImage(
+            source: source, imageQuality: 80, maxWidth: edge, maxHeight: edge));
+        picked = [if (one != null) one];
+      }
+      if (picked.isEmpty || !mounted) return;
+      setState(
+          () => _photoPaths.addAll(picked.take(remaining).map((x) => x.path)));
+    } catch (e, st) {
+      reportNonFatal(e, st, reason: 'image picker');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.couldNotOpenCamera)),
+      );
+    }
   }
 
   Future<void> _submitReview(PlaceEntity place) async {
@@ -74,12 +143,29 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
         return;
       }
 
+      // Photos go up before the review is written; if any fails, the text
+      // and photos stay in the composer so Submit retries.
+      final List<String> imageUrls;
+      try {
+        imageUrls = await reviewRepository.uploadReviewPhotos(
+            user.uid, _photoPaths, _uploadedPhotos);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.l10n
+                .reviewPhotoUploadFailed(mapFirestoreError(e, context.l10n))),
+          ));
+        }
+        return;
+      }
+
       final review = ReviewEntity(
         id: '', // ReviewRepository derives the real (deterministic) id.
         placeId: place.id,
         userId: user.uid,
         stars: _selectedStars,
         text: text,
+        imageUrls: imageUrls,
         createdAt: DateTime.now(),
       );
 
@@ -91,7 +177,13 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
       ref.invalidate(nearbyPlacesProvider);
 
       _reviewController.clear();
-      if (mounted) setState(() => _selectedStars = 5);
+      if (mounted) {
+        setState(() {
+          _selectedStars = 5;
+          _photoPaths.clear();
+          _uploadedPhotos.clear();
+        });
+      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -136,6 +228,9 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
             reviewController: _reviewController,
             submitting: _submitting,
             onSubmit: () => _submitReview(place),
+            photoPaths: _photoPaths,
+            onAddPhotos: _pickPhotos,
+            onRemovePhoto: (i) => setState(() => _photoPaths.removeAt(i)),
           );
         },
       ),
@@ -150,6 +245,9 @@ class _PlaceDetailBody extends ConsumerWidget {
   final TextEditingController reviewController;
   final bool submitting;
   final VoidCallback onSubmit;
+  final List<String> photoPaths;
+  final VoidCallback onAddPhotos;
+  final ValueChanged<int> onRemovePhoto;
 
   const _PlaceDetailBody({
     required this.place,
@@ -158,6 +256,9 @@ class _PlaceDetailBody extends ConsumerWidget {
     required this.reviewController,
     required this.submitting,
     required this.onSubmit,
+    required this.photoPaths,
+    required this.onAddPhotos,
+    required this.onRemovePhoto,
   });
 
   @override
@@ -227,7 +328,27 @@ class _PlaceDetailBody extends ConsumerWidget {
           style: TextStyle(color: context.palette.textPrimary),
           decoration: InputDecoration(hintText: context.l10n.shareExperience),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        if (photoPaths.isNotEmpty) ...[
+          ForumPickedPhotos(
+            paths: photoPaths,
+            onRemove: submitting ? (_) {} : onRemovePhoto,
+          ),
+          const SizedBox(height: 8),
+        ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('review_add_photo'),
+            onPressed: submitting || photoPaths.length >= kReviewMaxPhotos
+                ? null
+                : onAddPhotos,
+            icon: const Icon(Icons.add_photo_alternate_outlined),
+            label: Text(context.l10n
+                .forumAddPhotos(photoPaths.length, kReviewMaxPhotos)),
+          ),
+        ),
+        const SizedBox(height: 8),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: reviewController,
           builder: (context, value, _) {
@@ -594,6 +715,10 @@ class _ReviewTile extends StatelessWidget {
             Text(review.text,
                 style: TextStyle(
                     fontSize: 13, color: context.palette.textSecondary)),
+          ],
+          if (review.imageUrls.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ForumPostImages(urls: review.imageUrls, compact: true),
           ],
         ],
       ),

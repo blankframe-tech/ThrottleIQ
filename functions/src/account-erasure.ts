@@ -446,13 +446,15 @@ export async function deleteUserData(
   // Place reviews are kept, detached from the rider (privacy.html §9), but
   // their id `{uid}_{placeId}` names the rider, so each moves to an auto id.
   // Moving rather than deleting leaves the place's ratingSum/ratingCount true.
+  // Its photos (reviewPhotos/<uid>/) are destroyed by the Cloudinary sweep,
+  // so the kept copy drops `imageUrls` rather than pointing at dead media.
   await step("anonymize place reviews", async () => {
     const snap = await db.collection("reviews").where("userId", "==", uid).get();
     for (const doc of snap.docs) {
       await db.runTransaction(async (txn) => {
         const cur = await txn.get(doc.ref);
         if (!cur.exists) return;
-        txn.set(db.collection("reviews").doc(), { ...cur.data(), userId: "" });
+        txn.set(db.collection("reviews").doc(), { ...cur.data(), userId: "", imageUrls: [] });
         txn.delete(doc.ref);
       });
     }

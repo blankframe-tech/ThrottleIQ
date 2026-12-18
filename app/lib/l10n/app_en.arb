@@ -3839,6 +3839,15 @@
       }
     }
   },
+  "reviewPhotoUploadFailed": "Photos didn't upload ({e}). Your review is kept \u2014 tap Submit to try again.",
+  "@reviewPhotoUploadFailed": {
+    "description": "Place detail screen: a review photo failed to upload; the review text and photos stay in the composer for a retry.",
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
   "place": "Place",
   "@place": {
     "description": "Text in place_detail_screen."
