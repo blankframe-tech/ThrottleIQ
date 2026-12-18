@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
-import 'package:throttleiq/features/garage/presentation/screens/bike_detail_screen.dart';
+import 'package:throttleiq/features/garage/presentation/widgets/bike_remove_dialogs.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 
 /// The destructive path of bike removal (claude_sol §2.1.1): "Delete" stays

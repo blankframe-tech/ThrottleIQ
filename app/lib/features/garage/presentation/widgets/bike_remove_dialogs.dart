@@ -289,6 +289,7 @@ class ArchivedNoticeDialog extends StatelessWidget {
   final String purgeDate;
   final Future<void> Function() onExport;
   const ArchivedNoticeDialog({
+    super.key,
     required this.bike,
     required this.purgeDate,
     required this.onExport,
