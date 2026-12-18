@@ -9,7 +9,6 @@ import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../../../shared/widgets/editorial.dart';
-import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../maintenance_l10n.dart';
@@ -17,7 +16,6 @@ import '../providers/maintenance_provider.dart';
 import 'edit_maintenance_check_sheet.dart' show iconForServiceType;
 import 'forecast_text.dart';
 import 'maintenance_format.dart';
-import 'quick_service_sheet.dart';
 
 /// "Remind me later" on the hero: hides that item from the headline for
 /// [snoozeDays], keyed to its last service so logging it clears the snooze.
@@ -204,20 +202,8 @@ class UpNextCard extends ConsumerWidget {
                 child: ElevatedButton.icon(
                   key: const Key('heroDoneIt'),
                   onPressed: () {
-                    final bikes = ref.read(garageProvider).valueOrNull ?? [];
-                    final bike = bikes.where((b) => b.id == bikeId).firstOrNull;
-                    if (bike != null) {
-                      QuickServiceSheet.show(
-                        context,
-                        bike: bike,
-                        initialForecast: f,
-                        initialTitle: forecastLabel(f, l10n),
-                        initialServiceType: f.serviceType,
-                      );
-                    } else {
-                      context.push(
-                          '/home/maintenance/add?bikeId=$bikeId&serviceType=${Uri.encodeComponent(f.key)}');
-                    }
+                    context.push(
+                        '/home/maintenance/add?bikeId=$bikeId&serviceType=${Uri.encodeComponent(f.key)}');
                   },
                   icon: const Icon(Icons.bolt, size: 18),
                   label: Text(l10n.doneIt,

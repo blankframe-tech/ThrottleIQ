@@ -20,7 +20,6 @@ import '../widgets/maintenance_settings_section.dart' show exportServiceRecord;
 import '../widgets/odometer_check_sheet.dart';
 import '../widgets/odometer_sync_sheet.dart';
 import '../widgets/precheck_sheet.dart';
-import '../widgets/quick_service_sheet.dart';
 import '../widgets/up_next_card.dart';
 
 /// Maintenance, in one glance: what's next (with "Done it"), the checks that
@@ -156,7 +155,8 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
       appBar: _buildAppBar(bikes, activeBike, imperial),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('logVisitFab'),
-        onPressed: () => QuickServiceSheet.show(context, bike: activeBike),
+        onPressed: () =>
+            context.push('/home/maintenance/add?bikeId=${activeBike.id}'),
         icon: const Icon(Icons.add, color: Colors.black),
         label: Text(
           context.l10n.logVisitTitle,

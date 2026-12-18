@@ -35,7 +35,8 @@ void main() {
 
   late _Logs logsNotifier;
 
-  Future<void> pump(WidgetTester tester, {bool throwOnSave = false}) async {
+  Future<void> pump(WidgetTester tester,
+      {bool throwOnSave = false, bool imperial = false}) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -52,13 +53,13 @@ void main() {
         garageProvider.overrideWith(() => _Garage([bike])),
         maintenanceProvider.overrideWith(() => logsNotifier),
         maintenanceConfigProvider.overrideWith(() => _Configs(configs)),
-        maintenanceProfileProvider.overrideWith(() => _Profile(
-            MaintenanceProfileEntity(
-              bikeId: 'b1',
-              templateId: 'bajaj_pulsar_150',
-              ridingProfile: RidingProfile.severe,
-              onboardedAt: now,
-            ))),
+        maintenanceProfileProvider
+            .overrideWith(() => _Profile(MaintenanceProfileEntity(
+                  bikeId: 'b1',
+                  templateId: 'bajaj_pulsar_150',
+                  ridingProfile: RidingProfile.severe,
+                  onboardedAt: now,
+                ))),
         isMaintenanceCustomizedProvider.overrideWith((ref, id) async => true),
         bikeUsageProvider.overrideWith((ref, id) async => const BikeUsage(
             UsageStats(
@@ -71,6 +72,8 @@ void main() {
         maintenanceMoneyProvider.overrideWith((ref, id) async =>
             computeMoney(logs: const [], now: now, distanceKm12m: 3000)),
         canOrderPartsProvider.overrideWithValue(false),
+        if (imperial)
+          maintenanceImperialProvider.overrideWith((ref) => _Imperial()),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -133,6 +136,66 @@ void main() {
         tester.widget<ElevatedButton>(find.byKey(const Key('visitSave')));
     expect(button.onPressed, isNotNull);
   });
+
+  // Ported from the deleted QuickServiceSheet test: odometer and cost chips.
+  testWidgets('odometer and cost chips fill the fields; save keeps them',
+      (tester) async {
+    await pump(tester);
+    String text(String key) =>
+        tester.widget<TextFormField>(find.byKey(Key(key))).controller!.text;
+    expect(text('visitOdometer'), '13500');
+
+    await tester.ensureVisible(find.text('+50'));
+    await tester.tap(find.text('+50'));
+    await tester.pump();
+    expect(text('visitOdometer'), '13550');
+    await tester.ensureVisible(find.text('-100'));
+    await tester.tap(find.text('-100'));
+    await tester.pump();
+    expect(text('visitOdometer'), '13450');
+    await tester.ensureVisible(find.text('Current (13500)'));
+    await tester.tap(find.text('Current (13500)'));
+    await tester.pump();
+    expect(text('visitOdometer'), '13500');
+
+    await tester.ensureVisible(find.text('৳1,200'));
+    await tester.tap(find.text('৳1,200'));
+    await tester.pump();
+    expect(text('visitCost'), '1200');
+    await tester.ensureVisible(find.text('৳0 (Free)'));
+    await tester.tap(find.text('৳0 (Free)'));
+    await tester.pump();
+    expect(text('visitCost'), '0');
+    await tester.ensureVisible(find.text('৳650'));
+    await tester.tap(find.text('৳650'));
+    await tester.pump();
+
+    await tester.tap(find.text('Oil change').first);
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    expect(logsNotifier.saveCalls, 1);
+    expect(logsNotifier.lastDraft!.totalCost, 650);
+    expect(logsNotifier.lastDraft!.odometerKm, 13500);
+  });
+
+  testWidgets('imperial: shows miles, saves km', (tester) async {
+    await pump(tester, imperial: true);
+    expect(find.text('mi'), findsOneWidget);
+    final field = find.byKey(const Key('visitOdometer'));
+    expect(tester.widget<TextFormField>(field).controller!.text,
+        '8389'); // 13500 km
+    await tester.enterText(field, '1000');
+    await tester.tap(find.text('Oil change').first);
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    expect(logsNotifier.lastDraft!.odometerKm, closeTo(1609.3, 0.5));
+  });
+}
+
+class _Imperial extends MaintenanceImperialNotifier {
+  _Imperial() {
+    state = true;
+  }
 }
 
 class _Garage extends GarageNotifier {
@@ -146,11 +209,13 @@ class _Logs extends MaintenanceNotifier {
   _Logs({this.throwOnSave = false});
   final bool throwOnSave;
   int saveCalls = 0;
+  VisitDraft? lastDraft;
   @override
   Future<List<MaintenanceEntity>> build(String bikeId) async => const [];
   @override
   Future<String> saveVisit(VisitDraft draft) async {
     saveCalls++;
+    lastDraft = draft;
     if (throwOnSave) throw StateError('disk full');
     return 'v';
   }

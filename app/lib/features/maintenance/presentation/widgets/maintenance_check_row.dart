@@ -17,7 +17,6 @@ import 'edit_maintenance_check_sheet.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 import 'forecast_text.dart';
 import 'order_part_sheet.dart';
-import 'quick_service_sheet.dart';
 
 /// Whether the signed-in rider sees the demo parts-order button.
 final canOrderPartsProvider = Provider<bool>((ref) {
@@ -138,20 +137,8 @@ class MaintenanceCheckRow extends ConsumerWidget {
               icon: Icon(Icons.add_task,
                   size: 20, color: context.palette.primary),
               onPressed: () {
-                final bikes = ref.read(garageProvider).valueOrNull ?? [];
-                final bike = bikes.where((b) => b.id == bikeId).firstOrNull;
-                if (bike != null) {
-                  QuickServiceSheet.show(
-                    context,
-                    bike: bike,
-                    initialForecast: f,
-                    initialTitle: forecastLabel(f, l10n),
-                    initialServiceType: f.serviceType,
-                  );
-                } else {
-                  context.push(
-                      '/home/maintenance/add?bikeId=$bikeId&serviceType=${Uri.encodeComponent(f.key)}');
-                }
+                context.push(
+                    '/home/maintenance/add?bikeId=$bikeId&serviceType=${Uri.encodeComponent(f.key)}');
               },
             ),
           ],

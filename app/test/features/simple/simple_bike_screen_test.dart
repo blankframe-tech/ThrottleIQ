@@ -17,7 +17,6 @@ import 'package:throttleiq/features/maintenance/presentation/providers/fuel_prov
 import 'package:throttleiq/features/maintenance/presentation/providers/maintenance_provider.dart';
 import 'package:throttleiq/features/maintenance/presentation/widgets/forecast_text.dart';
 import 'package:throttleiq/features/maintenance/presentation/widgets/paperwork_card.dart';
-import 'package:throttleiq/features/maintenance/presentation/widgets/quick_service_sheet.dart';
 import 'package:throttleiq/features/poi_directory/domain/entities/place_entity.dart';
 import 'package:throttleiq/features/poi_directory/presentation/providers/places_provider.dart';
 import 'package:throttleiq/features/simple/presentation/screens/simple_bike_screen.dart';
@@ -194,6 +193,9 @@ void main() {
           path: '/home/maintenance/setup',
           builder: (_, s) => Text('SETUP ${s.uri.query}')),
       GoRoute(
+          path: '/home/maintenance/add',
+          builder: (_, s) => Text('ADD ${s.uri.query}')),
+      GoRoute(
           path: '/home/maintenance/fuel/add',
           builder: (_, s) => Text('ADD FUEL ${s.uri.query}')),
       GoRoute(
@@ -259,12 +261,7 @@ void main() {
     await tester.tap(find.descendant(
         of: row('chain'), matching: find.text(en.simpleBikeCheckDone)));
     await tester.pumpAndSettle();
-    expect(
-        tester
-            .widget<QuickServiceSheet>(find.byType(QuickServiceSheet))
-            .initialForecast
-            ?.key,
-        'chain');
+    expect(find.text('ADD bikeId=b1&serviceType=chain'), findsOneWidget);
   });
 
   testWidgets('papers: soonest to expire first; tap one to edit it',
@@ -297,17 +294,12 @@ void main() {
         PaperworkKind.taxToken);
   });
 
-  testWidgets('Done opens the quick service sheet for that check',
-      (tester) async {
+  testWidgets('Done opens the visit logger for that check', (tester) async {
     await pump(tester);
     await tester.tap(find.descendant(
         of: row('oil'), matching: find.text(en.simpleBikeCheckDone)));
     await tester.pumpAndSettle();
-    final sheet =
-        tester.widget<QuickServiceSheet>(find.byType(QuickServiceSheet));
-    expect(sheet.bike.id, 'b1');
-    expect(sheet.initialForecast?.key, 'oil');
-    expect(sheet.initialServiceType, ServiceType.oilChange);
+    expect(find.text('ADD bikeId=b1&serviceType=oil'), findsOneWidget);
   });
 
   testWidgets('no tracked checks: Set up maintenance opens first-time setup',
