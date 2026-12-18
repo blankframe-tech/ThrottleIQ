@@ -25,6 +25,7 @@ import '../../features/stats/presentation/screens/stats_screen.dart';
 import '../../features/stats/presentation/screens/all_rides_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../features/profile/presentation/screens/advanced_settings_screen.dart';
+import '../../features/profile/presentation/screens/goals_picker_screen.dart';
 import '../../features/profile/presentation/screens/blocked_users_screen.dart';
 import '../../features/profile/presentation/screens/sync_issues_screen.dart';
 import '../../features/profile/presentation/screens/safe_qr_screen.dart';
@@ -174,6 +175,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings/advanced',
         builder: (_, __) => const AdvancedSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/goals',
+        builder: (_, __) => const GoalsPickerScreen(),
       ),
       GoRoute(
         path: '/blocked-users',

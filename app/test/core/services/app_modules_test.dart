@@ -131,6 +131,13 @@ void main() {
       expect(minimal.redirectFor('/forumsx'), isNull);
       expect(forumsOnly.redirectFor('/profilex'), isNull);
     });
+
+    test('/goals is never redirected for any module combination', () {
+      for (final m in [all, forumsOnly, minimal, maintenanceOnly]) {
+        expect(m.redirectFor('/goals'), isNull);
+        expect(m.copyWith(simple: true).redirectFor('/goals'), isNull);
+      }
+    });
   });
 
   group('shellTabIndexForLocation with modules', () {

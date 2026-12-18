@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -154,23 +156,31 @@ class AppModulesNotifier extends StateNotifier<AppModules> {
     _load();
   }
 
+  /// Completes once the initial persisted preferences load finishes.
+  final Completer<void> loaded = Completer<void>();
+
   static const _communityKey = 'module_community';
   static const _placesKey = 'module_places';
   static const _rideTrackingKey = 'module_ride_tracking';
   static const _simpleKey = 'module_simple';
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final community = prefs.getString(_communityKey);
-    if (!mounted) return;
-    state = AppModules(
-      community:
-          CommunityMode.values.where((m) => m.name == community).firstOrNull ??
-              CommunityMode.full,
-      places: prefs.getBool(_placesKey) ?? true,
-      rideTracking: prefs.getBool(_rideTrackingKey) ?? true,
-      simple: prefs.getBool(_simpleKey) ?? false,
-    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final community = prefs.getString(_communityKey);
+      if (!mounted) return;
+      state = AppModules(
+        community: CommunityMode.values
+                .where((m) => m.name == community)
+                .firstOrNull ??
+            CommunityMode.full,
+        places: prefs.getBool(_placesKey) ?? true,
+        rideTracking: prefs.getBool(_rideTrackingKey) ?? true,
+        simple: prefs.getBool(_simpleKey) ?? false,
+      );
+    } finally {
+      if (!loaded.isCompleted) loaded.complete();
+    }
   }
 
   Future<void> set(AppModules modules) async {
