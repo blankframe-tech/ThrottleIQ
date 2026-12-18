@@ -4,7 +4,7 @@ import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../providers/speed_alert_provider.dart';
 
-/// Settings → Ride tracking: turns the cockpit's alert flash on or off.
+/// Settings → Advanced: turns the cockpit's alert flash on or off.
 class SettingsAlertFlashTile extends ConsumerWidget {
   const SettingsAlertFlashTile({super.key});
 

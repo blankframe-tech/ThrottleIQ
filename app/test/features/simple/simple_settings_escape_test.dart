@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/core/services/app_modules.dart';
-import 'package:throttleiq/features/profile/presentation/screens/advanced_settings_screen.dart';
+import 'package:throttleiq/features/profile/presentation/widgets/settings_simple_mode_tile.dart';
 import 'package:throttleiq/features/simple/presentation/screens/simple_bike_screen.dart';
 import 'package:throttleiq/features/simple/presentation/screens/simple_home_screen.dart';
 import 'package:throttleiq/features/simple/presentation/screens/simple_rides_screen.dart';
@@ -30,10 +30,11 @@ void main() {
       GoRoute(
           path: '/home/simple-bike',
           builder: (_, __) => const SimpleBikeScreen()),
-      // Settings links to Advanced (settings_screen.dart); the switch is there.
+      // The Simple switch is on the main Settings page (settings_screen.dart).
       GoRoute(
           path: '/settings',
-          builder: (_, __) => const AdvancedSettingsScreen()),
+          builder: (_, __) => Scaffold(
+              body: ListView(children: const [SettingsSimpleModeTile()]))),
       GoRoute(
           path: '/home/record',
           builder: (_, __) => const Scaffold(body: Text('FULL'))),
@@ -66,7 +67,7 @@ void main() {
       expect(size.height, greaterThanOrEqualTo(48));
       await tester.tap(gear);
       await tester.pumpAndSettle();
-      expect(find.byType(AdvancedSettingsScreen), findsOneWidget);
+      expect(find.byType(SettingsSimpleModeTile), findsOneWidget);
     });
   }
 

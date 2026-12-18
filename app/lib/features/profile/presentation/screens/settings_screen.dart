@@ -5,16 +5,14 @@ import '../../../../core/theme/app_theme_context.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../ride/presentation/widgets/auto_tracking_tile.dart';
 import '../widgets/settings_account_actions.dart';
-import '../widgets/settings_alert_flash_tile.dart';
-import '../widgets/settings_batch_export_tile.dart';
 import '../widgets/settings_appearance_section.dart';
 import '../widgets/settings_emergency_contacts_section.dart';
 import '../widgets/settings_language_section.dart';
 import '../widgets/settings_link_tile.dart';
 import '../widgets/settings_oem_guide_tile.dart';
-import '../widgets/settings_overspeed_tile.dart';
 import '../widgets/settings_privacy_section.dart';
 import '../widgets/settings_profile_card.dart';
+import '../widgets/settings_simple_mode_tile.dart';
 import '../widgets/settings_sync_issues_tile.dart';
 import '../../../auth/presentation/widgets/tour_floating_banner.dart';
 import '../../../../shared/widgets/bug_report_sheet.dart';
@@ -49,18 +47,14 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: 24),
               const SettingsLanguageSection(),
               const SizedBox(height: 24),
+              const SettingsSimpleModeTile(),
+              const SizedBox(height: 24),
 
               // ── Ride tracking ──────────────────────────────────────────────
               if (rideTracking) ...[
                 const AutoTrackingTile(),
                 const AutoTrackingScheduleTile(),
-                const SizedBox(height: 12),
-                const SettingsOverspeedLimitTile(),
-                const SizedBox(height: 12),
-                const SettingsAlertFlashTile(),
                 const SettingsOemGuideTile(),
-                const SizedBox(height: 12),
-                const SettingsBatchExportTile(),
                 const SizedBox(height: 24),
               ],
 
@@ -92,7 +86,8 @@ class SettingsScreen extends ConsumerWidget {
 
               const SizedBox(height: 10),
               // ── Advanced ───────────────────────────────────────────────────
-              // App parts, offline data, research and Indriyo pairing: kept off
+              // App parts, ride-tracking extras, the live link, offline data,
+              // research and Indriyo pairing: kept off
               // this screen so everyday settings stay short.
               SettingsLinkTile(
                 inkKey: const Key('settings_advanced'),

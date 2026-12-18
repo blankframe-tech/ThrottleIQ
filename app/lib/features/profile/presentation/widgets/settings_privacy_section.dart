@@ -5,10 +5,9 @@ import '../../../../core/theme/app_theme_context.dart';
 import '../../../auth/presentation/screens/onboarding_tour_provider.dart';
 import 'settings_analytics_tile.dart';
 import 'settings_link_tile.dart';
-import 'settings_public_live_link_tile.dart';
 
-/// Settings → Privacy & Safety: blocked users, usage stats, the public live
-/// link, and the demo feature tour.
+/// Settings → Privacy & Safety: blocked users, usage stats and the demo
+/// feature tour. The public live link lives in Advanced.
 class SettingsPrivacySection extends StatelessWidget {
   const SettingsPrivacySection({super.key});
 
@@ -35,8 +34,6 @@ class SettingsPrivacySection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         const SettingsAnalyticsTile(),
-        const SizedBox(height: 10),
-        const SettingsPublicLiveLinkTile(),
         const SizedBox(height: 10),
         SettingsLinkTile(
           icon: Icons.play_circle_outline,

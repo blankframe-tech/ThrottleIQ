@@ -5,7 +5,7 @@ import '../../../../core/constants/sensor_constants.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/speed_alert_provider.dart';
 
-/// Settings → Ride tracking: the overspeed alert threshold slider.
+/// Settings → Advanced: the overspeed alert threshold slider.
 class SettingsOverspeedLimitTile extends ConsumerWidget {
   const SettingsOverspeedLimitTile({super.key});
 
