@@ -11,6 +11,16 @@ Where only part of a section is resolved, the still-open parts are in
 
 ---
 
+## GitHub #313: tapping a bike opens its Maintenance page — FIXED (2026-12-19)
+
+- `/home/profile/:bikeId` now lands on `MaintenanceScreen` for live and hibernated bikes; `BikeDetailScreen` is only the archived view (unarchive, delete now, export). Every garage tap (card, hibernated and archived rows) goes there; the garage card's separate "next due" push is now a read-only line. `/home/maintenance?bikeId=` still works.
+- Maintenance page: compact header (photo, name, cc/year, odometer tap → sheet), `FuelRow` (moved from bike detail), "Rides on this bike" link (only with ride tracking) to the new `/home/profile/:bikeId/rides` (`BikeRidesScreen`: ride list + GPX import), and ⋮ items Edit bike, Discuss this bike, Hibernate/Wake, Archive or delete. A hibernated bike shows the "reminders paused" banner in place of the checks and has no Log visit button. The popup items now ellipsise so a long label cannot overflow.
+- Removed from bike detail: stat grid, forum button row, `_ServiceCard`, hero photo. `ArchiveBikeDialog`, `TypeToDeleteBikeDialog`, `ArchivedNoticeDialog` and the remove/hibernate flows moved to `garage/presentation/widgets/bike_remove_dialogs.dart`.
+- Onboarding tour: the Garage "Bike details" callout now describes the maintenance page (EN + BN, queued in `bn_pending_review.txt`); `kOnboardingManifestVersion` 7 → 8, so the tour shows again once.
+- Tests: `bike_detail_screen_test.dart` (archived view, not found, rides screen), new cases in `maintenance_screen_test.dart` (header, fuel row, rides link, menu, hibernated banner), `app_shell_test.dart` (`/rides` highlights Profile). Not checked on a device. Related: `issues_open.md` §95.10 (bottom-nav tab question, addressed in part).
+
+---
+
 ## GitHub #308 / §95.5 & §95.12: new-bike baseline survives sync/reinstall and receipt photos back up to Firestore — FIXED (2026-12-19)
 
 - **§95.12 baseline:** Schema v31 adds synced `bikes.odometer_at_add_km`, backfilled once from `MAX(0, COALESCE(odometer_km, 0) - SUM(credits))` while local `detection_odometer_credits` exist, and written on `addBike`. `newBikeBaseline` uses it when present and falls back to subtraction only for rows not yet backfilled.

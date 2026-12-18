@@ -562,7 +562,7 @@ part of the Bangla review in `needs_attention.md`. Still open:
   The credits table is local; the bike's `odometer_km`, which holds the total, does sync. If the
   rider has no bike, the trip credits nothing (`:78`).
 - **[needs-you] 95.10 Open product questions:**
-  - Should Maintenance get a bottom-nav tab? Garage cards now show "next due".
+  - Should Maintenance get a bottom-nav tab? Garage cards now show "next due". *Addressed by GitHub #313: tapping a bike now lands on its Maintenance page, so a separate tab matters less; the question stays open for the owner.*
   - Should snooze also support "100 km later"?
   - Should the hero hide when everything is unknown?
 - **[needs-you] 95.11 The order button is still a demo.** It is gated to
