@@ -24,11 +24,11 @@ test('generates one template per bike with maintenance, in specificity order', (
 test('manual is verified with region in the source; coupon is not', () => {
   const [manual, coupon] = generate(bikes).split('  ScheduleTemplate(').slice(1);
   assert.match(manual, /verified: true,/);
-  assert.match(manual, /source: 'Acme Roadster 150 owner\\'s manual \(owner\\'s manual, BD market, checked 2026-12\)\./);
+  assert.match(manual, /source: 'Acme Roadster 150 owner\\'s manual \(BD market, checked 2026-12\)\./);
   assert.match(manual, /region: 'BD',/);
   assert.match(manual, /brand: 'Acme',/);
   assert.ok(!coupon.includes('verified'));
-  assert.match(coupon, /source: 'Approximate: /);
+  assert.match(coupon, /source:\s+'Approximate: /);
   assert.match(coupon, /region: 'IN',/);
 });
 
@@ -43,7 +43,8 @@ test('items, free services and enabled-by-default are mapped', () => {
 });
 
 test('match keys: brand+model, ASCII aliases only, never the bare brand', () => {
-  assert.deepEqual(matchKeys(bikes[0]), ['acme roadster 150', 'roadstar']);
+  assert.deepEqual(matchKeys(bikes[0]), ['acme roadster 150', 'roadstar', 'roadster one fifty',
+    'acme roadster one fifty disc', 'roadster 150 disc brake']);
 });
 
 test('no bikes with maintenance gives an empty const list', () => {

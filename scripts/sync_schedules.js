@@ -40,13 +40,22 @@ const KEYS = new Set([
 const q = (s) =>
   `'${String(s).replace(/[\\'$]/g, '\\$&').replace(/\r?\n/g, ' ')}'`;
 const num = (n) => String(n);
+const WIDTH = 80;
+
+/** `    key: value,` the way dart format lays it out: value on the next line when the line won't fit. */
+function field(key, lit) {
+  const one = `    ${key}: ${lit},`;
+  return one.length <= WIDTH ? one : `    ${key}:\n        ${lit},`;
+}
+function listField(key, lits) {
+  const one = `    ${key}: [${lits.join(', ')}],`;
+  return one.length <= WIDTH ? one : `    ${key}: [\n${lits.map((l) => `      ${l},`).join('\n')}\n    ],`;
+}
 
 function sourceText(m) {
   const { title, region, kind, checkedAt } = m.source;
   const lead = kind === 'manual' ? '' : 'Approximate: ';
-  const what = { manual: 'owner\'s manual', coupon: 'service coupon schedule',
-    'owner-reports': 'owner reports' }[kind];
-  return `${lead}${title} (${what}, ${region} market, checked ${checkedAt}).`;
+  return `${lead}${title} (${region} market, checked ${checkedAt}).`;
 }
 
 /** Lower-case match keys: "brand model" first, then ASCII aliases that aren't just the brand. */
@@ -74,12 +83,12 @@ function templateCode(b) {
   const L = [];
   L.push('  ScheduleTemplate(');
   L.push(`    id: ${q(b.id)},`);
-  L.push(`    name: ${q(name)},`);
+  L.push(field('name', q(name)));
   L.push(`    brand: ${q(b.brand)},`);
   L.push(`    region: ${q(m.source.region)},`);
   if (m.source.kind === 'manual') L.push('    verified: true,');
-  L.push(`    source: ${q(sourceText(m))},`);
-  L.push(`    matchAny: [${matchKeys(b).map(q).join(', ')}],`);
+  L.push(field('source', q(sourceText(m))));
+  L.push(listField('matchAny', matchKeys(b).map(q)));
   L.push('    overrides: {');
   for (const k of keys) L.push(`      ${itemLine(k, m.items[k])}`);
   L.push('    },');
