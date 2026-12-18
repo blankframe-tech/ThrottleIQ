@@ -13367,6 +13367,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current ({value})'**
   String odometerCurrentChip(String value);
+
+  /// Remind-me-later choice on the up-next card.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days'**
+  String get snoozeThreeDays;
+
+  /// Remind-me-later choice on the up-next card.
+  ///
+  /// In en, this message translates to:
+  /// **'1 week'**
+  String get snoozeOneWeek;
+
+  /// Remind-me-later choice: hide until the odometer has moved this far, e.g. 'After 500 km'.
+  ///
+  /// In en, this message translates to:
+  /// **'After {distance}'**
+  String snoozeAfterDistance(String distance);
+
+  /// Snackbar after a distance snooze.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, it\'ll be back after {distance}.'**
+  String snoozedForDistance(String distance);
 }
 
 class _AppLocalizationsDelegate

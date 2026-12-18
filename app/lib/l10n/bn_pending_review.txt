@@ -1703,3 +1703,7 @@ odometerCheckNotNow
 odometerConfirmedToast
 odometerMi
 odometerCurrentChip
+snoozeThreeDays
+snoozeOneWeek
+snoozeAfterDistance
+snoozedForDistance

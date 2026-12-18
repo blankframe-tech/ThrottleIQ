@@ -7855,4 +7855,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String odometerCurrentChip(String value) {
     return 'Current ($value)';
   }
+
+  @override
+  String get snoozeThreeDays => '3 days';
+
+  @override
+  String get snoozeOneWeek => '1 week';
+
+  @override
+  String snoozeAfterDistance(String distance) {
+    return 'After $distance';
+  }
+
+  @override
+  String snoozedForDistance(String distance) {
+    return 'OK, it\'ll be back after $distance.';
+  }
 }

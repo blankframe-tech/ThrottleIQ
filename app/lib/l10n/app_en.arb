@@ -10678,5 +10678,13 @@
   "odometerMi": "Odometer (mi) *",
   "@odometerMi": {"description": "Odometer field label in the visit logger when the page unit is miles."},
   "odometerCurrentChip": "Current ({value})",
-  "@odometerCurrentChip": {"description": "Chip that resets the visit odometer to the bike's current reading.", "placeholders": {"value": {"type": "String"}}}
+  "@odometerCurrentChip": {"description": "Chip that resets the visit odometer to the bike's current reading.", "placeholders": {"value": {"type": "String"}}},
+  "snoozeThreeDays": "3 days",
+  "@snoozeThreeDays": {"description": "Remind-me-later choice on the up-next card."},
+  "snoozeOneWeek": "1 week",
+  "@snoozeOneWeek": {"description": "Remind-me-later choice on the up-next card."},
+  "snoozeAfterDistance": "After {distance}",
+  "@snoozeAfterDistance": {"description": "Remind-me-later choice: hide until the odometer has moved this far, e.g. 'After 500 km'.", "placeholders": {"distance": {"type": "String"}}},
+  "snoozedForDistance": "OK, it'll be back after {distance}.",
+  "@snoozedForDistance": {"description": "Snackbar after a distance snooze.", "placeholders": {"distance": {"type": "String"}}}
 }
