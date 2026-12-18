@@ -375,7 +375,7 @@ ScheduleTemplate templateById(String? id) {
       kScheduleTemplates.firstWhere((t) => t.id == kDefaultTemplateId);
 }
 
-/// The best template for a bike: a model match first, then engine size,
+/// The best template for a bike: the longest model-name match first, then engine size,
 /// then [kDefaultTemplateId].
 ScheduleTemplate suggestTemplate({
   required String brand,
@@ -383,9 +383,19 @@ ScheduleTemplate suggestTemplate({
   int? cc,
 }) {
   final haystack = '$brand $model'.toLowerCase();
+  // The longest matching key wins, so "royal enfield meteor 350" beats a short
+  // alias of another bike; ties keep list order (generated first).
+  ScheduleTemplate? best;
+  var bestLen = 0;
   for (final t in kScheduleTemplates) {
-    if (t.matchAny.any(haystack.contains)) return t;
+    for (final k in t.matchAny) {
+      if (k.length > bestLen && haystack.contains(k)) {
+        best = t;
+        bestLen = k.length;
+      }
+    }
   }
+  if (best != null) return best;
   if (cc != null && cc > 0) {
     for (final t in kScheduleTemplates) {
       if (t.isGeneric &&
