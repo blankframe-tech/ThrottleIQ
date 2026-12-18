@@ -953,7 +953,7 @@ Every `pull_request_target` run of `cla.yml` and `greetings.yml` has ended in `s
 ## 134. Follow-ups from the 2026-12-18 parallel session (#284–#288)
 
 - Recapture `app/assets/images/tour_places.jpg` (old Places/Routes/Saved switcher) and `tour_rides.jpg` (old Badges tab) and re-place their `SlidePointer.at` values; the Rides charts pointer now describes the non-default Analytics tab.
-- Deploy `firestore.rules` + functions for review photos (#286).
+- Review photos (#286): rules deployed 2026-12-19; the functions part (account deletion removes review photos) waits on Blaze.
 - CI `dependencies` fails on every branch: GHSA-rfgr-cjwv-66j6, semver 7.8.5 → 7.8.6 in `functions/` and `scripts/` lockfiles.
 - `app/test/features/routes/navigation_replay_test.dart` (if still present) uses a fixed temp path `tiq_no_speed.gpx`; overlapping gates delete each other's file.
 - Overlapping `check.sh` runs clash on emulator port 8080; workaround `CHECK_FIREBASE_CONFIG=<copy of firebase.json on other ports>`.
