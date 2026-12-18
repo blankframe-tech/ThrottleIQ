@@ -213,14 +213,14 @@ void main() {
 
     test('radius is remembered across sessions', () async {
       final c = container();
-      await c.read(placesQueryProvider.notifier).setRadius(50);
+      await c.read(placesQueryProvider.notifier).setRadius(5);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getDouble(placesRadiusPrefKey), 50);
+      expect(prefs.getDouble(placesRadiusPrefKey), 5);
 
       final next = container();
       next.read(placesQueryProvider);
       await pumpEventQueue();
-      expect(next.read(placesQueryProvider).radiusKm, 50);
+      expect(next.read(placesQueryProvider).radiusKm, 5);
     });
 
     test('toggleTag and clearRefinements', () {
@@ -249,7 +249,7 @@ void main() {
 
       await c.read(placesQueryProvider.notifier).setRadius(5);
       await c.read(nearbyPlacesProvider(5).future);
-      expect(fetchedRadii, containsAll([25.0, 5.0]));
+      expect(fetchedRadii, containsAll([10.0, 5.0]));
     });
   });
 
@@ -444,7 +444,7 @@ void main() {
       await pumpHub(tester, places: const []);
       expect(find.text('Nothing mapped here yet'), findsOneWidget);
       expect(find.text('Scan OpenStreetMap'), findsOneWidget);
-      expect(find.text('Search 50 km'), findsOneWidget);
+      expect(find.text('Search wider'), findsOneWidget);
     });
 
     testWidgets(

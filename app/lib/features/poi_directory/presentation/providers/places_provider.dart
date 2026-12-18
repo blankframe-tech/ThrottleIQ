@@ -126,6 +126,7 @@ final nearbyPlacesProvider =
 final placesCacheProvider = Provider<RidePlacesCache>((ref) => RidePlacesCache(
       fetchCell: _placeRepository.getPlacesInCellFromServer,
       fetchSince: _placeRepository.getPlacesUpdatedSince,
+      fetchRange: _placeRepository.getPlacesInRangeFromServer,
     ));
 
 /// A single place's current data — used by the detail screen's header (name,
@@ -162,7 +163,7 @@ final myPlacesProvider = FutureProvider<List<PlaceEntity>>((ref) async {
 /// Largest radius sent to Overpass. A 50 km query is slow and heavy on a
 /// volunteer-run server, and the import is a one-off seeding of the area,
 /// not a mirror of it.
-const double osmImportMaxRadiusKm = placesDefaultRadiusKm;
+const double osmImportMaxRadiusKm = 25;
 
 /// Pulls nearby fuel/parts/garage POIs from OpenStreetMap's Overpass API and
 /// imports any not already known (by `osmId`), then invalidates the whole

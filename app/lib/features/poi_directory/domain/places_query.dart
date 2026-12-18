@@ -4,11 +4,12 @@ import '../../../core/utils/geo_math.dart';
 import 'entities/place_entity.dart';
 import 'place_tags.dart';
 
-/// Search radii the Places hub offers. 25 km is the old hard-coded value and
-/// stays the default; 5 km suits a dense city centre, 50 km a highway tour
-/// where the next pump or mechanic really can be that far away.
-const List<double> placesRadiusOptionsKm = [5, 15, 25, 50];
-const double placesDefaultRadiusKm = 25;
+/// Search radii the Places hub loads. 10 km is the default (was 25 km until
+/// issue #300; 15 and 25 km read the same six geohash cells around Dhaka,
+/// 10 km reads four). Anything wider goes through the capped, bounded
+/// "Search wider" tiers in `wide_search.dart`, never an open radius load.
+const List<double> placesRadiusOptionsKm = [5, 10];
+const double placesDefaultRadiusKm = 10;
 
 enum PlacesSort { distance, rating }
 

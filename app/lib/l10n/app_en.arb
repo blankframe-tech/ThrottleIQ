@@ -4071,6 +4071,44 @@
       }
     }
   },
+  "placesSearchWider": "Search wider",
+  "@placesSearchWider": {
+    "description": "Places \"Search wider\" tiers (issue #300)."
+  },
+  "placesSearchingWider": "Searching wider: {km} km…",
+  "@placesSearchingWider": {
+    "description": "Places \"Search wider\" tiers (issue #300).",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "placesNothingWithin": "Nothing within {km} km.",
+  "@placesNothingWithin": {
+    "description": "Places \"Search wider\" tiers (issue #300).",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "placesWideSearchCapped": "Wider search limit reached for now. Showing nearby places only; try again later.",
+  "@placesWideSearchCapped": {
+    "description": "Places \"Search wider\" tiers (issue #300)."
+  },
+  "placesWideSearchCoolDown": "Give it a few seconds before searching wider again.",
+  "@placesWideSearchCoolDown": {
+    "description": "Places \"Search wider\" tiers (issue #300)."
+  },
+  "placesWideSearchPaused": "Wider search is off while ThrottleIQ is over its daily server limit.",
+  "@placesWideSearchPaused": {
+    "description": "Places \"Search wider\" tiers (issue #300)."
+  },
+  "placesWideSearchFailed": "Couldn't search wider. Check your connection and try again.",
+  "@placesWideSearchFailed": {
+    "description": "Places \"Search wider\" tiers (issue #300)."
+  },
   "placeTagOpen24h": "Open 24/7",
   "@placeTagOpen24h": {
     "description": "Places hub redesign (Places | Routes | Saved)."

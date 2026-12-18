@@ -961,3 +961,9 @@ Every `pull_request_target` run of `cla.yml` and `greetings.yml` has ended in `s
 - A single review photo renders as a full-width 160 px banner (reused forum widget).
 - Own-profile badge section has no widget test; nothing from this session was checked on a device.
 
+## 135. Places "Search wider": server-side per-uid limit once on Blaze (2026-12-19, #300)
+
+- The wider-search caps (`app/lib/features/poi_directory/domain/wide_search.dart`: 25 km 5/h 12/day, 100 km 2/h 4/day, 250/400 docs per search) are enforced in the app only. A modified client, or clearing app data, bypasses them, and Firestore rules can't count reads on Spark.
+- Upgrade once the project moves to Blaze: a callable Cloud Function that does the search (text match server-side, bounded query) and keeps a per-uid quota in Firestore; the app then calls it instead of `RidePlacesCache.widen`.
+- Known limit meanwhile: a range over its limit keeps only its first places in geohash order (one corner of the cell, not the nearest). Fine while places outside Dhaka are few.
+- Not checked on a device: the 25 → 100 km flow and its messages.

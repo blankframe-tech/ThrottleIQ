@@ -172,6 +172,24 @@ class PlaceRepository {
   Future<List<PlaceEntity>> getPlacesInCellFromServer(String prefix) =>
       _fetchGeohashRange(prefix, null, source: Source.server);
 
+  /// At most [limit] places with `start <= geohash < end`, server only: the
+  /// bounded read behind the Places hub's "Search wider" (`RidePlacesCache.widen`).
+  Future<List<PlaceEntity>> getPlacesInRangeFromServer(
+    String start,
+    String end,
+    int limit,
+  ) async {
+    final snap = await _firestore
+        .collection(_collection)
+        .where('geohash', isGreaterThanOrEqualTo: start)
+        .where('geohash', isLessThan: end)
+        .limit(limit)
+        .get(const GetOptions(source: Source.server));
+    return [
+      for (final doc in snap.docs) PlaceModel.fromFirestore(doc).toEntity()
+    ];
+  }
+
   /// Places written after [since] (server `updatedAt`), with the newest
   /// `updatedAt` among them: the ride cache's next watermark. A single-field
   /// range filter, served by Firestore's automatic index. Server only, for the

@@ -8,6 +8,7 @@ import '../../domain/entities/place_entity.dart';
 import '../../domain/place_tags.dart';
 import '../../domain/places_query.dart';
 import 'places_provider.dart';
+import 'places_wide_search_provider.dart';
 
 /// How long typing must pause before the search text is applied. Filtering
 /// is client-side and cheap, but re-laying-out the map's markers and the
@@ -99,18 +100,22 @@ final placesQueryProvider =
     NotifierProvider<PlacesQueryNotifier, PlacesQuery>(PlacesQueryNotifier.new);
 
 /// The fetched batch for the selected radius — the single source the
-/// list, the map and the chip counts all derive from.
+/// list, the map and the chip counts all derive from. While a "Search wider"
+/// answer for the current text stands, it is that wider batch instead.
 final placesBatchProvider = Provider<AsyncValue<List<PlaceEntity>>>((ref) {
+  final text = ref.watch(placesQueryProvider.select((q) => q.text));
+  final wide = ref.watch(placesWideSearchProvider).foundFor(text);
+  if (wide != null) return AsyncData(wide.places);
   final radius = ref.watch(placesQueryProvider.select((q) => q.radiusKm));
   return ref.watch(nearbyPlacesProvider(radius));
 });
 
 enum PlacesViewMode { map, list }
 
-/// Map or list. Not persisted: the map is the hub's front page, and a list a
-/// rider flipped to for one search shouldn't become the default forever.
+/// Map or list. Not persisted: the list is the hub's front page (owner,
+/// issue #300), and a map a rider flipped to once shouldn't stick.
 final placesViewModeProvider =
-    StateProvider<PlacesViewMode>((_) => PlacesViewMode.map);
+    StateProvider<PlacesViewMode>((_) => PlacesViewMode.list);
 
 /// Full-screen map: the hub hides everything above the map but the category
 /// ribbon and filters, for when a rider needs fuel or a garage now. Not

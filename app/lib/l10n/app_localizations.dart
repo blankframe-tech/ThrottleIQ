@@ -5325,6 +5325,48 @@ abstract class AppLocalizations {
   /// **'Search {km} km'**
   String placesWidenRadius(String km);
 
+  /// Places "Search wider" tiers (issue #300).
+  ///
+  /// In en, this message translates to:
+  /// **'Search wider'**
+  String get placesSearchWider;
+
+  /// Places "Search wider" tiers (issue #300).
+  ///
+  /// In en, this message translates to:
+  /// **'Searching wider: {km} km…'**
+  String placesSearchingWider(String km);
+
+  /// Places "Search wider" tiers (issue #300).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing within {km} km.'**
+  String placesNothingWithin(String km);
+
+  /// Places "Search wider" tiers (issue #300).
+  ///
+  /// In en, this message translates to:
+  /// **'Wider search limit reached for now. Showing nearby places only; try again later.'**
+  String get placesWideSearchCapped;
+
+  /// Places "Search wider" tiers (issue #300).
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a few seconds before searching wider again.'**
+  String get placesWideSearchCoolDown;
+
+  /// Places "Search wider" tiers (issue #300).
+  ///
+  /// In en, this message translates to:
+  /// **'Wider search is off while ThrottleIQ is over its daily server limit.'**
+  String get placesWideSearchPaused;
+
+  /// Places "Search wider" tiers (issue #300).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t search wider. Check your connection and try again.'**
+  String get placesWideSearchFailed;
+
   /// Places hub redesign (Places | Routes | Saved).
   ///
   /// In en, this message translates to:

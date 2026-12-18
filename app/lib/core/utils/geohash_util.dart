@@ -4,6 +4,9 @@ import 'dart:math' as math;
 class GeohashUtil {
   static const String _base32 = "0123456789bcdefghjkmnpqrstuvwxyz";
 
+  /// The geohash alphabet, in ASCII (= Firestore string) order.
+  static const String base32 = _base32;
+
   /// Encode latitude/longitude to geohash string
   /// precision: 1-12 (higher = more precise, larger string)
   static String encode(double lat, double lng, {int precision = 7}) {

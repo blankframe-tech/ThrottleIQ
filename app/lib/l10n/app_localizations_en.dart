@@ -2981,6 +2981,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get placesSearchWider => 'Search wider';
+
+  @override
+  String placesSearchingWider(String km) {
+    return 'Searching wider: $km km…';
+  }
+
+  @override
+  String placesNothingWithin(String km) {
+    return 'Nothing within $km km.';
+  }
+
+  @override
+  String get placesWideSearchCapped =>
+      'Wider search limit reached for now. Showing nearby places only; try again later.';
+
+  @override
+  String get placesWideSearchCoolDown =>
+      'Give it a few seconds before searching wider again.';
+
+  @override
+  String get placesWideSearchPaused =>
+      'Wider search is off while ThrottleIQ is over its daily server limit.';
+
+  @override
+  String get placesWideSearchFailed =>
+      'Couldn\'t search wider. Check your connection and try again.';
+
+  @override
   String get placeTagOpen24h => 'Open 24/7';
 
   @override
