@@ -20,7 +20,6 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../moderation/presentation/widgets/report_bottom_sheet.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../data/repositories/ride_share_repository.dart';
-import '../../data/repositories/route_repository.dart';
 import '../../domain/entities/ride_comment_entity.dart';
 import '../../domain/entities/shared_ride_entity.dart';
 import '../providers/ride_feed_provider.dart';
@@ -53,7 +52,6 @@ class _SharedRideDetailScreenState
   final TextEditingController _commentController = TextEditingController();
   List<RideCommentEntity>? _comments;
   bool _loadingComments = false;
-  bool _savingRoute = false;
   int? _localVote;
   int _localUpvotes = 0;
   int _localDownvotes = 0;
@@ -105,20 +103,6 @@ class _SharedRideDetailScreenState
           durationSeconds: ride.durationSeconds,
           maxSpeedKmh: ride.maxSpeedKmh,
           avgSpeedKmh: ride.avgSpeedKmh,
-          onSaveRoute: (ctx) async {
-            final name = '${ride.userName}\'s ${ride.bikeName} Route';
-            await RouteRepository().saveRoute(
-              userId: ride.userId,
-              name: name,
-              polyline: polyline,
-              distanceKm: ride.distanceKm,
-            );
-            if (ctx.mounted) {
-              ScaffoldMessenger.of(ctx).showSnackBar(
-                SnackBar(content: Text(ctx.l10n.routeSavedMyRoutes)),
-              );
-            }
-          },
         ),
       ),
     );
@@ -215,33 +199,6 @@ class _SharedRideDetailScreenState
       });
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(context.l10n.voteFailed(e))));
-    }
-  }
-
-  Future<void> _saveAsRoute(SharedRideEntity ride) async {
-    final user = ref.read(currentUserProvider);
-    if (user == null || ride.polyline.isEmpty) return;
-
-    setState(() => _savingRoute = true);
-    try {
-      final name = '${ride.userName}\'s ${ride.bikeName} Ride';
-      await RouteRepository().saveRoute(
-        userId: user.uid,
-        name: name,
-        polyline: ride.polyline,
-        distanceKm: ride.distanceKm,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.routeSavedMyRoutes)),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotSaveRoute(e))),
-      );
-    } finally {
-      if (mounted) setState(() => _savingRoute = false);
     }
   }
 
@@ -600,22 +557,6 @@ class _SharedRideDetailScreenState
                     tooltip: context.l10n.fullscreenMap,
                     onPressed: () => _openFullScreenMap(polyline, ride),
                     child: const Icon(Icons.fullscreen, size: 20),
-                  ),
-                  const SizedBox(height: 6),
-                  FloatingActionButton.small(
-                    heroTag: 'save_shared_route',
-                    key: const Key('map_save_route_button'),
-                    backgroundColor: context.palette.primary,
-                    foregroundColor: Colors.white,
-                    tooltip: context.l10n.saveAsRouteAction,
-                    onPressed: _savingRoute ? null : () => _saveAsRoute(ride),
-                    child: _savingRoute
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                                color: Colors.white, strokeWidth: 2))
-                        : const Icon(Icons.bookmark_add_outlined, size: 18),
                   ),
                 ],
               ),

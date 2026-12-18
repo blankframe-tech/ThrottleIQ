@@ -41,10 +41,6 @@ import '../../features/forums/presentation/screens/forum_thread_screen.dart';
 import '../../features/forums/presentation/screens/new_forum_post_screen.dart';
 import '../../features/forums/presentation/screens/forum_post_detail_screen.dart';
 import '../../features/poi_directory/presentation/screens/places_list_screen.dart';
-import '../../features/routes/presentation/screens/routes_list_screen.dart';
-import '../../features/routes/presentation/screens/route_detail_screen.dart';
-import '../../features/routes/presentation/screens/route_navigation_screen.dart';
-import '../../features/routes/presentation/screens/save_route_screen.dart';
 import '../../features/poi_directory/presentation/screens/add_place_screen.dart';
 import '../../features/poi_directory/presentation/screens/place_detail_screen.dart';
 import '../../features/poi_directory/presentation/screens/my_places_list_screen.dart';
@@ -287,10 +283,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               : null,
         ),
       ),
-      // Saved routes. '/routes' and '/routes/save/:rideId' are both listed
-      // before '/routes/:routeId' so the param route can't swallow them —
-      // same ordering hazard as '/forums/create' and '/profile/edit'.
-      GoRoute(path: '/routes', builder: (_, __) => const RoutesListScreen()),
       GoRoute(path: '/chats', builder: (_, __) => const ChatListScreen()),
       GoRoute(
         path: '/chats/:chatId',
@@ -300,32 +292,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               ? state.extra as UserProfileEntity
               : null,
         ),
-      ),
-      GoRoute(
-        path: '/routes/save/:rideId',
-        builder: (_, state) =>
-            SaveRouteScreen(rideId: state.pathParameters['rideId']!),
-      ),
-      // `?owner=<uid>` names the rider a route belongs to, for routes opened
-      // from Discover. A route doc lives at `users/{ownerUid}/routes/{id}`, so
-      // without it a discovered route can only be looked up under the *viewer's*
-      // uid and is never found. Omitted (every link that already existed) means
-      // "mine", so /routes/:routeId keeps working unchanged.
-      GoRoute(
-        path: '/routes/:routeId',
-        builder: (_, state) => RouteDetailScreen(
-          routeId: state.pathParameters['routeId']!,
-          ownerUid: state.uri.queryParameters['owner'],
-        ),
-        routes: [
-          GoRoute(
-            path: 'navigate',
-            builder: (_, state) => RouteNavigationScreen(
-              routeId: state.pathParameters['routeId']!,
-              ownerUid: state.uri.queryParameters['owner'],
-            ),
-          ),
-        ],
       ),
       // Shell with bottom nav. One branch per tab, so each tab keeps its
       // state and scroll position across tab switches (#61).

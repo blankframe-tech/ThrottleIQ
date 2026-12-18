@@ -6474,11 +6474,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'ধরন অনুযায়ী ফিল্টার করুন, ম্যাপ ও তালিকার মধ্যে বদলান, আর যেকোনো জায়গার দিকনির্দেশনা নিন।';
 
   @override
-  String get tourPlacesRoutesTitle => 'রুট ও সংরক্ষিত জায়গা';
+  String get tourPlacesSavedTitle => 'সংরক্ষিত জায়গা';
 
   @override
-  String get tourPlacesRoutesBody =>
-      'রাইডকে রুট হিসেবে সংরক্ষণ করুন, অন্য রাইডারদের রুট খুঁজুন, আর প্রিয় জায়গাগুলো রেখে দিন।';
+  String get tourPlacesSavedBody =>
+      'বুকমার্ক করা জায়গাগুলো দেখতে ‘সব’-এর পাশে ‘সংরক্ষিত’ চাপুন। অফলাইনেও কাজ করে।';
 
   @override
   String get tourPlacesAddTitle => 'জায়গা যোগ করুন';

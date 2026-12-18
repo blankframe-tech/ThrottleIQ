@@ -22,7 +22,7 @@ import '../../../../l10n/app_localizations.dart';
 ///   - A step's [OnboardingSlide.screenshot] is a real capture of its screen
 ///     (`assets/images/tour_*.jpg`). When that screen's layout changes,
 ///     recapture it and re-check every [SlidePointer.at].
-const int kOnboardingManifestVersion = 5;
+const int kOnboardingManifestVersion = 6;
 
 /// Every bottom-nav tab, in display order. Mirrors [AppModules.tabs]
 /// (Maintenance is a tab only with ride tracking off), so the guardian can
@@ -434,10 +434,10 @@ List<OnboardingSlide> onboardingSlides(
             ),
             SlidePointer(
               number: 2,
-              title: l10n.tourPlacesRoutesTitle,
-              description: l10n.tourPlacesRoutesBody,
-              icon: Icons.route,
-              at: const Offset(0.65, 0.09),
+              title: l10n.tourPlacesSavedTitle,
+              description: l10n.tourPlacesSavedBody,
+              icon: Icons.bookmark_outline,
+              at: const Offset(0.36, 0.17),
             ),
             SlidePointer(
               number: 3,
