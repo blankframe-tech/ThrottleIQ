@@ -328,7 +328,7 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
     } else if (shareAfterEnd) {
       context.go('/ride/share/$rideId');
     } else {
-      context.go('/ride/summary/$rideId');
+      context.go('/ride/summary/$rideId?justEnded=1');
     }
   }
 

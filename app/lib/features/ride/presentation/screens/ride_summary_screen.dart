@@ -45,6 +45,7 @@ import '../../../../core/services/weather_service.dart';
 import '../../../../shared/widgets/app_tile_layer.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../maintenance/presentation/widgets/odometer_check_sheet.dart';
 import '../../../maintenance/presentation/widgets/ride_cost_card.dart';
 import '../../../forums/domain/entities/forum_post_entity.dart';
 import '../../../forums/presentation/screens/new_forum_post_screen.dart';
@@ -53,7 +54,12 @@ enum _ExportFormat { json, gpx, csv }
 
 class RideSummaryScreen extends ConsumerStatefulWidget {
   final String rideId;
-  const RideSummaryScreen({super.key, required this.rideId});
+  final bool justEnded;
+  const RideSummaryScreen({
+    super.key,
+    required this.rideId,
+    this.justEnded = false,
+  });
 
   @override
   ConsumerState<RideSummaryScreen> createState() => _RideSummaryScreenState();
@@ -69,6 +75,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   ({double riderKmh, double baselineKmh})? _speedOutlier;
   RideWeather? _weather;
   bool _weatherChecked = false;
+  bool _odoCheckTriggered = false;
   // Anchors the iOS share popover to the tapped button (issues §48) —
   // without a non-zero sharePositionOrigin, UIActivityViewController throws
   // instead of presenting, same root cause active_ride_screen.dart's
@@ -230,6 +237,17 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   Widget build(BuildContext context) {
     final rideAsync = ref.watch(rideDetailProvider(widget.rideId));
     final rideVal = rideAsync.valueOrNull;
+    if (widget.justEnded && rideVal != null && !_odoCheckTriggered) {
+      final bikes = ref.watch(garageProvider).valueOrNull ?? [];
+      final rideBike = bikes.where((b) => b.id == rideVal.bikeId).firstOrNull;
+      if (rideBike != null) {
+        _odoCheckTriggered = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(OdometerCheckSheet.maybePrompt(context, ref, rideBike));
+        });
+      }
+    }
     if (rideVal != null && !_weatherChecked && _polyline.isNotEmpty) {
       unawaited(_fetchWeather(rideVal));
     }
