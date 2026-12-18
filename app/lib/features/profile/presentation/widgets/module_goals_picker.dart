@@ -74,52 +74,54 @@ class _ModuleGoalsPickerState extends ConsumerState<ModuleGoalsPicker> {
           ),
         ),
         child: CheckboxListTile(
-        key: key,
-        value: value,
-        onChanged: onChanged,
-        activeColor: palette.primary,
-        checkColor: AppTheme.primaryButtonForeground(palette),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        controlAffinity: ListTileControlAffinity.trailing,
-        title: Text(
-          title,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: palette.textPrimary,
+          key: key,
+          value: value,
+          onChanged: onChanged,
+          activeColor: palette.primary,
+          checkColor: AppTheme.primaryButtonForeground(palette),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          controlAffinity: ListTileControlAffinity.trailing,
+          title: Text(
+            title,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: palette.textPrimary,
+            ),
           ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                description,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: palette.textSecondary,
-                  height: 1.35,
-                ),
-              ),
-              if (alwaysIncluded) ...[
-                const SizedBox(height: 4),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  context.l10n.goalAlwaysIncluded,
+                  description,
                   style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: palette.textTertiary,
+                    fontSize: 13,
+                    color: palette.textSecondary,
+                    height: 1.35,
                   ),
                 ),
+                if (alwaysIncluded) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    context.l10n.goalAlwaysIncluded,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: palette.textTertiary,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 
   @override

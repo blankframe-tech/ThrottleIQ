@@ -45,8 +45,9 @@ OfferDue offerDue({
   final days = now.difference(goalsDoneAt).inDays;
 
   if (stage == 0) {
-    final hit =
-        days >= kOffer1.days || opens >= kOffer1.opens || rides >= kOffer1.rides;
+    final hit = days >= kOffer1.days ||
+        opens >= kOffer1.opens ||
+        rides >= kOffer1.rides;
     return hit ? OfferDue.first : OfferDue.none;
   }
 
@@ -54,8 +55,9 @@ OfferDue offerDue({
     if (offer1AnsweredAt == null) return OfferDue.none;
     if (now.isBefore(offer1AnsweredAt.add(kOffer2MinGap))) return OfferDue.none;
     if (snoozeUntil != null && now.isBefore(snoozeUntil)) return OfferDue.none;
-    final hit =
-        days >= kOffer2.days || opens >= kOffer2.opens || rides >= kOffer2.rides;
+    final hit = days >= kOffer2.days ||
+        opens >= kOffer2.opens ||
+        rides >= kOffer2.rides;
     return hit ? OfferDue.second : OfferDue.none;
   }
 

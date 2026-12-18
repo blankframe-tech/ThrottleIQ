@@ -237,7 +237,8 @@ void main() {
       expect(r.snoozeUntil, isNull);
     });
 
-    test('offer 2 remind week / dismissed stays stage 1 and snoozes 7 days', () {
+    test('offer 2 remind week / dismissed stays stage 1 and snoozes 7 days',
+        () {
       for (final ans in [OfferAnswer.remindWeek, OfferAnswer.dismissed]) {
         final r = applyOfferAnswer(
           second: true,

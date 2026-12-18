@@ -27,9 +27,8 @@ AppModules applyOfferParts(AppModules current, Set<OfferPart> selected) {
           : current.community;
   return current.copyWith(
     community: nextCommunity,
-    rideTracking: selected.contains(OfferPart.tracking)
-        ? true
-        : current.rideTracking,
+    rideTracking:
+        selected.contains(OfferPart.tracking) ? true : current.rideTracking,
     places: selected.contains(OfferPart.places) ? true : current.places,
   );
 }

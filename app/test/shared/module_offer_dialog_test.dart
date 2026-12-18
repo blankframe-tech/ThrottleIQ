@@ -167,7 +167,9 @@ void main() {
     expect(next.places, isTrue);
   });
 
-  test('applyOfferParts handles community modes and leaves tracking off unless picked', () {
+  test(
+      'applyOfferParts handles community modes and leaves tracking off unless picked',
+      () {
     const off = AppModules(
       community: CommunityMode.off,
       places: false,
