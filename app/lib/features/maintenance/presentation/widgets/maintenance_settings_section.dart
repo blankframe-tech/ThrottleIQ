@@ -340,7 +340,8 @@ Future<void> exportServiceRecord(
         .where((n) => n.counted)
         .toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    final total = totalSpend(logs) + notes.fold<double>(0, (a, n) => a + n.cost!);
+    final total =
+        totalSpend(logs) + notes.fold<double>(0, (a, n) => a + n.cost!);
     String fmtDate(DateTime d) => longDate(context, d);
     final font = pw.Font.ttf(
         await rootBundle.load('assets/fonts/NotoSansBengali-Variable.ttf'));
