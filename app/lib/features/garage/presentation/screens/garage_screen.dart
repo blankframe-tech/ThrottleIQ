@@ -328,33 +328,20 @@ class _BikeCard extends ConsumerWidget {
                 const SizedBox(height: 14),
                 const Divider(height: 1),
                 const SizedBox(height: 12),
-                // A real button with a full-width, 48 dp target rather than a
-                // ~28 dp text row nested in the card's own onTap: a tap
-                // anywhere on it goes to maintenance, never falls through to
-                // bike detail (grill §3.2.2). Pushed rather than
-                // go()-ed so the Maintenance screen's back bar returns here.
-                TextButton.icon(
-                  onPressed: () =>
-                      context.push('/home/maintenance?bikeId=${bike.id}'),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 48),
-                    alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.zero,
-                    foregroundColor: context.palette.primary,
-                  ),
-                  icon: const Icon(Icons.build_outlined, size: 18),
-                  label: Row(
-                    children: [
-                      Text(context.l10n.maintenance,
-                          style: display(context, 14,
-                              letterSpacing: 0,
-                              color: context.palette.primary)),
-                      const SizedBox(width: 10),
-                      // This bike's next job, so a multi-bike rider sees
-                      // every bike's without switching on the page.
-                      Expanded(child: NextDueLine(bikeId: bike.id)),
-                    ],
-                  ),
+                // The whole card opens the bike's Maintenance page (#313), so
+                // this is a read-only line: this bike's next job, so a
+                // multi-bike rider sees every bike's without opening it.
+                Row(
+                  children: [
+                    Icon(Icons.build_outlined,
+                        size: 18, color: context.palette.primary),
+                    const SizedBox(width: 8),
+                    Text(context.l10n.maintenance,
+                        style: display(context, 14,
+                            letterSpacing: 0, color: context.palette.primary)),
+                    const SizedBox(width: 10),
+                    Expanded(child: NextDueLine(bikeId: bike.id)),
+                  ],
                 ),
               ],
             ),

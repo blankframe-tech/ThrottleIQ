@@ -9,6 +9,7 @@ import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/garage/presentation/screens/garage_screen.dart';
 import '../../features/garage/presentation/screens/add_edit_bike_screen.dart';
 import '../../features/garage/presentation/screens/bike_detail_screen.dart';
+import '../../features/garage/presentation/screens/bike_rides_screen.dart';
 import '../../features/ride/presentation/screens/record_screen.dart';
 import '../../features/ride/presentation/screens/active_ride_screen.dart';
 import '../../features/ride/presentation/screens/ride_summary_screen.dart';
@@ -428,6 +429,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   builder: (_, state) =>
                       BikeDetailScreen(bikeId: state.pathParameters['bikeId']!),
                   routes: [
+                    GoRoute(
+                      path: 'rides',
+                      builder: (_, state) => BikeRidesScreen(
+                          bikeId: state.pathParameters['bikeId']!),
+                    ),
                     GoRoute(
                       path: 'edit',
                       builder: (_, state) => AddEditBikeScreen(
