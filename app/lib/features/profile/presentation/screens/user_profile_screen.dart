@@ -523,7 +523,7 @@ class _MyBadgesSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(riderStatsProvider).valueOrNull;
     final families = stats != null
-        ? computeBadgeProgress(stats)
+        ? withEarnedIds(computeBadgeProgress(stats), fallbackIds)
         : earnedBadgeFamiliesFromIds(fallbackIds);
     if (families.isEmpty) return const SizedBox.shrink();
     final badges = stats != null ? computeBadges(stats) : null;
@@ -543,7 +543,11 @@ class _MyBadgesSection extends ConsumerWidget {
             if (badges != null)
               Text(
                 context.l10n.badgesEarnedCount(
-                    badges.where((b) => b.earned).length, badges.length),
+                    badges
+                        .where(
+                            (b) => b.earned || fallbackIds.contains(b.def.id))
+                        .length,
+                    badges.length),
                 style: TextStyle(
                     fontSize: 11, color: context.palette.textTertiary),
               ),

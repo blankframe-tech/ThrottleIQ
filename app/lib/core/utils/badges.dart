@@ -666,3 +666,22 @@ String _grouped(int value) {
   }
   return buffer.toString();
 }
+
+/// [progress] with every tier in [earnedIds] also marked earned: local stats
+/// can lag the badges already synced to the profile (new phone, rides not yet
+/// restored), and an earned badge must never show locked again. Pure.
+List<BadgeFamilyProgress> withEarnedIds(
+    List<BadgeFamilyProgress> progress, Iterable<String> earnedIds) {
+  final ids = earnedIds.toSet();
+  return [
+    for (final p in progress)
+      BadgeFamilyProgress(
+        family: p.family,
+        value: p.value,
+        badges: [
+          for (final b in p.badges)
+            EarnedBadge(b.def, b.earned || ids.contains(b.def.id)),
+        ],
+      ),
+  ];
+}

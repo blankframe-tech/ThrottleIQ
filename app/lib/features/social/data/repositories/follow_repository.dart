@@ -128,7 +128,15 @@ class FollowRepository {
 
   Future<int> _count(Query<Map<String, dynamic>> q) => countWithFallback(
         () async => (await q.count().get()).count ?? 0,
-        () async => (await q.get()).size,
+        () async {
+          final snap = await q.get();
+          // A cache-only answer may hold none or some of the edges: showing
+          // its size would be a wrong number, so stay unknown ("—") instead.
+          if (snap.metadata.isFromCache) {
+            throw StateError('follow count: offline, cache only');
+          }
+          return snap.size;
+        },
       );
 }
 
