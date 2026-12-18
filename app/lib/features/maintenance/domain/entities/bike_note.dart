@@ -11,6 +11,9 @@ class BikeNote {
   final bool pinned;
   final DateTime createdAt;
 
+  /// Last save, stamped by [BikeNotesDao.upsert]; null before the first save.
+  final DateTime? updatedAt;
+
   const BikeNote({
     required this.id,
     required this.bikeId,
@@ -20,10 +23,16 @@ class BikeNote {
     this.cost,
     this.pinned = false,
     required this.createdAt,
+    this.updatedAt,
   });
 
   /// Whether this entry's cost is money actually spent.
   bool get counted => cost != null && cost! > 0 && (!isTodo || done);
+
+  /// When the money was spent: a note's own date, a done to-do's last save
+  /// (the tick). shortcut: a later edit of a done to-do moves the date too;
+  /// add a `done_at` column if that matters.
+  DateTime get spentAt => isTodo ? (updatedAt ?? createdAt) : createdAt;
 
   /// Shown on the maintenance page: pinned items and open to-dos.
   bool get showOnCard => pinned || (isTodo && !done);
@@ -38,6 +47,7 @@ class BikeNote {
         pinned: m['pinned'] == 1,
         createdAt:
             DateTime.tryParse(m['created_at'] as String? ?? '') ?? DateTime(0),
+        updatedAt: DateTime.tryParse(m['updated_at'] as String? ?? ''),
       );
 
   /// The row for [BikeNotesDao.upsert] (it stamps `updated_at`/`synced`).
@@ -69,6 +79,7 @@ class BikeNote {
         cost: identical(cost, _keep) ? this.cost : cost as double?,
         pinned: pinned ?? this.pinned,
         createdAt: createdAt,
+        updatedAt: updatedAt,
       );
 }
 

@@ -161,4 +161,25 @@ void main() {
     expect(n(todo: true, done: true, cost: 50).counted, isTrue);
     expect(n(todo: false).counted, isFalse);
   });
+
+  test('spentAt: a done to-do counts when it was ticked, a note when written',
+      () {
+    final made = DateTime.utc(2025, 1, 1);
+    final ticked = DateTime.utc(2026, 12, 19);
+    final row = {
+      'id': 'x',
+      'bike_id': 'b',
+      'text': 't',
+      'done': 1,
+      'cost': 500.0,
+      'created_at': made.toIso8601String(),
+      'updated_at': ticked.toIso8601String(),
+    };
+    expect(BikeNote.fromMap({...row, 'kind': 'todo'}).spentAt, ticked);
+    expect(BikeNote.fromMap({...row, 'kind': 'note'}).spentAt, made);
+    expect(
+      BikeNote.fromMap({...row, 'kind': 'todo', 'updated_at': null}).spentAt,
+      made,
+    );
+  });
 }

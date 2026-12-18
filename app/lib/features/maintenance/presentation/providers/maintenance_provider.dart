@@ -779,7 +779,7 @@ final maintenanceMoneyProvider =
     kmPerLitre: running.kmPerLitre,
     otherSpend: [
       for (final n in notes)
-        if (n.counted) OtherSpend(n.createdAt, n.cost!),
+        if (n.counted) OtherSpend(n.spentAt, n.cost!),
     ],
   );
 });

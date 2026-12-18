@@ -353,7 +353,7 @@ Future<void> exportServiceRecord(
       visits: visits,
       baseFont: font,
       otherRows: [
-        for (final n in notes) OtherRecordRow(n.createdAt, n.text, n.cost!),
+        for (final n in notes) OtherRecordRow(n.spentAt, n.text, n.cost!),
       ],
       resolveRemoteReceipt: (v) => receiptBackup.resolveOrFetch(
         receiptPath: v.receiptPath,
