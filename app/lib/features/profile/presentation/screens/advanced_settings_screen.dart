@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/app_modules.dart';
 import '../../../../core/services/crash_detection_settings.dart';
@@ -14,30 +13,47 @@ import '../../../indriyo/presentation/providers/indriyo_provider.dart';
 import '../../../poi_directory/presentation/providers/places_provider.dart';
 import '../../../ride/presentation/providers/auto_tracking_provider.dart';
 import '../../../ride/presentation/providers/ride_recording_provider.dart';
+import '../widgets/settings_alert_flash_tile.dart';
+import '../widgets/settings_batch_export_tile.dart';
+import '../widgets/settings_overspeed_tile.dart';
+import '../widgets/settings_public_live_link_tile.dart';
 import '../widgets/settings_segmented_option.dart';
+import '../widgets/settings_switch_tile.dart';
 
 /// Settings → Advanced: things most riders never need to touch. Which parts
-/// of the app are on, the offline places cache, the
+/// of the app are on, the ride-tracking extras (overspeed limit, map alert
+/// flash, batch export), the public live link, the offline places cache, the
 /// crash-research opt-in, and pairing the Indriyo rear camera.
-class AdvancedSettingsScreen extends StatelessWidget {
+class AdvancedSettingsScreen extends ConsumerWidget {
   const AdvancedSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rideTracking = ref.watch(appModulesProvider).rideTracking;
     return Scaffold(
       backgroundColor: context.palette.background,
       appBar: AppBar(title: Text(context.l10n.advancedSettingsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: const [
-          _AppModulesSection(),
-          SizedBox(height: 24),
-          _IndriyoSection(),
-          SizedBox(height: 24),
-          _PlacesCacheTile(),
-          SizedBox(height: 10),
-          _CrashResearchToggleTile(),
-          SizedBox(height: 24),
+        children: [
+          const _AppModulesSection(),
+          const SizedBox(height: 24),
+          if (rideTracking) ...const [
+            SettingsOverspeedLimitTile(),
+            SizedBox(height: 12),
+            SettingsAlertFlashTile(),
+            SizedBox(height: 12),
+            SettingsBatchExportTile(),
+            SizedBox(height: 24),
+          ],
+          const SettingsPublicLiveLinkTile(),
+          const SizedBox(height: 24),
+          const _IndriyoSection(),
+          const SizedBox(height: 24),
+          const _PlacesCacheTile(),
+          const SizedBox(height: 10),
+          const _CrashResearchToggleTile(),
+          const SizedBox(height: 24),
         ],
       ),
     );
@@ -124,7 +140,7 @@ class _IndriyoSectionState extends ConsumerState<_IndriyoSection> {
             style:
                 TextStyle(fontSize: 12, color: context.palette.textTertiary)),
         const SizedBox(height: 12),
-        _ModuleSwitchTile(
+        SettingsSwitchTile(
           key: const Key('indriyo_enable_switch'),
           icon: Icons.radar_rounded,
           title: l10n.indriyoEnableTitle,
@@ -205,7 +221,7 @@ class _IndriyoSectionState extends ConsumerState<_IndriyoSection> {
             ),
           ),
           const SizedBox(height: 10),
-          _ModuleSwitchTile(
+          SettingsSwitchTile(
             icon: Icons.science_outlined,
             title: l10n.indriyoSimulationTitle,
             subtitle: l10n.indriyoSimulationSubtitle,
@@ -314,15 +330,6 @@ class _AppModulesSection extends ConsumerWidget {
             style:
                 TextStyle(fontSize: 12, color: context.palette.textTertiary)),
         const SizedBox(height: 12),
-        _ModuleSwitchTile(
-          key: const Key('simple_mode_switch'),
-          icon: Icons.auto_awesome_outlined,
-          title: l10n.simpleModeTitle,
-          subtitle: l10n.simpleModeSubtitle,
-          value: modules.simple,
-          onChanged: (v) => _setSimple(context, ref, v),
-        ),
-        const SizedBox(height: 10),
         // Simple mode keeps at most People whatever this says, and _apply's
         // warnings would read the forced-off getters: no picker until it's off.
         if (modules.simple)
@@ -362,7 +369,7 @@ class _AppModulesSection extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 10),
-        _ModuleSwitchTile(
+        SettingsSwitchTile(
           icon: Icons.place_outlined,
           title: l10n.placesModuleTitle,
           subtitle: l10n.placesModuleSubtitle,
@@ -370,7 +377,7 @@ class _AppModulesSection extends ConsumerWidget {
           onChanged: (v) => _apply(context, ref, modules.copyWith(places: v)),
         ),
         const SizedBox(height: 10),
-        _ModuleSwitchTile(
+        SettingsSwitchTile(
           icon: Icons.my_location,
           title: l10n.rideTrackingModuleTitle,
           subtitle: l10n.rideTrackingModuleSubtitle,
@@ -380,53 +387,6 @@ class _AppModulesSection extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  /// Simple mode (ThrottleEZ) hides whole areas at once, so it skips
-  /// [_apply]'s per-module warnings: turning it on asks once, turning it off
-  /// asks nothing. Then the rider lands on the new home tab.
-  Future<void> _setSimple(BuildContext context, WidgetRef ref, bool on) async {
-    final l10n = context.l10n;
-    final current = ref.read(appModulesProvider);
-    if (current.simple == on) return;
-    if (on) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogCtx) => AlertDialog(
-          backgroundColor: dialogCtx.palette.surface,
-          title: Text(dialogCtx.l10n.simpleModeOnTitle,
-              style: TextStyle(
-                  color: dialogCtx.palette.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold)),
-          content: Text(dialogCtx.l10n.simpleModeOnBody,
-              style: TextStyle(
-                  color: dialogCtx.palette.textSecondary,
-                  fontSize: 14,
-                  height: 1.4)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogCtx).pop(false),
-              style: TextButton.styleFrom(
-                  foregroundColor: dialogCtx.palette.textSecondary),
-              child: Text(dialogCtx.l10n.cancelAction),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogCtx).pop(true),
-              child: Text(dialogCtx.l10n.simpleModeOnAction),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true || !context.mounted) return;
-    }
-    final next = current.copyWith(simple: on);
-    await ref.read(appModulesProvider.notifier).set(next);
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content:
-            Text(on ? l10n.modulesUpdatedSnack : l10n.simpleModeOffSnack)));
-    context.go(next.home);
   }
 
   /// Confirms anything being turned off, then saves. Turning ride tracking
@@ -503,59 +463,6 @@ class _AppModulesSection extends ConsumerWidget {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.modulesUpdatedSnack)));
     }
-  }
-}
-
-class _ModuleSwitchTile extends StatelessWidget {
-  const _ModuleSwitchTile({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        boxShadow: context.panelShadow,
-        color: context.palette.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: context.palette.border),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: context.palette.primary, size: 22),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: context.palette.textPrimary)),
-                const SizedBox(height: 2),
-                Text(subtitle,
-                    style: TextStyle(
-                        fontSize: 12, color: context.palette.textSecondary)),
-              ],
-            ),
-          ),
-          Switch(value: value, onChanged: onChanged),
-        ],
-      ),
-    );
   }
 }
 

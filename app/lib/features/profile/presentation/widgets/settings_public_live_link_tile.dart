@@ -5,7 +5,7 @@ import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/public_live_link_setting.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
-/// Settings → Privacy & Safety: the password-protected `/r/@handle` link
+/// Settings → Advanced: the password-protected `/r/@handle` link
 /// (issues §90.D7). Off by default; turning it on asks for the password.
 /// Persisted by [PublicLiveLinkSetting], read by LiveSessionCoordinator.
 class SettingsPublicLiveLinkTile extends ConsumerStatefulWidget {

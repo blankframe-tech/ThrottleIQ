@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/core/services/app_modules.dart';
 import 'package:throttleiq/features/profile/presentation/screens/advanced_settings_screen.dart';
+import 'package:throttleiq/features/profile/presentation/widgets/settings_simple_mode_tile.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
 
-/// Settings → Advanced → Your ThrottleIQ → Simple mode (#240).
+/// Settings → Simple mode (#240, #284). The switch sits on the main Settings
+/// page; the community note/picker it hides stays in Advanced, so the test
+/// page shows both.
 void main() {
   final en = AppLocalizationsEn();
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -19,7 +22,12 @@ void main() {
     final router = GoRouter(initialLocation: '/settings/advanced', routes: [
       GoRoute(
           path: '/settings/advanced',
-          builder: (_, __) => const AdvancedSettingsScreen()),
+          builder: (_, __) => const Scaffold(
+                body: Column(children: [
+                  SettingsSimpleModeTile(),
+                  Expanded(child: AdvancedSettingsScreen()),
+                ]),
+              )),
       GoRoute(
           path: '/home/simple',
           builder: (_, __) => const Scaffold(body: Text('SIMPLE'))),
