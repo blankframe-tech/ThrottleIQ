@@ -198,7 +198,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 - **Rides/profile (#292):** History-first Rides tab, avatar → profile with badges, shared rides behind a button. Followers/following "—": `count()` is server-only and failed or hung (quota, flaky link); `countWithFallback` times out after 6 s and falls back to a plain read, refusing a cache-only answer (stays "—" offline). Code review fixes in `246246ac`.
 - **Review photos (#295):** see `features.md`. **Needs a deploy of `firestore.rules` and functions (`onUserAccountDeleted`)**; until then reviews with photos are refused, plain reviews work.
 - **Hubs:** 36 suggest.bike articles (32 maintenance/riding guides + 4 /guide/ pages, EN + BN) **posted to production** on 2026-12-18 as the owner's admin account (`the.abraar.rar@gmail.com`) via `scripts/oneoff/seed_suggest_bike_guides.js` (idempotent, `seedSource: 'suggest.bike'` on every post). Links in post bodies are not tappable (plain `Text`).
-- **Release beta-v4.19.0 (`1.0.0-beta.4.19.0+44`)** started with `deploy.sh --skip-ios`; the iPhone was not reachable.
+- **Release beta-v4.19.0 (`1.0.0-beta.4.19.0+44`):** `deploy.sh --skip-ios` (gate passed 179 s), release PR #296 merged, GitHub release `beta-v4.19.0` created, AAB 102.6 MB built from `e2b6e2f1`, EN/BN notes in `release-notes-44.md` (412 / 392 chars). Not installed on the iPhone (not reachable). Owner: upload the AAB + notes to Play; deploy `firestore.rules` + functions before this build reaches riders (review photos).
 
 ### 2026-12-14
 
