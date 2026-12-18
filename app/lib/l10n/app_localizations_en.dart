@@ -7742,4 +7742,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String forumTopicsLabel(int max) {
     return 'Topics (up to $max)';
   }
+
+  @override
+  String get goalsTitle => 'What do you want from ThrottleIQ?';
+
+  @override
+  String get goalsSubtitle =>
+      'Pick what you need. You can turn the rest on later.';
+
+  @override
+  String get goalTracking => 'Track my rides';
+
+  @override
+  String get goalTrackingDesc =>
+      'Automatic ride tracking, ride stats and tips to ride better';
+
+  @override
+  String get goalMaintenance => 'Maintenance & running costs';
+
+  @override
+  String get goalMaintenanceDesc => 'Service reminders, fuel and daily cost';
+
+  @override
+  String get goalFamily => 'Share rides live with family';
+
+  @override
+  String get goalFamilyDesc => 'A password link that shows where you are';
+
+  @override
+  String get goalConnect => 'Connect with riders';
+
+  @override
+  String get goalConnectDesc => 'Ride feed, chat and group rides';
+
+  @override
+  String get goalHelp => 'Get help with bike problems';
+
+  @override
+  String get goalHelpDesc => 'Ask and answer in the forums';
+
+  @override
+  String get goalLocal => 'Rate local garages & pumps';
+
+  @override
+  String get goalLocalDesc => 'See and rate places near you';
+
+  @override
+  String get goalAlwaysIncluded => 'Always included';
+
+  @override
+  String get goalsFootnote =>
+      'Nothing is deleted. Change this anytime in Settings → Advanced.';
+
+  @override
+  String get goalsContinue => 'Continue';
+
+  @override
+  String get goalsContinueMaintenanceOnly => 'Continue with maintenance only';
+
+  @override
+  String get offerTitle1 => 'Want more from ThrottleIQ?';
+
+  @override
+  String get offerTitle2 => 'Still riding light?';
+
+  @override
+  String get offerBody =>
+      'These parts are off. Tick what you\'d like to turn on.';
+
+  @override
+  String get offerTurnOn => 'Turn on';
+
+  @override
+  String get offerNotNow => 'Not now';
+
+  @override
+  String get offerRemindWeek => 'Remind me in a week';
+
+  @override
+  String get offerDontAskAgain => 'Don\'t ask again';
 }

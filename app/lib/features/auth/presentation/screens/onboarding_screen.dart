@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/services/app_check_gate.dart';
 import '../../../../core/services/app_modules.dart';
+import '../../../../core/services/module_goals.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
@@ -10,6 +11,7 @@ import '../../../../core/constants/bike_catalog.dart';
 import '../../../../shared/widgets/brand_model_field.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../profile/presentation/screens/edit_profile_screen.dart';
+import '../../../profile/presentation/widgets/module_goals_picker.dart';
 import '../providers/auth_provider.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import 'onboarding_manifest.dart';
@@ -24,9 +26,10 @@ import '../../../../core/utils/parse_localized_number.dart';
 ///
 /// ## Step structure
 ///
-///   Step 0  — Name + @username (functional: persisted to Firebase Auth)
-///   Step 1  — Add first bike (functional: persisted to SQLite + Firestore)
-///   Steps 2+ — Feature-tour slides (informational, from [onboardingSlides])
+///   Step 0   — Name + @username (functional: persisted to Firebase Auth)
+///   Step 1   — Add first bike (functional: persisted to SQLite + Firestore)
+///   Step 2   — Choose goals (persisted to device-local [AppModules])
+///   Steps 3+ — Feature-tour slides (informational, from [onboardingSlides])
 ///
 /// ## Auto-updating
 /// The tour slides are driven by [kOnboardingManifestVersion] and
@@ -44,10 +47,14 @@ class OnboardingScreen extends ConsumerStatefulWidget {
     super.key,
     this.demoMode = false,
     this.initialSlide = 0,
+    @visibleForTesting this.initialStep,
   });
 
   final bool demoMode;
   final int initialSlide;
+
+  /// Overrides the starting step in widget tests (e.g. jumping to step 2).
+  final int? initialStep;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -65,7 +72,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool _loading = false;
   String? _usernameError;
 
-  /// 0 = name/username form, 1 = add-bike form, 2+ = tour slide (index 2 → slide 0).
+  /// 0 = name/username form, 1 = add-bike form, 2 = goals picker,
+  /// 3+ = tour slide (index 3 → slide 0).
   int _step = 0;
 
   // ─── Tour PageView ──────────────────────────────────────────────────────────
@@ -81,7 +89,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
-    _step = widget.demoMode ? 2 : 0;
+    _step = widget.initialStep ?? (widget.demoMode ? 3 : 0);
     _tourSlide = widget.initialSlide.clamp(0, kOnboardingSlideCount - 1);
     _pageCtrl = PageController(initialPage: _tourSlide);
     if (ref.read(currentUserProvider) != null) {
@@ -135,7 +143,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           _loading = false;
         });
       } else if (_step == 1) {
-        // Step 1: add first bike → then start the tour
+        // Step 1: add first bike → then pick goals before the tour
         await ref.read(garageProvider.notifier).addBike(
               brand: _brandCtrl.text.trim(),
               model: _modelCtrl.text.trim(),
@@ -145,8 +153,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             );
         if (mounted) {
           setState(() {
-            _step = 2; // enter tour
-            _tourSlide = 0;
+            _step = 2; // enter goals picker
           });
         }
       }
@@ -161,6 +168,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _previous() => setState(() => _step = 0);
+
+  Future<void> _submitGoals(ModuleGoals goals) async {
+    setState(() => _loading = true);
+    try {
+      await saveModuleGoals(ref, goals);
+      if (mounted) {
+        setState(() {
+          _step = 3;
+          _tourSlide = 0;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.errorWithDetail(e))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   // ─── Tour navigation ────────────────────────────────────────────────────────
 
@@ -274,8 +302,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     // Tour phase: drive the PageView.
-    if (_step >= 2) {
+    if (_step >= 3) {
       return _buildTour();
+    }
+
+    // Goals phase: pick which parts of ThrottleIQ to keep on.
+    if (_step == 2) {
+      return Scaffold(
+        backgroundColor: context.palette.background,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: ModuleGoalsPicker(
+              header: const _SetupProgressBar(currentStep: 2),
+              busy: _loading,
+              onSubmit: _submitGoals,
+            ),
+          ),
+        ),
+      );
     }
 
     // Functional phase: name or bike form.
@@ -531,7 +575,8 @@ class _SetupProgressBar extends StatelessWidget {
     final steps = [
       context.l10n.yourInfo,
       context.l10n.yourBike,
-      context.l10n.featureTour
+      context.l10n.goalsTitle,
+      context.l10n.featureTour,
     ];
     return Row(
       children: List.generate(steps.length, (i) {

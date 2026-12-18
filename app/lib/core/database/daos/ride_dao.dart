@@ -309,6 +309,18 @@ class RideDao {
     );
   }
 
+  /// Counts recorded, auto-detected (`completed`) and crash-ended (`crash`)
+  /// rides for [userId] starting at or after [from] (UTC ISO comparison).
+  Future<int> countFinishedSince(String userId, DateTime from) async {
+    final db = await DatabaseHelper.instance.database;
+    final r = await db.rawQuery(
+      'SELECT COUNT(*) AS n FROM rides '
+      'WHERE user_id = ? AND $_finishedStatusSql AND start_time >= ?',
+      [userId, from.toUtc().toIso8601String()],
+    );
+    return (r.first['n'] as int?) ?? 0;
+  }
+
   Future<void> delete(String id) async {
     final db = await DatabaseHelper.instance.database;
     await db.transaction((txn) async {

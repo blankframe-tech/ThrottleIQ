@@ -13163,6 +13163,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Topics (up to {max})'**
   String forumTopicsLabel(int max);
+
+  /// Heading of the goal picker in onboarding and the /goals screen.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want from ThrottleIQ?'**
+  String get goalsTitle;
+
+  /// Subtitle under the goal picker heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what you need. You can turn the rest on later.'**
+  String get goalsSubtitle;
+
+  /// Goal picker checkbox title for ride tracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Track my rides'**
+  String get goalTracking;
+
+  /// Goal picker checkbox description for ride tracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic ride tracking, ride stats and tips to ride better'**
+  String get goalTrackingDesc;
+
+  /// Goal picker locked checkbox title for maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance & running costs'**
+  String get goalMaintenance;
+
+  /// Goal picker locked checkbox description for maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Service reminders, fuel and daily cost'**
+  String get goalMaintenanceDesc;
+
+  /// Goal picker locked checkbox title for family live sharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Share rides live with family'**
+  String get goalFamily;
+
+  /// Goal picker locked checkbox description for family live sharing.
+  ///
+  /// In en, this message translates to:
+  /// **'A password link that shows where you are'**
+  String get goalFamilyDesc;
+
+  /// Goal picker checkbox title for full community features.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with riders'**
+  String get goalConnect;
+
+  /// Goal picker checkbox description for full community features.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride feed, chat and group rides'**
+  String get goalConnectDesc;
+
+  /// Goal picker checkbox title for forums.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help with bike problems'**
+  String get goalHelp;
+
+  /// Goal picker checkbox description for forums.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask and answer in the forums'**
+  String get goalHelpDesc;
+
+  /// Goal picker checkbox title for places.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate local garages & pumps'**
+  String get goalLocal;
+
+  /// Goal picker checkbox description for places.
+  ///
+  /// In en, this message translates to:
+  /// **'See and rate places near you'**
+  String get goalLocalDesc;
+
+  /// Trailing badge on locked always-included goal picker items.
+  ///
+  /// In en, this message translates to:
+  /// **'Always included'**
+  String get goalAlwaysIncluded;
+
+  /// Footnote above the continue button in the goal picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is deleted. Change this anytime in Settings → Advanced.'**
+  String get goalsFootnote;
+
+  /// Primary button in the goal picker when at least one goal is ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get goalsContinue;
+
+  /// Primary button in the goal picker when no optional goals are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with maintenance only'**
+  String get goalsContinueMaintenanceOnly;
+
+  /// Title of the first timed offer dialog to turn on disabled modules.
+  ///
+  /// In en, this message translates to:
+  /// **'Want more from ThrottleIQ?'**
+  String get offerTitle1;
+
+  /// Title of the second timed offer dialog to turn on disabled modules.
+  ///
+  /// In en, this message translates to:
+  /// **'Still riding light?'**
+  String get offerTitle2;
+
+  /// Body text of the timed offer dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'These parts are off. Tick what you\'d like to turn on.'**
+  String get offerBody;
+
+  /// Confirm button in the timed offer dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get offerTurnOn;
+
+  /// Dismiss button in the first timed offer dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get offerNotNow;
+
+  /// Snooze button in the second timed offer dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me in a week'**
+  String get offerRemindWeek;
+
+  /// Opt-out button in the second timed offer dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get offerDontAskAgain;
 }
 
 class _AppLocalizationsDelegate
