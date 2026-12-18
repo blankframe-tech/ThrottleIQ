@@ -62,6 +62,9 @@
         "oilChange": {
           "km": 2000,
           "days": 120
+        },
+        "valveClearance": {
+          "km": 3000
         }
       }
     }

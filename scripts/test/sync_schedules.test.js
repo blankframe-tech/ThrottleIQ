@@ -43,6 +43,12 @@ test('items, free services and enabled-by-default are mapped', () => {
   assert.match(manual, /FreeService\(4500, 5000\),/);
 });
 
+test('items due more often than every 5,000 km are listed but not enabled by default', () => {
+  const coupon = generate(bikes).split('  ScheduleTemplate(')[2];
+  assert.match(coupon, /ServiceType\.valveClearance: ItemSchedule\(3000\),/);
+  assert.doesNotMatch(coupon, /enabledByDefault: \{[^}]*valveClearance/);
+});
+
 test('match keys: brand+model, ASCII aliases only, never the bare brand', () => {
   assert.deepEqual(matchKeys(bikes[0]), ['acme roadster 150', 'roadstar', 'roadster one fifty',
     'acme roadster one fifty disc', 'roadster 150 disc brake']);

@@ -42,6 +42,8 @@ const KEYS = new Set([
 const COMMON = new Set(['oilChange', 'chain', 'chainTension', 'tire', 'airFilter',
   'sparkPlug', 'brakeFluid', 'battery']);
 
+const MIN_ENABLE_KM = 5000;
+
 const q = (s) =>
   `'${String(s).replace(/[\\'$]/g, '\\$&').replace(/\r?\n/g, ' ')}'`;
 const num = (n) => String(n);
@@ -99,7 +101,9 @@ function templateCode(b) {
   L.push('    },');
   L.push('    enabledByDefault: {');
   L.push('      ..._commonEnabled,');
-  for (const k of keys) if (!COMMON.has(k)) L.push(`      ServiceType.${k},`);
+  // Items checked every service (< 5,000 km, e.g. valves every 3,000 km on Hero) stay
+  // available in Customize checks but don't start on, so a new rider isn't flooded.
+  for (const k of keys) if (!COMMON.has(k) && !(m.items[k].km < MIN_ENABLE_KM)) L.push(`      ServiceType.${k},`);
   L.push('    },');
   if (m.freeServices && m.freeServices.length) {
     L.push('    freeServices: [');
