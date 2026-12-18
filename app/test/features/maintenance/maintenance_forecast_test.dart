@@ -126,13 +126,14 @@ void main() {
   group('where a check counts from', () {
     test('no log, no baseline, no fallback → unknown, not overdue', () {
       // A bike added at 25,000 km used to light up every check red (§94.3).
-      final f = forecastOne(cfg(ServiceType.airFilter, km: 8000), const [],
-          input(25000));
+      final f = forecastOne(
+          cfg(ServiceType.airFilter, km: 8000), const [], input(25000));
       expect(f.status, ReminderStatus.unknown);
       expect(f.kmSince, isNull);
     });
 
-    test('the rider\'s "last done" baseline is used when nothing is logged', () {
+    test('the rider\'s "last done" baseline is used when nothing is logged',
+        () {
       final f = forecastOne(
         cfg(ServiceType.oilChange,
             km: 2000, baselineKm: 24000, baselineDate: DateTime(2026, 9, 1)),
@@ -202,6 +203,31 @@ void main() {
           newBikeBaseline(
               baselineOdometerKm: 25000, creditedKm: 0, addedAt: added),
           isNull);
+    });
+
+    test('odometerAtAddKm survives odometer sync and reinstall (zero credits)',
+        () {
+      // Bike was added at 120 km; later synced to 1,200 km and reinstalled
+      // (so local credits are gone: creditedKm == 0).
+      final b = newBikeBaseline(
+        odometerAtAddKm: 120,
+        baselineOdometerKm: 1200,
+        creditedKm: 0,
+        addedAt: added,
+      );
+      expect(b!.km, 120);
+      expect(b.date, added);
+
+      // Conversely, a bike added at 25,000 km stays unknown even if synced down.
+      expect(
+        newBikeBaseline(
+          odometerAtAddKm: 25000,
+          baselineOdometerKm: 100,
+          creditedKm: 0,
+          addedAt: added,
+        ),
+        isNull,
+      );
     });
   });
 
@@ -275,7 +301,8 @@ void main() {
         configs: [
           cfg(ServiceType.airFilter, km: 8000), // unknown (no baseline)
           cfg(ServiceType.chain, km: 600, baselineKm: 0, baselineDate: now),
-          cfg(ServiceType.oilChange, km: 1500, baselineKm: 0, baselineDate: now),
+          cfg(ServiceType.oilChange,
+              km: 1500, baselineKm: 0, baselineDate: now),
           cfg(ServiceType.tire, km: 100, baselineKm: 0, baselineDate: now),
           cfg(ServiceType.sparkPlug, km: 1, enabled: false),
         ],

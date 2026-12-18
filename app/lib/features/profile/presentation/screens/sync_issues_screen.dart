@@ -32,6 +32,7 @@ String syncIssueLabel(String kind, AppLocalizations l10n) => switch (kind) {
       OutboxKind.shareRide => l10n.rideShare,
       OutboxKind.liveSessionTeardown => l10n.endingLiveShare,
       OutboxKind.maintenanceLog => l10n.maintenanceLog,
+      OutboxKind.receiptUpload || OutboxKind.receiptDelete => l10n.receiptLabel,
       _ => l10n.cloudUpdate,
     };
 

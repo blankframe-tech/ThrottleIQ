@@ -24,6 +24,12 @@ class BikeEntity extends Equatable {
   /// before the bike was added to the app, odometer drift, etc.).
   final double? odometerKm;
 
+  /// What the bike's odometer read when the bike was added to ThrottleIQ
+  /// (§95.12). Unlike [odometerKm], this never moves when the rider syncs
+  /// their odometer or auto-tracking credits trips, so never-logged checks
+  /// keep their new-bike baseline across reinstalls.
+  final double? odometerAtAddKm;
+
   /// The bike's own color (as an ARGB int, `Color.toARGB32()`), picked by the
   /// rider when adding/editing it. Used to tint screens to the bike actually
   /// being ridden — see `RecordScreen` — rather than everything reading the
@@ -65,6 +71,7 @@ class BikeEntity extends Equatable {
     this.rideCount = 0,
     this.lastRideAt,
     this.odometerKm,
+    this.odometerAtAddKm,
     this.colorValue,
     this.isArchived = false,
     this.isEbike = false,
@@ -117,6 +124,7 @@ class BikeEntity extends Equatable {
     DateTime? lastRideAt,
     double? odometerKm,
     bool clearOdometer = false,
+    double? odometerAtAddKm,
     int? colorValue,
     bool clearColor = false,
     bool? isArchived,
@@ -135,6 +143,7 @@ class BikeEntity extends Equatable {
       rideCount: rideCount ?? this.rideCount,
       lastRideAt: lastRideAt ?? this.lastRideAt,
       odometerKm: clearOdometer ? null : (odometerKm ?? this.odometerKm),
+      odometerAtAddKm: odometerAtAddKm ?? this.odometerAtAddKm,
       colorValue: clearColor ? null : (colorValue ?? this.colorValue),
       isArchived: isArchived ?? this.isArchived,
       isEbike: isEbike ?? this.isEbike,
@@ -156,6 +165,7 @@ class BikeEntity extends Equatable {
         imagePath,
         isActive,
         odometerKm,
+        odometerAtAddKm,
         colorValue,
         isArchived,
         isEbike,

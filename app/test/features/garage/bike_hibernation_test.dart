@@ -220,7 +220,7 @@ void main() {
       expect(row.containsKey('hibernated_at'), isTrue);
       expect(row['hibernated_at'], isNull);
       expect(row.containsKey('hibernation_periods'), isTrue);
-      expect(DatabaseHelper.schemaVersion, 30);
+      expect(DatabaseHelper.schemaVersion, greaterThanOrEqualTo(30));
       await db.close();
     });
   });

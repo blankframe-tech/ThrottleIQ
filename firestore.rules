@@ -222,6 +222,20 @@ service cloud.firestore {
         d.syncedAt == request.time;
     }
 
+    // Backed-up maintenance receipt JPEG stored as base64 (§95.5). Capped
+    // well below Firestore's 1 MiB document limit; owner-only.
+    function receiptValid(receiptId, d) {
+      return d.keys().hasOnly(['id', 'data', 'mimeType', 'sizeBytes', 'createdAt']) &&
+        d.keys().hasAll(['data']) &&
+        d.get('id', receiptId) == receiptId &&
+        d.data is string &&
+        d.data.size() > 0 &&
+        d.data.size() < 900000 &&
+        (!('mimeType' in d) || d.mimeType in ['image/jpeg', 'image/png']) &&
+        (!('sizeBytes' in d) || (d.sizeBytes is int && d.sizeBytes > 0 && d.sizeBytes < 900000)) &&
+        (!('createdAt' in d) || d.createdAt is timestamp);
+    }
+
     // Shadow-mode crash detection (crash-detection plan §8), shared with
     // impact_event_payload.dart: the field lists must match it.
     function impactLabelValid(label) {
@@ -727,6 +741,14 @@ service cloud.firestore {
       // User maintenance logs subcollection
       match /maintenance/{maintenanceId} {
         allow read, write: if request.auth.uid == uid;
+      }
+
+      // Backed-up maintenance receipts (§95.5): compressed JPEG base64 under
+      // 900 KB, owner-only.
+      match /receipts/{receiptId} {
+        allow read, delete: if request.auth.uid == uid;
+        allow create, update: if request.auth.uid == uid &&
+          receiptValid(receiptId, request.resource.data);
       }
 
       // Fuel fill-ups (schema v27). Owner-only like the maintenance logs

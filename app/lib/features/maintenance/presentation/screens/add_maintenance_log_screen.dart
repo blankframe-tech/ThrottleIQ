@@ -4,9 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
@@ -15,6 +12,7 @@ import '../../../../core/utils/bike_image_resolver.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
+import '../../data/services/receipt_backup_service.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/catalog/schedule_templates.dart';
 import '../../domain/entities/maintenance_entity.dart';
@@ -78,6 +76,7 @@ class _AddMaintenanceLogScreenState
   OilGrade? _oilGrade;
   DateTime _date = DateTime.now();
   String? _receiptPath;
+  String? _receiptId;
   String? _visitLabel;
   bool _showAll = false;
   bool _oneOff = false;
@@ -123,6 +122,7 @@ class _AddMaintenanceLogScreenState
         _shopKind = v.shopKind;
         _notesCtrl.text = v.notes ?? '';
         _receiptPath = v.receiptPath;
+        _receiptId = v.receiptId;
         _visitLabel = v.visitLabel;
         for (final i in items) {
           _existing[i.key] = i;
@@ -223,15 +223,19 @@ class _AddMaintenanceLogScreenState
 
   Future<void> _pickReceipt(ImageSource source) async {
     try {
-      final picked = await ignoreActivePicker(ImagePicker()
-          .pickImage(source: source, imageQuality: 70, maxWidth: 1600));
+      final picked = await ignoreActivePicker(ImagePicker().pickImage(
+          source: source,
+          imageQuality: 85,
+          maxWidth: kReceiptMaxEdge.toDouble()));
       if (picked == null) return;
-      final dir = await getApplicationDocumentsDirectory();
-      final folder = Directory(p.join(dir.path, 'receipts'));
-      if (!await folder.exists()) await folder.create(recursive: true);
-      final dest = p.join(folder.path, '${const Uuid().v4()}.jpg');
-      await File(picked.path).copy(dest);
-      if (mounted) setState(() => _receiptPath = dest);
+      final saved =
+          await ReceiptBackupService.saveCompressedReceipt(File(picked.path));
+      if (mounted) {
+        setState(() {
+          _receiptPath = saved.path;
+          _receiptId = saved.receiptId;
+        });
+      }
     } catch (e, st) {
       reportNonFatal(e, st, reason: 'Maintenance log: receipt pick failed');
       if (!mounted) return;
@@ -286,6 +290,7 @@ class _AddMaintenanceLogScreenState
       shopName: _shopCtrl.text,
       shopKind: _shopKind,
       receiptPath: _receiptPath,
+      receiptId: _receiptId,
       notes: _notesCtrl.text,
       visitLabel: _visitLabel,
     );
@@ -381,7 +386,17 @@ class _AddMaintenanceLogScreenState
         .where((s) => s.isNotEmpty)
         .toSet()
         .toList();
-    final resolvedReceipt = BikeImageResolver.resolvePathSync(_receiptPath);
+    final syncReceipt = BikeImageResolver.resolveReceiptSync(
+      _receiptPath,
+      receiptId: _receiptId,
+    );
+    final resolvedReceipt = syncReceipt ??
+        ((_receiptId != null && _receiptId!.isNotEmpty)
+            ? ref
+                .watch(resolvedReceiptPathProvider(
+                    (receiptPath: _receiptPath, receiptId: _receiptId)))
+                .valueOrNull
+            : null);
 
     return Scaffold(
       backgroundColor: context.palette.background,
@@ -658,7 +673,10 @@ class _AddMaintenanceLogScreenState
                     top: 4,
                     child: IconButton.filledTonal(
                       icon: const Icon(Icons.close, size: 18),
-                      onPressed: () => setState(() => _receiptPath = null),
+                      onPressed: () => setState(() {
+                        _receiptPath = null;
+                        _receiptId = null;
+                      }),
                     ),
                   ),
                 ],

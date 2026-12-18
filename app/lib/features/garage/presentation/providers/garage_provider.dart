@@ -53,6 +53,7 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
       cc: cc,
       imagePath: imagePath,
       odometerKm: odometerKm,
+      odometerAtAddKm: odometerKm ?? 0.0,
       colorValue: colorValue,
       isEbike: isEbike,
       createdAt: DateTime.now(),

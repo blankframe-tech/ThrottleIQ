@@ -10,6 +10,7 @@ import '../../../../core/utils/bike_image_resolver.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../forums/domain/entities/forum_post_entity.dart';
 import '../../../forums/presentation/screens/new_forum_post_screen.dart';
+import '../../data/services/receipt_backup_service.dart';
 import '../../domain/entities/service_visit.dart';
 import '../maintenance_l10n.dart';
 import '../providers/maintenance_provider.dart';
@@ -35,7 +36,17 @@ class VisitTile extends ConsumerWidget {
       if (v.shopKind != null && (v.shopName ?? '').isEmpty)
         shopKindLabel(v.shopKind!, l10n),
     ].join(' · ');
-    final receipt = BikeImageResolver.resolvePathSync(v.receiptPath);
+    final syncReceipt = BikeImageResolver.resolveReceiptSync(
+      v.receiptPath,
+      receiptId: v.receiptId,
+    );
+    final receipt = syncReceipt ??
+        ((v.receiptId != null && v.receiptId!.isNotEmpty)
+            ? ref
+                .watch(resolvedReceiptPathProvider(
+                    (receiptPath: v.receiptPath, receiptId: v.receiptId)))
+                .valueOrNull
+            : null);
     final hasReceipt = receipt != null;
 
     return EditorialCard(

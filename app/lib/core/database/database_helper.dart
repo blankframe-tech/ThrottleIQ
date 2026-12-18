@@ -65,7 +65,7 @@ class DatabaseHelper {
   /// Current schema version. One constant so the production open and the
   /// test schema builder can't drift apart when the next migration lands —
   /// bump this together with a new `if (oldVersion < N)` step in [_onUpgrade].
-  static const int schemaVersion = 30;
+  static const int schemaVersion = 31;
 
   bool _looksCorrupt(Object error) {
     final message = error.toString().toLowerCase();
@@ -415,6 +415,27 @@ class DatabaseHelper {
           db, 'bikes', 'hibernated_at', 'hibernated_at TEXT');
       await _addColumnIfMissing(
           db, 'bikes', 'hibernation_periods', 'hibernation_periods TEXT');
+    }
+    if (oldVersion < 31 && newVersion >= 31) {
+      await _addColumnIfMissing(
+          db, 'bikes', 'odometer_at_add_km', 'odometer_at_add_km REAL');
+      await _addColumnIfMissing(
+          db, 'maintenance_logs', 'receipt_id', 'receipt_id TEXT');
+      // Backfill the bike's reading at add time once on this device while its
+      // local detection_odometer_credits still exist (§95.12). Only fills NULL
+      // rows so re-runs are no-ops.
+      final hasCredits = (await db.rawQuery(
+              "SELECT 1 FROM sqlite_master WHERE type='table' AND name='detection_odometer_credits'"))
+          .isNotEmpty;
+      final creditsExpr = hasCredits
+          ? 'COALESCE((SELECT SUM(distance_m) / 1000.0 FROM detection_odometer_credits WHERE bike_id = bikes.id), 0.0)'
+          : '0.0';
+      await db.rawUpdate('''
+        UPDATE bikes
+        SET odometer_at_add_km = MAX(0.0, COALESCE(odometer_km, 0.0) - $creditsExpr),
+            synced = 0
+        WHERE odometer_at_add_km IS NULL
+      ''');
     }
   }
 
@@ -1033,7 +1054,8 @@ class DatabaseHelper {
         archived_at TEXT,
         updated_at TEXT,
         hibernated_at TEXT,
-        hibernation_periods TEXT
+        hibernation_periods TEXT,
+        odometer_at_add_km REAL
       )
     ''');
 
@@ -1137,6 +1159,7 @@ class DatabaseHelper {
         visit_label TEXT,
         part_brand TEXT,
         part_grade TEXT,
+        receipt_id TEXT,
         updated_at TEXT
       )
     ''');

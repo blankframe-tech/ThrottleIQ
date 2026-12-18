@@ -361,6 +361,7 @@ class CloudRepository {
     // the document shape older builds know.
     if (out['hibernated_at'] == null) out.remove('hibernated_at');
     if (out['hibernation_periods'] == null) out.remove('hibernation_periods');
+    if (out['odometer_at_add_km'] == null) out.remove('odometer_at_add_km');
     return out;
   }
 

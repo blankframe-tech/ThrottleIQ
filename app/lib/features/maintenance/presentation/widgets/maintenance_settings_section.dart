@@ -8,8 +8,10 @@ import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../../../shared/widgets/editorial.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../garage/domain/entities/bike_entity.dart';
 import '../../data/services/maintenance_alerts.dart';
+import '../../data/services/receipt_backup_service.dart';
 import '../../data/services/service_record_pdf.dart';
 import '../../domain/calculators/fuel_units.dart';
 import '../../domain/entities/service_visit.dart';
@@ -337,9 +339,16 @@ Future<void> exportServiceRecord(
     String fmtDate(DateTime d) => longDate(context, d);
     final font = pw.Font.ttf(
         await rootBundle.load('assets/fonts/NotoSansBengali-Variable.ttf'));
+    final uid = ref.read(currentUserProvider)?.uid;
+    final receiptBackup = ref.read(receiptBackupServiceProvider);
     final bytes = await buildServiceRecordPdf(
       visits: visits,
       baseFont: font,
+      resolveRemoteReceipt: (v) => receiptBackup.resolveOrFetch(
+        receiptPath: v.receiptPath,
+        receiptId: v.receiptId,
+        uid: uid,
+      ),
       s: ServiceRecordStrings(
         title: l10n.serviceRecordTitle,
         bikeLine:

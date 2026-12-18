@@ -50,6 +50,7 @@ ForecastInput buildForecastInput({
     ),
     adapt: profile?.adaptIntervals ?? true,
     fallbackBaseline: newBikeBaseline(
+      odometerAtAddKm: bike.odometerAtAddKm,
       baselineOdometerKm: bike.odometerKm,
       creditedKm: creditedKm,
       addedAt: bike.createdAt,

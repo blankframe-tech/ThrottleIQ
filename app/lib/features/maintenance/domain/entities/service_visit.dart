@@ -16,6 +16,7 @@ class ServiceVisit {
   String? get shopName => _lead.shopName;
   ShopKind? get shopKind => _lead.shopKind;
   String? get receiptPath => _lead.receiptPath;
+  String? get receiptId => _lead.receiptId;
   String? get visitLabel => _lead.visitLabel;
 
   /// Notes are per visit in the UI; older single logs carry their own.
@@ -119,6 +120,7 @@ class VisitDraft {
   final String? shopName;
   final ShopKind? shopKind;
   final String? receiptPath;
+  final String? receiptId;
   final String? notes;
   final String? visitLabel;
 
@@ -130,6 +132,7 @@ class VisitDraft {
     this.shopName,
     this.shopKind,
     this.receiptPath,
+    this.receiptId,
     this.notes,
     this.visitLabel,
   });
@@ -174,6 +177,7 @@ List<MaintenanceEntity> buildVisitLogs({
           shopName: clean(draft.shopName),
           shopKind: draft.shopKind,
           receiptPath: draft.receiptPath,
+          receiptId: draft.receiptId,
           visitTotal: single ? null : draft.totalCost,
           visitLabel: draft.visitLabel,
           partBrand: clean(item.partBrand),

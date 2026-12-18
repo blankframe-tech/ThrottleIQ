@@ -21,6 +21,7 @@ import '../../data/models/bike_running_cost_model.dart';
 import '../../data/repositories/maintenance_forecast_repository.dart';
 import '../../data/repositories/maintenance_usage_repository.dart';
 import '../../data/services/maintenance_alerts.dart';
+import '../../data/services/receipt_backup_service.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/calculators/maintenance_money.dart';
 import '../../domain/calculators/ride_cost_calculator.dart';
@@ -35,8 +36,17 @@ import '../../domain/entities/service_visit.dart';
 const _uuid = Uuid();
 
 /// Override in tests to fake the service-log table (issues §83.13).
-final maintenanceDaoProvider =
-    Provider<MaintenanceDao>((ref) => MaintenanceDao());
+final maintenanceDaoProvider = Provider<MaintenanceDao>((ref) {
+  return MaintenanceDao(
+    onReceiptOrphaned: (receiptId) async {
+      final uid = ref.read(currentUserProvider)?.uid;
+      if (uid == null) return;
+      await ref
+          .read(outboxServiceProvider)
+          .enqueueReceiptDelete(uid: uid, receiptId: receiptId);
+    },
+  );
+});
 
 /// After any maintenance change: the home-screen widget and notifications
 /// re-read the same engine. Fire-and-forget; both are no-op safe.
@@ -85,10 +95,11 @@ class MaintenanceNotifier
   /// (for Undo).
   Future<String> saveVisit(VisitDraft draft) async {
     final visitId = _uuid.v4();
+    final resolvedDraft = _withReceiptId(draft);
     final rows = buildVisitLogs(
       bikeId: arg,
       visitId: visitId,
-      draft: draft,
+      draft: resolvedDraft,
       newId: _uuid.v4,
       now: DateTime.now(),
     );
@@ -101,10 +112,13 @@ class MaintenanceNotifier
   Future<void> updateVisit(String visitKey, VisitDraft draft) async {
     final current = await future;
     final existing = current.where((l) => l.visitKey == visitKey).toList();
+    final existingReceiptIds =
+        existing.map((e) => e.receiptId).whereType<String>().toSet();
+    final resolvedDraft = _withReceiptId(draft, existing: existing);
     final rows = buildVisitLogs(
       bikeId: arg,
       visitId: visitKey,
-      draft: draft,
+      draft: resolvedDraft,
       newId: _uuid.v4,
       now: DateTime.now(),
       existing: existing,
@@ -114,9 +128,51 @@ class MaintenanceNotifier
         .where((e) => !keptIds.contains(e.id))
         .map((e) => e.id)
         .toList();
-    await _dao.deleteWithTombstone(removed,
-        userId: ref.read(currentUserProvider)?.uid);
-    await _persist(rows);
+    final uid = ref.read(currentUserProvider)?.uid;
+    await _dao.deleteWithTombstone(removed, userId: uid);
+    await _persist(rows, existingReceiptIds: existingReceiptIds);
+
+    final nextReceiptIds =
+        rows.map((r) => r.receiptId).whereType<String>().toSet();
+    for (final oldId in existingReceiptIds.difference(nextReceiptIds)) {
+      if (await _dao.hasReceiptReference(oldId)) continue;
+      await ReceiptBackupService.deleteLocalCache(oldId);
+      if (uid != null) {
+        unawaited(ref
+            .read(outboxServiceProvider)
+            .enqueueReceiptDelete(uid: uid, receiptId: oldId)
+            .catchError((Object e, StackTrace st) {
+          reportNonFatal(e, st,
+              reason: 'Maintenance: receipt delete enqueue failed');
+          return '';
+        }));
+      }
+    }
+  }
+
+  VisitDraft _withReceiptId(VisitDraft draft,
+      {List<MaintenanceEntity> existing = const []}) {
+    if (draft.receiptPath == null || draft.receiptPath!.isEmpty) return draft;
+    if (draft.receiptId != null && draft.receiptId!.isNotEmpty) return draft;
+    final reused = existing
+        .where((e) =>
+            e.receiptPath == draft.receiptPath &&
+            e.receiptId != null &&
+            e.receiptId!.isNotEmpty)
+        .map((e) => e.receiptId!)
+        .firstOrNull;
+    return VisitDraft(
+      date: draft.date,
+      odometerKm: draft.odometerKm,
+      items: draft.items,
+      totalCost: draft.totalCost,
+      shopName: draft.shopName,
+      shopKind: draft.shopKind,
+      receiptPath: draft.receiptPath,
+      receiptId: reused ?? _uuid.v4(),
+      notes: draft.notes,
+      visitLabel: draft.visitLabel,
+    );
   }
 
   /// Deletes every item of a visit. Tombstoned, so the cloud copies are
@@ -153,7 +209,10 @@ class MaintenanceNotifier
     ));
   }
 
-  Future<void> _persist(List<MaintenanceEntity> rows) async {
+  Future<void> _persist(
+    List<MaintenanceEntity> rows, {
+    Set<String> existingReceiptIds = const {},
+  }) async {
     final maps = rows.map(MaintenanceModel.toMap).toList();
     await _dao.insertAll(maps);
     final user = ref.read(currentUserProvider);
@@ -166,6 +225,26 @@ class MaintenanceNotifier
             .enqueueMaintenanceLog(uid: user.uid, logData: map)
             .catchError((Object e, StackTrace st) {
           reportNonFatal(e, st, reason: 'Maintenance: outbox enqueue failed');
+          return '';
+        }));
+      }
+      final queuedReceipts = <String>{...existingReceiptIds};
+      for (final row in rows) {
+        final rid = row.receiptId;
+        final path = row.receiptPath;
+        if (rid == null ||
+            rid.isEmpty ||
+            path == null ||
+            path.isEmpty ||
+            !queuedReceipts.add(rid)) {
+          continue;
+        }
+        unawaited(outbox
+            .enqueueReceiptUpload(
+                uid: user.uid, receiptId: rid, localPath: path)
+            .catchError((Object e, StackTrace st) {
+          reportNonFatal(e, st,
+              reason: 'Maintenance: receipt backup enqueue failed');
           return '';
         }));
       }

@@ -68,10 +68,19 @@ void main() {
     final c = container();
     final id = await c
         .read(garageProvider.notifier)
-        .addBike(brand: 'Honda', model: 'CB');
+        .addBike(brand: 'Honda', model: 'CB', odometerKm: 250);
     final rows = await db.query('bikes');
     expect(rows.single['id'], id);
     expect(rows.single['is_active'], 1);
+    expect(rows.single['odometer_at_add_km'], 250.0);
+
+    // Syncing or editing odometer afterwards never changes odometer_at_add_km.
+    await c
+        .read(garageProvider.notifier)
+        .syncOdometer(bikeId: id!, newOdometerKm: 1800);
+    final afterSync = (await db.query('bikes')).single;
+    expect(afterSync['odometer_km'], 1800.0);
+    expect(afterSync['odometer_at_add_km'], 250.0);
   });
 
   test('syncOdometer returns the odometer the bike really shows', () async {
