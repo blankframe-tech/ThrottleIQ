@@ -312,10 +312,16 @@ void main() {
       expect(find.text('Call'), findsOneWidget);
       expect(find.text('Save'), findsNWidgets(3));
 
-      // Routes button is gone; tabs replace it.
-      expect(find.text('Browse routes →'), findsNothing);
-      expect(find.text('Routes'), findsOneWidget);
-      expect(find.text('Saved'), findsOneWidget);
+      // No Places / Routes / Saved switcher: Routes is archived and Saved
+      // is a chip right after All (2026-12-18).
+      expect(find.text('Routes'), findsNothing);
+      final chipX = [
+        'places-chip-all',
+        'places-chip-saved',
+        'places-chip-fuel',
+      ].map((k) => tester.getTopLeft(find.byKey(ValueKey(k))).dx).toList();
+      expect(chipX[0] < chipX[1] && chipX[1] < chipX[2], isTrue,
+          reason: 'Saved sits between All and the first category');
     });
 
     testWidgets('a category chip filters the list', (tester) async {
@@ -345,20 +351,41 @@ void main() {
       expect(find.text('Meghna Fuel'), findsOneWidget);
     });
 
-    testWidgets('Save on a card puts the place in the Saved tab',
+    testWidgets(
+        'the Saved chip shows only saved places, All brings back the rest',
         (tester) async {
       await pumpHub(tester);
       await tester.tap(find.text('Save').first);
       await tester.pumpAndSettle();
       expect(saved.byUser['rider-1']!.single.id, 'meghna');
+      final savedChip = find.byKey(const ValueKey('places-chip-saved'));
+      expect(find.descendant(of: savedChip, matching: find.text('1')),
+          findsOneWidget);
 
-      await tester.tap(find.descendant(
-        of: find.byType(SegmentedButton<PlacesHubTab>),
-        matching: find.text('Saved'),
-      ));
+      await tester.tap(savedChip);
       await tester.pumpAndSettle();
       expect(find.text('Places I added'), findsOneWidget);
       expect(find.byKey(const ValueKey('saved-meghna')), findsOneWidget);
+      expect(find.text('Central Moto Works'), findsNothing);
+      expect(find.text('Biker Chai'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('places-chip-all')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('saved-meghna')), findsNothing);
+      expect(find.text('Central Moto Works'), findsOneWidget);
+    });
+
+    testWidgets('the Saved chip works with the map view and leaves full screen',
+        (tester) async {
+      final c = await pumpHub(tester, mode: PlacesViewMode.map);
+      await tester.tap(find.byKey(const Key('places_full_map')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('places-chip-saved')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlacesMapView), findsNothing);
+      expect(find.text('No saved places yet'), findsOneWidget);
+      expect(c.read(placesFullMapProvider), isFalse);
+      expect(find.byType(TextField), findsOneWidget);
     });
 
     testWidgets('map mode shows category pins and the carousel',
@@ -442,7 +469,7 @@ void main() {
 
     testWidgets('uses ListView.builder for lazy loading', (tester) async {
       await pumpHub(tester);
-      await tester.tap(find.text('Saved'));
+      await tester.tap(find.byKey(const ValueKey('places-chip-saved')));
       await tester.pumpAndSettle();
 
       final listView = tester.widget<ListView>(find.byType(ListView).last);

@@ -1,7 +1,7 @@
 /// Builds the map-app URLs behind a place's "Directions" button.
 ///
 /// **Why ThrottleIQ hands this off instead of navigating itself.** The
-/// in-app turn-by-turn (`routes/domain/turn_instruction.dart`) reads turns
+/// in-app turn-by-turn (archived 2026-12-18 with the Routes section) read turns
 /// *geometrically* off a polyline the rider has already ridden. That works
 /// because the recorded GPS trail already describes the road. Riding to a
 /// petrol pump the rider has never been to is the opposite problem: there is

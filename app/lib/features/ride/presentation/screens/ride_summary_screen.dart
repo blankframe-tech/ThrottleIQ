@@ -786,15 +786,6 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
           durationSeconds: ride.durationSeconds ?? 0,
           maxSpeedKmh: ride.maxSpeedKmh,
           avgSpeedKmh: ride.avgSpeedKmh,
-          // The richer save-route form (name, description, public toggle)
-          // rather than the social screen's quick auto-named save — this is
-          // the rider's own ride, so they get the full "My Routes" flow that
-          // already exists at /routes/save/:rideId instead of a one-tap
-          // stand-in for it.
-          onSaveRoute: ref.read(appModulesProvider).places &&
-                  !ref.read(appModulesProvider).simple
-              ? (ctx) => ctx.push('/routes/save/${ride.id}')
-              : null,
         ),
       ),
     );
@@ -1032,20 +1023,6 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                       onPressed: () => _openFullScreenMap(ride),
                       child: const Icon(Icons.fullscreen, size: 20),
                     ),
-                    if (ref.watch(appModulesProvider).places &&
-                        !ref.watch(appModulesProvider).simple) ...[
-                      const SizedBox(height: 6),
-                      FloatingActionButton.small(
-                        heroTag: 'ride_summary_save_route',
-                        backgroundColor: context.palette.primary,
-                        foregroundColor: Colors.white,
-                        tooltip: l10n.saveAsRouteAction,
-                        onPressed: () =>
-                            context.push('/routes/save/${ride.id}'),
-                        child:
-                            const Icon(Icons.bookmark_add_outlined, size: 18),
-                      ),
-                    ],
                   ],
                 ),
               ),

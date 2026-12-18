@@ -24,11 +24,6 @@ import '../../../indriyo/presentation/widgets/indriyo_mirror_hud.dart';
 import '../../../../shared/widgets/app_tile_layer.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../routes/presentation/providers/navigation_session_provider.dart';
-import '../../../routes/presentation/providers/route_providers.dart';
-import '../../../social/data/repositories/route_repository.dart';
-import '../../domain/entities/ride_entity.dart';
-import '../../../routes/presentation/widgets/navigation_banner.dart';
 import '../../../social/presentation/providers/group_ride_providers.dart';
 import '../providers/parking_pin_provider.dart';
 import '../widgets/ride_actions_menu.dart';
@@ -71,14 +66,6 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
     final polyline = ref.read(rideRecordingProvider).polyline;
     final places = ref.watch(liveRidePlacesProvider);
     final parkingPin = ref.watch(parkingPinProvider);
-    // The saved route being followed, when there is one (issues §78.21).
-    // Keyed on the route's id rather than watching the whole session: the
-    // session's progress changes on every fix, and the line it draws does not.
-    final navRouteId =
-        ref.watch(navigationSessionProvider.select((s) => s.route?.id));
-    final navPolyline = navRouteId == null
-        ? const <LatLng>[]
-        : ref.read(navigationSessionProvider).polyline;
 
     if (position != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -100,20 +87,6 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
       ),
       children: [
         const AppTileLayer(),
-        // Underneath the ride's own trail, and dimmer: the route is the plan,
-        // the trail is what actually happened, and when they diverge the
-        // rider needs to see which line is which.
-        if (navPolyline.length > 1)
-          PolylineLayer(
-            key: ValueKey('nav-$navRouteId'),
-            polylines: [
-              Polyline(
-                points: navPolyline,
-                color: context.palette.secondary.withValues(alpha: 0.7),
-                strokeWidth: 6,
-              ),
-            ],
-          ),
         if (polyline.length > 1)
           PolylineLayer(
             key: ValueKey(version),
@@ -345,14 +318,10 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
             ref.read(rideRecordingProvider.notifier).forgottenRideCutoff);
     if (!mounted || choice == null) return;
     final shareAfterEnd = choice.share;
-    // Read before stopping: stopRide() resets the provider to idle, taking the
-    // ride entity with it.
-    final finishedRide = ref.read(rideRecordingProvider).ride;
     _endingRide = true;
     final rideId = await ref
         .read(rideRecordingProvider.notifier)
         .stopRide(endAt: choice.endAt);
-    _recordRouteRidden(finishedRide);
     if (!mounted) return;
     if (rideId == null) {
       context.go('/home/record');
@@ -361,28 +330,6 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
     } else {
       context.go('/ride/summary/$rideId');
     }
-  }
-
-  /// Counts a finished ride against the saved route it followed (issues §85).
-  ///
-  /// Called from [_stopRide] only, never from [_cancelRide]: a discarded ride
-  /// is one that did not happen as far as the rider is concerned, and a
-  /// "ridden 4×" that counts abandoned attempts is the same dead number §85
-  /// was raised about. Bumping on *completion* rather than on start is the
-  /// same reasoning.
-  ///
-  /// Lives here rather than in `RideRecordingNotifier` on purpose — the
-  /// recorder knows nothing about routes, and that one-way dependency is what
-  /// keeps navigation out of the core loop (§78.21).
-  void _recordRouteRidden(RideEntity? ride) {
-    final routeId = ride?.routeId;
-    if (ride == null || routeId == null) return;
-    unawaited(
-        RouteRepository().incrementTimesRidden(ride.userId, routeId).then((_) {
-      // The list and the detail screen both render the counter.
-      ref.invalidate(myRoutesProvider);
-      ref.invalidate(routeByIdProvider);
-    }));
   }
 
   /// Throws the ride away without saving it. Worded as bluntly as the action
@@ -517,11 +464,7 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
 
           // ── Top banner stack ──────────────────────────────────────────────
           //
-          // One column rather than three separately-positioned banners all
-          // claiming `top + 72`: turn guidance has a variable height (the
-          // off-route row comes and goes), so any fixed offset for what sits
-          // below it would overlap sooner or later. Guidance leads because
-          // it's the only one that changes what the rider does *next*.
+          // One column, so banners of variable height never overlap.
           Positioned(
             top: MediaQuery.of(context).padding.top + 72,
             left: 16,
@@ -529,7 +472,6 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const NavigationBanner(),
                 if (rideState.activeAlert != RideAlert.none)
                   _AlertBanner(alert: rideState.activeAlert)
                 // Only after a restore, and only until the rider resumes.

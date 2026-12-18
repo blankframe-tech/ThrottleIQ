@@ -9017,13 +9017,13 @@
   "@tourPlacesMapBody": {
     "description": "Feature tour, Places tab step: explains the map and filters."
   },
-  "tourPlacesRoutesTitle": "Routes and saved places",
-  "@tourPlacesRoutesTitle": {
-    "description": "Feature tour, Places tab step: callout about routes and saved places."
+  "tourPlacesSavedTitle": "Saved places",
+  "@tourPlacesSavedTitle": {
+    "description": "Feature tour, Places tab step: callout about the Saved chip."
   },
-  "tourPlacesRoutesBody": "Save a ride as a route, discover other riders' routes, and keep your favourite places.",
-  "@tourPlacesRoutesBody": {
-    "description": "Feature tour, Places tab step: explains routes and saved places."
+  "tourPlacesSavedBody": "Tap Saved, next to All, to see the places you bookmarked. They work offline.",
+  "@tourPlacesSavedBody": {
+    "description": "Feature tour, Places tab step: explains the Saved chip next to All in the category chips."
   },
   "tourPlacesAddTitle": "Add a place",
   "@tourPlacesAddTitle": {

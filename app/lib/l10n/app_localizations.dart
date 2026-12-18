@@ -11064,17 +11064,17 @@ abstract class AppLocalizations {
   /// **'Filter by category, switch between map and list, and get directions to any place.'**
   String get tourPlacesMapBody;
 
-  /// Feature tour, Places tab step: callout about routes and saved places.
+  /// Feature tour, Places tab step: callout about the Saved chip.
   ///
   /// In en, this message translates to:
-  /// **'Routes and saved places'**
-  String get tourPlacesRoutesTitle;
+  /// **'Saved places'**
+  String get tourPlacesSavedTitle;
 
-  /// Feature tour, Places tab step: explains routes and saved places.
+  /// Feature tour, Places tab step: explains the Saved chip next to All in the category chips.
   ///
   /// In en, this message translates to:
-  /// **'Save a ride as a route, discover other riders\' routes, and keep your favourite places.'**
-  String get tourPlacesRoutesBody;
+  /// **'Tap Saved, next to All, to see the places you bookmarked. They work offline.'**
+  String get tourPlacesSavedBody;
 
   /// Feature tour, Places tab step: callout about adding places.
   ///

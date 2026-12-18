@@ -1,15 +1,7 @@
-/// Reads a GPX track and replays it through the navigation session, which is
-/// the closest this project gets to riding a route without a bike.
-///
-/// `issues_open.md` §78.21 names "a phone on a bike, or a GPX-replaying
-/// simulator" as the two ways to check route guidance. This is the second one.
-/// It drives the same code the cockpit drives — `NavigationSessionNotifier`
-/// folding `RideRecordingState` updates — so everything from the fix to the
-/// banner's contents is exercised. What it deliberately does **not** cover is
-/// the layer below that: `Geolocator`, permissions, the foreground service and
-/// persistence are all constructed inline by `RideRecordingNotifier` and can't
-/// be substituted (issues §83.13). A real ride is still the only check on
-/// those.
+/// Reads a GPX track into fixes for replay tests (used by
+/// `fix_kinematics_test.dart`). It was written for the turn-by-turn
+/// navigation tests, removed with the Routes section on 2026-12-18
+/// (`DOCS/decisions/2026-12-18-routes-archived.md`).
 ///
 /// The parser is a regex over `<trkpt>` rather than an XML library on purpose:
 /// `xml` is only a transitive dependency here, and a test helper that pulls in
@@ -44,8 +36,9 @@ List<GpxFix> readGpx(String path, {double defaultSpeedMs = 8.3}) {
     final speedMatch = _speed.firstMatch(m.group(3) ?? '');
     fixes.add((
       position: LatLng(lat, lng),
-      speedMs:
-          speedMatch == null ? defaultSpeedMs : double.parse(speedMatch.group(1)!),
+      speedMs: speedMatch == null
+          ? defaultSpeedMs
+          : double.parse(speedMatch.group(1)!),
     ));
   }
   if (fixes.isEmpty) {

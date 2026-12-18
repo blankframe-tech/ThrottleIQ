@@ -28,7 +28,7 @@ class AppModules {
 
   final CommunityMode community;
 
-  /// Places, saved places and routes.
+  /// Places and saved places.
   final bool places;
 
   /// Recording, auto-detection, ride analytics and anything else that reads
@@ -124,23 +124,19 @@ class AppModules {
                 under('/rides/shared') ||
                 under('/rides/mine') ||
                 under('/ride/share'))) ||
-        (!places &&
-            (under('/home/places') || under('/places') || under('/routes'))) ||
+        (!places && (under('/home/places') || under('/places'))) ||
         (!rideTracking &&
             (under('/home/record') ||
                 under('/home/stats') ||
                 under('/ride') ||
                 under('/rides/all') ||
-                under('/group-ride') ||
-                under('/routes/save') ||
-                (under('/routes') && path.endsWith('/navigate')))) ||
+                under('/group-ride'))) ||
         (simple &&
             (under('/home/record') ||
                 under('/home/stats') ||
                 under('/home/social') ||
                 under('/home/places') ||
                 under('/places') ||
-                under('/routes') ||
                 under('/rides/all') ||
                 path == '/home/profile' ||
                 (!rideTracking && under('/home/simple-rides')) ||

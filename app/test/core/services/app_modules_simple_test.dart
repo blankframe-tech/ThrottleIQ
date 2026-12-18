@@ -92,10 +92,6 @@ void main() {
         '/home/places/add',
         '/home/places/p1',
         '/places/mine',
-        '/routes',
-        '/routes/r1',
-        '/routes/save/r1',
-        '/routes/r1/navigate',
         '/rides/all',
         '/home/profile',
         // The existing social and forum rules, through the getters:

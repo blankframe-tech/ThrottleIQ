@@ -46,7 +46,6 @@ void main() {
         '/group-ride/g1',
         '/forums/f1/post/p1',
         '/home/places/add',
-        '/routes/r1/navigate',
         '/ride/summary/r1',
         '/home/stats',
       ]) {
@@ -88,14 +87,11 @@ void main() {
       expect(minimal.redirectFor('/home/social'), '/home/record');
     });
 
-    test('places off blocks places and routes', () {
+    test('places off blocks places', () {
       for (final loc in [
         '/home/places',
         '/home/places/abc',
         '/places/mine',
-        '/routes',
-        '/routes/r1',
-        '/routes/save/r1',
       ]) {
         expect(minimal.redirectFor(loc), '/home/record', reason: loc);
       }
@@ -110,14 +106,11 @@ void main() {
         '/ride/summary/r1',
         '/rides/all',
         '/group-ride/g1',
-        '/routes/save/r1',
-        '/routes/r1/navigate',
       ]) {
         expect(noTracking.redirectFor(loc), '/home/maintenance', reason: loc);
       }
-      // Viewing a route, other riders' shared rides and maintenance is fine.
+      // Other riders' shared rides and maintenance are fine.
       for (final loc in [
-        '/routes/r1',
         '/rides/shared/r1',
         '/home/maintenance',
         '/home/maintenance/add',

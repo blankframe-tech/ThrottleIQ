@@ -20,10 +20,7 @@ import '../../features/ride/presentation/speed_band_style.dart';
 /// shared-ride-detail screen) so both a shared post and a rider's own
 /// private ride summary can push the same explorer — see
 /// `DOCS/Handoff for agents and Todos/issues_fixed.md`'s "why does the
-/// social ride detail look cooler" note. [onSaveRoute], if given, receives
-/// this screen's own `BuildContext` (so it can show its own snackbar or
-/// push a route-save form on top) and is awaited to drive the save
-/// button's spinner; a null value hides the save action entirely.
+/// social ride detail look cooler" note.
 class FullScreenRouteMapScreen extends StatefulWidget {
   final List<LatLng> polyline;
 
@@ -36,7 +33,6 @@ class FullScreenRouteMapScreen extends StatefulWidget {
   final int durationSeconds;
   final double maxSpeedKmh;
   final double avgSpeedKmh;
-  final Future<void> Function(BuildContext context)? onSaveRoute;
 
   const FullScreenRouteMapScreen({
     super.key,
@@ -48,7 +44,6 @@ class FullScreenRouteMapScreen extends StatefulWidget {
     required this.durationSeconds,
     required this.maxSpeedKmh,
     required this.avgSpeedKmh,
-    this.onSaveRoute,
   });
 
   @override
@@ -60,7 +55,6 @@ class _FullScreenRouteMapScreenState extends State<FullScreenRouteMapScreen> {
   final MapController _controller = MapController();
   LatLng? _selectedPoint;
   int? _selectedPointIndex;
-  bool _savingRoute = false;
 
   @override
   void dispose() {
@@ -111,22 +105,6 @@ class _FullScreenRouteMapScreenState extends State<FullScreenRouteMapScreen> {
       _selectedPoint = widget.polyline[closestIndex];
       _selectedPointIndex = closestIndex;
     });
-  }
-
-  Future<void> _saveRoute() async {
-    final onSaveRoute = widget.onSaveRoute;
-    if (onSaveRoute == null) return;
-    setState(() => _savingRoute = true);
-    try {
-      await onSaveRoute(context);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotSaveRoute(e))),
-      );
-    } finally {
-      if (mounted) setState(() => _savingRoute = false);
-    }
   }
 
   @override
@@ -480,28 +458,6 @@ class _FullScreenRouteMapScreenState extends State<FullScreenRouteMapScreen> {
                               color: context.palette.textTertiary),
                         ),
                       ),
-                      if (widget.onSaveRoute != null)
-                        TextButton.icon(
-                          key: const Key('fullscreen_save_route_button'),
-                          onPressed: _savingRoute ? null : _saveRoute,
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          icon: _savingRoute
-                              ? const SizedBox(
-                                  width: 12,
-                                  height: 12,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 1.5),
-                                )
-                              : const Icon(Icons.bookmark_add_outlined,
-                                  size: 16),
-                          label: Text(context.l10n.saveRouteTitle,
-                              style: const TextStyle(fontSize: 12)),
-                        ),
                     ],
                   ),
                 ],

@@ -6495,11 +6495,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Filter by category, switch between map and list, and get directions to any place.';
 
   @override
-  String get tourPlacesRoutesTitle => 'Routes and saved places';
+  String get tourPlacesSavedTitle => 'Saved places';
 
   @override
-  String get tourPlacesRoutesBody =>
-      'Save a ride as a route, discover other riders\' routes, and keep your favourite places.';
+  String get tourPlacesSavedBody =>
+      'Tap Saved, next to All, to see the places you bookmarked. They work offline.';
 
   @override
   String get tourPlacesAddTitle => 'Add a place';

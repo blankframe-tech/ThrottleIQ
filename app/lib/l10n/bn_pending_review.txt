@@ -1237,8 +1237,8 @@ tourPlacesTitle
 tourPlacesSubtitle
 tourPlacesMapTitle
 tourPlacesMapBody
-tourPlacesRoutesTitle
-tourPlacesRoutesBody
+tourPlacesSavedTitle
+tourPlacesSavedBody
 tourPlacesAddTitle
 tourPlacesAddBody
 tourSocialTitle

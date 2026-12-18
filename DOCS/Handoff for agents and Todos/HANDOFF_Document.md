@@ -128,6 +128,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 | Map tiles | Thunderforest `atlas` in release builds; the key is in gitignored `secret/tiles.env`, which `scripts/deploy.sh` reads. Free tier: 150k tiles a month. |
 | Impact records | Cloud `impactEvents` copies outlive a local ride delete (2026-10-15 merge). |
 | `mayabi` | Never merged into `main` (2026-10-17). |
+| Routes section | Archived 2026-12-18 (#285): UI removed, backend data and rules kept; Saved is a chip in Places. Record and restore steps: [`DOCS/decisions/2026-12-18-routes-archived.md`](../decisions/2026-12-18-routes-archived.md). |
 | Outside contributions | LICENSE is BSL 1.1 since 2026-11-07 (was TSAL v1.1): Additional Use Grant bans competing ride/motorcycle/car apps, each version turns Apache-2.0 two years after publication; brand in `TRADEMARKS.md`. Contributions need `CLA.md`, signed by PR comment via `.github/workflows/cla.yml`; signatures on branch `cla-signatures` (keep it unprotected). PRs go to `main` (2026-10-28). |
 
 ## Key facts
