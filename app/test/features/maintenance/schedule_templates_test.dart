@@ -8,18 +8,21 @@ import 'package:throttleiq/l10n/app_localizations_en.dart';
 void main() {
   group('suggestTemplate', () {
     test('matches model names first', () {
-      expect(suggestTemplate(brand: 'Bajaj', model: 'Pulsar 150', cc: 150).id,
-          'bajaj_pulsar_150');
-      expect(suggestTemplate(brand: 'Suzuki', model: 'Gixxer SF').id,
-          'suzuki_gixxer');
-      expect(suggestTemplate(brand: 'TVS', model: 'Apache RTR 160 4V').id,
-          'tvs_apache_160');
-      expect(
-          suggestTemplate(brand: 'Yamaha', model: 'R15 V4').id, 'yamaha_r15');
+      // Hand-written or generated, whichever covers the model today.
+      for (final (brand, model, word) in [
+        ('Bajaj', 'Pulsar 150', 'pulsar'),
+        ('Suzuki', 'Gixxer SF', 'gixxer'),
+        ('TVS', 'Apache RTR 160 4V', 'apache'),
+        ('Yamaha', 'R15 V4', 'r15'),
+      ]) {
+        final t = suggestTemplate(brand: brand, model: model);
+        expect(t.isGeneric, isFalse, reason: model);
+        expect(t.name.toLowerCase(), contains(word), reason: model);
+      }
     });
 
     test('falls back to engine size', () {
-      expect(suggestTemplate(brand: 'Hero', model: 'Splendor', cc: 100).id,
+      expect(suggestTemplate(brand: 'Nobody', model: 'Zero', cc: 100).id,
           'generic_commuter');
       expect(
           suggestTemplate(brand: 'Runner', model: 'Knight Rider', cc: 150).id,
@@ -47,9 +50,23 @@ void main() {
     expect(
         kScheduleTemplates
             .where((t) => t.verified && !generated.contains(t.id))
-            .map((t) => t.id),
-        ['bajaj_pulsar_150']);
+            .map((t) => t.id)
+            .toSet()
+            .difference({'bajaj_pulsar_150'}),
+        isEmpty);
   });
+
+  test('Pulsar 150 resolves to its manual-backed generated template', () {
+    final t = suggestTemplate(brand: 'Bajaj', model: 'Pulsar 150', cc: 150);
+    expect(t.id, 'bajaj-pulsar-150');
+    expect(t.verified, isTrue);
+    expect(t.region, 'BD');
+    expect(t.brand, 'Bajaj');
+    expect(templateById('bajaj_pulsar_150').id, 'bajaj-pulsar-150');
+  },
+      skip: generatedScheduleTemplates.any((t) => t.id == 'bajaj-pulsar-150')
+          ? false
+          : 'suggest.bike has no maintenance data for the Pulsar 150 yet');
 
   test('every generated template resolves for its own brand and model', () {
     for (final t in generatedScheduleTemplates) {

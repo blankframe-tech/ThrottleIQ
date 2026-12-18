@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:throttleiq/features/maintenance/presentation/maintenance_l10n.dart';
+import 'package:throttleiq/l10n/app_localizations_en.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
@@ -57,7 +59,7 @@ void main() {
     log('4', ServiceType.tire, 9000, 200),
   ];
   final configs = configsFromTemplate(
-      bikeId: 'b1', template: templateById('bajaj_pulsar_150'));
+      bikeId: 'b1', template: templateById('generic_commuter'));
 
   Future<void> pump(WidgetTester tester,
       {required bool onboarded, Widget? screen}) async {
@@ -79,7 +81,7 @@ void main() {
         maintenanceProfileProvider.overrideWith(() => _Profile(onboarded
             ? MaintenanceProfileEntity(
                 bikeId: 'b1',
-                templateId: 'bajaj_pulsar_150',
+                templateId: 'generic_commuter',
                 ridingProfile: RidingProfile.severe,
                 adaptIntervals: true,
                 onboardedAt: now,
@@ -191,8 +193,10 @@ void main() {
         onboarded: false, screen: const MaintenanceSetupScreen(bikeId: 'b1'));
     expect(tester.takeException(), isNull);
     expect(find.text('Bajaj Pulsar 150'), findsWidgets); // bike + schedule
+    final pill = scheduleSourceLabel(AppLocalizationsEn(),
+        suggestTemplate(brand: 'Bajaj', model: 'Pulsar 150', cc: 150));
     expect(
-        find.text('FROM THE MANUAL'), findsOneWidget); // pills are upper-cased
+        find.text(pill.toUpperCase()), findsOneWidget); // pills are upper-cased
     expect(find.byKey(const Key('setupSave')), findsOneWidget);
   });
 
