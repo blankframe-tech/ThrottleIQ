@@ -30,6 +30,13 @@ class ModuleOffersHost extends ConsumerStatefulWidget {
   /// Defaults to [DateTime.now]; overridable in widget tests.
   final DateTime Function()? now;
 
+  // Shared by every host instance: the app shell rebuilds a few times during
+  // sign-in, and each new host used to stack another /goals on top (#322).
+  static bool _goalsPushedThisSession = false;
+
+  @visibleForTesting
+  static void resetSessionForTesting() => _goalsPushedThisSession = false;
+
   @override
   ConsumerState<ModuleOffersHost> createState() => _ModuleOffersHostState();
 }
@@ -100,6 +107,8 @@ class _ModuleOffersHostState extends ConsumerState<ModuleOffersHost>
       if (!mounted) return;
       final doneAt = state.goalsDoneAt;
       if (doneAt == null) {
+        if (ModuleOffersHost._goalsPushedThisSession) return;
+        ModuleOffersHost._goalsPushedThisSession = true;
         // Not awaited: /goals may leave with go(), which never completes
         // push(), and awaiting would keep _busy set for the session.
         unawaited(context.push('/goals'));
