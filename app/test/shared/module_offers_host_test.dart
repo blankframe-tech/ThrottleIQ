@@ -36,8 +36,10 @@ Future<ProviderContainer> _pumpHost(
   RecordingStatus recordingStatus = RecordingStatus.idle,
   Future<int> Function(String uid, DateTime from)? countRides,
   DateTime Function()? clock,
+  ValueNotifier<int>? remount,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
+  ModuleOffersHost.resetSessionForTesting();
   final container = ProviderContainer(
     overrides: [
       currentUserProvider.overrideWithValue(_FakeUser()),
@@ -53,10 +55,15 @@ Future<ProviderContainer> _pumpHost(
     routes: [
       GoRoute(
         path: '/home/record',
-        builder: (_, __) => ModuleOffersHost(
-          now: clock ?? () => now,
-          countRides: countRides ?? (_, __) async => 0,
-          child: const Scaffold(body: Center(child: Text('home'))),
+        builder: (_, __) => ValueListenableBuilder<int>(
+          valueListenable: remount ?? ValueNotifier(0),
+          // A new key is a new host State, as when the app shell rebuilds.
+          builder: (_, gen, __) => ModuleOffersHost(
+            key: ValueKey(gen),
+            now: clock ?? () => now,
+            countRides: countRides ?? (_, __) async => 0,
+            child: const Scaffold(body: Center(child: Text('home'))),
+          ),
         ),
       ),
       GoRoute(
@@ -87,6 +94,23 @@ void main() {
   testWidgets('(a) no done_at pushes /goals', (tester) async {
     await _pumpHost(tester, prefs: {}, now: baseNow);
     expect(find.text('goals'), findsOneWidget);
+  });
+
+  testWidgets('a remounted host does not stack a second /goals (#322)',
+      (tester) async {
+    final remount = ValueNotifier(0);
+    await _pumpHost(tester, prefs: {}, now: baseNow, remount: remount);
+    expect(find.text('goals'), findsOneWidget);
+
+    remount.value++;
+    await tester.pumpAndSettle();
+    remount.value++;
+    await tester.pumpAndSettle();
+
+    GoRouter.of(tester.element(find.text('goals'))).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('goals'), findsNothing);
+    expect(find.text('home'), findsOneWidget);
   });
 
   testWidgets('leaving /goals with go() does not leave the host stuck busy',
