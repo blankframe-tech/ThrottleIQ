@@ -538,7 +538,7 @@ part of the Bangla review in `needs_attention.md`. Still open:
     `BikeImageResolver`, untested here);
   - the 60-day strip at small widths;
   - Bangla layout.
-- **[needs-you] 95.2 Schedule templates are mostly approximate.**
+- **[needs-you] 95.2 Schedule templates are mostly approximate.** _Code side done in #314: templates are generated from suggest.bike `maintenance` data (`node scripts/sync_schedules.js`); this stays open until that data is filled and synced._
   - Only the Bajaj Pulsar 150 template was read off a manual, and that was the
     Indian BS-VI manual.
   - Hornet 160, FZ, R15/MT-15, Gixxer, Apache 160 and the three generic
@@ -548,14 +548,15 @@ part of the Bangla review in `needs_attention.md`. Still open:
     Uttara Bajaj, Rancon Suzuki and TVS.
   - Each template's `source` note is English-only.
 - **[needs-you] 95.3 Free-service counts per BD distributor are unverified.** The templates
-  carry Indian schedules.
+  carry Indian schedules. _Generated templates now carry `freeServices` from suggest.bike (#314); open until the data is BD-sourced._
 - **[needs-you] 95.4 Adaptation factors are a heuristic**, not OEM figures:
   - stop-and-go 0.8/0.9 at 35%/20% idle;
   - hard braking 0.85 at ≥ 3 per 100 km;
   - dusty/wet roads 0.7 on the air filter and chain;
   - floor 0.7.
 
-  Validate them with 2–3 mechanics. The rider can switch adaptation off.
+  Validate them with 2–3 mechanics. Adaptation now defaults **off** and is labelled an
+  estimate (#314); the rider can switch it on.
 - **[doable-now] 95.9 Detected-trip credits go to the active bike**, since a detection carries
   no bike (`detected_odometer_credit.dart:28`, `:102-109` picks `is_active DESC, last_ride_at
   DESC`). A rider who switches bikes without changing the active one credits the wrong bike.
@@ -564,8 +565,8 @@ part of the Bangla review in `needs_attention.md`. Still open:
   *Mitigated 2026-12-19 (#310):* a weekly "Is N km still right?" check lets the rider catch a
   wrong credit (`issues_fixed.md` #310). Attribution itself is unchanged.
 - **[needs-you] 95.10 Open product questions:**
-  - Should Maintenance get a bottom-nav tab? Garage cards now show "next due".
-  - Should snooze also support "100 km later"?
+  - ~~Should snooze also support "100 km later"?~~ Addressed in GitHub #312: Remind me later offers 3 days, 1 week or 500 km (`issues_fixed.md`).
+  - Should Maintenance get a bottom-nav tab? Garage cards now show "next due". *Addressed by GitHub #313: tapping a bike now lands on its Maintenance page, so a separate tab matters less; the question stays open for the owner.*
   - Should the hero hide when everything is unknown?
 - **[needs-you] 95.11 The order button is still a demo.** It is gated to
   `BetaTesters.partOrdering` (`beta_testers.dart:18`). It needs a parts partner before a real

@@ -1,6 +1,6 @@
 # ThrottleIQ — Handoff Document
 
-_Last updated: 2026-12-14._
+_Last updated: 2026-12-19._
 
 **Branches (2026-10-25):**
 - `main` and `mayabi` are the only long-lived branches (plus `experimental`, which trails `main`). On 2026-10-25 every lane, `worktree-agent-*`, `fix/reads-104`, `integration/agent-rooms-2026-10-22` and `indriyo` branch was merged into `main` (or already in it) and deleted locally and on `origin`.
@@ -190,6 +190,13 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 - **No paid tier,** and no revenue model.
 
 ## Recent sessions (newest first)
+
+### 2026-12-19: Maintenance overhaul (plan phases 1–6)
+
+- **Merged:** Phase 6 baseline + receipt backup (#309), Phase 2 odometer check (#315, schema v32).
+- **Integration PR (`feat/maintenance-overhaul`) carries the rest:** bike tap → its maintenance page (#313/PR #319), schedules generated from suggest.bike (#314/PR #317), bike notes/to-dos/costs (#311/PR #316, schema v33, **rules deploy needed**), one logger + km snooze (#312/PR #318), plus review fixes (to-do spend dated when ticked, UTC odometer stamps).
+- **suggest.bike must be pushed first** (owner review: 6 local commits on its `main`, 55 of 104 bikes with `maintenance`, notes in its `docs/maintenance-research/`). Until then `scripts/check.sh`'s schedule step fails on any machine whose `../suggest.bike` lacks those commits; regenerate with `node scripts/sync_schedules.js`.
+- Not checked on a device: plan "Verification" list and `issues_open.md` §95.1.
 
 ### 2026-12-18/19
 

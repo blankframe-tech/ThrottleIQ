@@ -156,6 +156,16 @@ class BikeDao {
         whereArgs: [id],
       );
       if (archived && deleteServiceLogs) {
+        // Notes and to-dos go with the logs; soft-deleted so the delete syncs.
+        await txn.update(
+            'bike_notes',
+            {
+              'deleted': 1,
+              'synced': 0,
+              'updated_at': DateTime.now().toUtc().toIso8601String(),
+            },
+            where: 'bike_id = ? AND deleted = 0',
+            whereArgs: [id]);
         final logs = await txn.query('maintenance_logs',
             columns: ['id', 'receipt_id'],
             where: 'bike_id = ?',
@@ -291,6 +301,8 @@ class BikeDao {
           .delete('maintenance_logs', where: 'bike_id = ?', whereArgs: [id]);
       await _queueOrphanReceiptDeletes(txn, bikeReceipts,
           owner.isEmpty ? null : owner.first['user_id'] as String?);
+      // The cloud copies go with the bike (CloudRepository.deleteBikeRemote).
+      await txn.delete('bike_notes', where: 'bike_id = ?', whereArgs: [id]);
       await txn.delete('bike_maintenance_configs',
           where: 'bike_id = ?', whereArgs: [id]);
       for (final table in const [
@@ -463,7 +475,7 @@ class BikeDao {
       'bikes',
       {
         'odometer_km': odometerKm,
-        'odometer_confirmed_at': DateTime.now().toIso8601String(),
+        'odometer_confirmed_at': DateTime.now().toUtc().toIso8601String(),
         'synced': 0,
       },
       where: 'id = ?',
@@ -477,7 +489,8 @@ class BikeDao {
     await db.update(
       'bikes',
       {
-        'odometer_confirmed_at': (at ?? DateTime.now()).toIso8601String(),
+        'odometer_confirmed_at':
+            (at ?? DateTime.now()).toUtc().toIso8601String(),
         'synced': 0,
       },
       where: 'id = ?',

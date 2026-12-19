@@ -44,6 +44,14 @@ class ServiceRecordStrings {
   });
 }
 
+/// A costed bike note or done to-do, listed in the record as "Other".
+class OtherRecordRow {
+  final DateTime date;
+  final String text;
+  final double cost;
+  const OtherRecordRow(this.date, this.text, this.cost);
+}
+
 /// A service record a second-hand buyer can read: every visit, oldest
 /// first, with receipts appended as photos. CARFAX's resale value, on paper.
 ///
@@ -54,6 +62,7 @@ Future<Uint8List> buildServiceRecordPdf({
   required ServiceRecordStrings s,
   required pw.Font baseFont,
   Future<String?> Function(ServiceVisit visit)? resolveRemoteReceipt,
+  List<OtherRecordRow> otherRows = const [],
 }) async {
   final doc = pw.Document(
     theme: pw.ThemeData.withFont(base: baseFont, bold: baseFont),
@@ -107,6 +116,14 @@ Future<Uint8List> buildServiceRecordPdf({
               s.workOf(v),
               s.shopOf(v),
               v.totalCost == null ? '' : '৳${v.totalCost!.toStringAsFixed(0)}',
+            ],
+          for (final o in otherRows)
+            [
+              s.formatDate(o.date),
+              '',
+              o.text,
+              '',
+              '৳${o.cost.toStringAsFixed(0)}',
             ],
         ],
         headerStyle:

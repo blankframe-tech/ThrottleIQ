@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/garage/data/bike_archive_service.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
-import 'package:throttleiq/features/garage/presentation/screens/bike_detail_screen.dart';
+import 'package:throttleiq/features/garage/presentation/widgets/bike_remove_dialogs.dart';
 import 'package:throttleiq/features/maintenance/presentation/widgets/forecast_text.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 

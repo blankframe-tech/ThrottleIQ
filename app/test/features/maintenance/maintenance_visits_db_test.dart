@@ -135,7 +135,7 @@ void main() {
     await c.read(maintenanceProfileProvider('b1').future);
     await c.read(maintenanceProfileProvider('b1').notifier).completeSetup(
           MaintenanceSetupDraft(
-            template: templateById('bajaj_pulsar_150'),
+            template: templateById('generic_mid'),
             ridingProfile: RidingProfile.severe,
             oilGrade: OilGrade.semiSynthetic,
             lastOilKm: 23500,
@@ -144,7 +144,7 @@ void main() {
         );
 
     final profile = await c.read(maintenanceProfileProvider('b1').future);
-    expect(profile!.templateId, 'bajaj_pulsar_150');
+    expect(profile!.templateId, 'generic_mid');
     expect(profile.ridingProfile, RidingProfile.severe);
     expect(profile.onboardedAt, isNotNull);
 

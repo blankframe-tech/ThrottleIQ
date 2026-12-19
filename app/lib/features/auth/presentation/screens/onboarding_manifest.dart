@@ -22,7 +22,7 @@ import '../../../../l10n/app_localizations.dart';
 ///   - A step's [OnboardingSlide.screenshot] is a real capture of its screen
 ///     (`assets/images/tour_*.jpg`). When that screen's layout changes,
 ///     recapture it and re-check every [SlidePointer.at].
-const int kOnboardingManifestVersion = 7;
+const int kOnboardingManifestVersion = 8;
 
 /// Every bottom-nav tab, in display order. Mirrors [AppModules.tabs]
 /// (Maintenance is a tab only with ride tracking off), so the guardian can

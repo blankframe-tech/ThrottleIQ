@@ -16,6 +16,7 @@ import '../../data/services/service_record_pdf.dart';
 import '../../domain/calculators/fuel_units.dart';
 import '../../domain/entities/service_visit.dart';
 import '../maintenance_l10n.dart';
+import '../providers/bike_notes_provider.dart';
 import '../providers/maintenance_provider.dart';
 import '../service_type_l10n.dart';
 import 'forecast_text.dart';
@@ -85,9 +86,11 @@ class MaintenanceSettingsSection extends ConsumerWidget {
               _SettingsTile(
                 icon: Icons.auto_graph,
                 title: l10n.maintAdaptTitle,
-                subtitle: l10n.maintAdaptSubtitle,
+                subtitle: (profile?.adaptIntervals ?? false)
+                    ? l10n.maintAdaptEstimate
+                    : l10n.maintAdaptSubtitle,
                 trailing: Switch.adaptive(
-                  value: profile?.adaptIntervals ?? true,
+                  value: profile?.adaptIntervals ?? false,
                   onChanged: (v) => ref
                       .read(maintenanceProfileProvider(bike.id).notifier)
                       .setAdaptIntervals(v),
@@ -335,7 +338,12 @@ Future<void> exportServiceRecord(
       return;
     }
     if (!context.mounted) return;
-    final total = totalSpend(logs);
+    final notes = (await ref.read(bikeNotesProvider(bike.id).future))
+        .where((n) => n.counted)
+        .toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    final total =
+        totalSpend(logs) + notes.fold<double>(0, (a, n) => a + n.cost!);
     String fmtDate(DateTime d) => longDate(context, d);
     final font = pw.Font.ttf(
         await rootBundle.load('assets/fonts/NotoSansBengali-Variable.ttf'));
@@ -344,6 +352,9 @@ Future<void> exportServiceRecord(
     final bytes = await buildServiceRecordPdf(
       visits: visits,
       baseFont: font,
+      otherRows: [
+        for (final n in notes) OtherRecordRow(n.spentAt, n.text, n.cost!),
+      ],
       resolveRemoteReceipt: (v) => receiptBackup.resolveOrFetch(
         receiptPath: v.receiptPath,
         receiptId: v.receiptId,

@@ -7847,4 +7847,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get odometerConfirmedToast => 'Odometer confirmed';
+
+  @override
+  String get spendOther => 'Other (notes and to-dos)';
+
+  @override
+  String get serviceRecordOther => 'Other';
+
+  @override
+  String get bikeNotesTitle => 'Notes';
+
+  @override
+  String get bikeNotesAll => 'All notes';
+
+  @override
+  String get bikeNotesCardEmpty => 'Jot down a note or a to-do for this bike.';
+
+  @override
+  String get bikeNotesEmpty => 'Nothing here yet.';
+
+  @override
+  String get bikeNotesNote => 'Note';
+
+  @override
+  String get bikeNotesTodo => 'To-do';
+
+  @override
+  String get bikeNotesTextHint => 'What do you want to remember?';
+
+  @override
+  String get bikeNotesCostHint => 'Cost in ৳ (optional)';
+
+  @override
+  String get bikeNotesPin => 'Pin to the maintenance page';
+
+  @override
+  String get bikeNotesAdd => 'Add';
+
+  @override
+  String get bikeNotesSave => 'Save';
+
+  @override
+  String get bikeNotesDelete => 'Delete';
+
+  @override
+  String get odometerMi => 'Odometer (mi) *';
+
+  @override
+  String odometerCurrentChip(String value) {
+    return 'Current ($value)';
+  }
+
+  @override
+  String get snoozeThreeDays => '3 days';
+
+  @override
+  String get snoozeOneWeek => '1 week';
+
+  @override
+  String snoozeAfterDistance(String distance) {
+    return 'After $distance';
+  }
+
+  @override
+  String snoozedForDistance(String distance) {
+    return 'OK, it\'ll be back after $distance.';
+  }
+
+  @override
+  String scheduleFromManual(String brand, String region) {
+    return 'From the $brand manual ($region)';
+  }
+
+  @override
+  String get maintAdaptEstimate =>
+      'Estimate: shortens intervals for dust/stop-and-go, not from the manual';
+
+  @override
+  String get ridesOnThisBike => 'Rides on this bike';
 }

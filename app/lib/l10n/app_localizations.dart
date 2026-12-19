@@ -13355,6 +13355,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Odometer confirmed'**
   String get odometerConfirmedToast;
+
+  /// Where spend goes: costed notes and done to-dos.
+  ///
+  /// In en, this message translates to:
+  /// **'Other (notes and to-dos)'**
+  String get spendOther;
+
+  /// PDF row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get serviceRecordOther;
+
+  /// Notes card title on the maintenance page.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get bikeNotesTitle;
+
+  /// Opens the notes sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes'**
+  String get bikeNotesAll;
+
+  /// Empty Notes card.
+  ///
+  /// In en, this message translates to:
+  /// **'Jot down a note or a to-do for this bike.'**
+  String get bikeNotesCardEmpty;
+
+  /// Empty notes list in the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get bikeNotesEmpty;
+
+  /// Kind chip: a free-text note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get bikeNotesNote;
+
+  /// Kind chip: a to-do.
+  ///
+  /// In en, this message translates to:
+  /// **'To-do'**
+  String get bikeNotesTodo;
+
+  /// Text field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to remember?'**
+  String get bikeNotesTextHint;
+
+  /// Cost field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost in ৳ (optional)'**
+  String get bikeNotesCostHint;
+
+  /// Pin switch label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to the maintenance page'**
+  String get bikeNotesPin;
+
+  /// Add button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get bikeNotesAdd;
+
+  /// Save button when editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get bikeNotesSave;
+
+  /// Delete action tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get bikeNotesDelete;
+
+  /// Odometer field label in the visit logger when the page unit is miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer (mi) *'**
+  String get odometerMi;
+
+  /// Chip that resets the visit odometer to the bike's current reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Current ({value})'**
+  String odometerCurrentChip(String value);
+
+  /// Remind-me-later choice on the up-next card.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days'**
+  String get snoozeThreeDays;
+
+  /// Remind-me-later choice on the up-next card.
+  ///
+  /// In en, this message translates to:
+  /// **'1 week'**
+  String get snoozeOneWeek;
+
+  /// Remind-me-later choice: hide until the odometer has moved this far, e.g. 'After 500 km'.
+  ///
+  /// In en, this message translates to:
+  /// **'After {distance}'**
+  String snoozeAfterDistance(String distance);
+
+  /// Snackbar after a distance snooze.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, it\'ll be back after {distance}.'**
+  String snoozedForDistance(String distance);
+
+  /// Pill on a service schedule read off the maker's owner's manual; region is a market code like BD or IN.
+  ///
+  /// In en, this message translates to:
+  /// **'From the {brand} manual ({region})'**
+  String scheduleFromManual(String brand, String region);
+
+  /// Subtitle of the Adapt to my riding switch while it is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate: shortens intervals for dust/stop-and-go, not from the manual'**
+  String get maintAdaptEstimate;
+
+  /// Link on a bike's maintenance page to that bike's ride list.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides on this bike'**
+  String get ridesOnThisBike;
 }
 
 class _AppLocalizationsDelegate

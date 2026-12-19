@@ -112,6 +112,14 @@ guard_entitlements() {
 guard_windows_paths() {
   ! git ls-files | grep -E '[<>:"|?*\\]|[. ]$|[. ]/|(^|/)(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(\.|/|$)'; }
 
+# The per-model schedules in the app are generated from the sibling suggest.bike
+# repo; fail when the committed file is stale. Skips itself when that repo is
+# absent (CI), and the generator's own test runs with it.
+schedules_in_sync() {
+  node scripts/sync_schedules.js --check || return 1
+  node --test scripts/test/sync_schedules.test.js >/dev/null || { echo "sync_schedules test failed"; return 1; }
+}
+
 analyze() { (cd app && flutter analyze); }
 tests() {
   # CI also writes app/coverage/lcov.info (uploaded as an artifact) and prints
@@ -138,6 +146,7 @@ step "format (changed files)" format_changed
 step "guard: raw as double" guard_as_double
 step "guard: paid-only entitlements" guard_entitlements
 step "guard: Windows-safe paths" guard_windows_paths
+step "schedules in sync with suggest.bike" schedules_in_sync
 step "flutter analyze" analyze
 step "flutter test" tests
 if [ "$CI" = false ]; then

@@ -1701,3 +1701,27 @@ odometerCheckYesRight
 odometerCheckFixIt
 odometerCheckNotNow
 odometerConfirmedToast
+spendOther
+serviceRecordOther
+bikeNotesTitle
+bikeNotesAll
+bikeNotesCardEmpty
+bikeNotesEmpty
+bikeNotesNote
+bikeNotesTodo
+bikeNotesTextHint
+bikeNotesCostHint
+bikeNotesPin
+bikeNotesAdd
+bikeNotesSave
+bikeNotesDelete
+odometerMi
+odometerCurrentChip
+snoozeThreeDays
+snoozeOneWeek
+snoozeAfterDistance
+snoozedForDistance
+# batch: manual-backed schedules (#314)
+scheduleFromManual
+maintAdaptEstimate
+ridesOnThisBike

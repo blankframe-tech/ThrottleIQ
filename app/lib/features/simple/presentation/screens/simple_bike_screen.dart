@@ -17,7 +17,6 @@ import '../../../maintenance/presentation/providers/fuel_provider.dart';
 import '../../../maintenance/presentation/providers/maintenance_provider.dart';
 import '../../../maintenance/presentation/widgets/forecast_text.dart';
 import '../../../maintenance/presentation/widgets/paperwork_card.dart';
-import '../../../maintenance/presentation/widgets/quick_service_sheet.dart';
 import '../providers/simple_bike_provider.dart';
 import '../widgets/simple_bike_nearby.dart';
 import '../widgets/simple_home_help_sheet.dart';
@@ -130,13 +129,8 @@ class _Checklist extends ConsumerWidget {
           ),
       };
       // The same call UpNextCard makes.
-      void done() => QuickServiceSheet.show(
-            context,
-            bike: bike,
-            initialForecast: f,
-            initialTitle: label,
-            initialServiceType: f.serviceType,
-          );
+      void done() => context.push(
+          '/home/maintenance/add?bikeId=${bike.id}&serviceType=${Uri.encodeComponent(f.key)}');
       final doneText = Text(l10n.simpleBikeCheckDone);
       return Padding(
         key: Key('simpleBikeCheck_${f.key}'),
