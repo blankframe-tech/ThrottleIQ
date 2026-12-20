@@ -19,6 +19,8 @@ class SettingsEmergencyContactsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final contacts = ref.watch(emergencyContactsNotifierProvider);
+    final contactCount = contacts.valueOrNull?.length ?? 0;
+    final atOrOverLimit = contactCount >= maxEmergencyContacts;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -31,7 +33,8 @@ class SettingsEmergencyContactsSection extends ConsumerWidget {
                     color: context.palette.textPrimary)),
             const Spacer(),
             TextButton.icon(
-              onPressed: () => showAddDialog(context, ref),
+              onPressed:
+                  atOrOverLimit ? null : () => showAddDialog(context, ref),
               icon: const Icon(Icons.add, size: 18),
               label: Text(l10n.addAction),
             ),
@@ -71,6 +74,41 @@ class SettingsEmergencyContactsSection extends ConsumerWidget {
           l10n.emergencyContactsDescription,
           style: TextStyle(fontSize: 12, color: context.palette.textTertiary),
         ),
+        if (contactCount == maxEmergencyContacts) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.emergencyContactsLimitReached(maxEmergencyContacts),
+            style:
+                TextStyle(fontSize: 12, color: context.palette.textSecondary),
+          ),
+        ] else if (contactCount > maxEmergencyContacts) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: context.palette.warning.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(context.shape.radiusMd),
+              border: Border.all(color: context.palette.warning),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline,
+                    color: context.palette.warning, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.emergencyContactsOverLimitNote(maxEmergencyContacts),
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: context.palette.textPrimary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         contacts.when(
           loading: () => Padding(

@@ -10528,6 +10528,11 @@
     "description": "SnackBar when the rider tries to add a contact past the cap.",
     "placeholders": {"max": {"type": "int"}}
   },
+  "emergencyContactsOverLimitNote": "Only {max} emergency contacts will be alerted. Remove extra contacts so only the people you choose stay listed.",
+  "@emergencyContactsOverLimitNote": {
+    "description": "Inline warning shown when a rider already has more than the maximum number of emergency contacts.",
+    "placeholders": {"max": {"type": "int"}}
+  },
   "liveGroupRideCardSemantics": "{name}, live group ride, {count} riding. Open",
   "@liveGroupRideCardSemantics": {
     "description": "Screen-reader label of a card in the Riding Now strip.",
