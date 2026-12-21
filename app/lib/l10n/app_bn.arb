@@ -1510,7 +1510,7 @@
   "groupAllGood": "সব ঠিক · {count}",
   "groupComingUp": "আসছে · {count}",
   "groupNeedsAttention": "মনোযোগ দরকার · {count}",
-  "groupUnknown": "এখনো জানা নেই · {count}",
+  "groupUnknown": "দেখে নিন · {count}",
   "intervalDaysLabel": "অথবা প্রতি (দিন)",
   "intervalNeedKmOrDays": "দূরত্ব, দিনের সংখ্যা, অথবা দুটোই লিখুন",
   "intervalSection": "ব্যবধান",
@@ -2231,5 +2231,9 @@
   "snoozedForDistance": "ঠিক আছে, {distance} পর আবার দেখানো হবে।",
   "scheduleFromManual": "{brand}-এর ম্যানুয়াল থেকে ({region})",
   "maintAdaptEstimate": "আনুমানিক: ধুলো ও থেমে থেমে চলার জন্য ব্যবধান কমায়, ম্যানুয়ালে নেই",
-  "ridesOnThisBike": "এই বাইকের রাইড"
+  "ridesOnThisBike": "এই বাইকের রাইড",
+  "setupHistoryLabel": "আর কী কী জানেন?",
+  "setupHistoryHelper": "সদ্য করা হলে ঘরগুলো খালি রাখুন। যা জানা নেই তা দেখে নেওয়ার তালিকায় থাকবে।",
+  "setupHistoryDone": "আগে করা হয়েছে",
+  "setupHistoryNotFitted": "আমার বাইকে নেই"
 }

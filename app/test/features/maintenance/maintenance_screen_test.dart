@@ -271,6 +271,21 @@ void main() {
     expect(find.byKey(const Key('setupSave')), findsOneWidget);
   });
 
+  testWidgets('setup asks a used bike about wear items it has no log for',
+      (tester) async {
+    await pump(tester,
+        onboarded: false, screen: const MaintenanceSetupScreen(bikeId: 'b1'));
+    final pads = find.byKey(const Key('history-rearDrumPads'));
+    expect(pads, findsOneWidget);
+    expect(find.byKey(const Key('history-chain')), findsNothing); // logged
+    await tester
+        .tap(find.descendant(of: pads, matching: find.text('Done before')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: pads, matching: find.byType(TextField)),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('part detail renders history and interval source',
       (tester) async {
     await pump(tester,

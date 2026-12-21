@@ -1725,3 +1725,8 @@ snoozedForDistance
 scheduleFromManual
 maintAdaptEstimate
 ridesOnThisBike
+# batch: history-check (#325)
+setupHistoryLabel
+setupHistoryHelper
+setupHistoryDone
+setupHistoryNotFitted

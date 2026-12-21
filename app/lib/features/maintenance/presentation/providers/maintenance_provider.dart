@@ -408,6 +408,10 @@ class MaintenanceSetupDraft {
   /// Replace every interval with the template's, including hand-edited ones.
   final bool resetIntervals;
 
+  /// Used-bike answers for the other wear items (see [historyCheckTypes]).
+  final Map<ServiceType, ({double? km, DateTime? date})> history;
+  final Set<ServiceType> notFitted;
+
   const MaintenanceSetupDraft({
     required this.template,
     this.ridingProfile = RidingProfile.normal,
@@ -416,6 +420,8 @@ class MaintenanceSetupDraft {
     this.lastOilDate,
     this.othersAtSameService = false,
     this.resetIntervals = false,
+    this.history = const {},
+    this.notFitted = const {},
   });
 }
 
@@ -485,6 +491,8 @@ class MaintenanceProfileNotifier
               : c,
       ];
     }
+
+    configs = applyHistory(configs, done: d.history, notFitted: d.notFitted);
 
     // Checks before the profile: the config notifier watches the profile,
     // so saving the profile first would leave it mid-rebuild when asked to

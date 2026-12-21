@@ -465,6 +465,49 @@ List<MaintenanceConfigEntity> retuneToTemplate({
   ];
 }
 
+/// The wear items setup asks a used bike's rider about: the higher the
+/// odometer, the more of them. Oil has its own question.
+List<ServiceType> historyCheckTypes(double odometerKm) => [
+      ServiceType.chain,
+      ServiceType.frontDiscPads,
+      ServiceType.rearDrumPads,
+      ServiceType.tire,
+      ServiceType.battery,
+      if (odometerKm >= 10000) ...[
+        ServiceType.airFilter,
+        ServiceType.sparkPlug,
+        ServiceType.brakeFluid,
+        ServiceType.clutchCable,
+      ],
+      if (odometerKm >= 20000) ...[
+        ServiceType.valveClearance,
+        ServiceType.radiatorCoolant,
+        ServiceType.forkSeals,
+        ServiceType.wheelBearings,
+      ],
+    ];
+
+/// Writes the rider's history answers onto [configs]: "done" sets where the
+/// check counts from, "not fitted" turns it off. Anything else is untouched.
+List<MaintenanceConfigEntity> applyHistory(
+  List<MaintenanceConfigEntity> configs, {
+  required Map<ServiceType, ({double? km, DateTime? date})> done,
+  required Set<ServiceType> notFitted,
+}) =>
+    [
+      for (final c in configs)
+        if (c.isCustom)
+          c
+        else if (notFitted.contains(c.serviceType))
+          c.copyWith(isEnabled: false)
+        else if (done[c.serviceType] case final d?)
+          c
+              .copyWith(clearBaseline: true)
+              .copyWith(baselineKm: d.km, baselineDate: d.date)
+        else
+          c,
+    ];
+
 /// One-tap groups in "Log a visit": the jobs a mechanic usually does
 /// together, so a whole servicing is one entry instead of six.
 enum ServiceBundle { oilChange, generalService, chainCare, brakeService }
