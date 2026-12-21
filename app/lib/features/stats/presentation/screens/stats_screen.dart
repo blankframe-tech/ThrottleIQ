@@ -40,7 +40,10 @@ const _kmPerLevel = 500.0;
 const int _ridesListLimit = 10;
 
 class StatsScreen extends ConsumerStatefulWidget {
-  const StatsScreen({super.key});
+  static const int analyticsTab = 1;
+
+  final int initialTab;
+  const StatsScreen({super.key, this.initialTab = 0});
 
   @override
   ConsumerState<StatsScreen> createState() => _StatsScreenState();
@@ -54,7 +57,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
   void initState() {
     super.initState();
     // History first and selected; badges moved to the profile (#287).
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTab.clamp(0, 1),
+    );
   }
 
   @override

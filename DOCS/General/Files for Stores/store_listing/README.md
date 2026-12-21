@@ -48,3 +48,7 @@ old path into Play Console.
   background-location declaration.
 - `throttleiq_playstore_icon_512.png` — 512×512 store icon.
 - `throttleiq_feature_graphic_1024x500.png` — 1024×500 feature graphic.
+
+## Production launch
+
+Next steps after production access (2026-12-19), GDPR and EU geo-blocking notes: `production_launch_steps.md`.

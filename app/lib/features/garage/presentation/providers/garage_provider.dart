@@ -67,6 +67,7 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
       await _dao.setActive(bike.id, uid);
     }
     ref.invalidateSelf();
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
     return bike.id;
   }
 
@@ -91,6 +92,7 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
     final newBaseline = (newOdometerKm - trackedKm).clamp(0.0, double.infinity);
     await _dao.updateOdometer(bikeId, newBaseline);
     ref.invalidateSelf();
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
     return newBaseline + trackedKm;
   }
 
@@ -132,6 +134,7 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
       'synced': 0,
     });
     ref.invalidateSelf();
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
   }
 
   /// Hard delete: the bike, its rides and their trails, here and (via the
@@ -140,6 +143,7 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
   Future<void> deleteBike(String id) async {
     await _dao.delete(id);
     ref.invalidateSelf();
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
   }
 
   /// Retires a bike. By default its rides, totals, service logs and photos
@@ -152,6 +156,7 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
     await ref.read(bikeArchiveServiceProvider).archive(bike, cleanup);
     ref.invalidateSelf();
     ref.invalidate(allBikesProvider);
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
   }
 
   /// "Delete now" for an archived bike: skips the rest of the retention.
@@ -159,11 +164,13 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
     await ref.read(bikeArchiveServiceProvider).deleteNow(bike);
     ref.invalidateSelf();
     ref.invalidate(allBikesProvider);
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
   }
 
   Future<void> unarchiveBike(String id) async {
     await _dao.setArchived(id, false);
     ref.invalidateSelf();
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
   }
 
   /// Parks a bike (#304): kept whole, but out of the garage list, pickers,
@@ -188,6 +195,7 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
     if (uid == null) return;
     await _dao.setActive(id, uid);
     ref.invalidateSelf();
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
   }
 
   BikeEntity? get activeBike {

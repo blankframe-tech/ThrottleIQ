@@ -10,14 +10,12 @@ import android.widget.RemoteViews
  * `HomeWidgetService.publishTheme` (the `ti_theme_*` keys in [WidgetKeys]).
  *
  * Read fresh on every `onUpdate`, so a theme change in the app shows on the
- * home screen the next time the widgets render (the app forces that render
- * right after publishing). Any key that is missing or unparseable — widget
- * placed before the app ever ran, an older build — falls back to the built-in
- * Carbon Mono color from `res/values/colors.xml`, which is exactly what the
- * widgets looked like before they followed the theme.
+ * home screen the next time the widgets render. Any key that is missing or
+ * unparseable falls back to the built-in Carbon Mono color from `colors.xml`.
  */
 internal class WidgetTheme(
     val background: Int,
+    val surface: Int,
     val border: Int,
     val primary: Int,
     val onPrimary: Int,
@@ -39,6 +37,7 @@ internal class WidgetTheme(
 
             return WidgetTheme(
                 background = color(WidgetKeys.THEME_BACKGROUND, R.color.widget_background),
+                surface = color(WidgetKeys.THEME_SURFACE, R.color.widget_surface),
                 border = color(WidgetKeys.THEME_BORDER, R.color.widget_border),
                 primary = color(WidgetKeys.THEME_PRIMARY, R.color.widget_primary),
                 onPrimary = color(WidgetKeys.THEME_ON_PRIMARY, R.color.widget_on_primary),
@@ -51,22 +50,12 @@ internal class WidgetTheme(
     }
 }
 
-/**
- * Recolors the panel chrome every widget layout shares: the two tintable
- * images behind the content (`widget_bg_border`, `widget_bg_fill`) and the
- * section title. Each provider then colors its own figures.
- */
 internal fun RemoteViews.applyPanelTheme(theme: WidgetTheme) {
     setInt(R.id.widget_bg_border, "setColorFilter", theme.border)
     setInt(R.id.widget_bg_fill, "setColorFilter", theme.background)
     setTextColor(R.id.widget_title, theme.textMuted)
 }
 
-/**
- * The solid call-to-action block on the two launcher widgets. Tinted through
- * the rounded `widget_cta_bg` image (not `setBackgroundColor` on the block,
- * which would replace the 2dp-cornered shape with a square fill).
- */
 internal fun RemoteViews.applyCtaTheme(theme: WidgetTheme) {
     setInt(R.id.widget_cta_bg, "setColorFilter", theme.primary)
     setTextColor(R.id.widget_cta_text, theme.onPrimary)

@@ -8,10 +8,6 @@ package com.bft.throttleiq
  * WidgetKit bundle in `ios/ThrottleIQWidget/ThrottleIQWidget.swift`. A typo
  * here does not fail the build — it silently renders the placeholder forever,
  * so change all three sides together.
- *
- * Every "display" value arrives pre-formatted from Dart ("128.4 km",
- * "Oil Change in 240.0 km"). Nothing in this package formats numbers; the
- * `_RAW` twins exist only for future native computation.
  */
 object WidgetKeys {
     // Ride stats
@@ -22,6 +18,37 @@ object WidgetKeys {
     const val RIDE_COUNT = "ti_ride_count"
     const val RIDE_COUNT_RAW = "ti_ride_count_raw"
 
+    // Extended analytics & launcher
+    const val MONTHLY_KM = "ti_monthly_km"
+    const val AVG_SPEED = "ti_avg_speed"
+    const val TOP_SPEED = "ti_top_speed"
+    const val TOTAL_DURATION = "ti_total_duration"
+    const val AVG_SCORE = "ti_avg_score"
+    const val STREAK_DAYS = "ti_streak_days"
+    const val STREAK_DAYS_RAW = "ti_streak_days_raw"
+    const val PEAK_LATERAL_G = "ti_peak_lateral_g"
+    const val DAY_LABELS = "ti_day_labels"
+    const val DAY_RATIOS = "ti_day_ratios"
+    const val DAY_KMS = "ti_day_kms"
+    const val ANALYTICS_HAS_DATA = "ti_analytics_has_data"
+    const val ACTIVE_BIKE_NAME = "ti_active_bike_name"
+    const val ACTIVE_BIKE_ODO = "ti_active_bike_odo"
+    const val LAST_RIDE_SUMMARY = "ti_last_ride_summary"
+    const val LAST_RIDE_DISTANCE = "ti_last_ride_distance"
+
+    // Fuel log
+    const val FUEL_AVG_KML = "ti_fuel_avg_kml"
+    const val FUEL_LAST_KML = "ti_fuel_last_kml"
+    const val FUEL_MONTH_SPEND = "ti_fuel_month_spend"
+    const val FUEL_MONTH_LITERS = "ti_fuel_month_liters"
+    const val FUEL_COST_PER_KM = "ti_fuel_cost_per_km"
+    const val FUEL_LAST_FILL = "ti_fuel_last_fill"
+    const val FUEL_FILL_COUNT = "ti_fuel_fill_count"
+    const val FUEL_RECENT_1 = "ti_fuel_recent_1"
+    const val FUEL_RECENT_2 = "ti_fuel_recent_2"
+    const val FUEL_RECENT_3 = "ti_fuel_recent_3"
+    const val FUEL_HAS_DATA = "ti_fuel_has_data"
+
     // Maintenance
     const val BIKE_NAME = "ti_bike_name"
     const val SERVICE_LABEL = "ti_service_label"
@@ -29,6 +56,19 @@ object WidgetKeys {
     const val KM_UNTIL_DUE = "ti_km_until_due"
     const val KM_UNTIL_DUE_RAW = "ti_km_until_due_raw"
     const val OVERDUE = "ti_overdue"
+    const val MAINT_ODO = "ti_maint_odo"
+    const val MAINT_ITEM_1_LABEL = "ti_maint_item_1_label"
+    const val MAINT_ITEM_1_DUE = "ti_maint_item_1_due"
+    const val MAINT_ITEM_1_OVERDUE = "ti_maint_item_1_overdue"
+    const val MAINT_ITEM_2_LABEL = "ti_maint_item_2_label"
+    const val MAINT_ITEM_2_DUE = "ti_maint_item_2_due"
+    const val MAINT_ITEM_2_OVERDUE = "ti_maint_item_2_overdue"
+    const val MAINT_ITEM_3_LABEL = "ti_maint_item_3_label"
+    const val MAINT_ITEM_3_DUE = "ti_maint_item_3_due"
+    const val MAINT_ITEM_3_OVERDUE = "ti_maint_item_3_overdue"
+    const val MAINT_ITEM_4_LABEL = "ti_maint_item_4_label"
+    const val MAINT_ITEM_4_DUE = "ti_maint_item_4_due"
+    const val MAINT_ITEM_4_OVERDUE = "ti_maint_item_4_overdue"
 
     // Apex Hunter (Lean Angle)
     const val MAX_LEAN_LEFT = "ti_max_lean_left"
@@ -39,8 +79,7 @@ object WidgetKeys {
     const val LEAN_SYMMETRY = "ti_lean_symmetry"
     const val APEX_UPDATED_AT = "ti_apex_updated_at"
 
-    // Theme — `#AARRGGBB` strings from `widgetThemeData` in Dart; read by
-    // [WidgetTheme], which falls back to res/values/colors.xml when absent.
+    // Theme — `#AARRGGBB` strings from `widgetThemeData` in Dart.
     const val THEME_BACKGROUND = "ti_theme_background"
     const val THEME_SURFACE = "ti_theme_surface"
     const val THEME_BORDER = "ti_theme_border"
@@ -55,22 +94,11 @@ object WidgetKeys {
     const val THEME_IS_DARK = "ti_theme_is_dark"
 }
 
-/**
- * Deep link carried by the Start Ride widget's launch intent.
- *
- * The intent is *explicit* (`Intent(context, MainActivity::class.java)` built
- * by HomeWidgetLaunchIntent), so no manifest intent-filter is needed for the
- * tap to work — the URI rides along as the intent data. Dart reads it back
- * with `HomeWidget.initiallyLaunchedFromHomeWidget()` / `HomeWidget.widgetClicked`
- * and routes to the Record screen — see `HomeWidgetService.registerStartRideHandler`.
- */
 const val START_RIDE_URI = "throttleiq://startride"
-
-/** Deep link carried by the Start Auto-Tracking widget's launch intent. */
 const val AUTO_TRACKING_URI = "throttleiq://autotracking"
-
-/** Deep link carried by the Apex Hunter widget's launch intent. */
 const val APEX_HUNTER_URI = "throttleiq://apexhunter"
-
-/** Deep link carried by the Log Fuel widget's launch intent. */
 const val FUEL_LOG_URI = "throttleiq://fuellog"
+const val FUEL_HISTORY_URI = "throttleiq://fuel"
+const val STATS_URI = "throttleiq://stats"
+const val ANALYTICS_URI = "throttleiq://analytics"
+const val MAINTENANCE_URI = "throttleiq://maintenance"

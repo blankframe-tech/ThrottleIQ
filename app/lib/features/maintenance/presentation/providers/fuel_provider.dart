@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/cloud/outbox_service.dart';
 import '../../../../core/database/daos/fuel_log_dao.dart';
+import '../../../../core/services/home_widget_service.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -99,6 +100,7 @@ class FuelLogsNotifier
   void _changed() {
     ref.invalidateSelf();
     ref.invalidate(userFuelLogsProvider);
+    unawaited(HomeWidgetService.instance.refreshFromLocalData());
   }
 }
 

@@ -1725,3 +1725,7 @@ snoozedForDistance
 scheduleFromManual
 maintAdaptEstimate
 ridesOnThisBike
+# batch: multi-size home-screen widgets
+widgetNoBike
+widgetNoFuelData
+widgetStreakDays

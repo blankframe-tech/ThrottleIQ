@@ -6746,6 +6746,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetNoServiceData => 'No service data yet';
 
   @override
+  String get widgetNoBike => 'No bike yet';
+
+  @override
+  String get widgetNoFuelData => 'No fills yet';
+
+  @override
+  String widgetStreakDays(int count) {
+    return '${count}d streak';
+  }
+
+  @override
   String get fuelTotalCostLabel => 'Total paid';
 
   @override

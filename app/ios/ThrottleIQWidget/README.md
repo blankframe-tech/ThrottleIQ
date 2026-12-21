@@ -126,9 +126,10 @@ placeholder.
 | `ti_overdue` | Bool | `true` |
 
 The widget `kind` strings must equal the `iOS*Widget` constants in
-`HomeWidgetService`: `ThrottleIQStartRideWidget`,
+`HomeWidgetService`: `ThrottleIQStartRideWidget`, `ThrottleIQCockpitWidget`,
 `ThrottleIQAutoTrackingWidget`, `ThrottleIQRideStatsWidget`,
-`ThrottleIQMaintenanceWidget`, `ThrottleIQFuelLogWidget`.
+`ThrottleIQAnalyticsWidget`, `ThrottleIQMaintenanceWidget`,
+`ThrottleIQApexHunterWidget`, `ThrottleIQFuelLogWidget`.
 
 ## Not done
 

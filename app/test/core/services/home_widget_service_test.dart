@@ -6,7 +6,9 @@ import 'package:throttleiq/core/services/home_widget_service.dart';
 import 'package:throttleiq/core/theme/app_theme.dart';
 import 'package:throttleiq/core/theme/app_theme_style.dart';
 import 'package:throttleiq/core/theme/theme_style_provider.dart';
+import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
 import 'package:throttleiq/features/maintenance/domain/calculators/maintenance_forecast.dart';
+import 'package:throttleiq/features/maintenance/domain/entities/fuel_log.dart';
 import 'package:throttleiq/features/maintenance/domain/entities/maintenance_entity.dart';
 import 'package:throttleiq/features/ride/domain/entities/ride_entity.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
@@ -24,14 +26,48 @@ MaintenanceEntity _log(ServiceType type, double odometerKm) =>
       createdAt: DateTime(2026, 1, 1),
     );
 
-RideEntity _ride({required DateTime startTime, required double distanceM}) =>
+RideEntity _ride({
+  required DateTime startTime,
+  required double distanceM,
+  int? durationSeconds,
+  double? avgSpeedMs,
+  double? maxSpeedMs,
+  double? peakLateralG,
+  int hardBrakeCount = 0,
+}) =>
     RideEntity(
       id: 'r-${startTime.microsecondsSinceEpoch}',
       userId: 'u1',
       bikeId: 'bike-1',
       startTime: startTime,
       distanceM: distanceM,
+      durationSeconds: durationSeconds,
+      avgSpeedMs: avgSpeedMs,
+      maxSpeedMs: maxSpeedMs,
+      peakLateralG: peakLateralG,
+      hardBrakeCount: hardBrakeCount,
       status: RideStatus.completed,
+    );
+
+FuelLogEntity _fill({
+  required String id,
+  required DateTime at,
+  required double odo,
+  required double liters,
+  required double totalCost,
+  bool fullTank = true,
+}) =>
+    FuelLogEntity(
+      id: id,
+      bikeId: 'bike-1',
+      filledAt: at,
+      odometerKm: odo,
+      liters: liters,
+      totalCost: totalCost,
+      pricePerLiter: liters > 0 ? totalCost / liters : 0,
+      fullTank: fullTank,
+      createdAt: at,
+      updatedAt: at,
     );
 
 void main() {
@@ -708,6 +744,291 @@ void main() {
           .read(appearanceProvider.notifier)
           .setFamily(AppThemeFamily.neoWhite);
       expect(fake.published.last, same(AppColorPalette.sportLight));
+    });
+  });
+
+  group('extended formatters (duration, speed, fuel, currency, lateral g)', () {
+    test('monthlyDistanceKm sums only current calendar month', () {
+      final now = DateTime(2026, 12, 21, 10);
+      final rides = [
+        _ride(startTime: DateTime(2026, 12, 1, 8), distanceM: 12000),
+        _ride(startTime: DateTime(2026, 12, 20, 18), distanceM: 33500),
+        _ride(startTime: DateTime(2026, 11, 30, 23), distanceM: 90000),
+        _ride(startTime: DateTime(2026, 12, 2, 9), distanceM: double.nan),
+      ];
+      expect(monthlyDistanceKm(rides, now: now), closeTo(45.5, 1e-9));
+      expect(monthlyDistanceKm(const [], now: now), 0);
+    });
+
+    test('formatDurationCompact handles 0, seconds, minutes, hours, and >=100h',
+        () {
+      expect(formatDurationCompact(0), '0m');
+      expect(formatDurationCompact(-15), '0m');
+      expect(formatDurationCompact(45), '45s');
+      expect(formatDurationCompact(1920), '32m');
+      expect(formatDurationCompact(11700), '3h 15m');
+      expect(formatDurationCompact(7200), '2h');
+      expect(formatDurationCompact(375000), '104h');
+    });
+
+    test('formatSpeed formats km/h and mph and guards invalid values', () {
+      expect(formatSpeed(0), '0 km/h');
+      expect(formatSpeed(-10), '0 km/h');
+      expect(formatSpeed(double.nan), '0 km/h');
+      expect(formatSpeed(42.4), '42 km/h');
+      expect(formatSpeed(100, imperial: true), '62 mph');
+    });
+
+    test('formatPeakLateralG collapses <=0.01 and NaN to placeholder', () {
+      expect(formatPeakLateralG(0), kWidgetPlaceholderValue);
+      expect(formatPeakLateralG(0.005), kWidgetPlaceholderValue);
+      expect(formatPeakLateralG(double.nan), kWidgetPlaceholderValue);
+      expect(formatPeakLateralG(0.724), '0.72 g');
+    });
+
+    test('formatFuelEfficiency, formatFuelVolume, currency and cost/dist', () {
+      expect(formatFuelEfficiency(null), kWidgetPlaceholderValue);
+      expect(formatFuelEfficiency(0), kWidgetPlaceholderValue);
+      expect(formatFuelEfficiency(double.nan), kWidgetPlaceholderValue);
+      expect(formatFuelEfficiency(42.5), '42.5 km/L');
+      expect(formatFuelEfficiency(42.5, imperial: true), '100.0 mpg');
+
+      expect(formatFuelVolume(0), '0 L');
+      expect(formatFuelVolume(4.20), '4.2 L');
+      expect(formatFuelVolume(12.56), '12.6 L');
+      expect(formatFuelVolume(3.785411784, imperial: true), '1 gal');
+
+      expect(formatCurrencyCompact(0), '৳0');
+      expect(formatCurrencyCompact(double.nan), '৳0');
+      expect(formatCurrencyCompact(8.46), '৳8.5');
+      expect(formatCurrencyCompact(1450.2), '৳1,450');
+
+      expect(formatFuelCostPerDistance(null), kWidgetPlaceholderValue);
+      expect(formatFuelCostPerDistance(3.1), '৳3.10/km');
+      expect(formatFuelCostPerDistance(3.1, imperial: true), '৳4.99/mi');
+    });
+
+    test('formatLastRideSummary formats distance, duration, and short date',
+        () {
+      final withDur = _ride(
+        startTime: DateTime(2026, 12, 18, 9),
+        distanceM: 18400,
+        durationSeconds: 1920,
+      );
+      expect(formatLastRideSummary(withDur), '18.4 km · 32m · 18 Dec');
+
+      final noDur = _ride(
+        startTime: DateTime(2026, 12, 5, 9),
+        distanceM: 5000,
+      );
+      expect(formatLastRideSummary(noDur, imperial: true), '3.1 mi · 5 Dec');
+    });
+  });
+
+  group('computeSevenDayChartData & computeAnalyticsWidgetSnapshot', () {
+    test('seven-day chart returns zero ratios when there are no rides', () {
+      final monday = DateTime(2026, 12, 21, 12); // Monday
+      final chart = computeSevenDayChartData(const [], now: monday);
+      expect(chart.labels, 'T,W,T,F,S,S,M');
+      expect(chart.ratios, '0.00,0.00,0.00,0.00,0.00,0.00,0.00');
+      expect(chart.kms, '0,0,0,0,0,0,0');
+    });
+
+    test('seven-day chart normalizes against peak and ignores older rides', () {
+      final today = DateTime(2026, 12, 21, 12);
+      final rides = [
+        _ride(startTime: DateTime(2026, 12, 10, 9), distanceM: 200000),
+        _ride(startTime: DateTime(2026, 12, 19, 9), distanceM: 50000),
+        _ride(startTime: DateTime(2026, 12, 21, 9), distanceM: 25000),
+      ];
+      final chart = computeSevenDayChartData(rides, now: today);
+      expect(chart.ratios, '0.00,0.00,0.00,0.00,1.00,0.00,0.50');
+      expect(chart.kms, '0,0,0,0,50,0,25');
+    });
+
+    test('computeAnalyticsWidgetSnapshot aggregates rides and preserves order',
+        () {
+      final now = DateTime(2026, 12, 21, 12);
+      final older = _ride(
+        startTime: DateTime(2026, 12, 20, 8),
+        distanceM: 20000,
+        durationSeconds: 1800,
+        avgSpeedMs: 10,
+        maxSpeedMs: 18,
+        peakLateralG: 0.42,
+        hardBrakeCount: 2,
+      );
+      final newer = _ride(
+        startTime: DateTime(2026, 12, 21, 8),
+        distanceM: 40000,
+        durationSeconds: 3600,
+        avgSpeedMs: 12,
+        maxSpeedMs: 25,
+        peakLateralG: 0.68,
+      );
+      final snap = computeAnalyticsWidgetSnapshot([older, newer], now: now);
+      expect(snap.rideCount, 2);
+      expect(snap.weeklyKm, closeTo(60, 1e-9));
+      expect(snap.monthlyKm, closeTo(60, 1e-9));
+      expect(snap.avgScore, 95);
+      expect(snap.streakDays, 2);
+      expect(snap.totalDurationSec, 5400);
+      expect(snap.peakLateralG, closeTo(0.68, 1e-9));
+      expect(snap.lastRide?.id, newer.id);
+    });
+  });
+
+  group('computeFuelWidgetSnapshot & topMaintenanceChecks', () {
+    test('computeFuelWidgetSnapshot handles empty logs and full-to-full series',
+        () {
+      final empty = computeFuelWidgetSnapshot(const []);
+      expect(empty.summary.isEmpty, isTrue);
+      expect(empty.lastFillLine, isNull);
+      expect(empty.recentLines, isEmpty);
+
+      final now = DateTime(2026, 12, 21);
+      final logs = [
+        _fill(
+            id: 'f1',
+            at: DateTime(2026, 11, 10),
+            odo: 1000,
+            liters: 10,
+            totalCost: 1200),
+        _fill(
+            id: 'f2',
+            at: DateTime(2026, 12, 5),
+            odo: 1200,
+            liters: 5,
+            totalCost: 650),
+        _fill(
+            id: 'f3',
+            at: DateTime(2026, 12, 18),
+            odo: 1450,
+            liters: 5,
+            totalCost: 650),
+      ];
+      final snap = computeFuelWidgetSnapshot(logs, now: now, recentLimit: 2);
+      expect(snap.monthSpend, closeTo(1300, 1e-9));
+      expect(snap.monthLiters, closeTo(10, 1e-9));
+      expect(snap.summary.avgKmPerLiter, closeTo(45, 1e-9));
+      expect(snap.summary.lastKmPerLiter, closeTo(50, 1e-9));
+      expect(snap.recentLines.length, 2);
+      expect(snap.recentLines.first, contains('18 Dec'));
+      expect(snap.recentLines.first, contains('50.0 km/L'));
+    });
+
+    test('topMaintenanceChecks omits fuel/unknown and caps at limit', () {
+      final now = DateTime(2026, 12, 21);
+      final forecasts = forecastChecks(
+        configs: const [
+          MaintenanceConfigEntity(
+              bikeId: 'b1', serviceType: ServiceType.fuel, intervalKm: 200),
+          MaintenanceConfigEntity(
+              bikeId: 'b1',
+              serviceType: ServiceType.oilChange,
+              intervalKm: 1500),
+          MaintenanceConfigEntity(
+              bikeId: 'b1', serviceType: ServiceType.chain, intervalKm: 600),
+          MaintenanceConfigEntity(
+              bikeId: 'b1',
+              serviceType: ServiceType.airFilter,
+              intervalKm: 5000),
+          MaintenanceConfigEntity(
+              bikeId: 'b1',
+              serviceType: ServiceType.brakeFluid,
+              intervalKm: 0,
+              intervalDays: 365),
+        ],
+        logs: [
+          _log(ServiceType.oilChange, 1000),
+          _log(ServiceType.chain, 2200),
+          _log(ServiceType.airFilter, 1000),
+        ],
+        input: ForecastInput(currentOdometerKm: 2600, now: now),
+      );
+      final top = topMaintenanceChecks(forecasts, _en, limit: 2);
+      expect(top.length, 2);
+      expect(top.first.overdue, isTrue);
+      expect(top.first.label, 'Oil Change');
+      expect(top.first.dueText, '100 km over');
+      expect(top[1].label, 'Chain Lube');
+      expect(top[1].dueText, '200 km left');
+    });
+  });
+
+  group('extended widget URIs, routing, and refreshWithData', () {
+    test('new URI matchers match host cleanly and do not cross-fire', () {
+      expect(
+          HomeWidgetService.isFuelHistoryUri(Uri.parse('throttleiq://fuel/')),
+          isTrue);
+      expect(HomeWidgetService.isFuelHistoryUri(HomeWidgetService.fuelLogUri),
+          isFalse);
+      expect(HomeWidgetService.isStatsUri(HomeWidgetService.statsUri), isTrue);
+      expect(HomeWidgetService.isAnalyticsUri(HomeWidgetService.analyticsUri),
+          isTrue);
+      expect(
+          HomeWidgetService.isMaintenanceUri(HomeWidgetService.maintenanceUri),
+          isTrue);
+      expect(
+          HomeWidgetService.isMaintenanceUri(Uri.parse('https://maintenance')),
+          isFalse);
+    });
+
+    test('dispatchWidgetUri routes all 7 widget handler channels', () {
+      final counts = List<int>.filled(7, 0);
+      final service = HomeWidgetService()
+        ..setHandlersForTesting(
+          onStartRide: () => counts[0]++,
+          onAutoTracking: () => counts[1]++,
+          onFuelLog: () => counts[2]++,
+          onFuelHistory: () => counts[3]++,
+          onStats: () => counts[4]++,
+          onAnalytics: () => counts[5]++,
+          onMaintenance: () => counts[6]++,
+        );
+
+      service.dispatchWidgetUri(HomeWidgetService.startRideUri);
+      service.dispatchWidgetUri(HomeWidgetService.autoTrackingUri);
+      service.dispatchWidgetUri(HomeWidgetService.fuelLogUri);
+      service.dispatchWidgetUri(HomeWidgetService.fuelHistoryUri);
+      service.dispatchWidgetUri(HomeWidgetService.statsUri);
+      service.dispatchWidgetUri(HomeWidgetService.analyticsUri);
+      service.dispatchWidgetUri(HomeWidgetService.apexHunterUri);
+      service.dispatchWidgetUri(HomeWidgetService.maintenanceUri);
+
+      expect(counts, [1, 1, 1, 1, 1, 2, 1]);
+    });
+
+    test('refreshWithData accepts rides, bikes, and fuelLogs without throwing',
+        () async {
+      final service = HomeWidgetService();
+      final bike = BikeEntity(
+        id: 'b1',
+        userId: 'u1',
+        brand: 'Yamaha',
+        model: 'R15',
+        isActive: true,
+        createdAt: DateTime(2026, 1, 1),
+      );
+      await service.refreshWithData(
+        rides: [
+          _ride(
+            startTime: DateTime(2026, 12, 20, 9),
+            distanceM: 15000,
+            durationSeconds: 1800,
+          ),
+        ],
+        bikes: [bike],
+        fuelLogs: [
+          _fill(
+            id: 'f1',
+            at: DateTime(2026, 12, 19),
+            odo: 1200,
+            liters: 4,
+            totalCost: 520,
+          ),
+        ],
+      );
     });
   });
 }

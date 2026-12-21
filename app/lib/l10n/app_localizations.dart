@@ -11466,6 +11466,24 @@ abstract class AppLocalizations {
   /// **'No service data yet'**
   String get widgetNoServiceData;
 
+  /// Home-screen widget placeholder when the rider has no bike in the garage.
+  ///
+  /// In en, this message translates to:
+  /// **'No bike yet'**
+  String get widgetNoBike;
+
+  /// Home-screen fuel widget placeholder before any fill-up is logged.
+  ///
+  /// In en, this message translates to:
+  /// **'No fills yet'**
+  String get widgetNoFuelData;
+
+  /// Home-screen analytics widget: consecutive riding days streak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d streak'**
+  String widgetStreakDays(int count);
+
   /// Fuel form: total amount paid field label.
   ///
   /// In en, this message translates to:

@@ -195,19 +195,21 @@ Removed from the app (#285). What went, what data stays and how to restore it: `
 
 ## 7a. Home-screen widgets (`core/services/home_widget_service.dart`)
 
-Six Android widgets and an iOS WidgetKit extension (`app/ios/ThrottleIQWidget/`), themed to the app (`ti_theme_*` colours; Carbon Mono fallback):
+Ten Android widgets (responsive `2×1`/`4×1`/`2×2`/`4×2`/`4×4` layouts via `RemoteViews` size maps and `onAppWidgetOptionsChanged`, plus dedicated picker entries) and eight iOS WidgetKit configurations (`app/ios/ThrottleIQWidget/`), all themed to the app (`ti_theme_*` colours; Carbon Mono fallback):
 
-| Widget | Shows |
+| Widget | Sizes & behaviour |
 |---|---|
-| Start ride | Opens Record (hold-to-start still required) |
-| Start Auto-Tracking | Opens Settings, where the switch lives |
-| Ride stats | Distance this week, total distance, ride count |
-| Next service | Active bike, most urgent due service, km until due; red when overdue |
-| Apex Hunter | Cornering telemetry (max lean, peak g) |
-| Log fuel | Opens the add-fill-up form for the active bike (`throttleiq://fuellog`); Maintenance if there is no bike |
+| Start ride | Android `2×1`..`4×4`, iOS Small/Medium/Large/Lock Screen; compact launcher up to bike, odo & last ride |
+| Ride Cockpit | Android `4×2`/`4×4` (`StartRideDashboardWidgetProvider`), iOS Medium/Large (`ThrottleIQCockpitWidget`); bike, odo, weekly km, streak, next service, `START RIDE` + `LOG FUEL` |
+| Start Auto-Tracking | Android `2×1`/`2×2`, iOS Small/Medium; opens Settings (`throttleiq://autotracking`) |
+| Log fuel & Fuel Economy | Android `2×1`..`4×4` (`FuelLogWidgetProvider` + `FuelSummaryWidgetProvider`), iOS Small/Medium/Large/Lock Screen; avg/last km/L, month ৳ spend, cost/dist, recent 3 fills, `LOG FUEL` CTA (`throttleiq://fuellog`) and fuel history (`throttleiq://fuel`) |
+| Ride stats | Android `2×2`/`4×1`/`4×2`/`4×4`, iOS Small/Medium/Large/Lock Screen; rolling 7-day km, total km, rides, streak (`throttleiq://stats`) |
+| Analytics Dashboard | Android `4×2`/`4×4` (`AnalyticsWidgetProvider`), iOS Medium/Large (`ThrottleIQAnalyticsWidget`); 7-day distance bar chart, weekly/monthly/all-time km, avg/top speed, ride hours, avg riding score, fuel economy, streak (`throttleiq://analytics`) |
+| Maintenance & Checklist | Android `4×1`/`2×2`/`4×2`/`4×4` (`MaintenanceWidgetProvider` + `MaintenanceOverviewWidgetProvider`), iOS Small/Medium/Large/Lock Screen; active bike, odometer, DUE/OVERDUE badge, up to 4 upcoming checks (`throttleiq://maintenance`) |
+| Apex Hunter | Android `2×2`/`4×2`/`4×4`, iOS Small/Medium/Large/Lock Screen; left/right max lean, rating, symmetry, peak lateral G, top speed, riding score (`throttleiq://apexhunter`) |
 
-- Data republishes on app start, after a ride is finalised and after a service log. Labels follow the device locale, not the in-app language.
-- iOS: the extension and App Group were confirmed on a physical iPhone on 2026-08-17. The iOS widget code was not re-checked after the theme sync was added.
+- Data republishes on app start, after a ride is finalised or deleted, after a bike change, after a fuel fill-up is saved/deleted, and after a service log. Labels follow the rider's saved language and km/mi preference.
+- iOS: the original extension and App Group were confirmed on a physical iPhone on 2026-08-17; the multi-size WidgetKit layouts and theme sync have passed `swiftc -typecheck` and await an on-device check.
 
 ## 8. Profile & settings (`features/profile`)
 

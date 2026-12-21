@@ -6725,6 +6725,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get widgetNoServiceData => 'এখনও সার্ভিসের তথ্য নেই';
 
   @override
+  String get widgetNoBike => 'এখনও কোনো বাইক নেই';
+
+  @override
+  String get widgetNoFuelData => 'এখনও কোনো ফুয়েল লগ নেই';
+
+  @override
+  String widgetStreakDays(int count) {
+    return '$count দিন ধারাবাহিক';
+  }
+
+  @override
   String get fuelTotalCostLabel => 'মোট দাম';
 
   @override

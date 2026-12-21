@@ -245,6 +245,54 @@
                 android:resource="@xml/fuel_log_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".StartRideDashboardWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_start_ride_dashboard_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/start_ride_dashboard_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".FuelSummaryWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_fuel_summary_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/fuel_summary_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".AnalyticsWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_analytics_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/analytics_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".MaintenanceOverviewWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_maintenance_overview_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/maintenance_overview_widget_info" />
+        </receiver>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

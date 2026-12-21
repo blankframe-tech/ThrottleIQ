@@ -9341,6 +9341,23 @@
   "@widgetNoServiceData": {
     "description": "Home-screen maintenance widget before any service is tracked."
   },
+  "widgetNoBike": "No bike yet",
+  "@widgetNoBike": {
+    "description": "Home-screen widget placeholder when the rider has no bike in the garage."
+  },
+  "widgetNoFuelData": "No fills yet",
+  "@widgetNoFuelData": {
+    "description": "Home-screen fuel widget placeholder before any fill-up is logged."
+  },
+  "widgetStreakDays": "{count}d streak",
+  "@widgetStreakDays": {
+    "description": "Home-screen analytics widget: consecutive riding days streak.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fuelTotalCostLabel": "Total paid",
   "@fuelTotalCostLabel": {
     "description": "Fuel form: total amount paid field label."

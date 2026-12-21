@@ -18,26 +18,54 @@
     <string name="widget_apex_hunter_description">Maximum lean angles, symmetry, and apex rating.</string>
     <string name="widget_fuel_log_label">ThrottleIQ · Log Fuel</string>
     <string name="widget_fuel_log_description">One tap to log a fill-up: taka or litres, today or backdated.</string>
+    <string name="widget_start_ride_dashboard_label">ThrottleIQ · Ride Cockpit</string>
+    <string name="widget_start_ride_dashboard_description">Active bike, last ride, quick stats, and one-tap Start Ride and Log Fuel.</string>
+    <string name="widget_fuel_summary_label">ThrottleIQ · Fuel Economy &amp; Log</string>
+    <string name="widget_fuel_summary_description">Fuel efficiency (km/L), monthly spend, recent fills, and quick Log Fuel.</string>
+    <string name="widget_analytics_label">ThrottleIQ · Analytics Dashboard</string>
+    <string name="widget_analytics_description">7-day distance chart, speeds, ride time, riding score, streak, and fuel economy.</string>
+    <string name="widget_maintenance_overview_label">ThrottleIQ · Service Checklist</string>
+    <string name="widget_maintenance_overview_description">Active bike odometer and your upcoming maintenance checks at a glance.</string>
 
-    <!-- Start ride widget -->
+    <!-- Start ride & cockpit widgets -->
     <string name="widget_start_ride_title">THROTTLEIQ</string>
     <string name="widget_start_ride_cta">START RIDE</string>
+    <string name="widget_cockpit_title">RIDE COCKPIT</string>
+    <string name="widget_cockpit_last_ride">LAST RIDE</string>
+    <string name="widget_cockpit_streak">STREAK</string>
 
     <!-- Start auto-tracking widget -->
     <string name="widget_auto_tracking_cta">AUTO-TRACK</string>
 
-    <!-- Log fuel widget -->
+    <!-- Log fuel widgets -->
+    <string name="widget_fuel_title">FUEL LOG</string>
     <string name="widget_fuel_log_cta">LOG FUEL</string>
+    <string name="widget_fuel_avg_kml">AVG ECONOMY</string>
+    <string name="widget_fuel_last_kml">LAST FILL</string>
+    <string name="widget_fuel_month_spend">THIS MONTH</string>
+    <string name="widget_fuel_cost_km">COST / DIST</string>
+    <string name="widget_fuel_recent_title">RECENT FILLS</string>
 
     <!-- Apex hunter widget -->
     <string name="widget_apex_title">APEX HUNTER</string>
     <string name="widget_apex_lean_left">MAX LEFT</string>
     <string name="widget_apex_lean_right">MAX RIGHT</string>
+    <string name="widget_apex_lat_g">PEAK G</string>
+    <string name="widget_apex_symmetry_label">SYMMETRY</string>
 
-    <!-- Ride stats widget -->
+    <!-- Ride stats & analytics widgets -->
     <string name="widget_stats_title">RIDE STATS</string>
+    <string name="widget_analytics_title">ANALYTICS</string>
     <string name="widget_stats_this_week">THIS WEEK</string>
+    <string name="widget_stats_this_month">THIS MONTH</string>
     <string name="widget_stats_all_time">ALL TIME</string>
+    <string name="widget_analytics_avg_speed">AVG SPEED</string>
+    <string name="widget_analytics_top_speed">TOP SPEED</string>
+    <string name="widget_analytics_ride_time">RIDE TIME</string>
+    <string name="widget_analytics_score">SCORE</string>
+    <string name="widget_analytics_fuel">ECONOMY</string>
+    <string name="widget_analytics_rides">RIDES</string>
+    <string name="widget_analytics_7day">LAST 7 DAYS</string>
 
     <!-- Maintenance widget -->
     <string name="widget_maintenance_title">NEXT SERVICE</string>

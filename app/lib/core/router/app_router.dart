@@ -325,7 +325,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
             GoRoute(
               path: '/home/stats',
-              builder: (_, __) => const StatsScreen(),
+              builder: (_, state) => StatsScreen(
+                key: ValueKey('stats-${state.uri.queryParameters['tab']}'),
+                initialTab: state.uri.queryParameters['tab'] == 'analytics'
+                    ? StatsScreen.analyticsTab
+                    : 0,
+              ),
             ),
             GoRoute(
               path: '/home/record',

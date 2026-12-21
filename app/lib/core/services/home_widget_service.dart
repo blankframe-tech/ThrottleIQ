@@ -10,6 +10,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/daos/bike_dao.dart';
+import '../database/daos/fuel_log_dao.dart';
 import '../i18n/l10n_lookup.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
@@ -18,14 +19,20 @@ import '../theme/theme_style_provider.dart';
 import '../database/daos/ride_dao.dart';
 import '../../features/garage/data/models/bike_model.dart';
 import '../../features/garage/domain/entities/bike_entity.dart';
+import '../../features/maintenance/data/models/fuel_log_model.dart';
 import '../../features/maintenance/data/repositories/maintenance_forecast_repository.dart';
+import '../../features/maintenance/domain/calculators/fuel_economy.dart';
+import '../../features/maintenance/domain/calculators/fuel_units.dart';
 import '../../features/maintenance/domain/calculators/maintenance_forecast.dart';
+import '../../features/maintenance/domain/entities/fuel_log.dart';
 import '../../features/maintenance/domain/entities/maintenance_entity.dart';
 import '../../features/maintenance/presentation/maintenance_l10n.dart';
 import '../../features/maintenance/presentation/widgets/maintenance_format.dart'
-    show kMaintenanceImperialPrefKey, kmToMi;
+    show distLabelLong, formatTakaRate, kMaintenanceImperialPrefKey, kmToMi;
 import '../../features/ride/data/models/ride_model.dart';
 import '../../features/ride/domain/entities/ride_entity.dart';
+import '../../features/stats/domain/charts/activity_pattern_charts.dart';
+import '../utils/rider_stats.dart';
 
 final homeWidgetServiceProvider = Provider<HomeWidgetService>((ref) {
   return HomeWidgetService.instance;
@@ -68,6 +75,37 @@ const String kWidgetKeyRideCount = 'ti_ride_count';
 const String kWidgetKeyRideCountRaw = 'ti_ride_count_raw';
 const String kWidgetKeyStatsUpdatedAt = 'ti_stats_updated_at';
 
+/// Extended analytics & launcher keys.
+const String kWidgetKeyMonthlyKm = 'ti_monthly_km';
+const String kWidgetKeyAvgSpeed = 'ti_avg_speed';
+const String kWidgetKeyTopSpeed = 'ti_top_speed';
+const String kWidgetKeyTotalDuration = 'ti_total_duration';
+const String kWidgetKeyAvgScore = 'ti_avg_score';
+const String kWidgetKeyStreakDays = 'ti_streak_days';
+const String kWidgetKeyStreakDaysRaw = 'ti_streak_days_raw';
+const String kWidgetKeyPeakLateralG = 'ti_peak_lateral_g';
+const String kWidgetKeyDayLabels = 'ti_day_labels';
+const String kWidgetKeyDayRatios = 'ti_day_ratios';
+const String kWidgetKeyDayKms = 'ti_day_kms';
+const String kWidgetKeyAnalyticsHasData = 'ti_analytics_has_data';
+const String kWidgetKeyActiveBikeName = 'ti_active_bike_name';
+const String kWidgetKeyActiveBikeOdo = 'ti_active_bike_odo';
+const String kWidgetKeyLastRideSummary = 'ti_last_ride_summary';
+const String kWidgetKeyLastRideDistance = 'ti_last_ride_distance';
+
+/// Fuel log widget keys.
+const String kWidgetKeyFuelAvgKml = 'ti_fuel_avg_kml';
+const String kWidgetKeyFuelLastKml = 'ti_fuel_last_kml';
+const String kWidgetKeyFuelMonthSpend = 'ti_fuel_month_spend';
+const String kWidgetKeyFuelMonthLiters = 'ti_fuel_month_liters';
+const String kWidgetKeyFuelCostPerKm = 'ti_fuel_cost_per_km';
+const String kWidgetKeyFuelLastFill = 'ti_fuel_last_fill';
+const String kWidgetKeyFuelFillCount = 'ti_fuel_fill_count';
+const String kWidgetKeyFuelRecent1 = 'ti_fuel_recent_1';
+const String kWidgetKeyFuelRecent2 = 'ti_fuel_recent_2';
+const String kWidgetKeyFuelRecent3 = 'ti_fuel_recent_3';
+const String kWidgetKeyFuelHasData = 'ti_fuel_has_data';
+
 /// Maintenance widget keys.
 const String kWidgetKeyBikeName = 'ti_bike_name';
 const String kWidgetKeyServiceLabel = 'ti_service_label';
@@ -76,6 +114,19 @@ const String kWidgetKeyKmUntilDue = 'ti_km_until_due';
 const String kWidgetKeyKmUntilDueRaw = 'ti_km_until_due_raw';
 const String kWidgetKeyOverdue = 'ti_overdue';
 const String kWidgetKeyMaintenanceUpdatedAt = 'ti_maintenance_updated_at';
+const String kWidgetKeyMaintOdo = 'ti_maint_odo';
+const String kWidgetKeyMaintItem1Label = 'ti_maint_item_1_label';
+const String kWidgetKeyMaintItem1Due = 'ti_maint_item_1_due';
+const String kWidgetKeyMaintItem1Overdue = 'ti_maint_item_1_overdue';
+const String kWidgetKeyMaintItem2Label = 'ti_maint_item_2_label';
+const String kWidgetKeyMaintItem2Due = 'ti_maint_item_2_due';
+const String kWidgetKeyMaintItem2Overdue = 'ti_maint_item_2_overdue';
+const String kWidgetKeyMaintItem3Label = 'ti_maint_item_3_label';
+const String kWidgetKeyMaintItem3Due = 'ti_maint_item_3_due';
+const String kWidgetKeyMaintItem3Overdue = 'ti_maint_item_3_overdue';
+const String kWidgetKeyMaintItem4Label = 'ti_maint_item_4_label';
+const String kWidgetKeyMaintItem4Due = 'ti_maint_item_4_due';
+const String kWidgetKeyMaintItem4Overdue = 'ti_maint_item_4_overdue';
 
 /// Apex Hunter (cornering telemetry) widget keys.
 const String kWidgetKeyMaxLeanLeft = 'ti_max_lean_left';
@@ -249,8 +300,316 @@ Map<String, Object> widgetThemeData(AppColorPalette palette) => {
 double weeklyDistanceKm(List<RideEntity> rides, {DateTime? now}) {
   final cutoff = (now ?? DateTime.now()).subtract(const Duration(days: 7));
   return rides
-      .where((r) => r.startTime.isAfter(cutoff))
-      .fold<double>(0, (sum, r) => sum + r.distanceKm);
+      .where((r) => r.startTime.isAfter(cutoff) && r.distanceKm.isFinite)
+      .fold<double>(0, (sum, r) => sum + (r.distanceKm > 0 ? r.distanceKm : 0));
+}
+
+/// Kilometres ridden in the current calendar month.
+double monthlyDistanceKm(List<RideEntity> rides, {DateTime? now}) {
+  final t = now ?? DateTime.now();
+  final start = DateTime(t.year, t.month);
+  final end = DateTime(t.year, t.month + 1);
+  return rides
+      .where((r) =>
+          !r.startTime.isBefore(start) &&
+          r.startTime.isBefore(end) &&
+          r.distanceKm.isFinite)
+      .fold<double>(0, (sum, r) => sum + (r.distanceKm > 0 ? r.distanceKm : 0));
+}
+
+/// Compact duration string (`0m`, `42m`, `3h 15m`, `124h`) for widget cells.
+String formatDurationCompact(int totalSeconds) {
+  if (totalSeconds <= 0) return '0m';
+  if (totalSeconds < 60) return '${totalSeconds}s';
+  final totalMinutes = totalSeconds ~/ 60;
+  final hours = totalMinutes ~/ 60;
+  final mins = totalMinutes % 60;
+  if (hours == 0) return '${mins}m';
+  if (hours >= 100 || mins == 0) return '${hours}h';
+  return '${hours}h ${mins}m';
+}
+
+/// Speed formatted as `42 km/h` or `26 mph`.
+String formatSpeed(double kmh, {bool imperial = false}) {
+  final unit = imperial ? 'mph' : 'km/h';
+  final v = imperial ? kmh * kmToMi : kmh;
+  if (v.isNaN || v.isInfinite || v < 0.5) return '0 $unit';
+  return '${v.round()} $unit';
+}
+
+/// Peak lateral cornering G formatted as `0.72 g` or placeholder when absent.
+String formatPeakLateralG(double g) {
+  if (g.isNaN || g.isInfinite || g <= 0.01) return kWidgetPlaceholderValue;
+  return '${g.toStringAsFixed(2)} g';
+}
+
+/// Short date like `18 Dec`, using English month names and Western digits.
+String formatShortWidgetDate(DateTime dt) {
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${dt.day} ${months[dt.month - 1]}';
+}
+
+/// Fuel economy formatted in `km/L` or `mpg`.
+String formatFuelEfficiency(double? kmPerLiter, {bool imperial = false}) {
+  if (kmPerLiter == null ||
+      kmPerLiter.isNaN ||
+      kmPerLiter.isInfinite ||
+      kmPerLiter <= 0) {
+    return kWidgetPlaceholderValue;
+  }
+  if (imperial) {
+    return '${FuelUnits.kmPerLitreToMpg(kmPerLiter).toStringAsFixed(1)} mpg';
+  }
+  return '${kmPerLiter.toStringAsFixed(1)} km/L';
+}
+
+/// Fuel volume formatted as `4.2 L` or `1.1 gal`.
+String formatFuelVolume(double liters, {bool imperial = false}) {
+  if (liters.isNaN || liters.isInfinite || liters <= 0) {
+    return imperial ? '0 gal' : '0 L';
+  }
+  final v = imperial ? liters / FuelUnits.litresPerUsGallon : liters;
+  final s = v.toStringAsFixed(v >= 10 ? 1 : 2);
+  final trimmed =
+      s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+  return '$trimmed ${imperial ? 'gal' : 'L'}';
+}
+
+/// Compact taka string (`৳0`, `৳8.5`, `৳1,450`).
+String formatCurrencyCompact(double amount) {
+  if (amount.isNaN || amount.isInfinite || amount < 0.05) return '৳0';
+  if (amount < 10) return '৳${amount.toStringAsFixed(1)}';
+  return '৳${_withThousandsSeparator(amount.round())}';
+}
+
+/// Running fuel cost per distance (`৳3.10/km` or `৳4.99/mi`).
+String formatFuelCostPerDistance(double? costPerKm, {bool imperial = false}) {
+  if (costPerKm == null ||
+      costPerKm.isNaN ||
+      costPerKm.isInfinite ||
+      costPerKm <= 0) {
+    return kWidgetPlaceholderValue;
+  }
+  final rate = imperial ? FuelUnits.costPerKmToPerMile(costPerKm) : costPerKm;
+  return '৳${formatTakaRate(rate)}/${imperial ? 'mi' : 'km'}';
+}
+
+/// One-line summary of the most recent ride (`18.4 km · 32m · 18 Dec`).
+String formatLastRideSummary(RideEntity ride, {bool imperial = false}) {
+  final dist = formatKm(ride.distanceKm, imperial: imperial);
+  final dur = ride.durationSeconds;
+  final date = formatShortWidgetDate(ride.startTime);
+  if (dur != null && dur > 0) {
+    return '$dist · ${formatDurationCompact(dur)} · $date';
+  }
+  return '$dist · $date';
+}
+
+/// Seven-day rolling chart series ending on [now]'s day (6 days ago → today),
+/// serialised as comma-separated labels, 0..1 ratios, and rounded values.
+({String labels, String ratios, String kms}) computeSevenDayChartData(
+  List<RideEntity> rides, {
+  DateTime? now,
+  bool imperial = false,
+}) {
+  const weekdayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  final t = now ?? DateTime.now();
+  final today = DateTime(t.year, t.month, t.day);
+  final from = DateTime(today.year, today.month, today.day - 6);
+  final points = dailyDistance(rides, from: from, to: today);
+  var peak = 0.0;
+  for (final p in points) {
+    if (p.value.isFinite && p.value > peak) peak = p.value;
+  }
+  final labels = <String>[];
+  final ratios = <String>[];
+  final kms = <String>[];
+  for (final p in points) {
+    final d = p.date ?? today;
+    labels.add(weekdayLetters[d.weekday - 1]);
+    final v = p.value.isFinite && p.value > 0 ? p.value : 0.0;
+    final ratio = peak > 0 ? (v / peak).clamp(0.0, 1.0) : 0.0;
+    ratios.add(ratio.toStringAsFixed(2));
+    final unitVal = imperial ? v * kmToMi : v;
+    kms.add(unitVal < 0.5 ? '0' : '${unitVal.round()}');
+  }
+  return (
+    labels: labels.join(','),
+    ratios: ratios.join(','),
+    kms: kms.join(','),
+  );
+}
+
+/// Snapshot of a bike's fuel economy, this month's spend, and recent fills.
+({
+  double monthSpend,
+  double monthLiters,
+  FuelSummary summary,
+  String? lastFillLine,
+  List<String> recentLines,
+}) computeFuelWidgetSnapshot(
+  List<FuelLogEntity> bikeLogs, {
+  DateTime? now,
+  bool imperial = false,
+  int recentLimit = 3,
+}) {
+  if (bikeLogs.isEmpty) {
+    return (
+      monthSpend: 0,
+      monthLiters: 0,
+      summary: FuelSummary.empty,
+      lastFillLine: null,
+      recentLines: const [],
+    );
+  }
+  final sorted = [...bikeLogs]..sort((a, b) => compareFills(b, a));
+  final t = now ?? DateTime.now();
+  final monthStart = DateTime(t.year, t.month);
+  final monthEnd = DateTime(t.year, t.month + 1);
+  var monthSpend = 0.0;
+  var monthLiters = 0.0;
+  for (final l in sorted) {
+    if (!l.filledAt.isBefore(monthStart) && l.filledAt.isBefore(monthEnd)) {
+      if (l.totalCost.isFinite && l.totalCost > 0) monthSpend += l.totalCost;
+      if (l.liters.isFinite && l.liters > 0) monthLiters += l.liters;
+    }
+  }
+  final summary = summarizeFuel(sorted);
+  final efficiencyById = kmPerLiterByFill(sorted);
+
+  String formatRow(FuelLogEntity l) {
+    final date = formatShortWidgetDate(l.filledAt);
+    final vol = formatFuelVolume(l.liters, imperial: imperial);
+    final cost = formatCurrencyCompact(l.totalCost);
+    final eff = efficiencyById[l.id];
+    if (eff != null && eff.isFinite && eff > 0) {
+      return '$date · $vol · $cost · ${formatFuelEfficiency(eff, imperial: imperial)}';
+    }
+    return '$date · $vol · $cost';
+  }
+
+  final recentLines = sorted.take(recentLimit).map(formatRow).toList();
+  return (
+    monthSpend: monthSpend,
+    monthLiters: monthLiters,
+    summary: summary,
+    lastFillLine: recentLines.isEmpty ? null : recentLines.first,
+    recentLines: recentLines,
+  );
+}
+
+/// Top [limit] non-fuel, known maintenance checks formatted for multi-row
+/// widgets, sorted by urgency.
+List<({String label, String dueText, bool overdue})> topMaintenanceChecks(
+  List<CheckForecast> forecasts,
+  AppLocalizations l10n, {
+  bool imperial = false,
+  int limit = 4,
+}) {
+  final out = <({String label, String dueText, bool overdue})>[];
+  for (final f in forecasts) {
+    if (f.serviceType.isLowStakes || f.status == ReminderStatus.unknown) {
+      continue;
+    }
+    out.add((
+      label: forecastLabel(f, l10n),
+      dueText: _compactCheckDue(f, l10n, imperial),
+      overdue: f.status == ReminderStatus.overdue,
+    ));
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+String _compactCheckDue(
+  CheckForecast f,
+  AppLocalizations l10n,
+  bool imperial,
+) {
+  final km = f.kmLeft;
+  final days = f.daysLeft;
+  if (f.status == ReminderStatus.overdue) {
+    if (km != null &&
+        km <= 0 &&
+        (f.trigger != DueTrigger.time || days == null)) {
+      return l10n.rowOverBy(distLabelLong(-km, imperial));
+    }
+    if (days != null && days < 0) return l10n.rowOverDays(-days);
+    if (km != null && km <= 0) {
+      return l10n.rowOverBy(distLabelLong(-km, imperial));
+    }
+  }
+  if (days == 0) return l10n.maintDueToday;
+  if (f.trigger == DueTrigger.time && days != null) {
+    return l10n.rowLeftDays(days);
+  }
+  if (km != null) return l10n.rowLeftKm(distLabelLong(km, imperial));
+  if (days != null) return l10n.rowLeftDays(days);
+  return '';
+}
+
+/// Aggregate analytics payload derived purely from local rides & fuel logs.
+({
+  double weeklyKm,
+  double monthlyKm,
+  double totalKm,
+  int rideCount,
+  double avgSpeedKmh,
+  double topSpeedKmh,
+  int totalDurationSec,
+  int avgScore,
+  int streakDays,
+  double peakLateralG,
+  RideEntity? lastRide,
+  String dayLabels,
+  String dayRatios,
+  String dayKms,
+}) computeAnalyticsWidgetSnapshot(
+  List<RideEntity> rides, {
+  DateTime? now,
+  bool imperial = false,
+}) {
+  final t = now ?? DateTime.now();
+  final stats = computeRiderStats(rides: rides, bikes: const []);
+  final totalDurationSec = rides.fold<int>(
+    0,
+    (sum, r) => sum + ((r.durationSeconds ?? 0) > 0 ? r.durationSeconds! : 0),
+  );
+  final streaks = ridingStreaks(rides, now: t);
+  final peakLateralG = rides.fold<double>(
+    0,
+    (m, r) => (r.peakLateralG ?? 0) > m ? r.peakLateralG! : m,
+  );
+  final chart = computeSevenDayChartData(rides, now: t, imperial: imperial);
+  return (
+    weeklyKm: weeklyDistanceKm(rides, now: t),
+    monthlyKm: monthlyDistanceKm(rides, now: t),
+    totalKm: stats.totalDistanceKm,
+    rideCount: stats.totalRides,
+    avgSpeedKmh: stats.allTimeAvgSpeedKmh,
+    topSpeedKmh: stats.allTimeTopSpeedKmh,
+    totalDurationSec: totalDurationSec,
+    avgScore: rides.isEmpty ? 0 : stats.avgRidingScore.round(),
+    streakDays: streaks.current,
+    peakLateralG: peakLateralG,
+    lastRide: stats.allRides.firstOrNull,
+    dayLabels: chart.labels,
+    dayRatios: chart.ratios,
+    dayKms: chart.kms,
+  );
 }
 
 /// The single service the maintenance widget should nag about.
@@ -317,13 +676,16 @@ class HomeWidgetService {
     RideDao? rideDao,
     BikeDao? bikeDao,
     MaintenanceForecastRepository? forecasts,
+    FuelLogDao? fuelLogDao,
   })  : _rideDao = rideDao ?? RideDao(),
         _bikeDao = bikeDao ?? BikeDao(),
-        _forecasts = forecasts ?? MaintenanceForecastRepository();
+        _forecasts = forecasts ?? MaintenanceForecastRepository(),
+        _fuelLogDao = fuelLogDao ?? FuelLogDao();
 
   final RideDao _rideDao;
   final BikeDao _bikeDao;
   final MaintenanceForecastRepository _forecasts;
+  final FuelLogDao _fuelLogDao;
 
   static final HomeWidgetService instance = HomeWidgetService();
 
@@ -334,13 +696,21 @@ class HomeWidgetService {
   /// Android provider class names (relative to `com.bft.throttleiq`) and the
   /// iOS WidgetKit `kind` strings. Both sides must match the native sources.
   static const String androidStartRideWidget = 'StartRideWidgetProvider';
+  static const String androidStartRideDashboardWidget =
+      'StartRideDashboardWidgetProvider';
   static const String androidRideStatsWidget = 'RideStatsWidgetProvider';
+  static const String androidAnalyticsWidget = 'AnalyticsWidgetProvider';
   static const String androidMaintenanceWidget = 'MaintenanceWidgetProvider';
+  static const String androidMaintenanceOverviewWidget =
+      'MaintenanceOverviewWidgetProvider';
   static const String androidAutoTrackingWidget = 'AutoTrackingWidgetProvider';
   static const String androidApexHunterWidget = 'ApexHunterWidgetProvider';
   static const String androidFuelLogWidget = 'FuelLogWidgetProvider';
+  static const String androidFuelSummaryWidget = 'FuelSummaryWidgetProvider';
   static const String iosStartRideWidget = 'ThrottleIQStartRideWidget';
+  static const String iosCockpitWidget = 'ThrottleIQCockpitWidget';
   static const String iosRideStatsWidget = 'ThrottleIQRideStatsWidget';
+  static const String iosAnalyticsWidget = 'ThrottleIQAnalyticsWidget';
   static const String iosMaintenanceWidget = 'ThrottleIQMaintenanceWidget';
   static const String iosAutoTrackingWidget = 'ThrottleIQAutoTrackingWidget';
   static const String iosApexHunterWidget = 'ThrottleIQApexHunterWidget';
@@ -419,25 +789,63 @@ class HomeWidgetService {
   /// The URI the "Log fuel" widget launches the app with.
   static final Uri fuelLogUri = Uri.parse('throttleiq://fuellog');
 
+  /// The URI the Fuel Economy card launches to open full fuel history.
+  static final Uri fuelHistoryUri = Uri.parse('throttleiq://fuel');
+
+  /// The URI the Ride Stats widget launches the app with.
+  static final Uri statsUri = Uri.parse('throttleiq://stats');
+
+  /// The URI the Analytics Dashboard widget launches the app with.
+  static final Uri analyticsUri = Uri.parse('throttleiq://analytics');
+
+  /// The URI the Maintenance widget launches the app with.
+  static final Uri maintenanceUri = Uri.parse('throttleiq://maintenance');
+
+  static bool _matchesHost(Uri? uri, String host) =>
+      uri != null && uri.scheme == 'throttleiq' && uri.host == host;
+
   /// Whether [uri] is the widget's start-ride request.
   ///
   /// Compares scheme + host rather than the whole string: Android and iOS
   /// hand the URI back with slightly different trailing-slash treatment, and
   /// a raw `==` misses one of them.
-  static bool isStartRideUri(Uri? uri) =>
-      uri != null && uri.scheme == 'throttleiq' && uri.host == 'startride';
+  static bool isStartRideUri(Uri? uri) => _matchesHost(uri, 'startride');
 
   /// Whether [uri] is the widget's start-auto-tracking request.
-  static bool isAutoTrackingUri(Uri? uri) =>
-      uri != null && uri.scheme == 'throttleiq' && uri.host == 'autotracking';
+  static bool isAutoTrackingUri(Uri? uri) => _matchesHost(uri, 'autotracking');
 
   /// Whether [uri] is the widget's apex hunter request.
-  static bool isApexHunterUri(Uri? uri) =>
-      uri != null && uri.scheme == 'throttleiq' && uri.host == 'apexhunter';
+  static bool isApexHunterUri(Uri? uri) => _matchesHost(uri, 'apexhunter');
 
   /// Whether [uri] is the widget's log-a-fill-up request.
-  static bool isFuelLogUri(Uri? uri) =>
-      uri != null && uri.scheme == 'throttleiq' && uri.host == 'fuellog';
+  static bool isFuelLogUri(Uri? uri) => _matchesHost(uri, 'fuellog');
+
+  /// Whether [uri] opens the active bike's fuel history screen.
+  static bool isFuelHistoryUri(Uri? uri) => _matchesHost(uri, 'fuel');
+
+  /// Whether [uri] opens the Rides tab (stats / history).
+  static bool isStatsUri(Uri? uri) => _matchesHost(uri, 'stats');
+
+  /// Whether [uri] opens the Rides → Analytics sub-tab.
+  static bool isAnalyticsUri(Uri? uri) => _matchesHost(uri, 'analytics');
+
+  /// Whether [uri] opens the active bike's maintenance page.
+  static bool isMaintenanceUri(Uri? uri) => _matchesHost(uri, 'maintenance');
+
+  Future<void> _registerHandler(
+    String name,
+    bool Function(Uri?) matches,
+    VoidCallback assign,
+  ) async {
+    assign();
+    try {
+      final launched = await HomeWidget.initiallyLaunchedFromHomeWidget();
+      if (matches(launched)) _dispatch(launched);
+      _listenForClicks();
+    } catch (e, s) {
+      _log('$name failed', e, s);
+    }
+  }
 
   /// Fires [onStartRide] when the app is opened from the start-ride widget —
   /// both for a cold launch and for a tap while the app is already alive.
@@ -445,48 +853,51 @@ class HomeWidgetService {
   /// Wrapped so a platform that has no widget support (or a launch with no
   /// URI at all, i.e. a normal icon tap) is a silent no-op rather than an
   /// error on every start.
-  Future<void> registerStartRideHandler(VoidCallback onStartRide) async {
-    _onStartRide = onStartRide;
-    try {
-      final launched = await HomeWidget.initiallyLaunchedFromHomeWidget();
-      if (isStartRideUri(launched)) onStartRide();
-      _listenForClicks();
-    } catch (e, s) {
-      _log('registerStartRideHandler failed', e, s);
-    }
-  }
+  Future<void> registerStartRideHandler(VoidCallback onStartRide) =>
+      _registerHandler('registerStartRideHandler', isStartRideUri,
+          () => _onStartRide = onStartRide);
 
   /// Fires [onStartAutoTracking] when the app is opened from the
   /// Start-Auto-Tracking widget — same cold-launch-and-live-tap coverage as
   /// [registerStartRideHandler], and the same no-op-on-failure contract.
-  Future<void> registerAutoTrackingHandler(
-      VoidCallback onStartAutoTracking) async {
-    _onAutoTracking = onStartAutoTracking;
-    try {
-      final launched = await HomeWidget.initiallyLaunchedFromHomeWidget();
-      if (isAutoTrackingUri(launched)) onStartAutoTracking();
-      _listenForClicks();
-    } catch (e, s) {
-      _log('registerAutoTrackingHandler failed', e, s);
-    }
-  }
+  Future<void> registerAutoTrackingHandler(VoidCallback onStartAutoTracking) =>
+      _registerHandler('registerAutoTrackingHandler', isAutoTrackingUri,
+          () => _onAutoTracking = onStartAutoTracking);
 
   /// Fires [onFuelLog] when the app is opened from the Log-fuel widget —
   /// same coverage and no-op-on-failure contract as [registerStartRideHandler].
-  Future<void> registerFuelLogHandler(VoidCallback onFuelLog) async {
-    _onFuelLog = onFuelLog;
-    try {
-      final launched = await HomeWidget.initiallyLaunchedFromHomeWidget();
-      if (isFuelLogUri(launched)) onFuelLog();
-      _listenForClicks();
-    } catch (e, s) {
-      _log('registerFuelLogHandler failed', e, s);
-    }
-  }
+  Future<void> registerFuelLogHandler(VoidCallback onFuelLog) =>
+      _registerHandler(
+          'registerFuelLogHandler', isFuelLogUri, () => _onFuelLog = onFuelLog);
+
+  /// Fires [onFuelHistory] when tapping the fuel card body opens fuel logs.
+  Future<void> registerFuelHistoryHandler(VoidCallback onFuelHistory) =>
+      _registerHandler('registerFuelHistoryHandler', isFuelHistoryUri,
+          () => _onFuelHistory = onFuelHistory);
+
+  /// Fires [onStats] when tapping the Ride Stats widget.
+  Future<void> registerStatsHandler(VoidCallback onStats) => _registerHandler(
+      'registerStatsHandler', isStatsUri, () => _onStats = onStats);
+
+  /// Fires [onAnalytics] when tapping the Analytics or Apex Hunter widgets.
+  Future<void> registerAnalyticsHandler(VoidCallback onAnalytics) =>
+      _registerHandler(
+          'registerAnalyticsHandler',
+          (uri) => isAnalyticsUri(uri) || isApexHunterUri(uri),
+          () => _onAnalytics = onAnalytics);
+
+  /// Fires [onMaintenance] when tapping a Maintenance widget.
+  Future<void> registerMaintenanceHandler(VoidCallback onMaintenance) =>
+      _registerHandler('registerMaintenanceHandler', isMaintenanceUri,
+          () => _onMaintenance = onMaintenance);
 
   VoidCallback? _onStartRide;
   VoidCallback? _onAutoTracking;
   VoidCallback? _onFuelLog;
+  VoidCallback? _onFuelHistory;
+  VoidCallback? _onStats;
+  VoidCallback? _onAnalytics;
+  VoidCallback? _onMaintenance;
 
   /// The one live-tap subscription, shared by every handler (issues
   /// §101.C9). Each `HomeWidget.widgetClicked` call is a fresh
@@ -502,6 +913,8 @@ class HomeWidgetService {
     );
   }
 
+  void _dispatch(Uri? uri) => dispatchWidgetUri(uri);
+
   /// Routes a widget launch URI to the handler registered for it.
   @visibleForTesting
   void dispatchWidgetUri(Uri? uri) {
@@ -511,6 +924,14 @@ class HomeWidgetService {
       _onAutoTracking?.call();
     } else if (isFuelLogUri(uri)) {
       _onFuelLog?.call();
+    } else if (isFuelHistoryUri(uri)) {
+      _onFuelHistory?.call();
+    } else if (isStatsUri(uri)) {
+      _onStats?.call();
+    } else if (isAnalyticsUri(uri) || isApexHunterUri(uri)) {
+      _onAnalytics?.call();
+    } else if (isMaintenanceUri(uri)) {
+      _onMaintenance?.call();
     }
   }
 
@@ -520,10 +941,18 @@ class HomeWidgetService {
     VoidCallback? onStartRide,
     VoidCallback? onAutoTracking,
     VoidCallback? onFuelLog,
+    VoidCallback? onFuelHistory,
+    VoidCallback? onStats,
+    VoidCallback? onAnalytics,
+    VoidCallback? onMaintenance,
   }) {
     _onStartRide = onStartRide;
     _onAutoTracking = onAutoTracking;
     _onFuelLog = onFuelLog;
+    _onFuelHistory = onFuelHistory;
+    _onStats = onStats;
+    _onAnalytics = onAnalytics;
+    _onMaintenance = onMaintenance;
   }
 
   Future<void> publishRideStats({
@@ -542,12 +971,132 @@ class HomeWidgetService {
         _save(kWidgetKeyRideCountRaw, rideCount),
         _save(kWidgetKeyStatsUpdatedAt, DateTime.now().toIso8601String()),
       ]);
-      await _update(
-        androidName: androidRideStatsWidget,
-        iOSName: iosRideStatsWidget,
-      );
+      await _updateMany([
+        (android: androidRideStatsWidget, ios: iosRideStatsWidget),
+        (android: androidAnalyticsWidget, ios: iosAnalyticsWidget),
+        (
+          android: androidStartRideDashboardWidget,
+          ios: iosCockpitWidget,
+        ),
+      ]);
     } catch (e, s) {
       _log('publishRideStats failed', e, s);
+    }
+  }
+
+  Future<void> publishAnalytics(List<RideEntity> rides) async {
+    try {
+      final (l10n, imperial) = await _displayPrefs();
+      final snap = computeAnalyticsWidgetSnapshot(rides, imperial: imperial);
+      await Future.wait([
+        _save(
+            kWidgetKeyMonthlyKm, formatKm(snap.monthlyKm, imperial: imperial)),
+        _save(kWidgetKeyAvgSpeed,
+            formatSpeed(snap.avgSpeedKmh, imperial: imperial)),
+        _save(kWidgetKeyTopSpeed,
+            formatSpeed(snap.topSpeedKmh, imperial: imperial)),
+        _save(kWidgetKeyTotalDuration,
+            formatDurationCompact(snap.totalDurationSec)),
+        _save(kWidgetKeyAvgScore,
+            rides.isEmpty ? kWidgetPlaceholderValue : '${snap.avgScore}/100'),
+        _save(kWidgetKeyStreakDays, l10n.widgetStreakDays(snap.streakDays)),
+        _save(kWidgetKeyStreakDaysRaw, snap.streakDays),
+        _save(kWidgetKeyPeakLateralG, formatPeakLateralG(snap.peakLateralG)),
+        _save(kWidgetKeyDayLabels, snap.dayLabels),
+        _save(kWidgetKeyDayRatios, snap.dayRatios),
+        _save(kWidgetKeyDayKms, snap.dayKms),
+        _save(kWidgetKeyAnalyticsHasData, rides.isNotEmpty),
+        _save(
+          kWidgetKeyLastRideSummary,
+          snap.lastRide == null
+              ? l10n.noRidesYet
+              : formatLastRideSummary(snap.lastRide!, imperial: imperial),
+        ),
+        _save(
+          kWidgetKeyLastRideDistance,
+          snap.lastRide == null
+              ? kWidgetPlaceholderValue
+              : formatKm(snap.lastRide!.distanceKm, imperial: imperial),
+        ),
+      ]);
+      await _updateMany([
+        (android: androidRideStatsWidget, ios: iosRideStatsWidget),
+        (android: androidAnalyticsWidget, ios: iosAnalyticsWidget),
+        (android: androidStartRideWidget, ios: iosStartRideWidget),
+        (android: androidStartRideDashboardWidget, ios: iosCockpitWidget),
+        (android: androidApexHunterWidget, ios: iosApexHunterWidget),
+      ]);
+    } catch (e, s) {
+      _log('publishAnalytics failed', e, s);
+    }
+  }
+
+  Future<void> publishActiveBike(BikeEntity? bike) async {
+    try {
+      final (l10n, imperial) = await _displayPrefs();
+      await Future.wait([
+        _save(kWidgetKeyActiveBikeName,
+            bike == null ? l10n.widgetNoBike : bike.displayName),
+        _save(
+          kWidgetKeyActiveBikeOdo,
+          bike == null
+              ? kWidgetPlaceholderValue
+              : distLabelLong(bike.currentOdometerKm, imperial),
+        ),
+      ]);
+      await _updateMany([
+        (android: androidStartRideWidget, ios: iosStartRideWidget),
+        (android: androidStartRideDashboardWidget, ios: iosCockpitWidget),
+      ]);
+    } catch (e, s) {
+      _log('publishActiveBike failed', e, s);
+    }
+  }
+
+  Future<void> publishFuelStats({
+    required BikeEntity? bike,
+    required List<FuelLogEntity> bikeFuelLogs,
+  }) async {
+    try {
+      final (l10n, imperial) = await _displayPrefs();
+      final snap = computeFuelWidgetSnapshot(bikeFuelLogs, imperial: imperial);
+      final hasFills = bikeFuelLogs.isNotEmpty;
+      final recent = snap.recentLines;
+      await Future.wait([
+        _save(
+          kWidgetKeyFuelAvgKml,
+          formatFuelEfficiency(snap.summary.avgKmPerLiter, imperial: imperial),
+        ),
+        _save(
+          kWidgetKeyFuelLastKml,
+          formatFuelEfficiency(snap.summary.lastKmPerLiter, imperial: imperial),
+        ),
+        _save(kWidgetKeyFuelMonthSpend, formatCurrencyCompact(snap.monthSpend)),
+        _save(kWidgetKeyFuelMonthLiters,
+            formatFuelVolume(snap.monthLiters, imperial: imperial)),
+        _save(
+          kWidgetKeyFuelCostPerKm,
+          formatFuelCostPerDistance(snap.summary.costPerKm, imperial: imperial),
+        ),
+        _save(
+          kWidgetKeyFuelLastFill,
+          snap.lastFillLine ?? l10n.widgetNoFuelData,
+        ),
+        _save(kWidgetKeyFuelFillCount, l10n.fuelFillCount(bikeFuelLogs.length)),
+        _save(kWidgetKeyFuelRecent1, recent.isNotEmpty ? recent[0] : ''),
+        _save(kWidgetKeyFuelRecent2, recent.length > 1 ? recent[1] : ''),
+        _save(kWidgetKeyFuelRecent3, recent.length > 2 ? recent[2] : ''),
+        _save(kWidgetKeyFuelHasData, hasFills),
+        if (bike != null) _save(kWidgetKeyActiveBikeName, bike.displayName),
+      ]);
+      await _updateMany([
+        (android: androidFuelLogWidget, ios: iosFuelLogWidget),
+        (android: androidFuelSummaryWidget, ios: iosFuelLogWidget),
+        (android: androidAnalyticsWidget, ios: iosAnalyticsWidget),
+        (android: androidStartRideDashboardWidget, ios: iosCockpitWidget),
+      ]);
+    } catch (e, s) {
+      _log('publishFuelStats failed', e, s);
     }
   }
 
@@ -557,6 +1106,8 @@ class HomeWidgetService {
     required double kmUntilDue,
     required bool overdue,
     int? daysUntilDue,
+    String? odometerText,
+    List<({String label, String dueText, bool overdue})> checks = const [],
   }) async {
     try {
       final (l10n, imperial) = await _displayPrefs();
@@ -581,14 +1132,52 @@ class HomeWidgetService {
         _save(kWidgetKeyKmUntilDueRaw, kmUntilDue),
         _save(kWidgetKeyOverdue, overdue),
         _save(kWidgetKeyMaintenanceUpdatedAt, DateTime.now().toIso8601String()),
+        _save(kWidgetKeyMaintOdo, odometerText ?? kWidgetPlaceholderValue),
+        ..._saveCheckListFutures(checks),
       ]);
-      await _update(
-        androidName: androidMaintenanceWidget,
-        iOSName: iosMaintenanceWidget,
-      );
+      await _updateMany([
+        (android: androidMaintenanceWidget, ios: iosMaintenanceWidget),
+        (android: androidMaintenanceOverviewWidget, ios: iosMaintenanceWidget),
+        (android: androidStartRideDashboardWidget, ios: iosCockpitWidget),
+      ]);
     } catch (e, s) {
       _log('publishMaintenance failed', e, s);
     }
+  }
+
+  List<Future<void>> _saveCheckListFutures(
+    List<({String label, String dueText, bool overdue})> checks,
+  ) {
+    final keys = [
+      (
+        label: kWidgetKeyMaintItem1Label,
+        due: kWidgetKeyMaintItem1Due,
+        over: kWidgetKeyMaintItem1Overdue,
+      ),
+      (
+        label: kWidgetKeyMaintItem2Label,
+        due: kWidgetKeyMaintItem2Due,
+        over: kWidgetKeyMaintItem2Overdue,
+      ),
+      (
+        label: kWidgetKeyMaintItem3Label,
+        due: kWidgetKeyMaintItem3Due,
+        over: kWidgetKeyMaintItem3Overdue,
+      ),
+      (
+        label: kWidgetKeyMaintItem4Label,
+        due: kWidgetKeyMaintItem4Due,
+        over: kWidgetKeyMaintItem4Overdue,
+      ),
+    ];
+    final futures = <Future<void>>[];
+    for (var i = 0; i < keys.length; i++) {
+      final item = i < checks.length ? checks[i] : null;
+      futures.add(_save(keys[i].label, item?.label ?? ''));
+      futures.add(_save(keys[i].due, item?.dueText ?? ''));
+      futures.add(_save(keys[i].over, item?.overdue ?? false));
+    }
+    return futures;
   }
 
   Future<void> publishApexHunter({
@@ -649,11 +1238,40 @@ class HomeWidgetService {
         _save(kWidgetKeyWeeklyKm, kWidgetPlaceholderValue),
         _save(kWidgetKeyTotalKm, kWidgetPlaceholderValue),
         _save(kWidgetKeyRideCount, l10n.widgetNoData),
+        _save(kWidgetKeyMonthlyKm, kWidgetPlaceholderValue),
+        _save(kWidgetKeyAvgSpeed, kWidgetPlaceholderValue),
+        _save(kWidgetKeyTopSpeed, kWidgetPlaceholderValue),
+        _save(kWidgetKeyTotalDuration, kWidgetPlaceholderValue),
+        _save(kWidgetKeyAvgScore, kWidgetPlaceholderValue),
+        _save(kWidgetKeyStreakDays, l10n.widgetStreakDays(0)),
+        _save(kWidgetKeyStreakDaysRaw, 0),
+        _save(kWidgetKeyPeakLateralG, kWidgetPlaceholderValue),
+        _save(kWidgetKeyDayLabels, 'M,T,W,T,F,S,S'),
+        _save(kWidgetKeyDayRatios, '0.00,0.00,0.00,0.00,0.00,0.00,0.00'),
+        _save(kWidgetKeyDayKms, '0,0,0,0,0,0,0'),
+        _save(kWidgetKeyAnalyticsHasData, false),
+        _save(kWidgetKeyActiveBikeName, l10n.widgetNoBike),
+        _save(kWidgetKeyActiveBikeOdo, kWidgetPlaceholderValue),
+        _save(kWidgetKeyLastRideSummary, l10n.noRidesYet),
+        _save(kWidgetKeyLastRideDistance, kWidgetPlaceholderValue),
+        _save(kWidgetKeyFuelAvgKml, kWidgetPlaceholderValue),
+        _save(kWidgetKeyFuelLastKml, kWidgetPlaceholderValue),
+        _save(kWidgetKeyFuelMonthSpend, kWidgetPlaceholderValue),
+        _save(kWidgetKeyFuelMonthLiters, kWidgetPlaceholderValue),
+        _save(kWidgetKeyFuelCostPerKm, kWidgetPlaceholderValue),
+        _save(kWidgetKeyFuelLastFill, l10n.widgetNoFuelData),
+        _save(kWidgetKeyFuelFillCount, l10n.fuelFillCount(0)),
+        _save(kWidgetKeyFuelRecent1, ''),
+        _save(kWidgetKeyFuelRecent2, ''),
+        _save(kWidgetKeyFuelRecent3, ''),
+        _save(kWidgetKeyFuelHasData, false),
         _save(kWidgetKeyBikeName, kWidgetPlaceholderValue),
         _save(kWidgetKeyServiceLabel, ''),
         _save(kWidgetKeyServiceSummary, l10n.widgetNoServiceData),
         _save(kWidgetKeyKmUntilDue, kWidgetPlaceholderValue),
         _save(kWidgetKeyOverdue, false),
+        _save(kWidgetKeyMaintOdo, kWidgetPlaceholderValue),
+        ..._saveCheckListFutures(const []),
         _save(kWidgetKeyMaxLeanLeft, kWidgetPlaceholderValue),
         _save(kWidgetKeyMaxLeanLeftRaw, 0.0),
         _save(kWidgetKeyMaxLeanRight, kWidgetPlaceholderValue),
@@ -669,21 +1287,22 @@ class HomeWidgetService {
     }
   }
 
-  /// Re-renders all five widgets from whatever is already stored (re-saving
+  /// Re-renders every widget from whatever is already stored (re-saving
   /// the current theme first, so every update carries it).
   Future<void> refreshAllWidgets() async {
     await _saveTheme();
-    await _update(
-        androidName: androidStartRideWidget, iOSName: iosStartRideWidget);
-    await _update(
-        androidName: androidRideStatsWidget, iOSName: iosRideStatsWidget);
-    await _update(
-        androidName: androidMaintenanceWidget, iOSName: iosMaintenanceWidget);
-    await _update(
-        androidName: androidAutoTrackingWidget, iOSName: iosAutoTrackingWidget);
-    await _update(
-        androidName: androidApexHunterWidget, iOSName: iosApexHunterWidget);
-    await _update(androidName: androidFuelLogWidget, iOSName: iosFuelLogWidget);
+    await _updateMany(const [
+      (android: androidStartRideWidget, ios: iosStartRideWidget),
+      (android: androidStartRideDashboardWidget, ios: iosCockpitWidget),
+      (android: androidRideStatsWidget, ios: iosRideStatsWidget),
+      (android: androidAnalyticsWidget, ios: iosAnalyticsWidget),
+      (android: androidMaintenanceWidget, ios: iosMaintenanceWidget),
+      (android: androidMaintenanceOverviewWidget, ios: iosMaintenanceWidget),
+      (android: androidAutoTrackingWidget, ios: iosAutoTrackingWidget),
+      (android: androidApexHunterWidget, ios: iosApexHunterWidget),
+      (android: androidFuelLogWidget, ios: iosFuelLogWidget),
+      (android: androidFuelSummaryWidget, ios: iosFuelLogWidget),
+    ]);
   }
 
   /// Reads the offline-first local database (the same tables the Stats hub and
@@ -708,6 +1327,7 @@ class HomeWidgetService {
         totalKm: totalKm,
         rideCount: rides.length,
       );
+      await publishAnalytics(rides);
 
       try {
         final prefs = await SharedPreferences.getInstance();
@@ -720,11 +1340,20 @@ class HomeWidgetService {
 
       final bikeRows = await _bikeDao.getAllForUser(uid);
       final bikes = bikeRows.map(BikeModel.fromMap).toList();
-      if (bikes.isEmpty) {
+      final preferred = bikes.isEmpty ? null : _preferredBike(bikes);
+      await publishActiveBike(preferred);
+
+      final fuelRows = preferred == null
+          ? const <Map<String, dynamic>>[]
+          : await _fuelLogDao.getForBike(preferred.id);
+      final fuelLogs = fuelRows.map(FuelLogModel.fromMap).toList();
+      await publishFuelStats(bike: preferred, bikeFuelLogs: fuelLogs);
+
+      if (preferred == null) {
         await publishMaintenanceEmpty();
         return;
       }
-      await _publishMaintenanceFor(_preferredBike(bikes));
+      await _publishMaintenanceFor(preferred);
     } catch (e, s) {
       _log('refreshFromLocalData failed', e, s);
     }
@@ -735,6 +1364,7 @@ class HomeWidgetService {
   Future<void> refreshWithData({
     required List<RideEntity> rides,
     required List<BikeEntity> bikes,
+    List<FuelLogEntity> fuelLogs = const [],
     double maxLeanLeft = 0.0,
     double maxLeanRight = 0.0,
   }) async {
@@ -746,55 +1376,86 @@ class HomeWidgetService {
         totalKm: totalKm,
         rideCount: rides.length,
       );
+      await publishAnalytics(rides);
       await publishApexHunter(
         maxLeanLeft: maxLeanLeft,
         maxLeanRight: maxLeanRight,
       );
 
-      if (bikes.isEmpty) {
+      final preferred = bikes.isEmpty ? null : _preferredBike(bikes);
+      await publishActiveBike(preferred);
+      final bikeLogs = preferred == null
+          ? const <FuelLogEntity>[]
+          : fuelLogs.where((f) => f.bikeId == preferred.id).toList();
+      await publishFuelStats(bike: preferred, bikeFuelLogs: bikeLogs);
+
+      if (preferred == null) {
         await publishMaintenanceEmpty();
         return;
       }
-      await _publishMaintenanceFor(_preferredBike(bikes));
+      await _publishMaintenanceFor(preferred);
     } catch (e, s) {
       _log('refreshWithData failed', e, s);
     }
   }
 
   Future<void> _publishMaintenanceFor(BikeEntity bike) async {
-    final (l10n, _) = await _displayPrefs();
-    final next = nextServiceDue(await _forecasts.forecastFor(bike), l10n);
+    final (l10n, imperial) = await _displayPrefs();
+    final forecasts = await _forecasts.forecastFor(bike);
+    final next = nextServiceDue(forecasts, l10n);
     if (next == null) {
-      await publishMaintenanceEmpty();
+      await publishMaintenanceEmpty(bike: bike);
       return;
     }
+    final checks = topMaintenanceChecks(forecasts, l10n, imperial: imperial);
     await publishMaintenance(
       bikeName: bike.displayName,
       nextServiceLabel: next.label,
       kmUntilDue: next.kmUntilDue ?? 0,
       overdue: next.overdue,
       daysUntilDue: next.byTime ? next.daysUntilDue : null,
+      odometerText: distLabelLong(bike.currentOdometerKm, imperial),
+      checks: checks,
     );
   }
 
   /// Maintenance widget with nothing to report yet.
-  Future<void> publishMaintenanceEmpty() async {
+  Future<void> publishMaintenanceEmpty({BikeEntity? bike}) async {
     try {
-      final (l10n, _) = await _displayPrefs();
+      final (l10n, imperial) = await _displayPrefs();
       await Future.wait([
-        _save(kWidgetKeyBikeName, kWidgetPlaceholderValue),
+        _save(kWidgetKeyBikeName,
+            bike == null ? kWidgetPlaceholderValue : bike.displayName),
         _save(kWidgetKeyServiceLabel, ''),
         _save(kWidgetKeyServiceSummary, l10n.widgetNoServiceData),
         _save(kWidgetKeyKmUntilDue, kWidgetPlaceholderValue),
         _save(kWidgetKeyKmUntilDueRaw, 0.0),
         _save(kWidgetKeyOverdue, false),
+        _save(
+          kWidgetKeyMaintOdo,
+          bike == null
+              ? kWidgetPlaceholderValue
+              : distLabelLong(bike.currentOdometerKm, imperial),
+        ),
+        ..._saveCheckListFutures(const []),
       ]);
-      await _update(
-        androidName: androidMaintenanceWidget,
-        iOSName: iosMaintenanceWidget,
-      );
+      await _updateMany([
+        (android: androidMaintenanceWidget, ios: iosMaintenanceWidget),
+        (android: androidMaintenanceOverviewWidget, ios: iosMaintenanceWidget),
+        (android: androidStartRideDashboardWidget, ios: iosCockpitWidget),
+      ]);
     } catch (e, s) {
       _log('publishMaintenanceEmpty failed', e, s);
+    }
+  }
+
+  Future<void> _updateMany(List<({String android, String ios})> targets) async {
+    final seenIos = <String>{};
+    for (final t in targets) {
+      await _update(
+        androidName: t.android,
+        iOSName: seenIos.add(t.ios) ? t.ios : '',
+      );
     }
   }
 

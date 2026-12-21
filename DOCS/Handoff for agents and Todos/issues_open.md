@@ -939,9 +939,9 @@ Every `pull_request_target` run of `cla.yml` and `greetings.yml` has ended in `s
 - **Impact:** neither check is required, so merges aren't blocked, but outside contributors aren't asked to sign the CLA.
 
 ## 133. Max speed and auto-ride follow-ups (2026-12-14, after #257–#262, #268)
-- **iOS accuracy unverified:** the max only counts fixes at ≤ 8 m accuracy (`SensorConstants.maxSpeedFixAccuracyM`). On the Android ride 3cf8c9b3, 207 of 235 moving fixes qualified; no iOS export with `accuracy_m` exists yet. If iOS riding runs mostly above 8 m, its max reads low. Owner: export one real iOS ride and check.
+- **iOS accuracy (2026-12-20):** a pocket iPhone ride (10.4 km, same ride as a handlebar-mounted Android) had only 6 of 695 fixes at ≤ 8 m (mean 11.6 m; Android 2.2 m), so its summary max read 25.6 km/h while its points reach 74 km/h. The gate is now ≤ 9 m (`SensorConstants.maxSpeedFixAccuracyM`), which sits between those real fixes (8.0–8.9 m) and the #258 burst (≥ 9.66 m); a narrow margin tuned on two rides. Owner: export the swapped ride (iPhone mounted, Android in pocket) to tell OS from placement, then revisit. The iPhone also scored 100 vs Android 64 because it counted 0 hard brakes vs 6: the pocket phone can't feel braking, so scores aren't comparable across mounting styles. The 20 Dec ride in the app still shows the old max (past rides aren't recomputed).
 - **First fix of a segment:** a spike on the first fix after start or resume has no previous fix to compare with; only the accuracy gate can catch it.
-- **Ungated fallback:** when no fix in a ride is ≤ 8 m, the max falls back to all non-clamped fixes, which can include a warm-up burst like #258.
+- **Ungated fallback:** when no fix in a ride is ≤ 9 m, the max falls back to all non-clamped fixes, which can include a warm-up burst like #258.
 - **Old rides on other devices:** `RideMaxSpeedHeal` only heals rides whose `ride_points` are on this device; others wait for the recording device to sync. A shared ride's top-level snapshot keeps its old `maxSpeedKmh` until re-shared.
 - **Auto-detected trips older than 14 days** never become ride rows: their fixes are already purged (`AutoRidePromoter.lookback`). Detections split by a recorded ride stay summary-only.
 

@@ -331,7 +331,7 @@ void main() {
     });
 
     test('accepts good, boundary and unknown accuracy', () {
-      for (final acc in [5.091, 3.53, 8.0, null]) {
+      for (final acc in [5.091, 3.53, 8.0, 8.9, 9.0, null]) {
         expect(countsTowardMaxSpeed(acc), isTrue, reason: '$acc m');
       }
     });

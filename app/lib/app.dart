@@ -93,16 +93,38 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
     // "Log fuel" widget: straight to the add-fill-up form for the active
     // bike (the garage may still be loading on a cold start, hence the await).
     HomeWidgetService.instance.registerFuelLogHandler(() async {
-      final bikes = await ref
-          .read(garageProvider.future)
-          .catchError((Object _) => <BikeEntity>[]);
+      final bikeId = await _preferredBikeId();
       if (!mounted) return;
-      final bike =
-          bikes.where((b) => b.isActive).firstOrNull ?? bikes.firstOrNull;
       ref.read(routerProvider).go(
-            bike == null
+            bikeId == null
                 ? '/home/maintenance'
-                : '/home/maintenance/fuel/add?bikeId=${bike.id}',
+                : '/home/maintenance/fuel/add?bikeId=$bikeId',
+          );
+    });
+    HomeWidgetService.instance.registerFuelHistoryHandler(() async {
+      final bikeId = await _preferredBikeId();
+      if (!mounted) return;
+      ref.read(routerProvider).go(
+            bikeId == null
+                ? '/home/maintenance'
+                : '/home/maintenance/fuel?bikeId=$bikeId',
+          );
+    });
+    HomeWidgetService.instance.registerStatsHandler(() {
+      if (!mounted) return;
+      ref.read(routerProvider).go('/home/stats');
+    });
+    HomeWidgetService.instance.registerAnalyticsHandler(() {
+      if (!mounted) return;
+      ref.read(routerProvider).go('/home/stats?tab=analytics');
+    });
+    HomeWidgetService.instance.registerMaintenanceHandler(() async {
+      final bikeId = await _preferredBikeId();
+      if (!mounted) return;
+      ref.read(routerProvider).go(
+            bikeId == null
+                ? '/home/maintenance'
+                : '/home/maintenance?bikeId=$bikeId',
           );
     });
     // Follow links (QR scanned with the system camera, or the web fallback
@@ -130,6 +152,14 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
       onError: (Object e) =>
           debugPrint('[app] location service status stream error: $e'),
     );
+  }
+
+  Future<String?> _preferredBikeId() async {
+    final bikes = await ref
+        .read(garageProvider.future)
+        .catchError((Object _) => <BikeEntity>[]);
+    return (bikes.where((b) => b.isActive).firstOrNull ?? bikes.firstOrNull)
+        ?.id;
   }
 
   /// Clears the error state of every provider that depends on device GPS so

@@ -32,7 +32,10 @@ class SensorConstants {
   // A fix counts toward a ride's MAX speed only at this accuracy or better
   // (#258): the fused warm-up burst after a stop read 92 km/h at 9.7-12.5 m
   // while the idle fixes around it sat at 5 m. See countsTowardMaxSpeed.
-  static const double maxSpeedFixAccuracyM = 8.0;
+  // shortcut: 9 m sits between a pocket iPhone's real 74 km/h fixes (8.0-8.9 m,
+  // 20 Dec ride) and that warm-up burst (9.66 m and up); revisit with more
+  // pocket/mount ride logs.
+  static const double maxSpeedFixAccuracyM = 9.0;
 
   // Crash detection threshold for the legacy GPS-derived path in
   // EventDetector.detect. GPS speed deltas can never reach this on a live
