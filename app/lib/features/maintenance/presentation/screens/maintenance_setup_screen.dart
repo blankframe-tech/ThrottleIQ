@@ -10,9 +10,12 @@ import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
+import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/calculators/riding_conditions.dart';
 import '../../domain/catalog/schedule_templates.dart';
+import '../../domain/entities/maintenance_entity.dart';
 import '../maintenance_l10n.dart';
+import '../service_type_l10n.dart';
 import '../providers/maintenance_provider.dart';
 import '../widgets/forecast_text.dart';
 import '../widgets/maintenance_format.dart';
@@ -45,9 +48,16 @@ class _MaintenanceSetupScreenState
   bool _saving = false;
   bool _initialised = false;
 
+  /// History answers; an item in neither is "don't know".
+  final _done = <ServiceType, ({TextEditingController km, DateTime? date})>{};
+  final _notFitted = <ServiceType>{};
+
   @override
   void dispose() {
     _oilKmCtrl.dispose();
+    for (final d in _done.values) {
+      d.km.dispose();
+    }
     super.dispose();
   }
 
@@ -76,6 +86,27 @@ class _MaintenanceSetupScreenState
     final km =
         _oilUnknown ? null : parseLocalizedNumber(_oilKmCtrl.text.trim());
     final date = _oilUnknown ? null : _oilDate;
+    final othersSame = _othersSame && (km != null || date != null);
+    final asked = _historyItems(template);
+    final odo = ref
+            .read(garageProvider)
+            .valueOrNull
+            ?.where((b) => b.id == widget.bikeId)
+            .firstOrNull
+            ?.currentOdometerKm ??
+        0;
+    final history = <ServiceType, ({double? km, DateTime? date})>{};
+    for (final type in asked) {
+      final answer = _done[type];
+      if (answer == null) continue;
+      final at = parseLocalizedNumber(answer.km.text.trim());
+      // Nothing filled in means "just done": today, at this reading.
+      final blank = at == null && answer.date == null;
+      history[type] = (
+        km: blank ? odo : at?.clamp(0, odo).toDouble(),
+        date: blank ? DateTime.now() : answer.date,
+      );
+    }
     await ref
         .read(maintenanceProfileProvider(widget.bikeId).notifier)
         .completeSetup(MaintenanceSetupDraft(
@@ -84,8 +115,10 @@ class _MaintenanceSetupScreenState
           oilGrade: _grade,
           lastOilKm: km,
           lastOilDate: date,
-          othersAtSameService: _othersSame && (km != null || date != null),
+          othersAtSameService: othersSame,
           resetIntervals: _resetIntervals,
+          history: history,
+          notFitted: _notFitted.intersection(asked.toSet()),
         ));
     // Setup is the moment "we'll remind you when the oil is due" makes
     // sense, so the permission is asked here rather than at launch.
@@ -99,9 +132,120 @@ class _MaintenanceSetupScreenState
     context.go('/home/maintenance?bikeId=${widget.bikeId}');
   }
 
+  /// Wear items worth asking about: tracked, never logged, on a used bike.
+  /// Empty when "everything else was done at that service" already answers.
+  List<ServiceType> _historyItems(ScheduleTemplate template) {
+    final bike = ref
+        .read(garageProvider)
+        .valueOrNull
+        ?.where((b) => b.id == widget.bikeId)
+        .firstOrNull;
+    final odo = bike?.currentOdometerKm ?? 0;
+    if (odo <= kNewBikeMaxKm || (_othersSame && !_oilUnknown)) return const [];
+    final customized =
+        ref.read(isMaintenanceCustomizedProvider(widget.bikeId)).valueOrNull ??
+            false;
+    final configs =
+        ref.read(maintenanceConfigProvider(widget.bikeId)).valueOrNull ??
+            const [];
+    final tracked = customized && !_resetIntervals
+        ? {
+            for (final c in configs)
+              if (c.isEnabled && !c.isCustom) c.serviceType,
+          }
+        : template.enabledByDefault.toSet();
+    final logged = {
+      for (final l
+          in ref.read(maintenanceProvider(widget.bikeId)).valueOrNull ??
+              const <MaintenanceEntity>[])
+        l.serviceType,
+    };
+    return [
+      for (final t in historyCheckTypes(odo))
+        if (tracked.contains(t) && !logged.contains(t)) t,
+    ];
+  }
+
+  Widget _historyRow(ServiceType type, double odometerKm) {
+    final l10n = context.l10n;
+    final answer = _done[type];
+    final notFitted = _notFitted.contains(type);
+    void choose({bool done = false, bool absent = false}) => setState(() {
+          if (done) {
+            _done[type] ??= (km: TextEditingController(), date: null);
+          } else {
+            _done.remove(type)?.km.dispose();
+          }
+          absent ? _notFitted.add(type) : _notFitted.remove(type);
+        });
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        key: Key('history-${type.name}'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(type.localizedLabel(l10n),
+              style:
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          Wrap(
+            spacing: 6,
+            children: [
+              ChoiceChip(
+                label: Text(l10n.setupHistoryDone),
+                selected: answer != null,
+                onSelected: (_) => choose(done: true),
+              ),
+              ChoiceChip(
+                label: Text(l10n.notSure),
+                selected: answer == null && !notFitted,
+                onSelected: (_) => choose(),
+              ),
+              ChoiceChip(
+                label: Text(l10n.setupHistoryNotFitted),
+                selected: notFitted,
+                onSelected: (_) => choose(absent: true),
+              ),
+            ],
+          ),
+          if (answer != null) ...[
+            TextField(
+              controller: answer.km,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: l10n.odometerAtThatTime,
+                hintText: odometerKm.toStringAsFixed(0),
+                suffixText: l10n.distanceStatLabel,
+              ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.event, size: 18),
+              label: Text(answer.date == null
+                  ? l10n.pickDateOptional
+                  : longDate(context, answer.date!)),
+              onPressed: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime.now(),
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime.now(),
+                );
+                if (picked != null && mounted) {
+                  setState(() => _done[type] = (km: answer.km, date: picked));
+                }
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(maintenanceProfileProvider(widget.bikeId));
+    ref.watch(maintenanceConfigProvider(widget.bikeId));
+    ref.watch(maintenanceProvider(widget.bikeId));
     _initFrom();
     final l10n = context.l10n;
     final bike = ref
@@ -113,6 +257,8 @@ class _MaintenanceSetupScreenState
         ref.watch(isMaintenanceCustomizedProvider(widget.bikeId)).valueOrNull ??
             false;
     final template = _template;
+    final asked =
+        template == null ? const <ServiceType>[] : _historyItems(template);
 
     return Scaffold(
       backgroundColor: context.palette.background,
@@ -296,6 +442,18 @@ class _MaintenanceSetupScreenState
                   title: Text(l10n.setupOilUnknown,
                       style: const TextStyle(fontSize: 13)),
                 ),
+                if (asked.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  EditorialLabel(l10n.setupHistoryLabel),
+                  const SizedBox(height: 4),
+                  Text(l10n.setupHistoryHelper,
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          color: context.palette.textSecondary)),
+                  const SizedBox(height: 10),
+                  for (final type in asked)
+                    _historyRow(type, bike.currentOdometerKm),
+                ],
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,

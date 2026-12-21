@@ -48,7 +48,7 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
   String? _selectedBikeId;
   String? _odoCheckedBikeId;
   bool _showAllGood = false;
-  bool _showUnknown = false;
+  bool _showUnknown = true;
   Timer? _midnightTimer;
 
   @override
@@ -603,6 +603,15 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
           rows(comingUp),
           const SizedBox(height: 18),
         ],
+        if (unknown.isNotEmpty) ...[
+          _GroupHeader(
+            label: l10n.groupUnknown(unknown.length),
+            expanded: _showUnknown,
+            onTap: () => setState(() => _showUnknown = !_showUnknown),
+          ),
+          if (_showUnknown) rows(unknown),
+          const SizedBox(height: 18),
+        ],
         if (allGood.isNotEmpty) ...[
           _GroupHeader(
             label: l10n.groupAllGood(allGood.length),
@@ -612,14 +621,6 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
           ),
           if (_showAllGood) rows(allGood),
           const SizedBox(height: 10),
-        ],
-        if (unknown.isNotEmpty) ...[
-          _GroupHeader(
-            label: l10n.groupUnknown(unknown.length),
-            expanded: _showUnknown,
-            onTap: () => setState(() => _showUnknown = !_showUnknown),
-          ),
-          if (_showUnknown) rows(unknown),
         ],
       ],
     );
@@ -642,7 +643,7 @@ class _GroupHeader extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 8, top: 2),
         child: Row(
           children: [
-            EditorialLabel(label, color: color),
+            Flexible(child: EditorialLabel(label, color: color)),
             const Spacer(),
             if (expanded != null)
               Icon(expanded! ? Icons.expand_less : Icons.expand_more,

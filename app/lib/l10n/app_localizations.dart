@@ -9165,7 +9165,7 @@ abstract class AppLocalizations {
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
-  /// **'Not known yet · {count}'**
+  /// **'Check these · {count}'**
   String groupUnknown(int count);
 
   /// Maintenance redesign (issues §95).
@@ -13493,6 +13493,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rides on this bike'**
   String get ridesOnThisBike;
+
+  /// Heading in maintenance setup for a used bike: history of other wear items.
+  ///
+  /// In en, this message translates to:
+  /// **'What else do you know?'**
+  String get setupHistoryLabel;
+
+  /// Explains the history answers under setupHistoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the fields blank if it was just done. Anything you don\'t know is listed for you to check.'**
+  String get setupHistoryHelper;
+
+  /// Choice chip: this maintenance item was done at some earlier time.
+  ///
+  /// In en, this message translates to:
+  /// **'Done before'**
+  String get setupHistoryDone;
+
+  /// Choice chip: the bike does not have this part, stop tracking it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on my bike'**
+  String get setupHistoryNotFitted;
 }
 
 class _AppLocalizationsDelegate

@@ -5321,7 +5321,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String groupUnknown(int count) {
-    return 'এখনো জানা নেই · $count';
+    return 'দেখে নিন · $count';
   }
 
   @override
@@ -7909,4 +7909,17 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get ridesOnThisBike => 'এই বাইকের রাইড';
+
+  @override
+  String get setupHistoryLabel => 'আর কী কী জানেন?';
+
+  @override
+  String get setupHistoryHelper =>
+      'সদ্য করা হলে ঘরগুলো খালি রাখুন। যা জানা নেই তা দেখে নেওয়ার তালিকায় থাকবে।';
+
+  @override
+  String get setupHistoryDone => 'আগে করা হয়েছে';
+
+  @override
+  String get setupHistoryNotFitted => 'আমার বাইকে নেই';
 }
