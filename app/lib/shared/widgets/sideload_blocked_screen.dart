@@ -46,14 +46,22 @@ class SideloadBlockedScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                // Alpha: the Play listing only opens for accepted testers.
                 FilledButton.icon(
-                  onPressed: () => _open(kTestingWhatsAppUrl),
-                  icon: const Icon(Icons.chat_rounded),
-                  label: Text(context.l10n.sideloadBlockedWhatsAppAction),
+                  onPressed: () => _open(kPlayStoreUrl),
+                  icon: const Icon(Icons.shop_rounded),
+                  label: Text(context.l10n.sideloadBlockedPlayAction),
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      ref.read(sideloadDemoProvider.notifier).state = true,
+                  icon: const Icon(Icons.play_circle_outline_rounded),
+                  label: Text(context.l10n.sideloadBlockedDemoAction),
+                  style:
+                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                ),
+                const SizedBox(height: 24),
                 Text(
                   context.l10n.sideloadBlockedTesting,
                   textAlign: TextAlign.center,
@@ -63,20 +71,11 @@ class SideloadBlockedScreen extends ConsumerWidget {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 24),
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      ref.read(sideloadDemoProvider.notifier).state = true,
-                  icon: const Icon(Icons.play_circle_outline_rounded),
-                  label: Text(context.l10n.sideloadBlockedDemoAction),
-                  style:
-                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                ),
                 const SizedBox(height: 8),
                 TextButton.icon(
-                  onPressed: () => _open(kPlayStoreUrl),
-                  icon: const Icon(Icons.shop_rounded),
-                  label: Text(context.l10n.sideloadBlockedPlayAction),
+                  onPressed: () => _open(kTestingWhatsAppUrl),
+                  icon: const Icon(Icons.chat_rounded),
+                  label: Text(context.l10n.sideloadBlockedWhatsAppAction),
                   style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
                 ),
               ],

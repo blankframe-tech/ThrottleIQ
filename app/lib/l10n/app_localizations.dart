@@ -10590,16 +10590,16 @@ abstract class AppLocalizations {
   /// **'Open the Play Store'**
   String get sideloadBlockedPlayAction;
 
-  /// Line on the sideload screen for testers; keep the phone number as is.
+  /// Support line on the sideload screen when Google Play isn't available; keep the phone number as is.
   ///
   /// In en, this message translates to:
-  /// **'ThrottleIQ is in alpha, so Google Play only opens it for testers. Apply on WhatsApp (01327045005) with your Google Play email.'**
+  /// **'Google Play unavailable on your device? Message us on WhatsApp (01327045005) for help.'**
   String get sideloadBlockedTesting;
 
-  /// Button on the sideload screen; opens WhatsApp with a prefilled testing request.
+  /// Button on the sideload screen; opens WhatsApp with a prefilled help message.
   ///
   /// In en, this message translates to:
-  /// **'Apply for alpha testing'**
+  /// **'Message on WhatsApp'**
   String get sideloadBlockedWhatsAppAction;
 
   /// Button on the sideload screen; opens the feature tour without connecting to the server.

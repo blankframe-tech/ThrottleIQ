@@ -114,7 +114,7 @@ void main() {
   });
 
   testWidgets(
-      'the sideload screen offers the alpha request, demo mode and Play; '
+      'the sideload screen makes Play primary, offers demo mode and WhatsApp help; '
       'demo mode lets the rider through', (tester) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
@@ -127,11 +127,18 @@ void main() {
       ),
     ));
     expect(find.text('Install ThrottleIQ from Google Play'), findsOneWidget);
-    expect(find.text('Apply for alpha testing'), findsOneWidget);
-    expect(find.text('Open the Play Store'), findsOneWidget);
+    expect(
+        find.ancestor(
+          of: find.text('Open the Play Store'),
+          matching: find.byWidgetPredicate((w) => w is FilledButton),
+        ),
+        findsOneWidget);
+    expect(find.text('Message on WhatsApp'), findsOneWidget);
     expect(find.textContaining('01327045005'), findsOneWidget);
+    expect(find.textContaining('alpha'), findsNothing);
     expect(
         kTestingWhatsAppUrl, startsWith('https://wa.me/8801327045005?text='));
+    expect(kTestingWhatsAppUrl.toLowerCase(), isNot(contains('alpha')));
     expect(kPlayStoreUrl, endsWith('id=com.bft.throttleiq'));
 
     expect(container.read(sideloadDemoProvider), isFalse);

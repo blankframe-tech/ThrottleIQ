@@ -6198,11 +6198,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sideloadBlockedTesting =>
-      'ThrottleIQ এখন আলফা পর্যায়ে, তাই Google Play শুধু টেস্টারদের জন্য খোলা। আপনার Google Play ইমেইলসহ WhatsApp-এ (01327045005) আবেদন করুন।';
+      'আপনার ডিভাইসে Google Play না থাকলে সাহায্যের জন্য WhatsApp-এ (01327045005) বার্তা দিন।';
 
   @override
-  String get sideloadBlockedWhatsAppAction =>
-      'আলফা টেস্টিংয়ের জন্য আবেদন করুন';
+  String get sideloadBlockedWhatsAppAction => 'WhatsApp-এ বার্তা দিন';
 
   @override
   String get sideloadBlockedDemoAction => 'ডেমো মোড চালু করুন';

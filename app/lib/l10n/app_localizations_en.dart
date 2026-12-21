@@ -6219,10 +6219,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sideloadBlockedTesting =>
-      'ThrottleIQ is in alpha, so Google Play only opens it for testers. Apply on WhatsApp (01327045005) with your Google Play email.';
+      'Google Play unavailable on your device? Message us on WhatsApp (01327045005) for help.';
 
   @override
-  String get sideloadBlockedWhatsAppAction => 'Apply for alpha testing';
+  String get sideloadBlockedWhatsAppAction => 'Message on WhatsApp';
 
   @override
   String get sideloadBlockedDemoAction => 'Try demo mode';

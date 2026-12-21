@@ -8676,13 +8676,13 @@
   "@sideloadBlockedPlayAction": {
     "description": "Button on the sideload screen; opens ThrottleIQ on Google Play."
   },
-  "sideloadBlockedTesting": "ThrottleIQ is in alpha, so Google Play only opens it for testers. Apply on WhatsApp (01327045005) with your Google Play email.",
+  "sideloadBlockedTesting": "Google Play unavailable on your device? Message us on WhatsApp (01327045005) for help.",
   "@sideloadBlockedTesting": {
-    "description": "Line on the sideload screen for testers; keep the phone number as is."
+    "description": "Support line on the sideload screen when Google Play isn't available; keep the phone number as is."
   },
-  "sideloadBlockedWhatsAppAction": "Apply for alpha testing",
+  "sideloadBlockedWhatsAppAction": "Message on WhatsApp",
   "@sideloadBlockedWhatsAppAction": {
-    "description": "Button on the sideload screen; opens WhatsApp with a prefilled testing request."
+    "description": "Button on the sideload screen; opens WhatsApp with a prefilled help message."
   },
   "sideloadBlockedDemoAction": "Try demo mode",
   "@sideloadBlockedDemoAction": {
