@@ -6,11 +6,8 @@
 # shipped in this app; suppress the R8 missing-class failure.
 -dontwarn com.google.android.play.core.**
 
-# Firestore/Firebase
--keep class com.google.firebase.** { *; }
--keep class com.google.android.gms.** { *; }
--keep class com.google.android.libraries.** { *; }
--keep class java.util.** { *; }
+# Firebase and Play services ship their own consumer rules: no blanket keeps here,
+# they held thousands of classes out of R8 (Play DEX optimization requirement).
 
 # Dart
 -keep class com.google.dart.** { *; }
@@ -32,10 +29,6 @@
 
 # Geolocator (native location bridging)
 -keep class com.baseflow.geolocator.** { *; }
-
-# Google Sign-In
--keep class com.google.android.gms.auth.** { *; }
--keep class com.google.android.gms.common.** { *; }
 
 # image_picker
 -keep class io.flutter.plugins.imagepicker.** { *; }
