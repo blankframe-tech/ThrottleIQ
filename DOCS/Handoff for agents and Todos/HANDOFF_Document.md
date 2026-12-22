@@ -1,6 +1,6 @@
 # ThrottleIQ — Handoff Document
 
-_Last updated: 2026-12-19._
+_Last updated: 2026-12-22._
 
 **Branches (2026-10-25):**
 - `main` and `mayabi` are the only long-lived branches (plus `experimental`, which trails `main`). On 2026-10-25 every lane, `worktree-agent-*`, `fix/reads-104`, `integration/agent-rooms-2026-10-22` and `indriyo` branch was merged into `main` (or already in it) and deleted locally and on `origin`.
@@ -29,6 +29,8 @@ _Last updated: 2026-12-19._
 ## Current status
 
 ### Release
+
+- **`1.0.0+48` (2026-12-22):** telemetry extras (§136, schema v34), trimmed Android keep rules (101.B5; a release APK only launched to sign-in on an emulator, so check Google sign-in, sync and notifications on an Android phone before promoting it), and the open Dependabot updates (mockito 5.8.1 left out: it does not resolve with this Flutter SDK). AAB and EN/BN notes: `app/build/app/outputs/bundle/release/`; the Play upload is manual.
 
 - **`deploy.sh` guard:** the AAB step aborts if `APP_CHECK_DEBUG` is among the build defines; the AAB is for Play Console (Play Integrity) and only the iPhone run uses the debug token (without it App Attest fails on the personal team and Firestore reads are `permission-denied`).
 - **Latest release:** `beta-v4.16.0` (`1.0.0-beta.4.16.0+41`, 2026-11-26) on GitHub, notes only, tagged at the bump commit `0e7d603a` (release PR #244). Ships Simple mode (#240–#243) and the Maintenance Records screen and quick-sheet fixes. AAB +41 signed with the upload key (versionCode 41 checked in the merged manifest), notes (EN + BN) in `app/build/app/outputs/bundle/release/release-notes-41.md`; **not uploaded to Play yet** (manual). Installed on the iPhone (debug provider). +40 (2026-11-12) was built but never released; its Crashlytics fixes ship in +41. Android ships through Google Play only: the install page https://throttleiqfb.web.app/install/ has only the Play invite flow. No release carries an APK or AAB any more (all removed 2026-10-24).
