@@ -5325,7 +5325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupUnknown(int count) {
-    return 'Not known yet · $count';
+    return 'Check these · $count';
   }
 
   @override
@@ -7936,4 +7936,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ridesOnThisBike => 'Rides on this bike';
+
+  @override
+  String get setupHistoryLabel => 'What else do you know?';
+
+  @override
+  String get setupHistoryHelper =>
+      'Leave the fields blank if it was just done. Anything you don\'t know is listed for you to check.';
+
+  @override
+  String get setupHistoryDone => 'Done before';
+
+  @override
+  String get setupHistoryNotFitted => 'Not on my bike';
 }

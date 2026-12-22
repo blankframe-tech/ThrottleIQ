@@ -7458,7 +7458,7 @@
       }
     }
   },
-  "groupUnknown": "Not known yet \u00b7 {count}",
+  "groupUnknown": "Check these · {count}",
   "@groupUnknown": {
     "description": "Maintenance redesign (issues \u00a795).",
     "placeholders": {
@@ -10737,5 +10737,13 @@
   "maintAdaptEstimate": "Estimate: shortens intervals for dust/stop-and-go, not from the manual",
   "@maintAdaptEstimate": {"description": "Subtitle of the Adapt to my riding switch while it is on."},
   "ridesOnThisBike": "Rides on this bike",
-  "@ridesOnThisBike": {"description": "Link on a bike's maintenance page to that bike's ride list."}
+  "@ridesOnThisBike": {"description": "Link on a bike's maintenance page to that bike's ride list."},
+  "setupHistoryLabel": "What else do you know?",
+  "@setupHistoryLabel": {"description": "Heading in maintenance setup for a used bike: history of other wear items."},
+  "setupHistoryHelper": "Leave the fields blank if it was just done. Anything you don't know is listed for you to check.",
+  "@setupHistoryHelper": {"description": "Explains the history answers under setupHistoryLabel."},
+  "setupHistoryDone": "Done before",
+  "@setupHistoryDone": {"description": "Choice chip: this maintenance item was done at some earlier time."},
+  "setupHistoryNotFitted": "Not on my bike",
+  "@setupHistoryNotFitted": {"description": "Choice chip: the bike does not have this part, stop tracking it."}
 }

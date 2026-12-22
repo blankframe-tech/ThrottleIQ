@@ -1729,3 +1729,8 @@ ridesOnThisBike
 widgetNoBike
 widgetNoFuelData
 widgetStreakDays
+# batch: history-check (#325)
+setupHistoryLabel
+setupHistoryHelper
+setupHistoryDone
+setupHistoryNotFitted
