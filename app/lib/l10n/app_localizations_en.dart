@@ -7640,6 +7640,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String emergencyContactsOverLimitNote(int max) {
+    return 'Only $max emergency contacts will be alerted. Remove extra contacts so only the people you choose stay listed.';
+  }
+
+  @override
   String liveGroupRideCardSemantics(String name, int count) {
     return '$name, live group ride, $count riding. Open';
   }

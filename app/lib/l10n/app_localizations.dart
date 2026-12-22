@@ -12984,6 +12984,12 @@ abstract class AppLocalizations {
   /// **'You can add up to {max} emergency contacts. Remove one to add another.'**
   String emergencyContactsLimitReached(int max);
 
+  /// Inline warning shown when a rider already has more than the maximum number of emergency contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {max} emergency contacts will be alerted. Remove extra contacts so only the people you choose stay listed.'**
+  String emergencyContactsOverLimitNote(int max);
+
   /// Screen-reader label of a card in the Riding Now strip.
   ///
   /// In en, this message translates to:
