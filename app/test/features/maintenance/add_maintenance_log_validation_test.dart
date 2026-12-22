@@ -110,6 +110,25 @@ void main() {
     expect(logsNotifier.saveCalls, 0);
   });
 
+  testWidgets('Save from the top checks and reveals an off-screen field',
+      (tester) async {
+    await pump(tester);
+    tester.view.physicalSize = const Size(400, 500);
+    await tester.pumpAndSettle();
+    final field = find.byKey(const Key('visitOdometer'));
+    await tester.enterText(field, '-5');
+    FocusManager.instance.primaryFocus?.unfocus();
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('visitSave')));
+    await tester.pumpAndSettle();
+    expect(logsNotifier.saveCalls, 0);
+    expect(tester.getRect(field).bottom, lessThanOrEqualTo(500));
+  });
+
   testWidgets('a negative cost is rejected', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Oil change').first);
@@ -133,7 +152,7 @@ void main() {
     expect(find.text("Couldn't save the visit. Please try again."),
         findsOneWidget);
     final button =
-        tester.widget<ElevatedButton>(find.byKey(const Key('visitSave')));
+        tester.widget<TextButton>(find.byKey(const Key('visitSave')));
     expect(button.onPressed, isNotNull);
   });
 

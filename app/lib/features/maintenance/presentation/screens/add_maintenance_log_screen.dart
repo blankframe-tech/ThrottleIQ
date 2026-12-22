@@ -253,7 +253,13 @@ class _AddMaintenanceLogScreenState
   }
 
   Future<void> _save(List<MaintenanceConfigEntity> configs) async {
-    if (!_formKey.currentState!.validate()) return;
+    // Save sits in the app bar, so a rejected field may be off screen.
+    final invalid = _formKey.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      await Scrollable.ensureVisible(invalid.first.context,
+          alignment: 0.2, duration: const Duration(milliseconds: 250));
+      return;
+    }
     final l10n = context.l10n;
     // Every line, not just the visible ones: an item ticked under "show
     // all" stays ticked after the list is collapsed again.
@@ -456,322 +462,336 @@ class _AddMaintenanceLogScreenState
                 if (context.mounted) context.pop();
               },
             ),
+          TextButton(
+            key: const Key('visitSave'),
+            onPressed: _saving ? null : () => _save(configs),
+            child: _saving
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : Text(l10n.bikeNotesSave,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+          ),
         ],
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppDimensions.paddingMd),
-          children: [
-            if (!_editing) ...[
-              EditorialLabel(l10n.quickPicks),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  if (nextFree != null)
-                    ActionChip(
-                      avatar: const Icon(Icons.card_giftcard, size: 16),
-                      label: Text(l10n.freeServiceN(nextFree)),
-                      backgroundColor: _visitLabel == 'free:$nextFree'
-                          ? context.palette.primary.withValues(alpha: 0.15)
-                          : null,
-                      onPressed: () {
-                        _applyBundle(ServiceBundle.generalService, configs);
-                        setState(() {
-                          _visitLabel = 'free:$nextFree';
-                          _shopKind = ShopKind.authorized;
-                        });
-                      },
-                    ),
-                  for (final b in ServiceBundle.values)
-                    ActionChip(
-                      label: Text(bundleLabel(b, l10n)),
-                      onPressed: () => _applyBundle(b, configs),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 18),
-            ],
-            EditorialLabel(l10n.whatWasDone),
-            const SizedBox(height: 6),
-            EditorialCard(
-              radius: context.shape.radiusLg,
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: [
-                  for (final line in lines)
-                    CheckboxListTile(
-                      key: Key('visitItem_${line.key}'),
-                      dense: true,
-                      value: _ticked.contains(line.key),
-                      onChanged: (v) => setState(() => v == true
-                          ? _ticked.add(line.key)
-                          : _ticked.remove(line.key)),
-                      secondary: Icon(iconForServiceType(line.type),
-                          size: 20,
-                          color: dueKeys.contains(line.key)
-                              ? context.palette.attention
-                              : context.palette.textSecondary),
-                      title: Text(line.label),
-                      subtitle: dueKeys.contains(line.key)
-                          ? Text(l10n.dueSoon,
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: context.palette.attention))
-                          : null,
-                    ),
-                  CheckboxListTile(
-                    dense: true,
-                    value: _oneOff,
-                    onChanged: (v) => setState(() => _oneOff = v ?? false),
-                    secondary: Icon(Icons.handyman,
-                        size: 20, color: context.palette.textSecondary),
-                    title: Text(l10n.oneOffJob),
-                  ),
-                  if (_oneOff)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: TextFormField(
-                        controller: _oneOffCtrl,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          labelText: l10n.whatDidService,
-                          hintText: l10n.eGRadiatorFlush,
+        // Always-visible thumb: tells the rider there is more below.
+        child: Scrollbar(
+          thumbVisibility: true,
+          // Not a ListView: it drops off-screen fields, which then skip
+          // validation when Save is tapped from the top.
+          child: SingleChildScrollView(
+            primary: true,
+            padding: const EdgeInsets.all(AppDimensions.paddingMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!_editing) ...[
+                  EditorialLabel(l10n.quickPicks),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      if (nextFree != null)
+                        ActionChip(
+                          avatar: const Icon(Icons.card_giftcard, size: 16),
+                          label: Text(l10n.freeServiceN(nextFree)),
+                          backgroundColor: _visitLabel == 'free:$nextFree'
+                              ? context.palette.primary.withValues(alpha: 0.15)
+                              : null,
+                          onPressed: () {
+                            _applyBundle(ServiceBundle.generalService, configs);
+                            setState(() {
+                              _visitLabel = 'free:$nextFree';
+                              _shopKind = ShopKind.authorized;
+                            });
+                          },
                         ),
-                        validator: (v) =>
-                            _oneOff && (v == null || v.trim().isEmpty)
-                                ? l10n.nameService
-                                : null,
+                      for (final b in ServiceBundle.values)
+                        ActionChip(
+                          label: Text(bundleLabel(b, l10n)),
+                          onPressed: () => _applyBundle(b, configs),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                ],
+                EditorialLabel(l10n.whatWasDone),
+                const SizedBox(height: 6),
+                EditorialCard(
+                  radius: context.shape.radiusLg,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    children: [
+                      for (final line in lines)
+                        CheckboxListTile(
+                          key: Key('visitItem_${line.key}'),
+                          dense: true,
+                          value: _ticked.contains(line.key),
+                          onChanged: (v) => setState(() => v == true
+                              ? _ticked.add(line.key)
+                              : _ticked.remove(line.key)),
+                          secondary: Icon(iconForServiceType(line.type),
+                              size: 20,
+                              color: dueKeys.contains(line.key)
+                                  ? context.palette.attention
+                                  : context.palette.textSecondary),
+                          title: Text(line.label),
+                          subtitle: dueKeys.contains(line.key)
+                              ? Text(l10n.dueSoon,
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: context.palette.attention))
+                              : null,
+                        ),
+                      CheckboxListTile(
+                        dense: true,
+                        value: _oneOff,
+                        onChanged: (v) => setState(() => _oneOff = v ?? false),
+                        secondary: Icon(Icons.handyman,
+                            size: 20, color: context.palette.textSecondary),
+                        title: Text(l10n.oneOffJob),
+                      ),
+                      if (_oneOff)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: TextFormField(
+                            controller: _oneOffCtrl,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: InputDecoration(
+                              labelText: l10n.whatDidService,
+                              hintText: l10n.eGRadiatorFlush,
+                            ),
+                            validator: (v) =>
+                                _oneOff && (v == null || v.trim().isEmpty)
+                                    ? l10n.nameService
+                                    : null,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _showAll = !_showAll),
+                  child:
+                      Text(_showAll ? l10n.showTrackedOnly : l10n.showAllItems),
+                ),
+                if (oilTicked) ...[
+                  const SizedBox(height: 8),
+                  EditorialLabel(l10n.oilDetails),
+                  const SizedBox(height: 8),
+                  SuggestField(
+                    controller: _oilBrandCtrl,
+                    suggestions: kCommonOilBrands,
+                    label: l10n.oilBrandLabel,
+                    hint: l10n.eGUsedMotul,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final g in OilGrade.values)
+                        ChoiceChip(
+                          label: Text(oilGradeLabel(g, l10n)),
+                          selected: _oilGrade == g,
+                          onSelected: (_) => setState(() => _oilGrade = g),
+                        ),
+                    ],
+                  ),
+                  if (_oilGrade != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        l10n.oilGradeNextChange(
+                            _oilGrade!.schedule.km.toStringAsFixed(0),
+                            _oilGrade!.schedule.days ?? 0),
+                        style: TextStyle(
+                            fontSize: 11.5,
+                            color: context.palette.textSecondary),
                       ),
                     ),
                 ],
-              ),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _showAll = !_showAll),
-              child: Text(_showAll ? l10n.showTrackedOnly : l10n.showAllItems),
-            ),
-            if (oilTicked) ...[
-              const SizedBox(height: 8),
-              EditorialLabel(l10n.oilDetails),
-              const SizedBox(height: 8),
-              SuggestField(
-                controller: _oilBrandCtrl,
-                suggestions: kCommonOilBrands,
-                label: l10n.oilBrandLabel,
-                hint: l10n.eGUsedMotul,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final g in OilGrade.values)
-                    ChoiceChip(
-                      label: Text(oilGradeLabel(g, l10n)),
-                      selected: _oilGrade == g,
-                      onSelected: (_) => setState(() => _oilGrade = g),
+                const SizedBox(height: 18),
+                EditorialLabel(l10n.visitDetails),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        key: const Key('visitOdometer'),
+                        controller: _odometerCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText:
+                              _imperial ? l10n.odometerMi : l10n.odometerKm,
+                          suffixText:
+                              _imperial ? l10n.unitMi : l10n.distanceStatLabel,
+                          helperText: _odometerLow(logs)
+                              ? l10n.visitOdometerBelowEarlier
+                              : null,
+                          helperMaxLines: 3,
+                          helperStyle:
+                              TextStyle(color: context.palette.warning),
+                        ),
+                        onChanged: (_) => setState(() {}),
+                        validator: (v) {
+                          if (v == null || v.isEmpty) return l10n.requiredField;
+                          // Rejects negative, NaN and Infinity (issues §101.R2).
+                          final n =
+                              parseLocalizedNumber(v, min: 0, max: 2000000);
+                          if (n == null) return l10n.invalidNumber;
+                          return null;
+                        },
+                      ),
                     ),
-                ],
-              ),
-              if (_oilGrade != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    l10n.oilGradeNextChange(
-                        _oilGrade!.schedule.km.toStringAsFixed(0),
-                        _oilGrade!.schedule.days ?? 0),
-                    style: TextStyle(
-                        fontSize: 11.5, color: context.palette.textSecondary),
-                  ),
-                ),
-            ],
-            const SizedBox(height: 18),
-            EditorialLabel(l10n.visitDetails),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    key: const Key('visitOdometer'),
-                    controller: _odometerCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: _imperial ? l10n.odometerMi : l10n.odometerKm,
-                      suffixText:
-                          _imperial ? l10n.unitMi : l10n.distanceStatLabel,
-                      helperText: _odometerLow(logs)
-                          ? l10n.visitOdometerBelowEarlier
-                          : null,
-                      helperMaxLines: 3,
-                      helperStyle: TextStyle(color: context.palette.warning),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16)),
+                        icon: const Icon(Icons.event, size: 18),
+                        label: Text(shortDate(context, _date)),
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _date,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime.now(),
+                          );
+                          if (picked != null && mounted) {
+                            setState(() => _date = picked);
+                          }
+                        },
+                      ),
                     ),
-                    onChanged: (_) => setState(() {}),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return l10n.requiredField;
-                      // Rejects negative, NaN and Infinity (issues §101.R2).
-                      final n = parseLocalizedNumber(v, min: 0, max: 2000000);
-                      if (n == null) return l10n.invalidNumber;
-                      return null;
-                    },
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16)),
-                    icon: const Icon(Icons.event, size: 18),
-                    label: Text(shortDate(context, _date)),
-                    onPressed: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: _date,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime.now(),
-                      );
-                      if (picked != null && mounted) {
-                        setState(() => _date = picked);
-                      }
-                    },
+                const SizedBox(height: 8),
+                _quickChips([
+                  ('-100', () => _adjustOdometer(-100)),
+                  ('-50', () => _adjustOdometer(-50)),
+                  (
+                    l10n.odometerCurrentChip(_baseOdometer.toStringAsFixed(0)),
+                    () => setState(() =>
+                        _odometerCtrl.text = _baseOdometer.toStringAsFixed(0))
                   ),
+                  ('+50', () => _adjustOdometer(50)),
+                  ('+100', () => _adjustOdometer(100)),
+                ]),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const Key('visitCost'),
+                  controller: _costCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: l10n.visitTotalCost,
+                    prefixText: '৳ ',
+                  ),
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return null;
+                    return parseLocalizedNumber(v, min: 0) == null
+                        ? l10n.invalidNumber
+                        : null;
+                  },
                 ),
+                const SizedBox(height: 8),
+                _quickChips([
+                  for (final (label, v) in [
+                    ('৳0 (${l10n.free})', '0'),
+                    ('৳250', '250'),
+                    ('৳650', '650'),
+                    ('৳1,200', '1200'),
+                    ('৳2,500', '2500'),
+                  ])
+                    (label, () => setState(() => _costCtrl.text = v)),
+                ]),
+                const SizedBox(height: 12),
+                SuggestField(
+                  controller: _shopCtrl,
+                  suggestions: shopNames,
+                  label: l10n.shopNameLabel,
+                  hint: l10n.shopNameHint,
+                  showAllWhenEmpty: true,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final k in ShopKind.values)
+                      ChoiceChip(
+                        label: Text(shopKindLabel(k, l10n)),
+                        selected: _shopKind == k,
+                        onSelected: (sel) =>
+                            setState(() => _shopKind = sel ? k : null),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _notesCtrl,
+                  maxLines: 2,
+                  decoration: InputDecoration(labelText: l10n.notesOptional),
+                ),
+                const SizedBox(height: 14),
+                EditorialLabel(l10n.receiptLabel),
+                const SizedBox(height: 8),
+                if (resolvedReceipt != null)
+                  Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius:
+                            BorderRadius.circular(context.shape.radiusMd),
+                        child: Image.file(File(resolvedReceipt),
+                            height: 140,
+                            width: double.infinity,
+                            fit: BoxFit.cover),
+                      ),
+                      Positioned(
+                        right: 4,
+                        top: 4,
+                        child: IconButton.filledTonal(
+                          icon: const Icon(Icons.close, size: 18),
+                          onPressed: () => setState(() {
+                            _receiptPath = null;
+                            _receiptId = null;
+                          }),
+                        ),
+                      ),
+                    ],
+                  )
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          icon:
+                              const Icon(Icons.photo_camera_outlined, size: 18),
+                          label: Text(l10n.takePhoto,
+                              overflow: TextOverflow.ellipsis),
+                          onPressed: () => _pickReceipt(ImageSource.camera),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.photo_library_outlined,
+                              size: 18),
+                          label: Text(l10n.fromGallery,
+                              overflow: TextOverflow.ellipsis),
+                          onPressed: () => _pickReceipt(ImageSource.gallery),
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 24),
               ],
             ),
-            const SizedBox(height: 8),
-            _quickChips([
-              ('-100', () => _adjustOdometer(-100)),
-              ('-50', () => _adjustOdometer(-50)),
-              (
-                l10n.odometerCurrentChip(_baseOdometer.toStringAsFixed(0)),
-                () => setState(
-                    () => _odometerCtrl.text = _baseOdometer.toStringAsFixed(0))
-              ),
-              ('+50', () => _adjustOdometer(50)),
-              ('+100', () => _adjustOdometer(100)),
-            ]),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const Key('visitCost'),
-              controller: _costCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: l10n.visitTotalCost,
-                prefixText: '৳ ',
-              ),
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) return null;
-                return parseLocalizedNumber(v, min: 0) == null
-                    ? l10n.invalidNumber
-                    : null;
-              },
-            ),
-            const SizedBox(height: 8),
-            _quickChips([
-              for (final (label, v) in [
-                ('৳0 (${l10n.free})', '0'),
-                ('৳250', '250'),
-                ('৳650', '650'),
-                ('৳1,200', '1200'),
-                ('৳2,500', '2500'),
-              ])
-                (label, () => setState(() => _costCtrl.text = v)),
-            ]),
-            const SizedBox(height: 12),
-            SuggestField(
-              controller: _shopCtrl,
-              suggestions: shopNames,
-              label: l10n.shopNameLabel,
-              hint: l10n.shopNameHint,
-              showAllWhenEmpty: true,
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              children: [
-                for (final k in ShopKind.values)
-                  ChoiceChip(
-                    label: Text(shopKindLabel(k, l10n)),
-                    selected: _shopKind == k,
-                    onSelected: (sel) =>
-                        setState(() => _shopKind = sel ? k : null),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _notesCtrl,
-              maxLines: 2,
-              decoration: InputDecoration(labelText: l10n.notesOptional),
-            ),
-            const SizedBox(height: 14),
-            EditorialLabel(l10n.receiptLabel),
-            const SizedBox(height: 8),
-            if (resolvedReceipt != null)
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(context.shape.radiusMd),
-                    child: Image.file(File(resolvedReceipt),
-                        height: 140, width: double.infinity, fit: BoxFit.cover),
-                  ),
-                  Positioned(
-                    right: 4,
-                    top: 4,
-                    child: IconButton.filledTonal(
-                      icon: const Icon(Icons.close, size: 18),
-                      onPressed: () => setState(() {
-                        _receiptPath = null;
-                        _receiptId = null;
-                      }),
-                    ),
-                  ),
-                ],
-              )
-            else
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                      label:
-                          Text(l10n.takePhoto, overflow: TextOverflow.ellipsis),
-                      onPressed: () => _pickReceipt(ImageSource.camera),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.photo_library_outlined, size: 18),
-                      label: Text(l10n.fromGallery,
-                          overflow: TextOverflow.ellipsis),
-                      onPressed: () => _pickReceipt(ImageSource.gallery),
-                    ),
-                  ),
-                ],
-              ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              key: const Key('visitSave'),
-              onPressed: _saving ? null : () => _save(configs),
-              style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14)),
-              child: _saving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(
-                      _ticked.length + (_oneOff ? 1 : 0) > 1
-                          ? l10n.saveVisitN(_ticked.length + (_oneOff ? 1 : 0))
-                          : l10n.saveServiceLog,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );
