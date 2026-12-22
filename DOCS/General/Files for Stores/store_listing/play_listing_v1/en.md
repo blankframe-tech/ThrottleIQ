@@ -98,4 +98,4 @@ caption band.
 
 - Category: **Auto & Vehicles**.
 - Tags: motorcycle, bike maintenance, ride tracker, service log.
-- Privacy policy: `https://throttleiqfb.web.app/privacy.html` (App content → Privacy policy).
+- Privacy policy: `https://www.blankframe.tech/throttle-iq/privacy/` (App content → Privacy policy).

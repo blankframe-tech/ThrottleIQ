@@ -56,7 +56,7 @@ Throttle IQ is under active development — expect frequent updates as we add fe
 ---
 
 ## Privacy policy URL
-`https://throttleiqfb.web.app/privacy.html`
+`https://www.blankframe.tech/throttle-iq/privacy/`
 
 Goes in **App content → Privacy policy**, not in the store listing text. Source file is `public/privacy.html`; see `data_safety_and_permissions.md`. Required before this app can be published at all (background location).
 

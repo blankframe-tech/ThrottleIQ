@@ -8,7 +8,7 @@ Everything needed to fill in the Google Play Console listing for **Throttle IQ**
 Play Console → App content → **Privacy policy**:
 
 ```
-https://throttleiqfb.web.app/privacy.html
+https://www.blankframe.tech/throttle-iq/privacy/
 ```
 
 This URL is **mandatory** for this app, not optional: the app declares

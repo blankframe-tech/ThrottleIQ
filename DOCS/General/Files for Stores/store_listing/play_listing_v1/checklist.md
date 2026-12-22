@@ -40,7 +40,7 @@ For a Bangla screenshot set, switch the app to Bangla and capture the same 8.
       (`../throttleiq_feature_graphic_1024x500.png`) and the 8 screenshots.
 - [ ] Manage translations → Bengali (bn-BD): paste `bn.md` fields.
 - [ ] App content → Content ratings: answer from `content_rating.md`.
-- [ ] App content → Privacy policy `https://throttleiqfb.web.app/privacy.html`, Data
+- [ ] App content → Privacy policy `https://www.blankframe.tech/throttle-iq/privacy/`, Data
       safety (`../throttleiq_data_safety.csv`), Target audience 18+, Ads: No.
 - [ ] Production release: release notes = the What's new block for the build you
       promote (update it if that build isn't +35).

@@ -145,7 +145,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 | Accounts | GCP project owner: `blankframe.technologies@gmail.com`. In-app admin: `the.abraar.rar@gmail.com` (`admin` claim, or the email fallback in `firestore.rules`, §110.4). Privacy and deletion contact: hello@blankframe.tech. |
 | Play publishing | Service account `throttleiq-play-publisher` in GCP project `throttle-iq-gcc1`; key in gitignored `secrets/`. |
 | Founder's iPhone | udid `00008120-001E5D190A85A01E` |
-| Privacy policy | https://throttleiqfb.web.app/privacy.html |
+| Privacy policy | https://www.blankframe.tech/throttle-iq/privacy/ |
 | Judgement calls | `DOCS/For Devs and Contributors/architecture/assumptions.md` |
 | Offline writes | A write the rider asked for goes through `app/lib/core/cloud/outbox_service.dart`, never a bare `await` on Firestore: an awaited write with no connection never completes (and doesn't throw). Optional telemetry uses a best-effort write with a timeout. |
 | Android version codes | The AAB carries the pubspec build number. Bump it for every release; Play rejects a reused code. |

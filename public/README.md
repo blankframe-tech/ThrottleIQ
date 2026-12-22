@@ -31,9 +31,10 @@ The bare root `/` redirects (302) to `/install`.
   - The Hosting emulator sends the same CSP, so the `?emulator=1` mode (which
     talks to `127.0.0.1`) only works when `public/` is served some other way.
 - `privacy.html` — **the** privacy policy, published at
-  <https://throttleiqfb.web.app/privacy.html>. This URL is what goes into Play
+  <https://www.blankframe.tech/throttle-iq/privacy/>. This URL is what goes into Play
   Console → App content → Privacy policy, and Play will not publish the app
-  without it because of `ACCESS_BACKGROUND_LOCATION`. Edit this file, not a copy.
+  without it because of `ACCESS_BACKGROUND_LOCATION`. Edit this file first, then make
+  the same change in `throttle-iq/privacy/index.html` in blankframe-tech/landing-page.
 - `privacy-policy.html` — the old policy path, now a redirect to `/privacy.html`
   so previously handed-out links keep working. No policy text lives here.
 - `follow.html` — fallback for follow links (the "My QR code" in the app).

@@ -5,7 +5,7 @@ Based on the actual permissions in `app/android/app/src/main/AndroidManifest.xml
 ## Privacy policy URL (App content → Privacy policy)
 
 ```
-https://throttleiqfb.web.app/privacy.html
+https://www.blankframe.tech/throttle-iq/privacy/
 ```
 
 Source: `public/privacy.html`, deployed from a pushed `main` with `bash scripts/deploy_hosting.sh`. Must be live and anonymously reachable **before** submitting — a background-location app is rejected without it. The answers below must stay consistent with what that page says; if you change one, change the other.
@@ -184,7 +184,7 @@ at once. It does not delete cloud data: the `onUserAccountDeleted` Cloud Functio
 deploy on Spark. Until it does, cloud data is deleted **by hand within 30 days** of an
 email to hello@blankframe.tech, following
 `DOCS/For Devs and Contributors/guides/account_deletion_runbook.md`. The in-app dialog
-and §9 of `https://throttleiqfb.web.app/privacy.html` both say this (2026-10-14). Give
+and §9 of `https://www.blankframe.tech/throttle-iq/privacy/` both say this (2026-10-14). Give
 that URL as the web deletion link; Play requires one even when deletion is in-app. Do not
 describe deletion as automatic on the form.
 
