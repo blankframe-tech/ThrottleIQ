@@ -135,7 +135,7 @@ dependencies:
   audio_session: ^0.1.21
 
   # Utilities
-  uuid: ^4.4.0
+  uuid: ^4.7.0
   # Pinned to 0.20.2 by flutter_localizations from the Flutter SDK; bumped from
   # ^0.19.0 when localization was added. Only one call site (DateFormat in
   # user_profile_screen.dart), so the major-version move was low risk.
