@@ -7949,4 +7949,200 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupHistoryNotFitted => 'Not on my bike';
+
+  @override
+  String get leanGaugesAction => 'Lean & G gauges';
+
+  @override
+  String get voiceCoachAction => 'Voice coach';
+
+  @override
+  String get lapTimerAction => 'Lap timer (line here)';
+
+  @override
+  String get leanEstimateLabel => 'LEAN (EST.)';
+
+  @override
+  String get gForceLabel => 'G-FORCE';
+
+  @override
+  String get gForcePeakLabel => 'PEAK G';
+
+  @override
+  String get lapWaiting =>
+      'Lap timer: ride back past this point to finish a lap';
+
+  @override
+  String lapStatus(int count, String last, String best) {
+    return 'Lap $count · last $last · best $best';
+  }
+
+  @override
+  String get coachOverspeed => 'Overspeed. Slow down.';
+
+  @override
+  String get coachTakeABreak => 'You have been riding a while. Take a break.';
+
+  @override
+  String coachLeanMilestone(int deg) {
+    return '$deg degrees of lean.';
+  }
+
+  @override
+  String get leanLeftShort => 'left';
+
+  @override
+  String get leanRightShort => 'right';
+
+  @override
+  String replayLeanAndG(String deg, String side, String g) {
+    return 'Lean $deg° $side · $g g';
+  }
+
+  @override
+  String get analysisCorneringTitle => 'Cornering and G-force';
+
+  @override
+  String get analysisMaxLean => 'Max lean (estimate)';
+
+  @override
+  String get analysisLeanLeftRight => 'Lean left / right';
+
+  @override
+  String get analysisPeakLateral => 'Peak cornering';
+
+  @override
+  String get analysisPeakBrake => 'Peak braking';
+
+  @override
+  String get analysisPeakAccel => 'Peak acceleration';
+
+  @override
+  String get analysisSpeedMixTitle => 'Speed mix (time · distance)';
+
+  @override
+  String get speedBandStopped => 'Stopped (under 5 km/h)';
+
+  @override
+  String get speedBandUrban => 'Urban (5–50)';
+
+  @override
+  String get speedBandBrisk => 'Brisk (50–90)';
+
+  @override
+  String get speedBandHighway => 'Fast (90+)';
+
+  @override
+  String get analysisCornersTitle => 'Corners (estimate)';
+
+  @override
+  String get analysisCornersTotal => 'Corners';
+
+  @override
+  String get analysisCornersLeftRight => 'Left / right';
+
+  @override
+  String get analysisCornersPerKm => 'Corners per km';
+
+  @override
+  String get analysisLeaningShare => 'Moving time spent leaning';
+
+  @override
+  String get analysisLongestTurn => 'Longest turn';
+
+  @override
+  String get analysisTrailBrake => 'Hard braking while leaned over';
+
+  @override
+  String get analysisSkillsTitle => 'Riding skills (estimate)';
+
+  @override
+  String get skillBraking => 'Braking';
+
+  @override
+  String get skillThrottle => 'Throttle';
+
+  @override
+  String get skillCornering => 'Balance';
+
+  @override
+  String get skillPace => 'Steadiness';
+
+  @override
+  String get skillSpeed => 'Speed discipline';
+
+  @override
+  String get analysisPer100Title => 'Events per 100 km';
+
+  @override
+  String get analysisClimbTitle => 'Climbing';
+
+  @override
+  String get analysisMaxGrade => 'Steepest climb';
+
+  @override
+  String get analysisClimbRate => 'Climb rate';
+
+  @override
+  String get analysisJamCostTitle => 'Traffic jam cost (estimate)';
+
+  @override
+  String get analysisJamFuel => 'Fuel burned standing still';
+
+  @override
+  String get analysisJamMoney => 'Cost';
+
+  @override
+  String get chartLeanBalance => 'Left/right lean balance';
+
+  @override
+  String get chartSpeedByHour => 'Moving speed by start hour';
+
+  @override
+  String insightFastestHour(String fast, String slow) {
+    return 'Fastest when you start at $fast, slowest at $slow';
+  }
+
+  @override
+  String get chartHarshPer100Km => 'Harsh events per 100 km';
+
+  @override
+  String get sensorCheckAction => 'Check sensors';
+
+  @override
+  String sensorCheckScore(int score) {
+    return 'Sensor health $score/100';
+  }
+
+  @override
+  String get sensorCheckNoGps =>
+      'No GPS fix. Check location permission and go outdoors.';
+
+  @override
+  String sensorCheckGps(int meters) {
+    return 'GPS accurate to $meters m';
+  }
+
+  @override
+  String get sensorCheckImuOk => 'Motion sensor working';
+
+  @override
+  String get sensorCheckImuMissing => 'No motion sensor readings';
+
+  @override
+  String get sensorCheckBatteryOk =>
+      'Battery settings allow background recording';
+
+  @override
+  String get sensorCheckBatteryLimited =>
+      'Battery optimisation may stop background recording';
+
+  @override
+  String get exportKmlAction => 'KML (Google Earth)';
+
+  @override
+  String get exportPdfAction => 'PDF report';
+
+  @override
+  String get rideReportTitle => 'ThrottleIQ ride report';
 }

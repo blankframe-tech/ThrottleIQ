@@ -16,6 +16,9 @@ import '../providers/ride_recording_provider.dart';
 import '../providers/jam_label_provider.dart';
 import '../widgets/phone_placement_selector.dart';
 import '../widgets/ride_terrain_chip.dart';
+import '../providers/cockpit_extras_provider.dart';
+import '../../../../shared/widgets/dual_lean_arc_gauge.dart';
+import '../../../../shared/widgets/gforce_friction_circle.dart';
 import '../providers/live_ride_places_provider.dart';
 import '../widgets/end_ride_sheet.dart';
 import '../../../ride/domain/calculators/event_detector.dart';
@@ -775,6 +778,7 @@ class _SpeedPanel extends ConsumerWidget {
           sensorAccelMs2: s.sensorAccelMs2,
           imuAxisCalibrated: s.imuAxisCalibrated,
         )));
+    final simple = ref.watch(appModulesProvider.select((m) => m.simple));
 
     final speedKmh = s.currentSpeedMs * 3.6;
     final accel = s.sensorAccelMs2;
@@ -854,6 +858,8 @@ class _SpeedPanel extends ConsumerWidget {
                   const SizedBox(height: 8),
                   _GForceBar(accelMs2: accel),
                 ],
+                if (!simple) const _LeanGauges(),
+                if (!simple) const _LapReadout(),
               ],
             ),
           ),
@@ -1031,6 +1037,70 @@ class _CrashOverlay extends StatelessWidget {
 }
 
 // G-force bar widget using sensor data
+class _LeanGauges extends ConsumerWidget {
+  const _LeanGauges();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(leanGaugesProvider)) return const SizedBox.shrink();
+    final s = ref.watch(rideRecordingProvider
+        .select((s) => (reading: s.cornering, peaks: s.peaks)));
+    final lean = s.reading?.leanDeg ?? 0;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      // Scales down on narrow phones instead of overflowing.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DualLeanArcGauge(
+              size: 140,
+              leftAngle: lean < 0 ? -lean : 0,
+              rightAngle: lean > 0 ? lean : 0,
+              peakLeftAngle: s.peaks.maxLeanLeftDeg,
+              peakRightAngle: s.peaks.maxLeanRightDeg,
+              subtitle: context.l10n.leanEstimateLabel,
+            ),
+            const SizedBox(width: 8),
+            GForceFrictionCircle(
+              size: 140,
+              lateralG: s.reading?.lateralG ?? 0,
+              longitudinalG: s.reading?.longitudinalG ?? 0,
+              subtitle: context.l10n.gForceLabel,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LapReadout extends ConsumerWidget {
+  const _LapReadout();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final laps = ref.watch(lapTimerProvider);
+    if (laps == null) return const SizedBox.shrink();
+    final best = laps.best;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(
+        best == null
+            ? context.l10n.lapWaiting
+            : context.l10n.lapStatus(
+                laps.laps.length,
+                SpeedFormatter.durationFromSeconds(laps.laps.last.inSeconds),
+                SpeedFormatter.durationFromSeconds(best.inSeconds),
+              ),
+        textAlign: TextAlign.center,
+        style: AppTypography.cockpitLabel(context),
+      ),
+    );
+  }
+}
+
 class _GForceBar extends StatelessWidget {
   final double accelMs2;
   const _GForceBar({required this.accelMs2});

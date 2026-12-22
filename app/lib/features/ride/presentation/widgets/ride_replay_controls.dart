@@ -5,11 +5,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/formatters/speed_formatter.dart';
+import '../../domain/calculators/cornering_estimator.dart';
 
 /// Play/pause and a scrubber that walk [position] through a finished ride's
 /// local track points; the summary map draws a marker at that index.
 ///
-/// Per-point lean isn't stored (only the ride's max), so the readout is speed.
+/// Lean and G, when given, are replayed estimates (see ride_analysis.dart).
 class RideReplayControls extends StatefulWidget {
   /// One entry per track point, m/s.
   final List<double> speedsMs;
@@ -17,10 +18,14 @@ class RideReplayControls extends StatefulWidget {
   /// Index of the replayed point; null until the rider starts a replay.
   final ValueNotifier<int?> position;
 
+  /// Parallel to [speedsMs], or empty.
+  final List<CorneringReading?> readings;
+
   const RideReplayControls({
     super.key,
     required this.speedsMs,
     required this.position,
+    this.readings = const [],
   });
 
   /// A whole replay takes about this long, whatever the track length.
@@ -74,7 +79,8 @@ class _RideReplayControlsState extends State<RideReplayControls> {
       valueListenable: widget.position,
       builder: (context, index, _) {
         final i = (index ?? 0).clamp(0, _last);
-        return Row(
+        final reading = i < widget.readings.length ? widget.readings[i] : null;
+        final row = Row(
           children: [
             IconButton(
               key: const Key('ride_replay_play_pause'),
@@ -106,6 +112,24 @@ class _RideReplayControlsState extends State<RideReplayControls> {
                   color: context.palette.textPrimary,
                 ),
               ),
+            ),
+          ],
+        );
+        if (reading == null || index == null) return row;
+        final side =
+            reading.leanDeg < 0 ? l10n.leanLeftShort : l10n.leanRightShort;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            row,
+            Text(
+              l10n.replayLeanAndG(
+                reading.leanDeg.abs().round().toString(),
+                side,
+                reading.lateralG.abs().toStringAsFixed(2),
+              ),
+              style:
+                  TextStyle(fontSize: 12, color: context.palette.textSecondary),
             ),
           ],
         );

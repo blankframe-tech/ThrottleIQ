@@ -1,3 +1,4 @@
+import '../../../../core/services/app_modules.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../../social/presentation/providers/notification_providers.dart';
 import '../../../social/presentation/widgets/ride_mode_selector.dart';
 import '../providers/ride_recording_provider.dart';
+import '../widgets/telemetry_health_button.dart';
 import '../widgets/bike_picker_card.dart';
 import '../widgets/recording_gate.dart';
 import '../widgets/hold_to_start_button.dart';
@@ -217,6 +219,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                       // friend picker or join-by-code, group-ride creation,
                       // invites, navigation.
                       const RideModeSelector(),
+                      if (!ref.watch(appModulesProvider).simple)
+                        const Center(child: TelemetryHealthButton()),
                       const SizedBox(height: 16),
 
                       if (rideState.error != null) ...[

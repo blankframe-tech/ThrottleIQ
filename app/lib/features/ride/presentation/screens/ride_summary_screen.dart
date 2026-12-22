@@ -3,6 +3,9 @@ import 'dart:io';
 import '../../../../core/services/home_widget_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -39,6 +42,9 @@ import '../widgets/bike_confirmation_card.dart';
 import '../widgets/change_bike_control.dart';
 import '../widgets/impact_question_card.dart';
 import '../widgets/ride_replay_controls.dart';
+import '../widgets/ride_analysis_section.dart';
+import '../../data/ride_report_pdf.dart';
+import '../../domain/calculators/ride_analysis.dart';
 import '../providers/ride_recording_provider.dart';
 import '../../../../core/cloud/ride_track_loader.dart';
 import '../../../../core/cloud/cloud_repository.dart';
@@ -51,7 +57,7 @@ import '../../../maintenance/presentation/widgets/ride_cost_card.dart';
 import '../../../forums/domain/entities/forum_post_entity.dart';
 import '../../../forums/presentation/screens/new_forum_post_screen.dart';
 
-enum _ExportFormat { json, gpx, csv }
+enum _ExportFormat { json, gpx, csv, kml }
 
 class RideSummaryScreen extends ConsumerStatefulWidget {
   final String rideId;
@@ -72,6 +78,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   List<double> _speedsMs = [];
   List<double?> _altitudesM = [];
   bool _polylineLoaded = false;
+  RideAnalysis? _analysis;
   final ValueNotifier<int?> _replayIndex = ValueNotifier(null);
   ({double riderKmh, double baselineKmh})? _speedOutlier;
   RideWeather? _weather;
@@ -84,6 +91,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   final GlobalKey _exportJsonButtonKey = GlobalKey();
   final GlobalKey _exportGpxButtonKey = GlobalKey();
   final GlobalKey _exportCsvButtonKey = GlobalKey();
+  final GlobalKey _exportKmlButtonKey = GlobalKey();
+  final GlobalKey _exportPdfButtonKey = GlobalKey();
 
   @override
   void initState() {
@@ -112,6 +121,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       _speedsMs = points.map((p) => (p['speed_ms'] as num).toDouble()).toList();
       _altitudesM =
           points.map((p) => (p['altitude_m'] as num?)?.toDouble()).toList();
+      _analysis = RideAnalysis.of(
+          points.map(TrackSample.fromRow).whereType<TrackSample>().toList());
       _polylineLoaded = true;
     });
     unawaited(_checkSpeedOutlier());
@@ -532,6 +543,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                   RideReplayControls(
                     speedsMs: _speedsMs,
                     position: _replayIndex,
+                    readings: ref.watch(appModulesProvider).simple
+                        ? const []
+                        : _analysis?.readings ?? const [],
                   ),
                 _buildSpeedLegend(l10n),
                 _buildSpeedOutlierCard(l10n),
@@ -546,6 +560,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 // usable barometer/GPS-altitude fix for this ride.
                 _buildSpeedProfileSection(l10n),
                 _buildElevationSection(l10n),
+                if (!ref.watch(appModulesProvider).simple && _analysis != null)
+                  RideAnalysisSection(ride: ride, analysis: _analysis!),
 
                 // ── Actions ──────────────────────────────────────────────
                 Row(
@@ -603,6 +619,22 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                             buttonKey: _exportCsvButtonKey),
                         icon: const Icon(Icons.table_chart_outlined, size: 18),
                         label: Text(l10n.exportCsvAction),
+                      ),
+                      TextButton.icon(
+                        key: _exportKmlButtonKey,
+                        onPressed: () => _exportRide(ride,
+                            format: _ExportFormat.kml,
+                            buttonKey: _exportKmlButtonKey),
+                        icon: const Icon(Icons.public, size: 18),
+                        label: Text(l10n.exportKmlAction),
+                      ),
+                      TextButton.icon(
+                        key: _exportPdfButtonKey,
+                        onPressed:
+                            _analysis == null ? null : () => _sharePdf(ride),
+                        icon:
+                            const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                        label: Text(l10n.exportPdfAction),
                       ),
                     ],
                   ),
@@ -1347,6 +1379,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       _ExportFormat.json => service.exportRideToJSON(rideMap),
       _ExportFormat.gpx => service.exportRideToGPX(rideMap),
       _ExportFormat.csv => service.exportRideToCSV(rideMap),
+      _ExportFormat.kml => service.exportRideToKML(rideMap),
     };
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
@@ -1366,6 +1399,73 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       subject: l10n.rideExportShareSubject,
       sharePositionOrigin: origin,
     );
+  }
+
+  Future<void> _sharePdf(RideEntity ride) async {
+    final l10n = context.l10n;
+    final analysis = _analysis!;
+    final skills = skillScoresFor(ride, analysis);
+    Rect? origin;
+    final box =
+        _exportPdfButtonKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box != null && box.hasSize) {
+      origin = box.localToGlobal(Offset.zero) & box.size;
+    }
+    String deg(double? v) => v == null ? '—' : '${v.round()}°';
+    String g(double? v) => v == null ? '—' : '${v.toStringAsFixed(2)} g';
+    try {
+      final font = pw.Font.ttf(
+          await rootBundle.load('assets/fonts/NotoSansBengali-Variable.ttf'));
+      final bytes = await buildRideReportPdf(
+        RideReport(
+          title: l10n.rideReportTitle,
+          subtitle: _formatDate(ride.startTime),
+          stats: [
+            (
+              l10n.distanceStatLabel,
+              '${ride.distanceKm.toStringAsFixed(1)} km'
+            ),
+            (
+              l10n.durationStatLabel,
+              SpeedFormatter.durationFromSeconds(ride.durationSeconds ?? 0)
+            ),
+            (l10n.avgSpeedStatLabel, '${ride.avgSpeedKmh.round()} km/h'),
+            (l10n.maxSpeedStatLabel, '${ride.maxSpeedKmh.round()} km/h'),
+            (
+              l10n.analysisLeanLeftRight,
+              '${deg(ride.maxLeanLeftDeg)} / ${deg(ride.maxLeanRightDeg)}'
+            ),
+            (l10n.analysisPeakBrake, g(ride.peakBrakeG)),
+          ],
+          routeTitle: l10n.routeSectionLabel,
+          speedTitle: l10n.speedProfileLabel,
+          gTitle: l10n.gForceLabel,
+          skillsTitle: l10n.analysisSkillsTitle,
+          route: [for (final p in _polyline) (p.longitude, p.latitude)],
+          speedsKmh: downsample([for (final s in _speedsMs) s * 3.6], 200),
+          gTrace: [
+            for (final r in analysis.readings)
+              if (r != null) (r.lateralG, r.longitudinalG ?? 0.0),
+          ],
+          skills: [
+            if (skills.braking != null) (l10n.skillBraking, skills.braking!),
+            if (skills.throttle != null) (l10n.skillThrottle, skills.throttle!),
+            if (skills.cornering != null)
+              (l10n.skillCornering, skills.cornering!),
+            if (skills.pace != null) (l10n.skillPace, skills.pace!),
+            if (skills.speed != null) (l10n.skillSpeed, skills.speed!),
+          ],
+        ),
+        baseFont: font,
+      );
+      await Printing.sharePdf(
+          bytes: bytes, filename: 'throttleiq_ride_report.pdf', bounds: origin);
+    } catch (e, st) {
+      reportSilently(e, st, where: 'rideSummary.pdf');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.exportFailedMessage)));
+    }
   }
 
   String _formatDate(DateTime dt) {

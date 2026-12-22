@@ -70,6 +70,8 @@ Map<String, dynamic> buildFinalRideStats({
     // altitude data couldn't support a figure, or the caller (the crash
     // path) didn't read the points — the backfill picks that up later.
     'max_lean_deg': corneringPeaks?.maxLeanDeg,
+    'max_lean_left_deg': corneringPeaks?.maxLeanLeftDeg,
+    'max_lean_right_deg': corneringPeaks?.maxLeanRightDeg,
     'peak_lateral_g': corneringPeaks?.peakLateralG,
     'peak_accel_g': corneringPeaks?.peakAccelG,
     'peak_brake_g': corneringPeaks?.peakBrakeG,

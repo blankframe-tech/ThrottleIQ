@@ -160,6 +160,12 @@ class RideRecordingState {
   /// queue a second transition behind the first.
   final bool transitionPending;
 
+  /// The latest lean/g estimate; null while there isn't a sustained one.
+  final CorneringReading? cornering;
+
+  /// This ride's lean/g maxima so far.
+  final CorneringPeaks peaks;
+
   const RideRecordingState({
     this.status = RecordingStatus.idle,
     this.ride,
@@ -182,6 +188,8 @@ class RideRecordingState {
     this.confidence = 0,
     this.restoredFromPreviousSession = false,
     this.transitionPending = false,
+    this.cornering,
+    this.peaks = const CorneringPeaks(),
   });
 
   RideRecordingState copyWith({
@@ -218,6 +226,10 @@ class RideRecordingState {
     int? confidence,
     bool? restoredFromPreviousSession,
     bool? transitionPending,
+    CorneringReading? cornering,
+    // Each GPS fix replaces the reading, including with "none".
+    bool clearCornering = false,
+    CorneringPeaks? peaks,
   }) {
     return RideRecordingState(
       status: status ?? this.status,
@@ -245,6 +257,8 @@ class RideRecordingState {
       restoredFromPreviousSession:
           restoredFromPreviousSession ?? this.restoredFromPreviousSession,
       transitionPending: transitionPending ?? this.transitionPending,
+      cornering: clearCornering ? null : cornering ?? this.cornering,
+      peaks: peaks ?? this.peaks,
     );
   }
 }
@@ -986,7 +1000,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
 
     // Never difference a heading across a pause.
     if (segmentStart) _cornering.restartHistory();
-    _cornering.addFix(
+    final reading = _cornering.addFix(
       time: timestamp,
       speedMs: speedMs,
       headingDeg: pos.heading.isFinite ? pos.heading : null,
@@ -1122,6 +1136,9 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       currentPosition: here,
       activeAlert: alertToShow,
       confidence: vehicleState?.confidence,
+      cornering: reading,
+      clearCornering: reading == null,
+      peaks: _cornering.peaks,
     );
   }
 

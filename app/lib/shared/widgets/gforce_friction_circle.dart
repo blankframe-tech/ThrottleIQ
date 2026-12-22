@@ -19,6 +19,9 @@ class GForceFrictionCircle extends StatelessWidget {
   final double size;
   final String? subtitle;
 
+  /// Past (lateral, longitudinal) G points drawn as a scatter behind the ball.
+  final List<(double, double)> trace;
+
   const GForceFrictionCircle({
     super.key,
     required this.lateralG,
@@ -26,6 +29,7 @@ class GForceFrictionCircle extends StatelessWidget {
     this.maxG = 1.2,
     this.size = 180,
     this.subtitle,
+    this.trace = const [],
   });
 
   @override
@@ -47,7 +51,8 @@ class GForceFrictionCircle extends StatelessWidget {
             : primaryColor;
 
     return Semantics(
-      label: 'G-Force friction circle. Total ${combinedG.toStringAsFixed(2)} g. '
+      label:
+          'G-Force friction circle. Total ${combinedG.toStringAsFixed(2)} g. '
           'Lateral ${lateralG.toStringAsFixed(2)} g, Longitudinal ${longitudinalG.toStringAsFixed(2)} g',
       child: Container(
         width: size,
@@ -70,6 +75,8 @@ class GForceFrictionCircle extends StatelessWidget {
                 borderColor: borderColor,
                 gColor: gColor,
                 textSecondary: textSecondary,
+                trace: trace,
+                traceColor: primaryColor,
               ),
             ),
             Positioned(
@@ -104,6 +111,8 @@ class _GForceFrictionPainter extends CustomPainter {
   final Color borderColor;
   final Color gColor;
   final Color textSecondary;
+  final List<(double, double)> trace;
+  final Color traceColor;
 
   _GForceFrictionPainter({
     required this.lateralG,
@@ -112,6 +121,8 @@ class _GForceFrictionPainter extends CustomPainter {
     required this.borderColor,
     required this.gColor,
     required this.textSecondary,
+    required this.trace,
+    required this.traceColor,
   });
 
   @override
@@ -148,6 +159,17 @@ class _GForceFrictionPainter extends CustomPainter {
       axisPaint,
     );
 
+    final tracePaint = Paint()..color = traceColor.withValues(alpha: 0.35);
+    for (final (lat, lon) in trace) {
+      canvas.drawCircle(
+        center +
+            Offset(lat.clamp(-maxG, maxG) / maxG * outerRadius,
+                -lon.clamp(-maxG, maxG) / maxG * outerRadius),
+        1.5,
+        tracePaint,
+      );
+    }
+
     // 3. Vector point calculation
     // Clamp to outer envelope
     final clampedLat = lateralG.clamp(-maxG, maxG);
@@ -183,6 +205,7 @@ class _GForceFrictionPainter extends CustomPainter {
     return oldDelegate.lateralG != lateralG ||
         oldDelegate.longitudinalG != longitudinalG ||
         oldDelegate.maxG != maxG ||
+        oldDelegate.trace != trace ||
         oldDelegate.gColor != gColor;
   }
 }

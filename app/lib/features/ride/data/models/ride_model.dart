@@ -28,6 +28,8 @@ class RideModel {
         // Null on rides finalized before schema v26 (and elevation on rides
         // the backfill couldn't measure): unknown, not zero.
         maxLeanDeg: (m['max_lean_deg'] as num?)?.toDouble(),
+        maxLeanLeftDeg: (m['max_lean_left_deg'] as num?)?.toDouble(),
+        maxLeanRightDeg: (m['max_lean_right_deg'] as num?)?.toDouble(),
         peakLateralG: (m['peak_lateral_g'] as num?)?.toDouble(),
         peakAccelG: (m['peak_accel_g'] as num?)?.toDouble(),
         peakBrakeG: (m['peak_brake_g'] as num?)?.toDouble(),
@@ -64,6 +66,8 @@ class RideModel {
         'high_jerk_count': e.highJerkCount,
         'overspeed_count': e.overspeedCount,
         'max_lean_deg': e.maxLeanDeg,
+        'max_lean_left_deg': e.maxLeanLeftDeg,
+        'max_lean_right_deg': e.maxLeanRightDeg,
         'peak_lateral_g': e.peakLateralG,
         'peak_accel_g': e.peakAccelG,
         'peak_brake_g': e.peakBrakeG,

@@ -63,3 +63,8 @@
 
 - [ ] **10. Synthetic Crashlytics Diagnostic Reporting:**
   - **Action:** Trigger non-fatal diagnostic report in debug mode; verify log payload lands in Firebase Crashlytics dashboard with correct device metadata.
+
+- [ ] **11. G-Force, Lean & Telemetry Accuracy Verification (once §136 widgets are wired):**
+  - **Action:**
+    - Verify `GForceFrictionCircle`, `DualLeanArcGauge`, and `Apex Hunter` widget consistency against `CorneringEstimator` outputs on paired pocket vs. handlebar-mounted test rides (expanding `issues_open.md §133` swapped-mount test).
+    - Confirm pre-ride Sensor & GPS readiness indicators accurately reflect GPS accuracy (`≤ 9.0 m` gate) and budget-phone IMU availability without false-blocking ride start.

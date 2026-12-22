@@ -62,6 +62,11 @@ number. Done items are deleted, not ticked; git history keeps them._
       never served).
 - [ ] **Before any App Store submission:** enrol in the Apple Developer Program (#21), then the
       widget extension's privacy manifest and Sign in with Apple.
+- [ ] **Align Play Store framing against ThrottleX (`com.alloy.throttlex`, new 2026-12-22):**
+      reconcile `play_listing_v1/en.md` ("Bike Service Book") with `play_listing_v3/make.mjs`
+      screenshot order before promoting to production so ThrottleIQ stays clearly distinct from
+      `ThrottleX: Lean Angle Tracker`, and publish web FAQ/setup notes (pocket vs. mount lean
+      physics, OEM battery guides) to prevent 1★ expectation reviews (`throttlex_benchmark_and_analytics.md`).
 
 ## Accounts and security
 
@@ -128,6 +133,14 @@ number. Done items are deleted, not ticked; git history keeps them._
       roles and an advisory panel; git shows one author.
 - [ ] **PRD success-metric targets (new 2026-10-22):** PRD §10 lists five proposals for you to
       confirm.
+- [ ] **ThrottleX benchmark product & monetization calls (new 2026-12-22, [`throttlex_benchmark_and_analytics.md`](../For%20Devs%20and%20Contributors/architecture/throttlex_benchmark_and_analytics.md)):**
+      (1) *Post-freeze analytics:* decide whether to wire `GForceFrictionCircle` and
+      `DualLeanArcGauge` into non-Simple cockpit / `RideSummaryScreen`, persist L/R lean
+      (`max_lean_left_deg`, `max_lean_right_deg`), and prioritize Tier B ride analytics (`is_cornering`
+      curviness, Speed-Band %, G-G scatter, 5-axis skill radar, jam cost); (2) *Account wall:*
+      decide post-launch whether riders can use Record and Garage locally before signing in;
+      (3) *Monetization:* evaluate a one-time regional Pro unlock (ThrottleX pattern) vs. recurring
+      monthly subscription. Keep `crashAlertsEnabled = false` and avoid `SEND_SMS` until BD calibration.
 - [ ] **Smaller calls:** reports filed by a deleted rider (#29), report rate limit and retention
       (#33), the public WhatsApp number on the install page (#34), ranking the forum ideas (#35, the
       front-plate guide only helps before 15 Nov), the badge-tier prize promotion (new), the beta-only

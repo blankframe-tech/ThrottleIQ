@@ -170,6 +170,7 @@ dependencies:
   # "Import GPX" on a bike (features/ride/data/gpx_ride_importer.dart).
   # Official flutter.dev plugin; image_picker can't open arbitrary files.
   file_selector: ^1.1.0
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:

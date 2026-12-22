@@ -11,6 +11,7 @@ import 'core/services/app_update_gate.dart';
 import 'core/services/auto_tracking_service.dart';
 import 'core/services/home_widget_service.dart';
 import 'core/services/notification_service.dart';
+import 'features/ride/presentation/widgets/voice_coach_listener.dart';
 import 'features/maintenance/data/services/maintenance_alerts.dart';
 import 'features/ride/data/repositories/auto_ride_reconciler_service.dart';
 import 'features/ride/data/repositories/elevation_backfill.dart';
@@ -356,12 +357,14 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
         routerConfig: router,
         scaffoldMessengerKey: rootScaffoldMessengerKey,
         builder: (context, child) => _ClampedTextScale(
-          child: KeyboardDismissWrapper(
-            child: sideloadBlocked
-                ? const SideloadBlockedScreen()
-                : updateRequired
-                    ? const UpdateRequiredScreen()
-                    : child ?? const SizedBox.shrink(),
+          child: VoiceCoachListener(
+            child: KeyboardDismissWrapper(
+              child: sideloadBlocked
+                  ? const SideloadBlockedScreen()
+                  : updateRequired
+                      ? const UpdateRequiredScreen()
+                      : child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       );

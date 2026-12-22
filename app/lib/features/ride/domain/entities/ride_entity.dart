@@ -38,6 +38,10 @@ class RideEntity extends Equatable {
   /// rides recorded before it was tracked.
   final double? maxLeanDeg;
 
+  /// [maxLeanDeg] per side (schema v34). Null on older rides.
+  final double? maxLeanLeftDeg;
+  final double? maxLeanRightDeg;
+
   /// Peak sustained lateral (cornering) acceleration in g (schema v26).
   final double? peakLateralG;
 
@@ -93,6 +97,8 @@ class RideEntity extends Equatable {
     this.highJerkCount = 0,
     this.overspeedCount,
     this.maxLeanDeg,
+    this.maxLeanLeftDeg,
+    this.maxLeanRightDeg,
     this.peakLateralG,
     this.peakAccelG,
     this.peakBrakeG,
@@ -139,6 +145,8 @@ class RideEntity extends Equatable {
     int? highJerkCount,
     int? overspeedCount,
     double? maxLeanDeg,
+    double? maxLeanLeftDeg,
+    double? maxLeanRightDeg,
     double? peakLateralG,
     double? peakAccelG,
     double? peakBrakeG,
@@ -169,6 +177,8 @@ class RideEntity extends Equatable {
       highJerkCount: highJerkCount ?? this.highJerkCount,
       overspeedCount: overspeedCount ?? this.overspeedCount,
       maxLeanDeg: maxLeanDeg ?? this.maxLeanDeg,
+      maxLeanLeftDeg: maxLeanLeftDeg ?? this.maxLeanLeftDeg,
+      maxLeanRightDeg: maxLeanRightDeg ?? this.maxLeanRightDeg,
       peakLateralG: peakLateralG ?? this.peakLateralG,
       peakAccelG: peakAccelG ?? this.peakAccelG,
       peakBrakeG: peakBrakeG ?? this.peakBrakeG,

@@ -45,6 +45,15 @@ final List<ChartPresentation> ridingBehaviourPresentations = [
     higherIsBetter: false,
     wordInsight: _word,
   ),
+  ChartPresentation(
+    chart: RidingBehaviourCharts.harshPer100Km,
+    title: (l) => l.chartHarshPer100Km,
+    unit: (l) => l.analyticsUnitEvents,
+    icon: Icons.vibration,
+    color: (p) => p.danger,
+    shape: ChartShape.line,
+    higherIsBetter: false,
+  ),
 ];
 
 String? _word(InsightWording w, AnalyticsInsight i) => i.kind ==

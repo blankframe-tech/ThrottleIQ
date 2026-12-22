@@ -7932,4 +7932,200 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get setupHistoryNotFitted => 'আমার বাইকে নেই';
+
+  @override
+  String get leanGaugesAction => 'লিন ও জি গেজ';
+
+  @override
+  String get voiceCoachAction => 'ভয়েস কোচ';
+
+  @override
+  String get lapTimerAction => 'ল্যাপ টাইমার (এখানে লাইন)';
+
+  @override
+  String get leanEstimateLabel => 'লিন (আনুমানিক)';
+
+  @override
+  String get gForceLabel => 'জি-ফোর্স';
+
+  @override
+  String get gForcePeakLabel => 'সর্বোচ্চ জি';
+
+  @override
+  String get lapWaiting =>
+      'ল্যাপ টাইমার: ল্যাপ শেষ করতে আবার এই জায়গা পার হোন';
+
+  @override
+  String lapStatus(int count, String last, String best) {
+    return 'ল্যাপ $count · শেষ $last · সেরা $best';
+  }
+
+  @override
+  String get coachOverspeed => 'গতি বেশি। ধীরে চালান।';
+
+  @override
+  String get coachTakeABreak => 'অনেকক্ষণ চালাচ্ছেন। একটু বিরতি নিন।';
+
+  @override
+  String coachLeanMilestone(int deg) {
+    return '$deg ডিগ্রি লিন।';
+  }
+
+  @override
+  String get leanLeftShort => 'বামে';
+
+  @override
+  String get leanRightShort => 'ডানে';
+
+  @override
+  String replayLeanAndG(String deg, String side, String g) {
+    return 'লিন $deg° $side · $g g';
+  }
+
+  @override
+  String get analysisCorneringTitle => 'কর্নারিং ও জি-ফোর্স';
+
+  @override
+  String get analysisMaxLean => 'সর্বোচ্চ লিন (আনুমানিক)';
+
+  @override
+  String get analysisLeanLeftRight => 'লিন বামে / ডানে';
+
+  @override
+  String get analysisPeakLateral => 'সর্বোচ্চ কর্নারিং';
+
+  @override
+  String get analysisPeakBrake => 'সর্বোচ্চ ব্রেকিং';
+
+  @override
+  String get analysisPeakAccel => 'সর্বোচ্চ ত্বরণ';
+
+  @override
+  String get analysisSpeedMixTitle => 'গতির ভাগ (সময় · দূরত্ব)';
+
+  @override
+  String get speedBandStopped => 'থেমে (5 কিমি/ঘণ্টার নিচে)';
+
+  @override
+  String get speedBandUrban => 'শহুরে (5–50)';
+
+  @override
+  String get speedBandBrisk => 'দ্রুত (50–90)';
+
+  @override
+  String get speedBandHighway => 'খুব দ্রুত (90+)';
+
+  @override
+  String get analysisCornersTitle => 'বাঁক (আনুমানিক)';
+
+  @override
+  String get analysisCornersTotal => 'বাঁক';
+
+  @override
+  String get analysisCornersLeftRight => 'বামে / ডানে';
+
+  @override
+  String get analysisCornersPerKm => 'প্রতি কিমিতে বাঁক';
+
+  @override
+  String get analysisLeaningShare => 'চলার সময়ে হেলে থাকার অংশ';
+
+  @override
+  String get analysisLongestTurn => 'দীর্ঘতম বাঁক';
+
+  @override
+  String get analysisTrailBrake => 'হেলে থাকা অবস্থায় জোরে ব্রেক';
+
+  @override
+  String get analysisSkillsTitle => 'রাইডিং দক্ষতা (আনুমানিক)';
+
+  @override
+  String get skillBraking => 'ব্রেকিং';
+
+  @override
+  String get skillThrottle => 'থ্রটল';
+
+  @override
+  String get skillCornering => 'ভারসাম্য';
+
+  @override
+  String get skillPace => 'স্থিরতা';
+
+  @override
+  String get skillSpeed => 'গতি শৃঙ্খলা';
+
+  @override
+  String get analysisPer100Title => 'প্রতি 100 কিমিতে ঘটনা';
+
+  @override
+  String get analysisClimbTitle => 'চড়াই';
+
+  @override
+  String get analysisMaxGrade => 'সবচেয়ে খাড়া চড়াই';
+
+  @override
+  String get analysisClimbRate => 'ওঠার হার';
+
+  @override
+  String get analysisJamCostTitle => 'জ্যামের খরচ (আনুমানিক)';
+
+  @override
+  String get analysisJamFuel => 'দাঁড়িয়ে থেকে পোড়া জ্বালানি';
+
+  @override
+  String get analysisJamMoney => 'খরচ';
+
+  @override
+  String get chartLeanBalance => 'বাম/ডান লিন ভারসাম্য';
+
+  @override
+  String get chartSpeedByHour => 'শুরুর ঘণ্টা অনুযায়ী গতি';
+
+  @override
+  String insightFastestHour(String fast, String slow) {
+    return '$fast-এ শুরু করলে সবচেয়ে দ্রুত, $slow-এ সবচেয়ে ধীর';
+  }
+
+  @override
+  String get chartHarshPer100Km => 'প্রতি 100 কিমিতে রুক্ষ ঘটনা';
+
+  @override
+  String get sensorCheckAction => 'সেন্সর পরীক্ষা';
+
+  @override
+  String sensorCheckScore(int score) {
+    return 'সেন্সরের অবস্থা $score/100';
+  }
+
+  @override
+  String get sensorCheckNoGps =>
+      'জিপিএস পাওয়া যায়নি। লোকেশন অনুমতি দেখুন ও বাইরে যান।';
+
+  @override
+  String sensorCheckGps(int meters) {
+    return 'জিপিএস নির্ভুলতা $meters মিটার';
+  }
+
+  @override
+  String get sensorCheckImuOk => 'মোশন সেন্সর চালু';
+
+  @override
+  String get sensorCheckImuMissing => 'মোশন সেন্সর থেকে তথ্য নেই';
+
+  @override
+  String get sensorCheckBatteryOk =>
+      'ব্যাটারি সেটিং ব্যাকগ্রাউন্ড রেকর্ডিং অনুমতি দেয়';
+
+  @override
+  String get sensorCheckBatteryLimited =>
+      'ব্যাটারি অপটিমাইজেশন ব্যাকগ্রাউন্ড রেকর্ডিং বন্ধ করতে পারে';
+
+  @override
+  String get exportKmlAction => 'KML (গুগল আর্থ)';
+
+  @override
+  String get exportPdfAction => 'PDF রিপোর্ট';
+
+  @override
+  String get rideReportTitle => 'ThrottleIQ রাইড রিপোর্ট';
 }

@@ -13535,6 +13535,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not on my bike'**
   String get setupHistoryNotFitted;
+
+  /// ThrottleX benchmark analytics: leanGaugesAction
+  ///
+  /// In en, this message translates to:
+  /// **'Lean & G gauges'**
+  String get leanGaugesAction;
+
+  /// ThrottleX benchmark analytics: voiceCoachAction
+  ///
+  /// In en, this message translates to:
+  /// **'Voice coach'**
+  String get voiceCoachAction;
+
+  /// ThrottleX benchmark analytics: lapTimerAction
+  ///
+  /// In en, this message translates to:
+  /// **'Lap timer (line here)'**
+  String get lapTimerAction;
+
+  /// ThrottleX benchmark analytics: leanEstimateLabel
+  ///
+  /// In en, this message translates to:
+  /// **'LEAN (EST.)'**
+  String get leanEstimateLabel;
+
+  /// ThrottleX benchmark analytics: gForceLabel
+  ///
+  /// In en, this message translates to:
+  /// **'G-FORCE'**
+  String get gForceLabel;
+
+  /// ThrottleX benchmark analytics: gForcePeakLabel
+  ///
+  /// In en, this message translates to:
+  /// **'PEAK G'**
+  String get gForcePeakLabel;
+
+  /// ThrottleX benchmark analytics: lapWaiting
+  ///
+  /// In en, this message translates to:
+  /// **'Lap timer: ride back past this point to finish a lap'**
+  String get lapWaiting;
+
+  /// ThrottleX benchmark analytics: lapStatus
+  ///
+  /// In en, this message translates to:
+  /// **'Lap {count} · last {last} · best {best}'**
+  String lapStatus(int count, String last, String best);
+
+  /// ThrottleX benchmark analytics: coachOverspeed
+  ///
+  /// In en, this message translates to:
+  /// **'Overspeed. Slow down.'**
+  String get coachOverspeed;
+
+  /// ThrottleX benchmark analytics: coachTakeABreak
+  ///
+  /// In en, this message translates to:
+  /// **'You have been riding a while. Take a break.'**
+  String get coachTakeABreak;
+
+  /// ThrottleX benchmark analytics: coachLeanMilestone
+  ///
+  /// In en, this message translates to:
+  /// **'{deg} degrees of lean.'**
+  String coachLeanMilestone(int deg);
+
+  /// ThrottleX benchmark analytics: leanLeftShort
+  ///
+  /// In en, this message translates to:
+  /// **'left'**
+  String get leanLeftShort;
+
+  /// ThrottleX benchmark analytics: leanRightShort
+  ///
+  /// In en, this message translates to:
+  /// **'right'**
+  String get leanRightShort;
+
+  /// ThrottleX benchmark analytics: replayLeanAndG
+  ///
+  /// In en, this message translates to:
+  /// **'Lean {deg}° {side} · {g} g'**
+  String replayLeanAndG(String deg, String side, String g);
+
+  /// ThrottleX benchmark analytics: analysisCorneringTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Cornering and G-force'**
+  String get analysisCorneringTitle;
+
+  /// ThrottleX benchmark analytics: analysisMaxLean
+  ///
+  /// In en, this message translates to:
+  /// **'Max lean (estimate)'**
+  String get analysisMaxLean;
+
+  /// ThrottleX benchmark analytics: analysisLeanLeftRight
+  ///
+  /// In en, this message translates to:
+  /// **'Lean left / right'**
+  String get analysisLeanLeftRight;
+
+  /// ThrottleX benchmark analytics: analysisPeakLateral
+  ///
+  /// In en, this message translates to:
+  /// **'Peak cornering'**
+  String get analysisPeakLateral;
+
+  /// ThrottleX benchmark analytics: analysisPeakBrake
+  ///
+  /// In en, this message translates to:
+  /// **'Peak braking'**
+  String get analysisPeakBrake;
+
+  /// ThrottleX benchmark analytics: analysisPeakAccel
+  ///
+  /// In en, this message translates to:
+  /// **'Peak acceleration'**
+  String get analysisPeakAccel;
+
+  /// ThrottleX benchmark analytics: analysisSpeedMixTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Speed mix (time · distance)'**
+  String get analysisSpeedMixTitle;
+
+  /// ThrottleX benchmark analytics: speedBandStopped
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped (under 5 km/h)'**
+  String get speedBandStopped;
+
+  /// ThrottleX benchmark analytics: speedBandUrban
+  ///
+  /// In en, this message translates to:
+  /// **'Urban (5–50)'**
+  String get speedBandUrban;
+
+  /// ThrottleX benchmark analytics: speedBandBrisk
+  ///
+  /// In en, this message translates to:
+  /// **'Brisk (50–90)'**
+  String get speedBandBrisk;
+
+  /// ThrottleX benchmark analytics: speedBandHighway
+  ///
+  /// In en, this message translates to:
+  /// **'Fast (90+)'**
+  String get speedBandHighway;
+
+  /// ThrottleX benchmark analytics: analysisCornersTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Corners (estimate)'**
+  String get analysisCornersTitle;
+
+  /// ThrottleX benchmark analytics: analysisCornersTotal
+  ///
+  /// In en, this message translates to:
+  /// **'Corners'**
+  String get analysisCornersTotal;
+
+  /// ThrottleX benchmark analytics: analysisCornersLeftRight
+  ///
+  /// In en, this message translates to:
+  /// **'Left / right'**
+  String get analysisCornersLeftRight;
+
+  /// ThrottleX benchmark analytics: analysisCornersPerKm
+  ///
+  /// In en, this message translates to:
+  /// **'Corners per km'**
+  String get analysisCornersPerKm;
+
+  /// ThrottleX benchmark analytics: analysisLeaningShare
+  ///
+  /// In en, this message translates to:
+  /// **'Moving time spent leaning'**
+  String get analysisLeaningShare;
+
+  /// ThrottleX benchmark analytics: analysisLongestTurn
+  ///
+  /// In en, this message translates to:
+  /// **'Longest turn'**
+  String get analysisLongestTurn;
+
+  /// ThrottleX benchmark analytics: analysisTrailBrake
+  ///
+  /// In en, this message translates to:
+  /// **'Hard braking while leaned over'**
+  String get analysisTrailBrake;
+
+  /// ThrottleX benchmark analytics: analysisSkillsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Riding skills (estimate)'**
+  String get analysisSkillsTitle;
+
+  /// ThrottleX benchmark analytics: skillBraking
+  ///
+  /// In en, this message translates to:
+  /// **'Braking'**
+  String get skillBraking;
+
+  /// ThrottleX benchmark analytics: skillThrottle
+  ///
+  /// In en, this message translates to:
+  /// **'Throttle'**
+  String get skillThrottle;
+
+  /// ThrottleX benchmark analytics: skillCornering
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get skillCornering;
+
+  /// ThrottleX benchmark analytics: skillPace
+  ///
+  /// In en, this message translates to:
+  /// **'Steadiness'**
+  String get skillPace;
+
+  /// ThrottleX benchmark analytics: skillSpeed
+  ///
+  /// In en, this message translates to:
+  /// **'Speed discipline'**
+  String get skillSpeed;
+
+  /// ThrottleX benchmark analytics: analysisPer100Title
+  ///
+  /// In en, this message translates to:
+  /// **'Events per 100 km'**
+  String get analysisPer100Title;
+
+  /// ThrottleX benchmark analytics: analysisClimbTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Climbing'**
+  String get analysisClimbTitle;
+
+  /// ThrottleX benchmark analytics: analysisMaxGrade
+  ///
+  /// In en, this message translates to:
+  /// **'Steepest climb'**
+  String get analysisMaxGrade;
+
+  /// ThrottleX benchmark analytics: analysisClimbRate
+  ///
+  /// In en, this message translates to:
+  /// **'Climb rate'**
+  String get analysisClimbRate;
+
+  /// ThrottleX benchmark analytics: analysisJamCostTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic jam cost (estimate)'**
+  String get analysisJamCostTitle;
+
+  /// ThrottleX benchmark analytics: analysisJamFuel
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel burned standing still'**
+  String get analysisJamFuel;
+
+  /// ThrottleX benchmark analytics: analysisJamMoney
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get analysisJamMoney;
+
+  /// ThrottleX benchmark analytics: chartLeanBalance
+  ///
+  /// In en, this message translates to:
+  /// **'Left/right lean balance'**
+  String get chartLeanBalance;
+
+  /// ThrottleX benchmark analytics: chartSpeedByHour
+  ///
+  /// In en, this message translates to:
+  /// **'Moving speed by start hour'**
+  String get chartSpeedByHour;
+
+  /// ThrottleX benchmark analytics: insightFastestHour
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest when you start at {fast}, slowest at {slow}'**
+  String insightFastestHour(String fast, String slow);
+
+  /// ThrottleX benchmark analytics: chartHarshPer100Km
+  ///
+  /// In en, this message translates to:
+  /// **'Harsh events per 100 km'**
+  String get chartHarshPer100Km;
+
+  /// ThrottleX benchmark analytics: sensorCheckAction
+  ///
+  /// In en, this message translates to:
+  /// **'Check sensors'**
+  String get sensorCheckAction;
+
+  /// ThrottleX benchmark analytics: sensorCheckScore
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor health {score}/100'**
+  String sensorCheckScore(int score);
+
+  /// ThrottleX benchmark analytics: sensorCheckNoGps
+  ///
+  /// In en, this message translates to:
+  /// **'No GPS fix. Check location permission and go outdoors.'**
+  String get sensorCheckNoGps;
+
+  /// ThrottleX benchmark analytics: sensorCheckGps
+  ///
+  /// In en, this message translates to:
+  /// **'GPS accurate to {meters} m'**
+  String sensorCheckGps(int meters);
+
+  /// ThrottleX benchmark analytics: sensorCheckImuOk
+  ///
+  /// In en, this message translates to:
+  /// **'Motion sensor working'**
+  String get sensorCheckImuOk;
+
+  /// ThrottleX benchmark analytics: sensorCheckImuMissing
+  ///
+  /// In en, this message translates to:
+  /// **'No motion sensor readings'**
+  String get sensorCheckImuMissing;
+
+  /// ThrottleX benchmark analytics: sensorCheckBatteryOk
+  ///
+  /// In en, this message translates to:
+  /// **'Battery settings allow background recording'**
+  String get sensorCheckBatteryOk;
+
+  /// ThrottleX benchmark analytics: sensorCheckBatteryLimited
+  ///
+  /// In en, this message translates to:
+  /// **'Battery optimisation may stop background recording'**
+  String get sensorCheckBatteryLimited;
+
+  /// ThrottleX benchmark analytics: exportKmlAction
+  ///
+  /// In en, this message translates to:
+  /// **'KML (Google Earth)'**
+  String get exportKmlAction;
+
+  /// ThrottleX benchmark analytics: exportPdfAction
+  ///
+  /// In en, this message translates to:
+  /// **'PDF report'**
+  String get exportPdfAction;
+
+  /// ThrottleX benchmark analytics: rideReportTitle
+  ///
+  /// In en, this message translates to:
+  /// **'ThrottleIQ ride report'**
+  String get rideReportTitle;
 }
 
 class _AppLocalizationsDelegate

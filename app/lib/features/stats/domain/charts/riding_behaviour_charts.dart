@@ -2,6 +2,7 @@
 library;
 
 import '../../../../core/utils/riding_score.dart';
+import '../../../ride/domain/calculators/ride_analysis.dart';
 import '../../../ride/domain/entities/ride_entity.dart';
 import '../ride_analytics.dart';
 
@@ -27,11 +28,20 @@ abstract final class RidingBehaviourCharts {
     shapeInsight: _cleanRides,
   );
 
+  /// Hard brakes, rapid accelerations and high jerk, scaled by distance so
+  /// a long highway ride compares fairly with a short commute.
+  static const harshPer100Km = PerRideChart(
+    'harshPer100Km',
+    value: _harsh,
+    aggregation: Aggregation.mean,
+  );
+
   static const List<AnalyticsChart> all = [
     ridingScore,
     hardBraking,
     rapidAccel,
     overspeed,
+    harshPer100Km,
   ];
 }
 
@@ -46,6 +56,8 @@ int rideScore(RideEntity r) => computeRidingScore(
     );
 
 double? _score(RideEntity r) => rideScore(r).toDouble();
+double? _harsh(RideEntity r) => per100Km(
+    r.hardBrakeCount + r.rapidAccelCount + r.highJerkCount, r.distanceM);
 double? _brakes(RideEntity r) => r.hardBrakeCount.toDouble();
 double? _accel(RideEntity r) => r.rapidAccelCount.toDouble();
 
