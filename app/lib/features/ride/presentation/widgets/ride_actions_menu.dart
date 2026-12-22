@@ -13,6 +13,7 @@ import '../../../poi_directory/data/repositories/place_repository.dart';
 import '../../../poi_directory/data/utils/geohash_utils.dart';
 import '../../../poi_directory/domain/entities/place_entity.dart';
 import '../../../poi_directory/presentation/providers/places_provider.dart';
+import '../providers/cockpit_extras_provider.dart';
 import '../providers/live_ride_places_provider.dart';
 import '../providers/parking_pin_provider.dart';
 import '../providers/ride_recording_provider.dart';
@@ -25,6 +26,9 @@ enum _RideAction {
   copCheckpoint,
   parkingPin,
   batterySaver,
+  leanGauges,
+  voiceCoach,
+  lapTimer,
   minimize,
 }
 
@@ -158,6 +162,24 @@ class RideActionsMenu extends ConsumerWidget {
                 .read(rideRecordingProvider.notifier)
                 .setBatterySaver(!ref.read(batterySaverProvider));
             break;
+          case _RideAction.leanGauges:
+            ref.read(leanGaugesProvider.notifier).update((on) => !on);
+            break;
+          case _RideAction.voiceCoach:
+            ref
+                .read(voiceCoachProvider.notifier)
+                .setEnabled(!ref.read(voiceCoachProvider));
+            break;
+          case _RideAction.lapTimer:
+            final laps = ref.read(lapTimerProvider.notifier);
+            if (ref.read(lapTimerProvider) != null) {
+              laps.stop();
+            } else if (!laps.start()) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(context.l10n.noGpsFixYet)),
+              );
+            }
+            break;
           case _RideAction.minimize:
             _handleMinimize(context, ref);
             break;
@@ -176,6 +198,21 @@ class RideActionsMenu extends ConsumerWidget {
           value: _RideAction.batterySaver,
           checked: ref.read(batterySaverProvider),
           child: Text(context.l10n.batterySaver),
+        ),
+        CheckedPopupMenuItem(
+          value: _RideAction.leanGauges,
+          checked: ref.read(leanGaugesProvider),
+          child: Text(context.l10n.leanGaugesAction),
+        ),
+        CheckedPopupMenuItem(
+          value: _RideAction.voiceCoach,
+          checked: ref.read(voiceCoachProvider),
+          child: Text(context.l10n.voiceCoachAction),
+        ),
+        CheckedPopupMenuItem(
+          value: _RideAction.lapTimer,
+          checked: ref.read(lapTimerProvider) != null,
+          child: Text(context.l10n.lapTimerAction),
         ),
         PopupMenuItem(
           value: _RideAction.minimize,

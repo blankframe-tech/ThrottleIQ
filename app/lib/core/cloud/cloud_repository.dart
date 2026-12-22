@@ -314,6 +314,9 @@ class CloudRepository {
     for (final key in rideV26PayloadKeys) {
       if (out[key] == null) out.remove(key);
     }
+    for (final key in rideV34PayloadKeys) {
+      if (out[key] == null) out.remove(key);
+    }
     for (final key in rideV28PayloadKeys) {
       if (out[key] == null) out.remove(key);
     }
@@ -324,6 +327,10 @@ class CloudRepository {
   /// dropped from the payload when NULL like [rideV26PayloadKeys].
   @visibleForTesting
   static const rideV28PayloadKeys = ['phone_placement', 'imu_rate_hz'];
+
+  /// The schema v34 ride columns (lean per side), dropped when NULL too.
+  @visibleForTesting
+  static const rideV34PayloadKeys = ['max_lean_left_deg', 'max_lean_right_deg'];
 
   /// The schema v26 ride columns, dropped from the payload when NULL.
   @visibleForTesting

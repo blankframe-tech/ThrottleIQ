@@ -5,7 +5,7 @@ Every issue that's still unresolved, in its original numbered section.
 Section numbers (`§N`) never change. When something here gets fixed, move
 its section or subsection to `issues_fixed.md` and keep the number.
 
-New issues go at the end of this file with the next free number: **§130**. (§103–§106 are in use. §107–§110 were reserved on 2026-10-22 for leftovers from retired working notes. §97 names two different writeups: the Places/Forums first-iPhone-run findings, and the forum photos / paddock counts fix in `issues_fixed.md`. §85's open stub was folded into its `issues_fixed.md` writeup on 2026-10-22, so §85 now lives only there. §102 heads two different sections, and §79 is used twice (both now in `issues_fixed.md`); `issues_fixed.md` §83 also labels two items 81.29/81.30. §78 sub-items run to 78.30; §83 to 83.31. Check BOTH this file and `issues_fixed.md` before claiming a number.)
+New issues go at the end of this file with the next free number: **§137**. (§103–§106, §131–§136 are in use. §107–§110 were reserved on 2026-10-22 for leftovers from retired working notes. §97 names two different writeups: the Places/Forums first-iPhone-run findings, and the forum photos / paddock counts fix in `issues_fixed.md`. §85's open stub was folded into its `issues_fixed.md` writeup on 2026-10-22, so §85 now lives only there. §102 heads two different sections, and §79 is used twice (both now in `issues_fixed.md`); `issues_fixed.md` §83 also labels two items 81.29/81.30. §78 sub-items run to 78.30; §83 to 83.31. Check BOTH this file and `issues_fixed.md` before claiming a number.)
 
 ---
 
@@ -962,3 +962,11 @@ Every `pull_request_target` run of `cla.yml` and `greetings.yml` has ended in `s
 - Upgrade once the project moves to Blaze: a callable Cloud Function that does the search (text match server-side, bounded query) and keeps a per-uid quota in Firestore; the app then calls it instead of `RidePlacesCache.widen`.
 - Known limit meanwhile: a range over its limit keeps only its first places in geohash order (one corner of the cell, not the nearest). Fine while places outside Dhaka are few.
 - Not checked on a device: the 25 → 100 km flow and its messages.
+
+## 136. ThrottleX (`com.alloy.throttlex`) benchmark — unwired telemetry widgets, analytics roadmap & store alignment (2026-12-22)
+
+Captured from comparing `com.alloy.throttlex` (`ThrottleX: Lean Angle Tracker`) against ThrottleIQ. Full teardown and prioritized backlog: [`throttlex_benchmark_and_analytics.md`](../For%20Devs%20and%20Contributors/architecture/throttlex_benchmark_and_analytics.md).
+
+- **Store/GTM (eligible now):** `play_listing_v1/en.md` leads with `ThrottleIQ: Bike Service Book` while `play_listing_v3/make.mjs` opens screenshots with `01_record` / `02_feed` / `03_analytics` before `04_garage`. Align copy and slide order around one clear hero promise so ThrottleIQ stays distinct from `ThrottleX`, and publish web FAQ/setup docs (pocket-friendly GPS lean + OEM battery guides).
+- **Built 2026-12-22 (uncommitted at time of writing, never run on a phone):** L/R lean saved per ride (schema v34); lean and G gauges, lap timer and voice coach in the cockpit ⋮ menu (hidden in Simple mode); sensor check on the Record tab; ride summary cards (cornering, G-G scatter, speed mix, corners, skill radar, per-100-km, climb, jam fuel cost); replay lean; four analytics charts (lean balance, harsh events per 100 km, speed by start hour with jam share); KML and PDF export. Lean, G and corner figures replayed from stored points are estimates.
+- **Still open:** public finished-ride web card (needs a public collection, deny tests, hosting page and account-deletion cleanup); using Record and Garage before sign-in (needs a local identity and a safe hand-over of rows on sign-in); one-time Pro unlock (needs a price and a Play product); rigid-mount 100 Hz IMU mode; hill vs flat km/L (fuel is only known per fill-up); speed-band and jam-fuel trends across rides; web FAQ / OEM setup page and Play screenshot order (store/GTM). Keep `SensorConstants.crashAlertsEnabled = false` and no `SEND_SMS` until BD road calibration.

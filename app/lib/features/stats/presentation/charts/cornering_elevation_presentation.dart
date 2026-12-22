@@ -16,6 +16,16 @@ final List<ChartPresentation> corneringElevationPresentations = [
     wordInsight: _word,
   ),
   ChartPresentation(
+    chart: CorneringElevationCharts.leanBalance,
+    title: (l) => l.chartLeanBalance,
+    unit: (_) => '%',
+    icon: Icons.balance,
+    color: (p) => p.secondary,
+    shape: ChartShape.line,
+    higherIsBetter: true,
+    table: _balanceTable,
+  ),
+  ChartPresentation(
     chart: CorneringElevationCharts.peakG,
     title: (l) => l.chartPeakG,
     unit: (_) => 'g',
@@ -57,6 +67,34 @@ String? _word(InsightWording w, AnalyticsInsight i) {
   }
   return null;
 }
+
+ChartTable _balanceTable(ChartTableContext t, List<AnalyticsPoint> points) =>
+    ChartTable(
+      headers: [
+        t.l10n.analyticsColDate,
+        ChartTableContext.withUnit(t.l10n.chartLeanBalance, '%'),
+        ChartTableContext.withUnit(t.l10n.leanLeftShort, '°'),
+        ChartTableContext.withUnit(t.l10n.leanRightShort, '°'),
+      ],
+      displayRows: [
+        for (final p in points.reversed)
+          [
+            longDate(p.date!),
+            p.value.toStringAsFixed(0),
+            (p.secondary ?? 0).toStringAsFixed(0),
+            (p.tertiary ?? 0).toStringAsFixed(0),
+          ],
+      ],
+      csvRows: [
+        for (final p in points)
+          [
+            isoDateTime(p.date!),
+            csvNum(p.value),
+            csvNum(p.secondary ?? 0),
+            csvNum(p.tertiary ?? 0),
+          ],
+      ],
+    );
 
 ChartTable _peakGTable(ChartTableContext t, List<AnalyticsPoint> points) {
   String g(double? v) => v == null ? '—' : v.toStringAsFixed(2);

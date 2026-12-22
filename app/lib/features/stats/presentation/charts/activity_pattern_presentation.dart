@@ -51,10 +51,32 @@ final List<ChartPresentation> activityPatternPresentations = [
         _bucketTable(t, points, t.l10n.analyticsColDay, weekdayLabel),
     wordInsight: _word,
   ),
+  ChartPresentation(
+    chart: ActivityPatternCharts.speedByHour,
+    title: (l) => l.chartSpeedByHour,
+    unit: (_) => 'km/h',
+    icon: Icons.speed_outlined,
+    color: (p) => p.attention,
+    shape: ChartShape.bars,
+    needsNonZero: true,
+    higherIsBetter: true,
+    axisLabel: (p) => p.bucket!.toString(),
+    pointLabel: (p) => hourLabel(p.bucket!),
+    labelledIndices: (n, detailed) =>
+        detailed ? {0, 3, 6, 9, 12, 15, 18, 21} : {0, 6, 12, 18},
+    table: _speedByHourTable,
+    wordInsight: _word,
+  ),
 ];
 
 String? _word(InsightWording w, AnalyticsInsight i) {
   final l10n = w.l10n;
+  if (i.kind == fastestHourInsight) {
+    return l10n.insightFastestHour(
+      hourLabel((i.value ?? 0).round()),
+      hourLabel((i.value2 ?? 0).round()),
+    );
+  }
   if (i.kind == streakInsight) {
     final current = (i.value ?? 0).round();
     final longest = (i.value2 ?? 0).round();
@@ -124,3 +146,26 @@ ChartTable _bucketTable(
           ],
       ],
     );
+
+ChartTable _speedByHourTable(ChartTableContext t, List<AnalyticsPoint> points) {
+  final ridden = points.where((p) => p.value > 0);
+  return ChartTable(
+    headers: [
+      t.l10n.analyticsColHour,
+      'km/h',
+      ChartTableContext.withUnit(t.l10n.jamStatLabel, '%'),
+    ],
+    displayRows: [
+      for (final p in ridden)
+        [
+          hourLabel(p.bucket!),
+          p.value.toStringAsFixed(0),
+          (p.secondary ?? 0).toStringAsFixed(0),
+        ],
+    ],
+    csvRows: [
+      for (final p in ridden)
+        [hourLabel(p.bucket!), csvNum(p.value), csvNum(p.secondary ?? 0)],
+    ],
+  );
+}

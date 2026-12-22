@@ -64,3 +64,20 @@
   - **Status 2026-10-22 (branch `integration/agent-rooms-2026-10-22`):** plan drafted: `DOCS/agent_rooms/drafts/``prize_delivery_plan.md`.
   - **Context:** "First to badge tier wins a maintenance kit" promotion was conceived to accelerate viral word-of-mouth.
   - **Action:** Defer launch until 100 active organic riders are reached; draft fulfillment SOP (courier logistics, address verification, anti-fraud telemetry check).
+
+---
+
+## 🔍 P1/P2: Store Alignment & Monetization Lessons (from ThrottleX Benchmark)
+
+*Source: [`throttlex_benchmark_and_analytics.md`](../For%20Devs%20and%20Contributors/architecture/throttlex_benchmark_and_analytics.md) & [`issues_open.md §136`](../Handoff%20for%20agents%20and%20Todos/issues_open.md).*
+
+- [ ] **9. Align Play Listing Title vs. Screenshot Story & Web FAQ (Store/GTM — Eligible Now):**
+  - **Context:** `ThrottleX: Lean Angle Tracker` (`com.alloy.throttlex`) already occupies the `Throttle*` track-telemetry niche on Play with 4.9★. Meanwhile, [`play_listing_v1/en.md`](../General/Files%20for%20Stores/store_listing/play_listing_v1/en.md) leads with `ThrottleIQ: Bike Service Book`, whereas [`play_listing_v3/make.mjs`](../General/Files%20for%20Stores/store_listing/play_listing_v3/make.mjs) leads screenshots with `01_record`, `02_feed`, `03_analytics` before `04_garage`.
+  - **Action:**
+    - Reconcile screenshot order and store copy around one hero promise (`Bike Service Book` vs `Ride & Service Log`) so ThrottleIQ stays clearly differentiated from ThrottleX.
+    - Add a concise web FAQ / setup page (pocket-friendly GPS lean physics vs rigid mounts, budget Android OEM battery guide) linked from the install page to prevent 1★ expectation-mismatch reviews.
+
+- [ ] **10. Finished-Ride Share Card & One-Time Regional Pro Pricing Evaluation (Post-Freeze):**
+  - **Action:**
+    - Spec the public finished-ride web summary card (`marketing.md §4`) featuring ThrottleIQ's G-G friction envelope, L/R lean symmetry, and 5-axis skill radar visuals as an organic acquisition loop.
+    - Benchmark ThrottleX's free ad-free core + 3-session trial + ~$9.99 one-time lifetime Pro unlock against the draft BDT 99/mo tier in `marketing.md §10.3`; propose a local-first one-time BD Pro unlock model.

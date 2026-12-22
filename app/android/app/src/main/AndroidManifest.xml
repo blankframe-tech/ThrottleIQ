@@ -299,6 +299,10 @@
     </application>
 
     <queries>
+        <!-- Text-to-speech engine, for the voice coach (Android 11+). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <!-- Vendor security apps whose autostart screens the OEM guide opens
              (oem_guide_screen.dart, MainActivity "throttleiq/oem"). -->
         <package android:name="com.miui.securitycenter" />

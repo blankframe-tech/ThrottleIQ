@@ -6,6 +6,8 @@ PODS:
     - Flutter
   - flutter_timezone (0.0.1):
     - Flutter
+  - flutter_tts (0.0.1):
+    - Flutter
   - sensors_plus (0.0.1):
     - Flutter
   - vibration (1.7.5):
@@ -16,6 +18,7 @@ DEPENDENCIES:
   - flutter_activity_recognition (from `.symlinks/plugins/flutter_activity_recognition/ios`)
   - flutter_local_notifications (from `.symlinks/plugins/flutter_local_notifications/ios`)
   - flutter_timezone (from `.symlinks/plugins/flutter_timezone/ios`)
+  - flutter_tts (from `.symlinks/plugins/flutter_tts/ios`)
   - sensors_plus (from `.symlinks/plugins/sensors_plus/ios`)
   - vibration (from `.symlinks/plugins/vibration/ios`)
 
@@ -28,6 +31,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/flutter_local_notifications/ios"
   flutter_timezone:
     :path: ".symlinks/plugins/flutter_timezone/ios"
+  flutter_tts:
+    :path: ".symlinks/plugins/flutter_tts/ios"
   sensors_plus:
     :path: ".symlinks/plugins/sensors_plus/ios"
   vibration:
@@ -38,6 +43,7 @@ SPEC CHECKSUMS:
   flutter_activity_recognition: 52dfad4c1e9cec99f0841b3ed0efcc9d424b3deb
   flutter_local_notifications: ad39620c743ea4c15127860f4b5641649a988100
   flutter_timezone: ee50ce7786b5fde27e2fe5375bbc8c9661ffc13f
+  flutter_tts: 35ac3c7d42412733e795ea96ad2d7e05d0a75113
   sensors_plus: 1c5f0a01ce21c609a4df404c4e6879d62bce287f
   vibration: 8e2f50fc35bb736f9eecb7dd9f7047fbb6a6e888
 

@@ -30,7 +30,21 @@ abstract final class CorneringElevationCharts {
     shapeInsight: _totalClimb,
   );
 
-  static const List<AnalyticsChart> all = [maxLean, peakG, elevationGain];
+  /// 100 = the same peak lean both sides; secondary left, tertiary right.
+  static const leanBalance = PerRideChart(
+    'leanBalance',
+    value: _balance,
+    secondary: _leftLean,
+    tertiary: _rightLean,
+    aggregation: Aggregation.mean,
+  );
+
+  static const List<AnalyticsChart> all = [
+    maxLean,
+    leanBalance,
+    peakG,
+    elevationGain,
+  ];
 }
 
 /// The deepest lean ([AnalyticsInsight.value]) and its ride's date.
@@ -42,6 +56,17 @@ const peakLeanInsight = InsightKind('peakLean');
 const totalClimbInsight = InsightKind('totalClimb');
 
 double? _lean(RideEntity r) => r.maxLeanDeg;
+double? _leftLean(RideEntity r) => r.maxLeanLeftDeg;
+double? _rightLean(RideEntity r) => r.maxLeanRightDeg;
+
+/// Null on rides with no real corner (under 10° both sides).
+double? _balance(RideEntity r) {
+  final left = r.maxLeanLeftDeg, right = r.maxLeanRightDeg;
+  if (left == null || right == null) return null;
+  final most = left > right ? left : right;
+  return most < 10 ? null : 100 - (left - right).abs() / most * 100;
+}
+
 double? _lateralG(RideEntity r) => r.peakLateralG;
 double? _accelG(RideEntity r) => r.peakAccelG;
 double? _brakeG(RideEntity r) => r.peakBrakeG;

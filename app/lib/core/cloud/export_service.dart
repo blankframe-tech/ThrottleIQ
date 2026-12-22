@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:throttleiq/core/utils/num_cast.dart';
 
+import '../../features/ride/domain/calculators/speed_segments.dart';
 import '../database/database_helper.dart';
 import 'ride_track_loader.dart';
 
@@ -115,6 +116,55 @@ class ExportService {
       debugPrint('Error exporting to GPX: $e');
       return null;
     }
+  }
+
+  /// Export the track as KML for Google Earth: extruded to altitude and
+  /// coloured by speed band.
+  Future<File?> exportRideToKML(Map<String, dynamic> ride) async {
+    try {
+      final directory = await _exportDir();
+      final file = File('${directory.path}/${await _rideFileStem(ride)}.kml');
+      final points = await RideTrackLoader.load(ride['id'] as String);
+      await file.writeAsString(generateKML(points), flush: true);
+      return file;
+    } catch (e) {
+      debugPrint('Error exporting to KML: $e');
+      return null;
+    }
+  }
+
+  @visibleForTesting
+  String generateKML(List<Map<String, dynamic>> points) {
+    // KML colours are aabbggrr. Keys match SpeedBand.
+    const colors = {
+      SpeedBand.idle: 'ff9e9e9e',
+      SpeedBand.normal: 'ff50af4c',
+      SpeedBand.brisk: 'ff0098ff',
+      SpeedBand.hard: 'ff3643f4',
+    };
+    final coords = [
+      for (final p in points)
+        '${p['lng']},${p['lat']},${asDouble(p['altitude_m'] ?? 0)}'
+    ];
+    final segments = buildSpeedSegments(
+        coords, [for (final p in points) asDouble(p['speed_ms'] ?? 0)]);
+    final b = StringBuffer()
+      ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
+      ..writeln('<kml xmlns="http://www.opengis.net/kml/2.2"><Document>')
+      ..writeln('<name>ThrottleIQ ride</name>');
+    for (final e in colors.entries) {
+      b.writeln('<Style id="${e.key.name}"><LineStyle><color>${e.value}</color>'
+          '<width>4</width></LineStyle><PolyStyle><color>55${e.value.substring(2)}'
+          '</color></PolyStyle></Style>');
+    }
+    for (final s in segments) {
+      b.writeln('<Placemark><styleUrl>#${s.band.name}</styleUrl><LineString>'
+          '<extrude>1</extrude><altitudeMode>absolute</altitudeMode>'
+          '<coordinates>${s.points.join(' ')}</coordinates>'
+          '</LineString></Placemark>');
+    }
+    b.writeln('</Document></kml>');
+    return b.toString();
   }
 
   /// One GPX file per finished (completed or crash) ride on this phone,

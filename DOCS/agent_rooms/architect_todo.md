@@ -78,3 +78,26 @@
   - **Status 2026-10-22 (branch `integration/agent-rooms-2026-10-22`):** `main` merged into `indriyo`, HUD wiring checked, check.sh green.
   - **Context:** Indriyo HUD is 6 commits ahead of `main`.
   - **Action:** Merge `main` into `indriyo`; verify HUD display wiring against `context.palette` and `rideRecordingProvider`.
+
+---
+
+## 📊 P2/Post-Freeze: Telemetry & Ride Analytics (from ThrottleX Benchmark)
+
+*Source: [`throttlex_benchmark_and_analytics.md`](../For%20Devs%20and%20Contributors/architecture/throttlex_benchmark_and_analytics.md) & [`issues_open.md §136`](../Handoff%20for%20agents%20and%20Todos/issues_open.md). Gated behind Freeze / owner prioritization.*
+
+- [ ] **11. Wire Unconnected G-Force & Lean Gauges + Persist L/R Symmetry:**
+  - **Context:** `GForceFrictionCircle` (`app/lib/shared/widgets/gforce_friction_circle.dart`) and `DualLeanArcGauge` (`app/lib/shared/widgets/dual_lean_arc_gauge.dart`) are built and unit-tested, but wired into zero production screens. `CorneringEstimator` computes `maxLeanLeftDeg` and `maxLeanRightDeg` in memory, yet `final_ride_stats.dart` drops L/R asymmetry when saving `RideEntity.maxLeanDeg`.
+  - **Action:**
+    - Expose live `CorneringReading` (`leanDeg`, `lateralG`, `longitudinalG`) and L/R peaks on `RideRecordingState`.
+    - Mount `GForceFrictionCircle` and `DualLeanArcGauge` in non-Simple `active_ride_screen.dart` (opt-in or compact telemetry view) and add a Cornering & G-Force summary card on `RideSummaryScreen`.
+    - Persist `max_lean_left_deg` and `max_lean_right_deg` on `rides` via `_addColumnIfMissing` in `database_helper.dart` and sync schema so `Apex Hunter` and `CorneringElevationCharts` retain L/R symmetry.
+
+- [ ] **12. Pre-Ride Sensor Readiness & New Analytics from Existing `ride_points`:**
+  - **Action:**
+    - Surface a non-blocking **Sensor & GPS Readiness** badge on Record using `VehicleState.confidence`, `imuQuality`, `gpsAccuracyM` (vs `SensorConstants.maxSpeedFixAccuracyM`), and battery-optimization state (pocket-friendly equivalent of ThrottleX's *Telemetry Health*).
+    - Add zero-new-sensor analytics in `features/stats/domain/charts/` and `RideSummaryScreen`: Speed-Band time/distance % (`SpeedBand`), post-ride G-G scatter + lean in `RideReplayControls`, 5-axis **Rider Skill Radar**, harsh events per 100 km, corner count & L/R curviness from `ride_points.is_cornering`, trail-braking overlap (`longitudinalG < -0.35g` while `|leanDeg| > 20°`), jam fuel/taka cost + optimal departure hour, and climb gradient %.
+
+- [ ] **13. Post-Freeze Exports, Local-First Start & Optional Rigid-Mount EKF:**
+  - **Action:**
+    - Add 1–2 page **Ride Telemetry PDF** and color-coded **3D KML** export to `ExportService`.
+    - Design local-first guest entry (`Record` / `Garage` / `Maintenance` in SQLite before auth; login gated on Social / Backup / Live Share) and evaluate Phase 2 EKF + optional rigid-mount 100 Hz IMU mode (`vehicle_state_engine.md`).

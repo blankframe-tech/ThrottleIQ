@@ -19,10 +19,13 @@ abstract final class ActivityPatternCharts {
     peakWeekdayInsight,
   );
 
+  static const speedByHour = _SpeedByHourChart();
+
   static const List<AnalyticsChart> all = [
     activityCalendar,
     hourOfDay,
     weekday,
+    speedByHour,
   ];
 }
 
@@ -233,3 +236,75 @@ class _BucketChart extends RideChart {
     ];
   }
 }
+
+/// Average moving speed by start hour; [AnalyticsPoint.secondary] is the
+/// share of time stuck in traffic, in percent. Rides without moving time are
+/// skipped, and an hour with none is zero.
+List<AnalyticsPoint> speedByStartHour(List<RideEntity> rides) {
+  final metres = List<double>.filled(24, 0);
+  final moving = List<int>.filled(24, 0);
+  final total = List<int>.filled(24, 0);
+  for (final r in rides) {
+    final m = r.movingSeconds, d = r.durationSeconds;
+    if (m == null || m <= 0 || d == null || d <= 0) continue;
+    final h = r.startTime.hour;
+    metres[h] += r.distanceM;
+    moving[h] += m;
+    total[h] += d;
+  }
+  return [
+    for (var h = 0; h < 24; h++)
+      AnalyticsPoint(
+        key: 'h$h',
+        bucket: h,
+        value: moving[h] == 0 ? 0 : metres[h] / moving[h] * 3.6,
+        secondary: total[h] == 0
+            ? 0
+            : ((total[h] - moving[h]) / total[h] * 100).clamp(0, 100),
+      ),
+  ];
+}
+
+class _SpeedByHourChart extends RideChart {
+  const _SpeedByHourChart() : super('speedByHour');
+
+  @override
+  Aggregation get aggregation => Aggregation.mean;
+
+  @override
+  List<AnalyticsPoint> series(
+    List<RideEntity> rides, {
+    required DateTime now,
+    AnalyticsWindow? window,
+  }) =>
+      speedByStartHour(rides);
+
+  @override
+  double? aggregateRides(List<RideEntity> rides) {
+    final used = speedByStartHour(rides).where((p) => p.value > 0).toList();
+    if (used.isEmpty) return null;
+    return used.fold<double>(0, (s, p) => s + p.value) / used.length;
+  }
+
+  @override
+  List<AnalyticsInsight> shapeInsights(
+    List<RideEntity> rides,
+    List<AnalyticsPoint> series, {
+    required DateTime now,
+  }) {
+    final used = series.where((p) => p.value > 0).toList();
+    if (used.length < 2) return const [];
+    used.sort((a, b) => a.value.compareTo(b.value));
+    return [
+      AnalyticsInsight(
+        fastestHourInsight,
+        value: used.last.bucket!.toDouble(),
+        value2: used.first.bucket!.toDouble(),
+      ),
+    ];
+  }
+}
+
+/// Fastest start hour in [AnalyticsInsight.value], slowest in
+/// [AnalyticsInsight.value2].
+const fastestHourInsight = InsightKind('fastestHour');

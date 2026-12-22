@@ -179,10 +179,12 @@ healthy organic retention.
 ## 10. Honest risks (a skeptic's read, updated 2026-10-22)
 
 For anyone pitching this to a partner or investor.
-1. **"No competitor" is false globally.** Rever, Calimoto, Detecht, Tonit and
-   EatSleepRide exist. The defensible claim: no Bangladesh-specific,
-   Bangla-localized, BD-road-context competitor. A local moat, not a category
-   moat.
+1. **"No competitor" is false globally.** Rever, Calimoto, Detecht, Tonit,
+   EatSleepRide and ThrottleX (`com.alloy.throttlex` — Android motorcycle telemetry
+   & lean tracker with one-time Pro pricing and name proximity to `ThrottleIQ`)
+   exist. The defensible claim: no Bangladesh-specific, Bangla-localized,
+   BD-road-context competitor. A local moat, not a category moat. See
+   [`throttlex_benchmark_and_analytics.md`](../../For%20Devs%20and%20Contributors/architecture/throttlex_benchmark_and_analytics.md).
 2. **The most marketable feature is not live.** Crash detection runs in
    shadow mode and alerts nobody; SMS and email escalation does not exist
    (needs Blaze and gateways). Live Share is what works. Every asset must say

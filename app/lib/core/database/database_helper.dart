@@ -65,7 +65,7 @@ class DatabaseHelper {
   /// Current schema version. One constant so the production open and the
   /// test schema builder can't drift apart when the next migration lands —
   /// bump this together with a new `if (oldVersion < N)` step in [_onUpgrade].
-  static const int schemaVersion = 33;
+  static const int schemaVersion = 34;
 
   bool _looksCorrupt(Object error) {
     final message = error.toString().toLowerCase();
@@ -444,6 +444,13 @@ class DatabaseHelper {
     if (oldVersion < 33 && newVersion >= 33) {
       await db.execute(_createBikeNotesSql);
       await db.execute(_createBikeNotesIndexSql);
+    }
+    if (oldVersion < 34 && newVersion >= 34) {
+      // Left/right lean peaks. NULL on older rides: unknown, not zero.
+      await _addColumnIfMissing(
+          db, 'rides', 'max_lean_left_deg', 'max_lean_left_deg REAL');
+      await _addColumnIfMissing(
+          db, 'rides', 'max_lean_right_deg', 'max_lean_right_deg REAL');
     }
   }
 
@@ -1110,6 +1117,8 @@ class DatabaseHelper {
         high_jerk_count INTEGER NOT NULL DEFAULT 0,
         overspeed_count INTEGER,
         max_lean_deg REAL,
+        max_lean_left_deg REAL,
+        max_lean_right_deg REAL,
         peak_lateral_g REAL,
         peak_accel_g REAL,
         peak_brake_g REAL,
