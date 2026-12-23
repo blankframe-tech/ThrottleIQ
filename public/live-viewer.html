@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ThrottleIQ Live Viewer</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ThrottleIQ">
+  <meta property="og:title" content="Live ride on ThrottleIQ">
+  <meta property="og:description" content="Watch this ride on a map. No app needed. লাইভ রাইড ম্যাপে দেখুন, অ্যাপ লাগবে না।">
+  <meta property="og:image" content="https://www.blankframe.tech/throttle-iq/assets/feature_graphic.png">
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"
           integrity="sha384-BkEIW/B4JV9w6pRfBRgZtAcYDk5goH1nUI49rLo8s5PSHgTfgxWBczRVJx+fv5kP" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-check-compat.js"
@@ -379,14 +384,14 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>🏍️ Live Rider</h1>
-      <p>Real-time ride tracking</p>
+      <h1 data-bn="🏍️ লাইভ রাইডার">🏍️ Live Rider</h1>
+      <p data-bn="রাইড লাইভ দেখুন">Real-time ride tracking</p>
     </div>
 
     <div class="content">
       <div id="loading" class="loading">
         <div class="spinner"></div>
-        <p style="margin-top: 20px;">Connecting to rider...</p>
+        <p style="margin-top: 20px;" data-bn="রাইডারের সাথে সংযোগ হচ্ছে...">Connecting to rider...</p>
       </div>
 
       <div id="error" class="error hidden"></div>
@@ -400,19 +405,19 @@
            the moment they start. -->
       <div id="idle" class="idle hidden">
         <div class="idle-icon">🅿️</div>
-        <h2 id="idleTitle">Not riding right now</h2>
-        <p id="idleSubtitle">This link stays live — it'll update by itself the moment they set off.</p>
-        <a id="lastSeenLink" class="button button-primary hidden" target="_blank" rel="noopener">📍 Open last location in Maps</a>
+        <h2 id="idleTitle" data-bn="এই মুহূর্তে রাইডে নেই">Not riding right now</h2>
+        <p id="idleSubtitle" data-bn="লিংকটি চালু থাকবে, রওনা দিলেই নিজে থেকে আপডেট হবে।">This link stays live — it'll update by itself the moment they set off.</p>
+        <a id="lastSeenLink" class="button button-primary hidden" target="_blank" rel="noopener" data-bn="📍 ম্যাপে শেষ অবস্থান খুলুন">📍 Open last location in Maps</a>
       </div>
 
       <!-- /r/{username} opens only with the rider's link password. -->
       <form id="passwordForm" class="idle hidden">
         <div class="idle-icon">🔒</div>
-        <h2>This link is password protected</h2>
-        <p>Enter the password the rider set for this link.</p>
+        <h2 data-bn="এই লিংকে পাসওয়ার্ড দেওয়া আছে">This link is password protected</h2>
+        <p data-bn="রাইডার এই লিংকের জন্য যে পাসওয়ার্ড দিয়েছেন তা লিখুন।">Enter the password the rider set for this link.</p>
         <input id="passwordInput" type="password" autocomplete="current-password" required>
         <p id="passwordError" class="form-error hidden">Wrong password, or the rider hasn't turned this link on.</p>
-        <button class="button button-primary" type="submit">Show location</button>
+        <button class="button button-primary" type="submit" data-bn="অবস্থান দেখুন">Show location</button>
       </form>
 
       <div id="viewer" class="hidden">
@@ -422,18 +427,18 @@
         <div id="mapContainer" class="map-container">
           <div id="mapPlaceholder" class="map-placeholder">
             <div class="map-pin">📍</div>
-            <p>Waiting for the rider's first GPS fix…</p>
+            <p data-bn="রাইডারের প্রথম GPS অবস্থানের অপেক্ষা চলছে…">Waiting for the rider's first GPS fix…</p>
           </div>
           <div id="map" class="hidden"></div>
         </div>
 
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-label">Speed</div>
+            <div class="stat-label" data-bn="গতি">Speed</div>
             <div class="stat-value"><span id="speed">--</span> km/h</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Battery</div>
+            <div class="stat-label" data-bn="ব্যাটারি">Battery</div>
             <div class="stat-value">
               <span id="battery">--</span>%
               <div class="battery-indicator" style="margin-top: 5px;">
@@ -442,23 +447,23 @@
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Latitude</div>
+            <div class="stat-label" data-bn="অক্ষাংশ">Latitude</div>
             <div class="stat-value"><span id="lat">--</span></div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Longitude</div>
+            <div class="stat-label" data-bn="দ্রাঘিমাংশ">Longitude</div>
             <div class="stat-value"><span id="lng">--</span></div>
           </div>
         </div>
 
         <div class="last-update">
-          <p>Last updated: <strong id="lastUpdate">--</strong></p>
-          <p id="warningMsg" style="color: #e53e3e; display: none; margin-top: 10px;">
+          <p><span data-bn="শেষ আপডেট:">Last updated:</span> <strong id="lastUpdate">--</strong></p>
+          <p id="warningMsg" style="color: #e53e3e; display: none; margin-top: 10px;" data-bn="⚠️ ৩০ সেকেন্ডের বেশি কোনো আপডেট নেই। রাইডার হয়তো নেটওয়ার্কের বাইরে।">
             ⚠️ No updates for 30+ seconds. Rider may be out of service area.
           </p>
         </div>
 
-        <button id="copyShareLinkBtn" class="button button-secondary">
+        <button id="copyShareLinkBtn" class="button button-secondary" data-bn="📋 শেয়ার লিংক কপি করুন">
           📋 Copy Share Link
         </button>
       </div>

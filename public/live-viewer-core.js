@@ -3,7 +3,7 @@
  *
  * The viewer listens to the same ride twice:
  *
- *   Firestore  liveSessions/{token}            every ~10 s, authoritative for
+ *   Firestore  liveSessions/{token}            every 15-20 s, authoritative for
  *                                              status / battery / shareable
  *   RTDB       live_shares/{token}/location    ~1 Hz, position only
  *
@@ -97,7 +97,7 @@
   }
 
   /// 'realtime' — RTDB socket up and its fix is fresh;
-  /// 'delayed'  — something (usually Firestore's 10 s tick) is still current;
+  /// 'delayed'  — something (usually Firestore's 15-20 s write) is still current;
   /// 'offline'  — nothing new from either channel for STALE_MS.
   function transportState({ rtdbConnected, rtPos, fsPos, nowMs, offsetMs }) {
     if (rtdbConnected && ageMs(rtPos, nowMs, offsetMs) < REALTIME_FRESH_MS) return 'realtime';
@@ -108,7 +108,7 @@
 
   const BADGE_LABELS = {
     realtime: 'Live · 1s',
-    delayed: 'Updates every 10s',
+    delayed: 'Updates every 15s',
     offline: 'Waiting for signal',
   };
 

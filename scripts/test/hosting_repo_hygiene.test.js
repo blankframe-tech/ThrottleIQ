@@ -90,7 +90,8 @@ test('live viewer paths get a script/connect CSP that still lets the page run (W
     for (const src of ['https://www.google.com/recaptcha/', 'https://recaptcha.google.com/recaptcha/']) {
       assert.ok(csp['frame-src'].includes(src), `frame-src needs ${src}`);
     }
-    for (const src of ["'self'", 'https://*.googleapis.com', 'https://*.firebaseio.com', 'wss://*.firebaseio.com']) {
+    for (const src of ["'self'", 'https://www.google.com/recaptcha/', 'https://*.googleapis.com',
+      'https://*.firebaseio.com', 'wss://*.firebaseio.com']) {
       assert.ok(csp['connect-src'].includes(src), `connect-src needs ${src}`);
     }
     // The tile URL the viewer actually uses (live-viewer.js).
@@ -149,6 +150,59 @@ test('install page claims only what is true (CrtiQue_Oct15 N4)', () => {
   assert.doesNotMatch(html, /TestFlight/i);
   assert.doesNotMatch(html, /crash alert/i);
   assert.match(html, /mailto:hello@blankframe\.tech\?subject=ThrottleIQ%20for%20iPhone/);
+});
+
+// Runs the install page's inline script against a fake DOM.
+function playLinkFor(search) {
+  const html = read('public/install/index.html');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const link = { href: 'untouched' };
+  const root = { setAttribute() {}, getAttribute: () => 'en' };
+  require('node:vm').runInNewContext(script, {
+    URLSearchParams,
+    window: { location: { search } },
+    navigator: { language: 'en', userAgent: '' },
+    document: {
+      documentElement: root,
+      querySelectorAll: () => [link],
+      getElementById: () => ({}),
+    },
+  });
+  return link.href;
+}
+
+const PLAY = 'https://play.google.com/store/apps/details?id=com.bft.throttleiq';
+
+test('install page sends riders to Google Play, not a closed test (WB-4)', () => {
+  const html = read('public/install/index.html');
+  assert.ok(html.includes(`href="${PLAY}"`));
+  assert.doesNotMatch(html, /closed (beta|test)|tester|wa\.me|invite/i);
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /property="og:description"/);
+  assert.match(html, /property="og:image" content="https:/);
+});
+
+test('install page passes ?c= to Play as a sanitised referrer', () => {
+  assert.equal(playLinkFor('?c=yir'), `${PLAY}&referrer=utm_source%3Dyir`);
+  assert.equal(playLinkFor('?c=A"><x%26id%3Devil_1'), `${PLAY}&referrer=utm_source%3Daxidevil_1`);
+  assert.equal(playLinkFor(''), 'untouched');
+  assert.equal(playLinkFor('?c=%2F%2F'), 'untouched');
+});
+
+test('live viewer links to Play and treats a refused read as a finished ride', () => {
+  const js = read('public/live-viewer.js');
+  assert.ok(js.includes(`${PLAY}&referrer=utm_source%3Dlive`));
+  assert.doesNotMatch(js, /closed beta/i);
+  assert.match(js, /error\.code === 'permission-denied'[\s\S]{0,200}notLive\(/);
+  // A failed password check is not reported as a wrong password (WB-16).
+  assert.doesNotMatch(js, /\.get\(\)\.catch\(\(\) => null\)/);
+});
+
+test('privacy policy names the third parties and data release builds use (WB-12)', () => {
+  const html = read('public/privacy.html');
+  for (const needle of [/thunderforest/i, /nominatim/i, /group ride/i, /fuel/i, /camera/i]) {
+    assert.match(html, needle);
+  }
 });
 
 function stagingBlock() {

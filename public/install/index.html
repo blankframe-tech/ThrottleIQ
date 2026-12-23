@@ -2,534 +2,120 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Install ThrottleIQ — Machine Memory for Motorcycles</title>
-<meta name="description" content="Install ThrottleIQ for Android or join the iOS early access list. Machine memory for motorcycles.">
-<link rel="icon" href="/icon-dark.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThrottleIQ: Bike Service Book & Ride Tracker</title>
+<meta name="description" content="Free Android app for bikers: service reminders, fuel log, offline ride recording and a live link for family. English and বাংলা.">
+<link rel="canonical" href="https://www.blankframe.tech/throttle-iq/install/">
+<link rel="icon" href="/icon-dark.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ThrottleIQ">
+<meta property="og:url" content="https://www.blankframe.tech/throttle-iq/install/">
+<meta property="og:title" content="ThrottleIQ: Bike Service Book & Ride Tracker">
+<meta property="og:description" content="Free Android app for bikers: service reminders, fuel log, offline ride recording and a live link for family. English and বাংলা.">
+<meta property="og:image" content="https://www.blankframe.tech/throttle-iq/assets/feature_graphic.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="bn_BD">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-  :root {
-    --bg: #090B0E;
-    --surf: #13171E;
-    --surf-card: #181E27;
-    --line: #262F3D;
-    --line-active: #3B82F6;
-    --text: #F3F5F8;
-    --text-sec: #9BA6B5;
-    --text-mut: #687484;
-    --blue: #3B82F6;
-    --blue-glow: rgba(59, 130, 246, 0.25);
-    --orange: #FF6A00;
-    --orange-glow: rgba(255, 106, 0, 0.20);
-    --lime: #C8FF3D;
-    --lime-glow: rgba(200, 255, 61, 0.20);
-    --green: #22C55E;
-    --danger: #FA4D56;
-    --danger-bg: rgba(250, 77, 86, 0.12);
-    --warn: #EAB532;
-    --warn-bg: rgba(234, 181, 50, 0.12);
-    --radius: 16px;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background-image:
-      radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15), transparent 60%),
-      radial-gradient(circle at 10% 30%, rgba(255, 106, 0, 0.08), transparent 45%);
-    background-repeat: no-repeat;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-
-  .wrap {
-    max-width: 540px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 24px 20px 48px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Header */
-  header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    margin-bottom: 24px;
-    padding-top: 12px;
-  }
-  .brand-logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 8px;
-  }
-  .logo-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: #000;
-    border: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
-  }
-  .brand-name {
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    background: linear-gradient(135deg, #FFF, #B4C0D0);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .brand-tagline {
-    font-size: 13px;
-    color: var(--text-mut);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    font-weight: 600;
-    margin-top: 2px;
-  }
-
-  /* Campaign pill */
-  .campaign-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--line);
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    color: var(--text-sec);
-    margin-top: 14px;
-  }
-  .campaign-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--lime);
-    box-shadow: 0 0 8px var(--lime);
-  }
-
-  /* OS Switcher Tabs */
-  .os-selector {
-    display: flex;
-    background: var(--surf);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 4px;
-    margin-bottom: 24px;
-  }
-  .os-btn {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    border: none;
-    background: transparent;
-    color: var(--text-sec);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .os-btn.active {
-    background: var(--surf-card);
-    color: #FFF;
-    border: 1px solid var(--line);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  }
-  .os-btn svg {
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
-  }
-  .os-btn.active.android svg { color: var(--green); }
-  .os-btn.active.ios svg { color: #FFF; }
-
-  /* Section Containers */
-  .view-section {
-    display: none;
-    flex-direction: column;
-    gap: 20px;
-    animation: fadeIn 0.25s ease-out;
-  }
-  .view-section.active { display: flex; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-  /* Cards */
-  .card {
-    background: var(--surf);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 22px 20px;
-    position: relative;
-    overflow: hidden;
-  }
-  .card-recommended {
-    border-color: rgba(34, 197, 94, 0.45);
-    background: linear-gradient(180deg, rgba(34, 197, 94, 0.04) 0%, var(--surf) 100%);
-  }
-
-  .card-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .badge {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .badge-soon { background: rgba(59, 130, 246, 0.15); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.3); }
-
-  .card-title {
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-    margin-bottom: 6px;
-  }
-  .card-desc {
-    font-size: 14px;
-    color: var(--text-sec);
-    line-height: 1.48;
-    margin-bottom: 16px;
-  }
-
-  /* Warning Box */
-
-  /* Notice Box (Yellow) */
-  .notice-box {
-    background: var(--warn-bg);
-    border: 1px solid rgba(234, 181, 50, 0.3);
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 18px;
-    font-size: 13px;
-    line-height: 1.45;
-    color: #F8D377;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-  }
-  .notice-box svg {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    color: var(--warn);
-    margin-top: 1px;
-  }
-
-  /* Buttons */
-  .btn {
-    width: 100%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 14px 20px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.18s ease;
-  }
-  .btn:active { transform: scale(0.98); }
-  .btn-primary {
-    background: linear-gradient(135deg, #2563EB, #3B82F6);
-    color: #FFF;
-    box-shadow: 0 4px 16px var(--blue-glow);
-  }
-  .btn-primary:hover { filter: brightness(1.1); }
-  .btn-whatsapp {
-    background: linear-gradient(135deg, #15803D, #22C55E);
-    color: #FFF;
-    box-shadow: 0 4px 16px rgba(34, 197, 94, 0.25);
-  }
-  .btn-whatsapp:hover { filter: brightness(1.1); }
-  .btn-ghost {
-    background: var(--surf-card);
-    border-color: var(--line);
-    color: var(--text);
-  }
-  .btn-ghost:hover { border-color: var(--text-sec); }
-
-  /* Input Form */
-  .input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .input-field {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 13px 16px;
-    font-size: 15px;
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.2s ease;
-  }
-  .input-field:focus { border-color: var(--blue); }
-  .input-field::placeholder { color: var(--text-mut); }
-
-  /* Small helper / sublinks */
-  .sublink {
-    text-align: center;
-    margin-top: 10px;
-    font-size: 13px;
-    color: var(--text-mut);
-  }
-  .sublink a {
-    color: var(--text-sec);
-    text-decoration: underline;
-  }
-  .sublink a:hover { color: #FFF; }
-
-  /* Footer */
-  footer {
-    margin-top: auto;
-    text-align: center;
-    padding-top: 36px;
-    font-size: 12px;
-    color: var(--text-mut);
-    line-height: 1.6;
-  }
-  footer a { color: var(--text-sec); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+  :root { --bg:#0D0D0D; --surf:#161616; --line:rgba(244,244,244,.12); --text:#F4F4F4; --sec:#B4B4B4; --mut:#8D8D8D; --lime:#C8FF3D; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",Helvetica,Arial,sans-serif; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  main { max-width:480px; margin:0 auto; padding:24px 20px 40px; }
+  html[data-lang="en"] [lang="bn"], html[data-lang="bn"] [lang="en"] { display:none; }
+  html:not([data-lang]) [lang="en"] + [lang="bn"] { display:block; }
+  .top { display:flex; justify-content:flex-end; min-height:36px; }
+  #lang { background:none; border:1px solid var(--line); color:var(--text); border-radius:999px; padding:6px 16px; font:inherit; font-size:13px; cursor:pointer; }
+  header { text-align:center; }
+  header img { width:72px; height:72px; border-radius:18px; margin:8px 0 12px; }
+  h1 { font-size:28px; letter-spacing:-.5px; }
+  h2 { font-size:17px; margin:32px 0 8px; }
+  p { color:var(--sec); font-size:15px; }
+  .btn { display:block; padding:16px; border-radius:14px; font-size:17px; font-weight:700; text-align:center; text-decoration:none; }
+  .btn-primary { background:var(--lime); color:#0D0D0D; margin-top:20px; }
+  .btn-secondary { border:1px solid var(--line); color:var(--text); font-size:15px; margin-top:12px; }
+  .meta { text-align:center; font-size:13px; color:var(--mut); margin-top:10px; }
+  .shots { display:flex; gap:10px; margin-top:28px; }
+  .shots img { width:calc((100% - 20px)/3); height:auto; border-radius:14px; border:1px solid var(--line); }
+  ul { list-style:none; margin-top:28px; }
+  li { background:var(--surf); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; color:var(--sec); font-size:14px; }
+  li strong { display:block; color:var(--text); font-size:15px; }
+  footer { margin-top:32px; text-align:center; font-size:13px; color:var(--mut); }
+  footer a { color:var(--sec); }
 </style>
 </head>
 <body>
-
-<div class="wrap">
-  <!-- Header -->
+<main>
+  <div class="top"><button type="button" id="lang" hidden>বাংলা</button></div>
   <header>
-    <div class="brand-logo">
-      <div class="logo-icon">
-        <svg width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M8 38C11.5 28 17.5 19 25 14C32.5 9 40 8 44 8" stroke="#C8FF3D" stroke-width="4" stroke-linecap="round"/>
-          <path d="M24 24L36 12" stroke="#FF6A00" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="24" cy="24" r="5" fill="#FFF"/>
-        </svg>
-      </div>
-      <div class="brand-name">ThrottleIQ</div>
-    </div>
-    <div class="brand-tagline mono">MACHINE MEMORY FOR MOTORCYCLES</div>
-    
-    <div id="campaign-badge" class="campaign-pill" style="display:none;">
-      <span class="campaign-dot"></span>
-      <span id="campaign-text" class="mono">CAMPAIGN</span>
-    </div>
+    <img src="https://www.blankframe.tech/throttle-iq/assets/app-icon.png" alt="" width="72" height="72">
+    <h1>ThrottleIQ</h1>
+    <p><span lang="en">Your bike's service book and ride recorder. Made in Bangladesh.</span><span lang="bn">আপনার বাইকের সার্ভিস বই আর রাইড রেকর্ডার। বাংলাদেশে তৈরি।</span></p>
   </header>
 
-  <!-- OS Tabs -->
-  <div class="os-selector">
-    <button id="tab-android" class="os-btn android active" onclick="selectOS('android')">
-      <svg viewBox="0 0 24 24"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-1.0002s.4482-.9993.9993-.9993c.5511 0 .9993.4477.9993.9993s-.4482 1.0002-.9993 1.0002m-11.046 0c-.5511 0-.9993-.4486-.9993-1.0002s.4482-.9993.9993-.9993c.5511 0 .9993.4477.9993.9993s-.4482 1.0002-.9993 1.0002m11.4045-6.02l1.9963-3.4578a.416.416 0 00-.1523-.5676.416.416 0 00-.5681.1523l-2.0223 3.503C15.5902 8.4117 13.8533 8.077 12 8.077c-1.8533 0-3.5902.3347-5.1315.8742L4.8462 5.4483a.4162.4162 0 00-.5681-.1523.4158.4158 0 00-.1523.5676l1.9963 3.4578C2.689 11.233.328 15.2104.05 19.8055h23.9c-.278-4.5951-2.639-8.5725-6.0705-10.4841"/></svg>
-      Android
-    </button>
-    <button id="tab-ios" class="os-btn ios" onclick="selectOS('ios')">
-      <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-1.99.6-2.64 1.35-.57.65-1.07 1.7-0.94 2.72 1.01.08 2.04-.47 2.66-1.22z"/></svg>
-      iOS (iPhone)
-    </button>
+  <section id="android">
+    <a class="btn btn-primary play" href="https://play.google.com/store/apps/details?id=com.bft.throttleiq"><span lang="en">Get it on Google Play</span><span lang="bn">Google Play থেকে ইনস্টল করুন</span></a>
+    <p class="meta"><span lang="en">Android · Free · No ads · English and Bangla</span><span lang="bn">অ্যান্ড্রয়েড · ফ্রি · বিজ্ঞাপন নেই · বাংলা ও ইংরেজি</span></p>
+  </section>
+
+  <div class="shots">
+    <img src="https://www.blankframe.tech/throttle-iq/assets/screenshots/maintenance.jpg" alt="Maintenance screen showing the next service due" width="506" height="1100" loading="lazy">
+    <img src="https://www.blankframe.tech/throttle-iq/assets/screenshots/ride-summary.jpg" alt="Ride summary with distance, duration and riding score" width="506" height="1100" loading="lazy">
+    <img src="https://www.blankframe.tech/throttle-iq/assets/screenshots/record.jpg" alt="Record screen with the hold-to-start button" width="506" height="1100" loading="lazy">
   </div>
 
-  <!-- ANDROID SECTION -->
-  <div id="section-android" class="view-section active">
+  <ul>
+    <li><strong><span lang="en">A service book for your bike</span><span lang="bn">আপনার বাইকের সার্ভিস বই</span></strong><span lang="en">See what is due next, by kilometres or by date. Log services at any garage, with the bill. Get reminded before your tax token or insurance runs out.</span><span lang="bn">সামনে কোন কাজ কবে করতে হবে, কিলোমিটার বা তারিখ অনুযায়ী দেখুন। যেকোনো গ্যারেজের সার্ভিস বিলসহ লিখে রাখুন। ট্যাক্স টোকেন বা ইন্স্যুরেন্সের মেয়াদ শেষ হওয়ার আগেই রিমাইন্ডার পান।</span></li>
+    <li><strong><span lang="en">Rides record with no signal</span><span lang="bn">সিগন্যাল ছাড়াও রাইড রেকর্ড</span></strong><span lang="en">Every ride is saved on your phone first: route, distance, speed, and time moving or stopped.</span><span lang="bn">প্রতিটা রাইড আগে আপনার ফোনেই সেভ হয়: রুট, দূরত্ব, গতি, চলা আর থামার সময়।</span></li>
+    <li><strong><span lang="en">Fuel and running costs</span><span lang="bn">ফুয়েল আর চালানোর খরচ</span></strong><span lang="en">Log fill-ups to see km per litre and what each kilometre costs you.</span><span lang="bn">তেল ভরার হিসাব রাখলে কিমি/লিটার আর প্রতি কিমি খরচ দেখতে পাবেন।</span></li>
+    <li><strong><span lang="en">Live link for family</span><span lang="bn">পরিবারের জন্য লাইভ লিংক</span></strong><span lang="en">Share a link and they see where you are in any browser, no app needed. You start it and you can stop it.</span><span lang="bn">একটা লিংক পাঠান, তাঁরা যেকোনো ব্রাউজারে আপনার অবস্থান দেখতে পাবেন, অ্যাপ লাগবে না। চালু করেন আপনি, বন্ধও করতে পারেন।</span></li>
+    <li><strong><span lang="en">Riders, places and forums</span><span lang="bn">রাইডার, জায়গা আর ফোরাম</span></strong><span lang="en">Find fuel stops, garages and parts shops added by riders, and ask owners of your bike model.</span><span lang="bn">রাইডারদের যোগ করা ফুয়েল পাম্প, গ্যারেজ আর পার্টসের দোকান খুঁজুন, আর একই মডেলের মালিকদের জিজ্ঞেস করুন।</span></li>
+  </ul>
 
-    <!-- Google Play Store (closed test track; the only Android install) -->
-    <div class="card card-recommended">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Google Play Store</div>
-        </div>
-      </div>
+  <a class="btn btn-primary play" href="https://play.google.com/store/apps/details?id=com.bft.throttleiq"><span lang="en">Get it on Google Play</span><span lang="bn">Google Play থেকে ইনস্টল করুন</span></a>
 
-      <div id="play-invite-container">
-        <div class="card-desc">
-          Google Play requires 14 days of closed tester verification before public release. Paste your Play Store email below to get invited to the official test track:
-        </div>
+  <section id="iphone">
+    <h2>iPhone</h2>
+    <p><span lang="en">ThrottleIQ is not on the App Store yet. Email us and we will tell you when it is.</span><span lang="bn">ThrottleIQ এখনো App Store-এ নেই। ইমেইল করুন, এলে আপনাকে জানাব।</span></p>
+    <a class="btn btn-secondary" href="mailto:hello@blankframe.tech?subject=ThrottleIQ%20for%20iPhone"><span lang="en">Email hello@blankframe.tech</span><span lang="bn">hello@blankframe.tech-এ ইমেইল করুন</span></a>
+  </section>
 
-        <div class="notice-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
-          <div>
-            Once added to the tester list, you get seamless <strong>automatic updates</strong> and direct crash reporting through Google Play Store.
-          </div>
-        </div>
-
-        <div class="input-group">
-          <input type="email" id="play-email" class="input-field" placeholder="Your Google Play email (e.g. rider@gmail.com)">
-          <button class="btn btn-whatsapp" onclick="sendPlayStoreWhatsApp()">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 012.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 01-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.44.53.6.19 1.15.16 1.59.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.07-.12-.23-.19-.48-.31z"/></svg>
-            Request Invite via WhatsApp
-          </button>
-        </div>
-
-        <div class="sublink">
-          <a href="javascript:void(0)" onclick="sendPlayStoreEmail()">Prefer email? Send request by email →</a>
-        </div>
-        <div class="sublink" style="margin-top:6px;">
-          <a href="https://play.google.com/store/apps/details?id=com.bft.throttleiq" target="_blank" rel="noopener">Already invited? Open Google Play directly →</a>
-        </div>
-      </div>
-
-    </div>
-
-  </div>
-
-  <!-- IOS SECTION -->
-  <div id="section-ios" class="view-section">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Apple App Store</div>
-          <div class="mono" style="font-size:12px; color:var(--blue);">IPHONE & APPLE WATCH</div>
-        </div>
-        <span class="badge badge-soon">Coming Soon</span>
-      </div>
-
-      <div class="card-desc">
-        ThrottleIQ for iPhone is still in development. There is no public iPhone build yet, on the App Store or anywhere else. To hear when there is, email us and we will reply when it is out:
-      </div>
-
-      <div class="notice-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
-        <div>
-          The iPhone app will have the same offline-first ride recorder and garage logs as Android.
-        </div>
-      </div>
-
-      <a class="btn btn-primary" href="mailto:hello@blankframe.tech?subject=ThrottleIQ%20for%20iPhone&amp;body=Please%20tell%20me%20when%20ThrottleIQ%20is%20out%20for%20iPhone.">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-        Email hello@blankframe.tech
-      </a>
-
-      <div class="sublink" style="margin-top:14px;">
-        <a href="https://wa.me/8801327045005?text=Hi%20Abrar!%20I'm%20an%20iPhone%20rider.%20Please%20tell%20me%20when%20ThrottleIQ%20is%20out%20for%20iPhone." target="_blank" rel="noopener">Or message us on WhatsApp →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer -->
   <footer>
-    <div><strong>ThrottleIQ</strong> — Machine Memory for Motorcycles</div>
-    <div style="margin-top:4px;">Built with ❤️ in Dhaka for Bangladesh roads</div>
-    <div style="margin-top:8px;">
-      <a href="/privacy.html">Privacy Policy</a> · 
-      <a href="https://github.com/blankframe-tech/ThrottleIQ" target="_blank" rel="noopener">GitHub</a>
-    </div>
-    <div style="margin-top:6px;" class="mono">BlankFrame Technologies · Dhaka, BD</div>
+    <a href="https://www.blankframe.tech/throttle-iq/"><span lang="en">About ThrottleIQ</span><span lang="bn">ThrottleIQ সম্পর্কে</span></a> ·
+    <a href="/privacy.html"><span lang="en">Privacy policy</span><span lang="bn">প্রাইভেসি পলিসি</span></a>
+    <p class="meta">BlankFrame Technologies · Dhaka</p>
   </footer>
-</div>
-
+</main>
 <script>
-  // 1. Parse Campaign query param (?c=...)
-  const params = new URLSearchParams(window.location.search);
-  const campaign = params.get('c') || 'direct';
-
-  const CAMPAIGN_NAMES = {
-    family_safety: '🛡️ ফ্যামিলি সেফটি নেটওয়ার্ক',
-    bondhu_koi: '📻 কনভয় রাডার — বন্ধু তুমি কই?',
-    gentle_biker: '🕊️ ভদ্র রাইডার টেলমেট্রি ভেরিফিকেশন',
-    tour_fuel: '⛽ খাঁটি তেলের হাইওয়ে ডিরেক্টরি',
-    chapabaj_proof: '📊 চাপাবাজি বন্ধ — টেলমেট্রি প্রুফ',
-    biker_reunion: '☕ রাইডার রিইউনিয়ন ও ক্যাফে ফাইন্ডার',
-    ai_camera: '📸 এআই স্পিড ক্যামেরা রাডার',
-    cost_per_km: '💰 প্রতি কিমি আসল খরচের অডিট',
-    gixxer_benchmark: '🏍️ Suzuki Gixxer ওনার বেঞ্চমার্ক',
-    fzs_benchmark: '🏍️ Yamaha FZ-S ওনার বেঞ্চমার্ক',
-    r15_benchmark: '🏍️ Yamaha R15 স্পোর্টস টেলমেট্রি',
-    pulsar_benchmark: '🏍️ Bajaj Pulsar ওনার বেঞ্চমার্ক',
-    signal_jam: '⏱️ সিগন্যাল জ্যাম কাউন্টার',
-    pump_maint: '🔧 ফ্রি মেইনটেন্যান্স ট্র্যাকার',
-    garage_proof: '🛠️ গ্যারেজ সার্ভিস প্রুফ',
-    review_garage: '⭐ গ্যারেজ ও পাম্প রিভিউ',
-    street_blackbox: '🚨 অফলাইন ব্ল্যাকবক্স সেফটি',
-    community_crew: '👥 বাইকার ক্রু ও কমিউনিটি',
-    highway_telemetry: '⚡ হাইওয়ে টেলমেট্রি ও স্পিড',
-    privacy_shield: '🔒 প্রাইভেসি জোন শিল্ড',
-    resale_passport: '📋 ডিজিটাল বাইক পাসপোর্ট',
-    offline_deadzone: '📡 অফলাইন-ফার্স্ট ট্র্যাকার',
-    fatigue_alert: '☕ ফ্যাটিগ মনিটর ও রেস্ট অ্যালার্ট',
-    group_beacon: '📍 লাইভ গ্রুপ বিকন'
-  };
-  
-  if (campaign && campaign !== 'direct') {
-    const badge = document.getElementById('campaign-badge');
-    const text = document.getElementById('campaign-text');
-    badge.style.display = 'inline-flex';
-    text.textContent = CAMPAIGN_NAMES[campaign] || ('CAMP: ' + campaign.toUpperCase().replace(/_/g, ' '));
-  }
-
-
-  // 2. OS Detection
-  function detectOS() {
-    const ua = navigator.userAgent || navigator.vendor || window.opera;
-    if (/android/i.test(ua)) {
-      return 'android';
+  (function () {
+    var c = (new URLSearchParams(window.location.search).get('c') || '')
+      .toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 40);
+    if (c) {
+      var links = document.querySelectorAll('a.play');
+      for (var i = 0; i < links.length; i++) {
+        links[i].href = 'https://play.google.com/store/apps/details?id=com.bft.throttleiq&referrer=utm_source%3D' + c;
+      }
     }
-    if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
-      return 'ios';
+    var root = document.documentElement;
+    var toggle = document.getElementById('lang');
+    function setLang(l) {
+      root.setAttribute('data-lang', l);
+      root.lang = l;
+      toggle.textContent = l === 'bn' ? 'English' : 'বাংলা';
     }
-    return 'android'; // Default to Android in BD
-  }
-
-  function selectOS(os) {
-    document.getElementById('tab-android').classList.toggle('active', os === 'android');
-    document.getElementById('tab-ios').classList.toggle('active', os === 'ios');
-    document.getElementById('section-android').classList.toggle('active', os === 'android');
-    document.getElementById('section-ios').classList.toggle('active', os === 'ios');
-  }
-
-  // Initialize view based on detected OS
-  selectOS(detectOS());
-
-  // 3. Action Handlers
-  function sendPlayStoreWhatsApp() {
-    const emailInput = document.getElementById('play-email');
-    const email = emailInput.value.trim();
-    if (!email || !email.includes('@')) {
-      alert('Please enter a valid Google Play email address first.');
-      emailInput.focus();
-      return;
+    setLang(/^bn/i.test(navigator.language || '') ? 'bn' : 'en');
+    toggle.hidden = false;
+    toggle.onclick = function () {
+      setLang(root.getAttribute('data-lang') === 'bn' ? 'en' : 'bn');
+    };
+    // iPhone visitors see the iPhone note first.
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent || '')) {
+      var ios = document.getElementById('iphone');
+      var top = document.getElementById('android');
+      top.parentNode.insertBefore(ios, top);
     }
-    const msg = 'Hi Abrar! I want to join the ThrottleIQ Google Play closed beta tester list. My Google Play email is: ' + email + ' (Campaign: ' + campaign + ')';
-    const url = 'https://wa.me/8801327045005?text=' + encodeURIComponent(msg);
-    window.open(url, '_blank');
-  }
-
-  function sendPlayStoreEmail() {
-    const email = document.getElementById('play-email').value.trim() || '[Your Email]';
-    const subject = encodeURIComponent('ThrottleIQ Google Play Beta Tester Request');
-    const body = encodeURIComponent('Hi Abrar,\n\nI want to join the ThrottleIQ Google Play closed beta.\nGoogle Play Account Email: ' + email + '\nSource Campaign: ' + campaign + '\n\nThanks!');
-    window.location.href = 'mailto:hello@blankframe.tech?subject=' + subject + '&body=' + body;
-  }
-
+  })();
 </script>
-
 </body>
 </html>
