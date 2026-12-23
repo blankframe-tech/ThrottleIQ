@@ -4,10 +4,10 @@ Telemetry and diagnostic logger for the **Hero XPulse 200 4V Pro** (BS6 / BS6 Ph
 
 ---
 
-## 0. Strategic Reality Check & Product Freeze
+## 0. Strategic Reality Check
 
-> [!WARNING]
-> **Product Freeze Compliance:** Under the repository rules in `AGENTS.md` (Decision 2026-11-02), ThrottleIQ is frozen until 12 Play Store testers are opted in. Development is restricted to security, store/GTM, tester-reported bugs, and growth-loop fixes. No new production database collections or custom hardware development can block release milestones.
+> [!NOTE]
+> **Feature freeze lifted (2026-12-23):** ThrottleIQ is in production and `AGENTS.md` allows the new features users ask for. New database collections or custom hardware work still must not block app releases.
 
 ### The ~৳1,100 "Off-The-Shelf" Recommendation (Phase 1)
 Before spending weeks sourcing discrete diodes, designing custom PCBs, and soldering perfboards:
@@ -357,8 +357,8 @@ void loop() {
    - High-frequency BLE notifications (5–10 Hz) drive the live speedometer, gear ratio indicator, and tachometer in the Flutter UI.
    - Downsampled data (1 Hz) records locally to SQLite on the phone via ThrottleIQ's existing `RideDao`.
 2. **Cloud Sync (1 Write Per Ride Session):**
-   - **Firestore:** When a ride finishes, ThrottleIQ writes **one single document** to `users/{uid}/rides/{rideId}` with ride totals (distance, top speed, max RPM, duration, start/end timestamps). Reuse the existing ride schema (`firestore.rules` `users/{uid}/rides`); new fields are a schema change that the product freeze restricts.
-   - **Cloud Storage (Optional High-Res Log, NOT currently available):** The repo has no `firebase_storage` dependency and no Storage rules in `firebase.json` (media goes through Cloudinary). Uploading a gzipped 5 Hz log would add a new backend service and security rules, so it is a post-freeze decision. Until then keep the full-rate log on the phone or SD card only.
+   - **Firestore:** When a ride finishes, ThrottleIQ writes **one single document** to `users/{uid}/rides/{rideId}` with ride totals (distance, top speed, max RPM, duration, start/end timestamps). Reuse the existing ride schema (`firestore.rules` `users/{uid}/rides`); new fields are a schema change (rules update and deploy).
+   - **Cloud Storage (Optional High-Res Log, NOT currently available):** The repo has no `firebase_storage` dependency and no Storage rules in `firebase.json` (media goes through Cloudinary). Uploading a gzipped 5 Hz log would add a new backend service and security rules, so it needs its own decision. Until then keep the full-rate log on the phone or SD card only.
 
 ---
 
@@ -377,5 +377,5 @@ To support the Right to Repair campaign (`labs/bd-moto-right-to-repair`), the di
 | Milestone | Action | Risk Gate |
 |---|---|---|
 | **Phase 1 (Immediate)** | Buy Euro 5 adapter (~৳650) + mini ELM327 (~৳450), prices unverified. Plug into XPulse with *Car Scanner ELM OBD2*. | Confirm the protocol really is CAN 500k (not K-line), PID `0x05` (coolant/oil?) and `0x5C` support, and Mode 03/04 DTC reading. Zero custom hardware built. |
-| **Phase 2 (Post-Freeze)** | If autonomous SD logging is required: build custom ESP32 board using $\ge 40\text{ V}$ low-Iq buck IC, fixed resistors, and unstrapped GPIOs (25/4/33). | Bench test with 12V supply and a load-dump/cranking simulation; measure sleep current; verify the charging wake threshold ($\ge 13.6\text{ V}$) on the real bike. |
-| **Phase 3 (App Hookup)** | Add Bluetooth serial/BLE scanner to ThrottleIQ to ingest the telemetry stream. Needs new screens/strings, so only after the product freeze lifts. | Validate 1 write/ride Firestore schema (Storage artifact only if Storage is adopted). |
+| **Phase 2** | If autonomous SD logging is required: build custom ESP32 board using $\ge 40\text{ V}$ low-Iq buck IC, fixed resistors, and unstrapped GPIOs (25/4/33). | Bench test with 12V supply and a load-dump/cranking simulation; measure sleep current; verify the charging wake threshold ($\ge 13.6\text{ V}$) on the real bike. |
+| **Phase 3 (App Hookup)** | Add Bluetooth serial/BLE scanner to ThrottleIQ to ingest the telemetry stream. Needs new screens/strings. | Validate 1 write/ride Firestore schema (Storage artifact only if Storage is adopted). |

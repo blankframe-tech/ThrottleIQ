@@ -77,7 +77,7 @@
     - Reconcile screenshot order and store copy around one hero promise (`Bike Service Book` vs `Ride & Service Log`) so ThrottleIQ stays clearly differentiated from ThrottleX.
     - Add a concise web FAQ / setup page (pocket-friendly GPS lean physics vs rigid mounts, budget Android OEM battery guide) linked from the install page to prevent 1★ expectation-mismatch reviews.
 
-- [ ] **10. Finished-Ride Share Card & One-Time Regional Pro Pricing Evaluation (Post-Freeze):**
+- [ ] **10. Finished-Ride Share Card & One-Time Regional Pro Pricing Evaluation:**
   - **Action:**
     - Spec the public finished-ride web summary card (`marketing.md §4`) featuring ThrottleIQ's G-G friction envelope, L/R lean symmetry, and 5-axis skill radar visuals as an organic acquisition loop.
     - Benchmark ThrottleX's free ad-free core + 3-session trial + ~$9.99 one-time lifetime Pro unlock against the draft BDT 99/mo tier in `marketing.md §10.3`; propose a local-first one-time BD Pro unlock model.

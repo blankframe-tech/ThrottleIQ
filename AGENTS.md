@@ -1,4 +1,4 @@
-Frozen until 12 Play testers are opted in: only security, store/GTM, tester-reported bugs and the growth-loop fixes. No new screens, collections or strings beyond those. (Freeze option B, the default since 2026-11-02 in `~/Everything/dev/products/decision.md`.)
+Not frozen (the owner lifted the feature freeze on 2026-12-23): ThrottleIQ is in production, so new features that users ask for are in scope, alongside security, bug, store/GTM and growth work. (`~/Everything/dev/products/extras/decision.md`, Archive.)
 
 Agent rules (read before any change):
 - No deploy without an explicit "OK to deploy X" from the owner in the same session; never run a bare `firebase deploy` (always `--only <target>`).

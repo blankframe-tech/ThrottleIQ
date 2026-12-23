@@ -5,6 +5,8 @@ All install numbers are **guesses from stated assumptions**, not data. Replace t
 
 ## 0. Stop: fix these before any post (checked live 2026-12-23)
 
+**Status, 23 Dec evening:** rows 0a, 0b, 2, 3, 4, 5 and 7 are done. Row 1 is submitted (English only) and waits for Play review. Row 6 (places) is still your call. Don't post until the new listing text shows on the store page. Routes was removed from the app: don't use `8_saved-routes`, `08_routes`, `13_share_ride` or `a5_flyer_back`. Working kit: `~/Everything/dev/housekeeping/critiques/2026-12-22/launch/index.html`.
+
 | # | What is wrong now | Fix | Time |
 |---|---|---|---|
 | 0a | **Deploy the stricter Firestore rules that ship with build +50** (build +49 works with them). | `firebase deploy --only firestore:rules --project throttleiqfb`, then open the app signed in: Settings → Sync issues should be empty. | 10 min |
@@ -195,7 +197,7 @@ BN: রাইডারদের জন্য একটা ফ্রি অ্য
 | 8 | **Share a finished ride as an image** (likely the strongest loop for a Facebook audience) | In build +50: "Share ride" on the ride summary makes a card (distance, time, score, trimmed route line, QR `?c=ride`; no map, no place names, no top speed) | none |
 | 9 | Share a place or forum post | No | Later, and only after the Places data question is settled |
 
-Build +50 carries loops 5 to 8 (growth-loop fixes, allowed by freeze option B). Build +50 also asks Play's own in-app review card after a rider's third ride, at most once every 120 days, with no question of its own first (allowed by Play policy).
+Build +50 carries loops 5 to 8 (growth-loop fixes). The feature freeze was lifted on 2026-12-23: features riders ask for are now in scope. Build +50 also asks Play's own in-app review card after a rider's third ride, at most once every 120 days, with no question of its own first (allowed by Play policy).
 
 After +50 is live, post your own ride image (`?c=ride`) once a week: it is the cheapest content you have.
 
