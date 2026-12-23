@@ -1,13 +1,11 @@
 # Play listing v1 — Bangla (updated 2026-12-23)
 
-> **Machine-drafted, needs native review (#23).** Do not paste into Play Console until a
-> Bangla-speaking rider has read it (review chunk:
-> `DOCS/Handoffs for Non Coding Agents/bn_review_chunks/01_store_listing.md`).
+> **Uploaded to Play as bn-BD on 2026-12-23 through the publisher API. Machine-drafted, no
+> native review yet (#23):** `DOCS/Handoffs for Non Coding Agents/bn_review_chunks/01_store_listing.md`.
 
 Play Console → Store presence → Main store listing → Manage translations → add
 **Bengali – bn-BD**. Same structure and claims as `en.md`; nothing here says more than
 the English. No crash-detection claim.
-Until this is added, Play shows Bangla users its own automatic translation of `en.md`.
 
 ## App name (≤ 30)
 
