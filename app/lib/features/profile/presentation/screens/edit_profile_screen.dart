@@ -15,6 +15,7 @@ import '../../data/repositories/profile_repository.dart';
 import '../../domain/bike_visibility.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../providers/profile_providers.dart';
+import '../widgets/profile_load_error_view.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/utils/image_pick.dart';
 
@@ -33,6 +34,7 @@ class EditProfileScreen extends ConsumerStatefulWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (_) => const _BioPromptSheet(),
     );
@@ -51,6 +53,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   String? _localImagePath;
   String? _photoUrl;
   bool _loaded = false;
+  bool _createdMissing = false;
+  String _savedUsername = '';
   bool _saving = false;
   String? _usernameError;
   String _visibility = 'public';
@@ -71,6 +75,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _nicknameCtrl.text = profile.nickname ?? '';
     _bioCtrl.text = profile.bio ?? '';
     _usernameCtrl.text = profile.username ?? '';
+    _savedUsername = _usernameCtrl.text;
     _photoUrl = profile.photoUrl;
     _visibility = profile.visibility;
     // Normalized: SegmentedButton asserts if `selected` isn't one of its
@@ -80,6 +85,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ? profile.bikesVisibility
         : kBikesVisibilityPublic;
     _loaded = true;
+  }
+
+  /// Save stays off until the profile loads, so a missing doc is created.
+  Future<void> _createMissingProfile() async {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+    try {
+      await ref.read(profileRepositoryProvider).ensureProfile(user);
+    } catch (e, st) {
+      reportSilently(e, st, where: 'profile.createMissing');
+    }
   }
 
   Future<void> _pickImage() async {
@@ -109,9 +125,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         photoUrl = await repo.uploadAvatar(uid, File(_localImagePath!));
       }
 
+      // A transaction, so it needs the network: only when it changed.
       final username = _usernameCtrl.text.trim();
-      if (username.isNotEmpty) {
+      if (username.isNotEmpty && username != _savedUsername) {
         await repo.setUsername(uid: uid, username: username);
+        _savedUsername = username;
       }
 
       await repo.updateProfile(
@@ -124,6 +142,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await repo.setVisibility(uid: uid, visibility: _visibility);
       await repo.setBikesVisibility(
           uid: uid, bikesVisibility: _bikesVisibility);
+
+      // Settings and SafeQR read the name from the sign-in account.
+      final name = _displayNameCtrl.text.trim();
+      if (name != ref.read(currentUserProvider)?.displayName) {
+        try {
+          await ref.read(authNotifierProvider.notifier).updateDisplayName(name);
+        } catch (e, st) {
+          // Offline: the profile is saved, the account name stays as it was.
+          reportSilently(e, st, where: 'profile.updateAuthName');
+        }
+      }
 
       if (!mounted) return;
       context.pop();
@@ -145,174 +174,184 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(myProfileProvider);
     profileAsync.whenData(_seedFrom);
+    if (!_createdMissing && profileAsync.hasValue && !_loaded) {
+      _createdMissing = true;
+      _createMissingProfile();
+    }
 
     return Scaffold(
       backgroundColor: context.palette.background,
       appBar: AppBar(title: Text(context.l10n.editProfile)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppDimensions.paddingMd),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: GestureDetector(
-                  onTap: _pickImage,
-                  child: Stack(
-                    children: [
-                      _localImagePath != null
-                          ? CircleAvatar(
-                              radius: 44,
-                              backgroundImage:
-                                  FileImage(File(_localImagePath!)),
-                            )
-                          : UserAvatar(
-                              photoUrl: _photoUrl,
-                              name: _displayNameCtrl.text,
-                              radius: 44,
+      body: profileAsync.hasError && !_loaded
+          ? ProfileLoadErrorView(
+              failure: classifyProfileError(profileAsync.error!),
+              onRetry: () => ref.invalidate(myProfileProvider),
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(AppDimensions.paddingMd),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: GestureDetector(
+                        onTap: _pickImage,
+                        child: Stack(
+                          children: [
+                            _localImagePath != null
+                                ? CircleAvatar(
+                                    radius: 44,
+                                    backgroundImage:
+                                        FileImage(File(_localImagePath!)),
+                                  )
+                                : UserAvatar(
+                                    photoUrl: _photoUrl,
+                                    name: _displayNameCtrl.text,
+                                    radius: 44,
+                                  ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: context.palette.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.edit,
+                                    size: 14, color: Colors.white),
+                              ),
                             ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: context.palette.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.edit,
-                              size: 14, color: Colors.white),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 24),
+                    TextFormField(
+                      controller: _displayNameCtrl,
+                      // firestore.rules caps names at 100 characters (§90.D10).
+                      maxLength: 100,
+                      style: TextStyle(color: context.palette.textPrimary),
+                      decoration:
+                          InputDecoration(labelText: context.l10n.displayName),
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? context.l10n.requiredField
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _nicknameCtrl,
+                      maxLength: 100,
+                      style: TextStyle(color: context.palette.textPrimary),
+                      decoration: InputDecoration(
+                          labelText: context.l10n.nickname,
+                          hintText: context.l10n.shownCardsFeed),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _usernameCtrl,
+                      style: TextStyle(color: context.palette.textPrimary),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.usernameField,
+                        hintText: 'yourhandle',
+                        prefixText: '@',
+                        errorText: _usernameError,
+                      ),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty) return null;
+                        final handle = v.trim();
+                        if (!RegExp(r'^[a-zA-Z0-9_]{3,20}$').hasMatch(handle)) {
+                          return context.l10n.n320LettersNumbers;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _bioCtrl,
+                      // Same cap as the bio sheet; firestore.rules allows 2000.
+                      maxLength: 160,
+                      style: TextStyle(color: context.palette.textPrimary),
+                      maxLines: 3,
+                      decoration: InputDecoration(labelText: context.l10n.bio),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(context.l10n.whoCanSeeProfile,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: context.palette.textPrimary)),
+                    const SizedBox(height: 8),
+                    SegmentedButton<String>(
+                      segments: [
+                        ButtonSegment(
+                            value: 'public',
+                            label: Text(context.l10n.everyone),
+                            icon: const Icon(Icons.public, size: 16)),
+                        ButtonSegment(
+                            value: 'mutual',
+                            label: Text(context.l10n.mutuals),
+                            icon: const Icon(Icons.people, size: 16)),
+                        ButtonSegment(
+                            value: 'private',
+                            label: Text(context.l10n.onlyMe),
+                            icon: const Icon(Icons.lock, size: 16)),
+                      ],
+                      selected: {_visibility},
+                      onSelectionChanged: (s) =>
+                          setState(() => _visibility = s.first),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(context.l10n.whoCanSeeBikes,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: context.palette.textPrimary)),
+                    const SizedBox(height: 4),
+                    Text(context.l10n.garageProfileSeparateFrom,
+                        style: TextStyle(
+                            fontSize: 11, color: context.palette.textTertiary)),
+                    const SizedBox(height: 8),
+                    // 'followers' here, not 'mutual' as above: hiding bikes is about
+                    // who follows YOU, so a one-way follower qualifies.
+                    SegmentedButton<String>(
+                      segments: [
+                        ButtonSegment(
+                            value: kBikesVisibilityPublic,
+                            label: Text(context.l10n.everyone),
+                            icon: const Icon(Icons.public, size: 16)),
+                        ButtonSegment(
+                            value: kBikesVisibilityFollowers,
+                            label: Text(context.l10n.audienceFollowers),
+                            icon: const Icon(Icons.group, size: 16)),
+                        ButtonSegment(
+                            value: kBikesVisibilityPrivate,
+                            label: Text(context.l10n.onlyMe),
+                            icon: const Icon(Icons.lock, size: 16)),
+                      ],
+                      selected: {_bikesVisibility},
+                      onSelectionChanged: (s) =>
+                          setState(() => _bikesVisibility = s.first),
+                    ),
+                    const SizedBox(height: 32),
+                    ElevatedButton(
+                      // Saving an unloaded form would blank the stored profile.
+                      onPressed: _saving || !_loaded ? null : _save,
+                      child: _saving
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white),
+                            )
+                          : Text(context.l10n.saveChanges),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
-              TextFormField(
-                controller: _displayNameCtrl,
-                // firestore.rules caps names at 100 characters (§90.D10).
-                maxLength: 100,
-                style: TextStyle(color: context.palette.textPrimary),
-                decoration:
-                    InputDecoration(labelText: context.l10n.displayName),
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? context.l10n.requiredField
-                    : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _nicknameCtrl,
-                maxLength: 100,
-                style: TextStyle(color: context.palette.textPrimary),
-                decoration: InputDecoration(
-                    labelText: context.l10n.nickname,
-                    hintText: context.l10n.shownCardsFeed),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _usernameCtrl,
-                style: TextStyle(color: context.palette.textPrimary),
-                decoration: InputDecoration(
-                  labelText: context.l10n.usernameField,
-                  hintText: 'yourhandle',
-                  prefixText: '@',
-                  errorText: _usernameError,
-                ),
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return null;
-                  final handle = v.trim();
-                  if (!RegExp(r'^[a-zA-Z0-9_]{3,20}$').hasMatch(handle)) {
-                    return context.l10n.n320LettersNumbers;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _bioCtrl,
-                // Same cap as the bio sheet; firestore.rules allows 2000.
-                maxLength: 160,
-                style: TextStyle(color: context.palette.textPrimary),
-                maxLines: 3,
-                decoration: InputDecoration(labelText: context.l10n.bio),
-              ),
-              const SizedBox(height: 20),
-              Text(context.l10n.whoCanSeeProfile,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: context.palette.textPrimary)),
-              const SizedBox(height: 8),
-              SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(
-                      value: 'public',
-                      label: Text(context.l10n.everyone),
-                      icon: const Icon(Icons.public, size: 16)),
-                  ButtonSegment(
-                      value: 'mutual',
-                      label: Text(context.l10n.mutuals),
-                      icon: const Icon(Icons.people, size: 16)),
-                  ButtonSegment(
-                      value: 'private',
-                      label: Text(context.l10n.onlyMe),
-                      icon: const Icon(Icons.lock, size: 16)),
-                ],
-                selected: {_visibility},
-                onSelectionChanged: (s) =>
-                    setState(() => _visibility = s.first),
-              ),
-              const SizedBox(height: 20),
-              Text(context.l10n.whoCanSeeBikes,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: context.palette.textPrimary)),
-              const SizedBox(height: 4),
-              Text(context.l10n.garageProfileSeparateFrom,
-                  style: TextStyle(
-                      fontSize: 11, color: context.palette.textTertiary)),
-              const SizedBox(height: 8),
-              // 'followers' here, not 'mutual' as above: hiding bikes is about
-              // who follows YOU, so a one-way follower qualifies.
-              SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(
-                      value: kBikesVisibilityPublic,
-                      label: Text(context.l10n.everyone),
-                      icon: const Icon(Icons.public, size: 16)),
-                  ButtonSegment(
-                      value: kBikesVisibilityFollowers,
-                      label: Text(context.l10n.audienceFollowers),
-                      icon: const Icon(Icons.group, size: 16)),
-                  ButtonSegment(
-                      value: kBikesVisibilityPrivate,
-                      label: Text(context.l10n.onlyMe),
-                      icon: const Icon(Icons.lock, size: 16)),
-                ],
-                selected: {_bikesVisibility},
-                onSelectionChanged: (s) =>
-                    setState(() => _bikesVisibility = s.first),
-              ),
-              const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: _saving ? null : _save,
-                child: _saving
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
-                      )
-                    : Text(context.l10n.saveChanges),
-              ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 }
@@ -367,123 +406,127 @@ class _BioPromptSheetState extends ConsumerState<_BioPromptSheet> {
         color: context.palette.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomInset),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.palette.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // Icon + heading
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.only(bottom: bottomInset),
+      // Small phones with large text and the keyboard up need to scroll.
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Drag handle
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE91E63).withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
+                  color: context.palette.border,
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                child: const Icon(Icons.person,
-                    color: Color(0xFFE91E63), size: 22),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.tellRidersAboutYourself,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: context.palette.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      context.l10n.goodBioGetsMore,
-                      style: TextStyle(
-                          fontSize: 12, color: context.palette.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 20),
-
-          // Bio field
-          TextField(
-            controller: _bioCtrl,
-            autofocus: true,
-            maxLines: 3,
-            maxLength: 160,
-            style: TextStyle(color: context.palette.textPrimary),
-            decoration: InputDecoration(
-              hintText: context.l10n.eGFzS,
-              hintStyle:
-                  TextStyle(color: context.palette.textTertiary, fontSize: 13),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: context.palette.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: context.palette.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide:
-                    const BorderSide(color: Color(0xFFE91E63), width: 2),
               ),
             ),
-          ),
+            const SizedBox(height: 20),
 
-          const SizedBox(height: 16),
-
-          // Buttons
-          Row(
-            children: [
-              Expanded(
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(context.l10n.skip,
-                      style: TextStyle(color: context.palette.textTertiary)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: ElevatedButton(
-                  onPressed: _saving ? null : _saveBio,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE91E63),
+            // Icon + heading
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE91E63).withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
                   ),
-                  child: _saving
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : Text(context.l10n.saveBio),
+                  child: const Icon(Icons.person,
+                      color: Color(0xFFE91E63), size: 22),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.l10n.tellRidersAboutYourself,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: context.palette.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        context.l10n.goodBioGetsMore,
+                        style: TextStyle(
+                            fontSize: 12, color: context.palette.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+
+            // Bio field
+            TextField(
+              controller: _bioCtrl,
+              autofocus: true,
+              maxLines: 3,
+              maxLength: 160,
+              style: TextStyle(color: context.palette.textPrimary),
+              decoration: InputDecoration(
+                hintText: context.l10n.eGFzS,
+                hintStyle: TextStyle(
+                    color: context.palette.textTertiary, fontSize: 13),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: context.palette.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: context.palette.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide:
+                      const BorderSide(color: Color(0xFFE91E63), width: 2),
                 ),
               ),
-            ],
-          ),
-        ],
+            ),
+
+            const SizedBox(height: 16),
+
+            // Buttons
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(context.l10n.skip,
+                        style: TextStyle(color: context.palette.textTertiary)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton(
+                    onPressed: _saving ? null : _saveBio,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE91E63),
+                    ),
+                    child: _saving
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : Text(context.l10n.saveBio),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -55,6 +55,7 @@ final List<ChartPresentation> activityPatternPresentations = [
     chart: ActivityPatternCharts.speedByHour,
     title: (l) => l.chartSpeedByHour,
     unit: (_) => 'km/h',
+    valueKind: ChartUnitKind.speed,
     icon: Icons.speed_outlined,
     color: (p) => p.attention,
     shape: ChartShape.bars,
@@ -152,7 +153,7 @@ ChartTable _speedByHourTable(ChartTableContext t, List<AnalyticsPoint> points) {
   return ChartTable(
     headers: [
       t.l10n.analyticsColHour,
-      'km/h',
+      t.unit,
       ChartTableContext.withUnit(t.l10n.jamStatLabel, '%'),
     ],
     displayRows: [

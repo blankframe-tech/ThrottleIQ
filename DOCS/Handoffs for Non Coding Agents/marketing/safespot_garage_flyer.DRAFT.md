@@ -1,3 +1,5 @@
+> **Update 2026-12-23:** ThrottleIQ is live on Google Play (`com.bft.throttleiq`). Install link: `https://www.blankframe.tech/throttle-iq/install/?c=<channel>`. No iPhone release. Crash detection is still shadow mode and alerts nobody. The "no public Play listing" blocker is gone; a counter sticker can carry `https://www.blankframe.tech/throttle-iq/install/?c=garage`.
+
 > DRAFT for owner review, 2026-10-22
 
 # SafeSpot verified-garage partner flyer and terms (PM item 6)

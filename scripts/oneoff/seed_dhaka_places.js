@@ -19,7 +19,7 @@
  * This script CREATES documents. It never updates or deletes one.
  * ---------------------------------------------------------------------------
  *
- * Safety design (deliberately the same posture as reset_beta_data.js):
+ * Safety design:
  *   - --dry-run is the DEFAULT. Nothing is written without
  *     --yes-i-really-mean-it.
  *   - Refuses to run unless FIREBASE_PROJECT_ID is exactly 'throttleiqfb', and
@@ -513,7 +513,7 @@ function countBy(items, key) {
 }
 
 // ---------------------------------------------------------------------------
-// Guards — same two-stage check as reset_beta_data.js
+// Guards — two-stage check: project id, then the key's own project
 // ---------------------------------------------------------------------------
 
 function assertProjectEnv({ needsCredentials }) {

@@ -7,6 +7,12 @@ any garage, in Bangla, and a ride recorder that works with no signal. **Not cras
 crash detection runs in shadow mode and sends nothing to anyone, so the listing never
 mentions it.
 
+## Paste this now (2026-12-23)
+
+Play Console → Main store listing → replace the title, short description and full description
+with the three fields below, and check the screenshots show only what the app does. Then add
+`bn.md` once reviewed. The Data safety answers are in `../data_safety_and_permissions.md`.
+
 ## App name (≤ 30)
 
 <!-- title -->
@@ -61,20 +67,16 @@ BACKUP
 ThrottleIQ is free. It's built by a rider and updated often; tell us what's missing from the app's bug-report form.
 <!-- /full -->
 
-## What's new — build `1.0.0-beta.4.12.0+35` (≤ 500)
+## What's new — first build after the 2026-12-22 audit (≤ 500)
 
 <!-- whatsnew -->
-• Year in Review: a shareable story of your riding year
-• Animated ride replay on the summary map
-• Import rides from GPX files
-• Maintenance warns when an odometer reading is lower than an earlier log
-• Forum posts and replies queue while offline
-• Widgets now use your language and units
-• Battery guide for Tecno, Infinix, itel and Samsung phones
-• Security and privacy fixes across the app
+• Delete account now also removes your cloud rides, bikes, logs and emergency contacts
+• Privacy policy link inside the app
+• Fixes for ride recording, maintenance, sharing and group rides
+• Security and privacy fixes
 <!-- /whatsnew -->
 
-Source: `git log 208a426a..bd1d1005` (+34 → +35), feat/fix commits only.
+Source: the 2026-12-22 pre-launch audit fixes. Check each line is in the build you upload.
 
 ## Screenshot captions (8)
 

@@ -104,6 +104,27 @@ void main() {
     expect(find.textContaining('2025'), findsWidgets);
   });
 
+  testWidgets('initialYear wins over a newer year with a few rides',
+      (tester) async {
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        riderStatsProvider.overrideWith((ref) async => _stats(all: [
+              _ride(DateTime(2026, 5, 1), 42),
+              _ride(DateTime(2027, 1, 1), 3),
+            ])),
+        allBikesProvider.overrideWith((ref) async => []),
+      ],
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: YearInReviewScreen(initialYear: 2026, music: false),
+      ),
+    ));
+    await _settleOnCard(tester);
+    expect(find.textContaining('2026'), findsWidgets);
+    expect(find.text('42 km'), findsWidgets);
+  });
+
   testWidgets('distances are grouped and share one format', (tester) async {
     await tester.pumpWidget(_harness(() async => _stats(all: [
           _ride(DateTime(2025, 5, 1), 12000),

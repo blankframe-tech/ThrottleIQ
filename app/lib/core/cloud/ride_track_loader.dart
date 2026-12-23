@@ -20,6 +20,9 @@ typedef RideTrackDownloader = Future<bool> Function(String uid, String rideId);
 class RideTrackLoader {
   RideTrackLoader._();
 
+  /// The signed-in rider, for the services here that have no Ref.
+  static String? get signedInUid => FirebaseAuth.instance.currentUser?.uid;
+
   /// Points for [rideId], oldest first; empty if neither this device nor the
   /// cloud has any, or the download failed (logged, never thrown — every
   /// caller has a sensible empty state, none has a use for the error).
@@ -37,7 +40,7 @@ class RideTrackLoader {
     if (local.isNotEmpty) return local;
 
     try {
-      final owner = uid ?? FirebaseAuth.instance.currentUser?.uid;
+      final owner = uid ?? signedInUid;
       if (owner == null) return local;
       final fetch = download ?? CloudRepository().downloadRideTrack;
       if (!await fetch(owner, rideId)) return local;

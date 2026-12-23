@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:throttleiq/core/theme/app_theme.dart';
 import 'package:throttleiq/core/theme/app_theme_style.dart';
 import 'package:throttleiq/core/theme/theme_style_provider.dart';
@@ -122,8 +121,7 @@ void main() {
           : AppColorPalette.sportLight);
       final ownFg = AppTheme.primaryButtonForeground(palette);
       final mine = tester.widget<Text>(find.text('mine'));
-      final stamp =
-          tester.widget<Text>(find.text(DateFormat.jm().format(mineAt)));
+      final stamp = tester.widget<Text>(find.text(chatMessageTime(mineAt)));
       for (final t in [mine, stamp]) {
         expect(t.style?.color, ownFg);
         expect(_contrast(t.style!.color!, palette.primary),

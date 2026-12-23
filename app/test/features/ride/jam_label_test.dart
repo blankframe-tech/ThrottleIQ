@@ -12,6 +12,8 @@ void main() {
       expect(BetaTesters.canLabelJams('abraaraidev'), isTrue);
       expect(BetaTesters.canLabelJams('@AbraarAIDev'), isTrue);
       expect(BetaTesters.canLabelJams('someone_else'), isFalse);
+      // Abrar is a common name: exact handles only.
+      expect(BetaTesters.canLabelJams('abrar_rides'), isFalse);
       expect(BetaTesters.canLabelJams(null), isFalse);
     });
   });

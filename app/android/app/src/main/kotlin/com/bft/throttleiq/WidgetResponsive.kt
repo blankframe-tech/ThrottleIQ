@@ -605,7 +605,7 @@ internal object WidgetBuilders {
                     setTextViewText(R.id.widget_apex_left_value, leanLeft)
                     setTextViewText(R.id.widget_apex_right_value, leanRight)
                     setTextViewText(R.id.widget_apex_rating, rating)
-                    setTextViewText(R.id.widget_apex_symmetry, "SYM: $symmetry")
+                    setTextViewText(R.id.widget_apex_symmetry, context.getString(R.string.widget_apex_symmetry_short, symmetry))
                     setOnClickPendingIntent(
                         R.id.widget_apex_hunter_root,
                         launchIntent(context, APEX_HUNTER_URI)
@@ -653,7 +653,7 @@ internal object WidgetBuilders {
                     setTextViewText(R.id.widget_apex_symmetry, symmetry)
                     setTextViewText(R.id.widget_apex_lat_g, latG)
                     setTextViewText(R.id.widget_apex_top_speed, topSpeed)
-                    setTextViewText(R.id.widget_apex_score, "RIDING SCORE: $score")
+                    setTextViewText(R.id.widget_apex_score, context.getString(R.string.widget_apex_riding_score, score))
                     setOnClickPendingIntent(
                         R.id.widget_apex_hunter_root,
                         launchIntent(context, APEX_HUNTER_URI)

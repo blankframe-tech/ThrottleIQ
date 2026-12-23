@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -23,6 +24,17 @@ import '../providers/chat_providers.dart';
 import '../../../moderation/presentation/widgets/report_bottom_sheet.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/i18n/numeric_locale.dart';
+
+/// A message's stamp: the time for today's, with the date (and year) before
+/// it for older ones.
+String chatMessageTime(DateTime at, {DateTime? now}) {
+  final today = now ?? DateTime.now();
+  final pattern = DateUtils.isSameDay(at, today)
+      ? DateFormat.jm(kNumericLocale)
+      : DateFormat(at.year == today.year ? 'd MMM, h:mm a' : 'd MMM y, h:mm a',
+          kNumericLocale);
+  return pattern.format(at);
+}
 
 class ChatRoomScreen extends ConsumerStatefulWidget {
   final String chatId;
@@ -150,6 +162,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(mapFirestoreError(e, context.l10n)),
+          persist: false,
           action: SnackBarAction(
             label: context.l10n.retry,
             onPressed: _sendMessage,
@@ -364,8 +377,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  DateFormat.jm(kNumericLocale)
-                                      .format(msg.createdAt),
+                                  chatMessageTime(msg.createdAt),
                                   style: TextStyle(
                                     color: isMe
                                         ? ownFg
@@ -439,6 +451,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                       style: TextStyle(color: context.palette.textPrimary),
                       textCapitalization: TextCapitalization.sentences,
                       maxLines: null,
+                      // firestore.rules refuses longer messages.
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(5000),
+                      ],
                       decoration: InputDecoration(
                         hintText: context.l10n.messageHint,
                         hintStyle:
@@ -464,8 +480,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                     ),
                     child: IconButton(
                       tooltip: context.l10n.send,
-                      icon:
-                          const Icon(Icons.send, color: Colors.white, size: 20),
+                      icon: Icon(Icons.send,
+                          color:
+                              AppTheme.primaryButtonForeground(context.palette),
+                          size: 20),
                       onPressed: _sendMessage,
                     ),
                   ),

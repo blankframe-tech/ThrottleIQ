@@ -21,6 +21,19 @@ final _palettes = {
 };
 
 void main() {
+  for (final MapEntry(key: name, value: p) in _palettes.entries) {
+    test('$name filled pill text meets WCAG AA', () {
+      for (final (fg, bg) in [
+        (AppTheme.foregroundOn(p, p.attention), p.attention),
+        (AppTheme.dangerForeground(p), p.danger),
+      ]) {
+        final a = fg.computeLuminance(), b = bg.computeLuminance();
+        final ratio = ((a > b ? a : b) + 0.05) / ((a > b ? b : a) + 0.05);
+        expect(ratio, greaterThanOrEqualTo(4.5), reason: '$name $fg on $bg');
+      }
+    });
+  }
+
   for (final MapEntry(key: name, value: palette) in _palettes.entries) {
     test('$name primary button text meets WCAG AA', () {
       final fg = AppTheme.primaryButtonForeground(palette);

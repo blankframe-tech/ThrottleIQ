@@ -187,9 +187,10 @@ class _SafeQrScreenState extends ConsumerState<SafeQrScreen> {
       medications: _medicationsCtrl.text,
     );
     final contacts = ref.watch(myEmergencyContactsProvider).valueOrNull;
+    // The list is newest first; the card carries the first one added.
     final firstContact = (contacts != null && contacts.isNotEmpty)
         ? SafeQrEmergencyContact(
-            name: contacts.first.name, phone: contacts.first.phone)
+            name: contacts.last.name, phone: contacts.last.phone)
         : null;
     final riderName = user?.displayName ?? '';
     final hasContent = safeQrPayloadHasContent(

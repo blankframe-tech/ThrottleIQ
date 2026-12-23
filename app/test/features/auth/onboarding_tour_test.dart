@@ -34,7 +34,11 @@ Widget _app({
     routes: [
       GoRoute(
         path: '/auth/onboarding',
-        builder: (_, __) => const OnboardingScreen(demoMode: true),
+        builder: (_, state) => OnboardingScreen(
+          demoMode: true,
+          initialSlide:
+              int.tryParse(state.uri.queryParameters['slide'] ?? '') ?? 0,
+        ),
       ),
       for (final path in [
         '/settings',
@@ -133,7 +137,7 @@ void main() {
 
     await _tap(tester, 'tour-next');
     await _tap(tester, 'tour-next'); // Finish: demo mode returns to Settings.
-    expect(find.text('screen:/settings'), findsOneWidget);
+    expect(find.text('screen:/home/record'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -160,6 +164,56 @@ void main() {
     expect(find.text(onboardingSlides(_en)[1].title), findsOneWidget);
     expect(
         find.text(_en.tourStepCounter(2, kOnboardingSlideCount)), findsWidgets);
+  });
+
+  testWidgets('"Show me" from a pushed tour never stacks a second tab shell',
+      (tester) async {
+    await _setSize(tester, const Size(390, 844));
+    final rootKey = GlobalKey<NavigatorState>();
+    final router = GoRouter(
+      navigatorKey: rootKey,
+      initialLocation: '/home/record',
+      routes: [
+        GoRoute(
+          path: '/auth/onboarding',
+          builder: (_, __) => const OnboardingScreen(demoMode: true),
+        ),
+        StatefulShellRoute.indexedStack(
+          builder: (_, __, shell) => shell,
+          branches: [
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: '/home/record',
+                builder: (_, __) =>
+                    const Scaffold(body: Text('screen:/home/record')),
+              ),
+            ]),
+          ],
+        ),
+      ],
+    );
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        currentUserProvider.overrideWith((ref) => null),
+        canLabelJamsProvider.overrideWith((ref) => false),
+      ],
+      child: MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+      ),
+    ));
+    await _settle(tester);
+    router.push('/auth/onboarding?demo=1');
+    await _settle(tester);
+
+    await _tap(tester, 'tour-show-me');
+    expect(find.text('screen:/home/record'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a rider with ride tracking off gets a tour of only their app',

@@ -40,8 +40,6 @@ class _ForumThreadScreenState extends ConsumerState<ForumThreadScreen> {
   Widget build(BuildContext context) {
     final forumAsync = ref.watch(forumByIdProvider(forumId));
     final postsAsync = ref.watch(forumPostsProvider(forumId));
-    final followingAsync = ref.watch(forumFollowingProvider(forumId));
-    final isFollowing = followingAsync.valueOrNull ?? false;
     final user = ref.watch(currentUserProvider);
     final forum = forumAsync.valueOrNull;
     final showMaintainers = forum != null &&
@@ -55,14 +53,6 @@ class _ForumThreadScreenState extends ConsumerState<ForumThreadScreen> {
       appBar: AppBar(
         title: Text(forumAsync.valueOrNull?.displayName ?? context.l10n.forum),
         actions: [
-          IconButton(
-            icon: Icon(isFollowing
-                ? Icons.notifications_active
-                : Icons.notifications_none),
-            tooltip: isFollowing ? context.l10n.unfollow : context.l10n.follow,
-            onPressed: () =>
-                setForumFollowing(context, ref, forumId, follow: !isFollowing),
-          ),
           if (showMaintainers)
             IconButton(
               icon: const Icon(Icons.manage_accounts_outlined),
@@ -85,9 +75,9 @@ class _ForumThreadScreenState extends ConsumerState<ForumThreadScreen> {
           ? FloatingActionButton.extended(
               onPressed: () => openNewForumPost(context, group: forumId),
               backgroundColor: context.palette.primary,
-              icon: const Icon(Icons.add, color: Colors.white),
-              label: Text(context.l10n.newPost,
-                  style: const TextStyle(color: Colors.white)),
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              icon: const Icon(Icons.add),
+              label: Text(context.l10n.newPost),
             )
           : null,
       body: postsAsync.when(
@@ -237,7 +227,9 @@ class _PostCard extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotDelete(e))),
+        SnackBar(
+            content: Text(context.l10n
+                .couldNotDelete(mapFirestoreError(e, context.l10n)))),
       );
     }
   }
@@ -475,7 +467,9 @@ class _MaintainersSheetState extends ConsumerState<_MaintainersSheet> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotUpdateMaintainers(e))),
+        SnackBar(
+            content: Text(context.l10n.couldNotUpdateMaintainers(
+                mapFirestoreError(e, context.l10n)))),
       );
     } finally {
       if (mounted) setState(() => _busy = false);

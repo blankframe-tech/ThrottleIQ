@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/core/cloud/firebase_providers.dart';
 
-const _directInstanceBaseline = 33;
+const _directInstanceBaseline = 32;
 
 class _FakeUser extends Fake implements User {
   _FakeUser(this.uid);

@@ -8,7 +8,9 @@ import '../../../../core/services/cloudinary_upload_service.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/utils/image_pick.dart';
+import '../../../forums/presentation/widgets/content_actions_menu.dart';
 import '../../../forums/presentation/widgets/forum_post_images.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/repositories/review_repository.dart';
@@ -43,7 +45,8 @@ class PlaceDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
-  int _selectedStars = 5;
+  /// 0 until the rider taps a star: a default of 5 rated complaints 5 stars.
+  int _selectedStars = 0;
   final _reviewController = TextEditingController();
   bool _submitting = false;
   final List<String> _photoPaths = [];
@@ -118,7 +121,9 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
   Future<void> _submitReview(PlaceEntity place) async {
     final text = _reviewController.text.trim();
     final user = ref.read(currentUserProvider);
-    if (user == null || text.isEmpty || _submitting) return;
+    if (user == null || text.isEmpty || _selectedStars == 0 || _submitting) {
+      return;
+    }
 
     setState(() => _submitting = true);
     try {
@@ -179,7 +184,7 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
       _reviewController.clear();
       if (mounted) {
         setState(() {
-          _selectedStars = 5;
+          _selectedStars = 0;
           _photoPaths.clear();
           _uploadedPhotos.clear();
         });
@@ -187,7 +192,9 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotSubmitReview(e))),
+        SnackBar(
+            content: Text(context.l10n
+                .couldNotSubmitReview(mapFirestoreError(e, context.l10n)))),
       );
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -205,6 +212,14 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
         actions: [
           if (placeAsync.valueOrNull != null)
             PlaceSaveButton(place: placeAsync.valueOrNull!, iconOnly: true),
+          if (placeAsync.valueOrNull case final place?)
+            ContentActionsMenu(
+              key: const Key('place_actions'),
+              authorId: place.createdBy,
+              contentType: 'user',
+              contentId: 'places/${place.id}',
+              canBlock: false,
+            ),
         ],
       ),
       body: placeAsync.when(
@@ -265,9 +280,12 @@ class _PlaceDetailBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final reviewsAsync = ref.watch(reviewsForPlaceProvider(place.id));
     final uid = ref.watch(currentUserProvider)?.uid;
+    final blocked =
+        ref.watch(blockedUsersProvider).valueOrNull ?? const <String>{};
 
     return ListView(
-      padding: const EdgeInsets.all(AppDimensions.paddingMd),
+      padding: const EdgeInsets.all(AppDimensions.paddingMd) +
+          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
         // §97.4: Added a photo banner to PlaceDetailScreen. We display the first photo in the
         // place.photoUrls array if available, clipped with a border radius for aesthetic appeal.
@@ -352,8 +370,10 @@ class _PlaceDetailBody extends ConsumerWidget {
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: reviewController,
           builder: (context, value, _) {
-            final canSubmit =
-                uid != null && !submitting && value.text.trim().isNotEmpty;
+            final canSubmit = uid != null &&
+                !submitting &&
+                selectedStars > 0 &&
+                value.text.trim().isNotEmpty;
             return ElevatedButton(
               onPressed: canSubmit ? onSubmit : null,
               child: submitting
@@ -383,7 +403,9 @@ class _PlaceDetailBody extends ConsumerWidget {
             error: e,
             onRetry: () => ref.invalidate(reviewsForPlaceProvider(place.id)),
           ),
-          data: (reviews) {
+          data: (all) {
+            final reviews =
+                all.where((r) => !blocked.contains(r.userId)).toList();
             if (reviews.isEmpty) {
               return Text(
                 context.l10n.noReviewsYetBe,
@@ -517,9 +539,11 @@ class _PlaceHeader extends StatelessWidget {
                 Icon(Icons.phone_outlined,
                     size: 16, color: context.palette.textSecondary),
                 const SizedBox(width: 8),
-                Text(place.phone!,
-                    style: TextStyle(
-                        fontSize: 13, color: context.palette.textSecondary)),
+                Expanded(
+                  child: Text(place.phone!,
+                      style: TextStyle(
+                          fontSize: 13, color: context.palette.textSecondary)),
+                ),
               ],
             ),
           ],
@@ -530,9 +554,11 @@ class _PlaceHeader extends StatelessWidget {
                 Icon(Icons.access_time,
                     size: 16, color: context.palette.textSecondary),
                 const SizedBox(width: 8),
-                Text(place.hours!,
-                    style: TextStyle(
-                        fontSize: 13, color: context.palette.textSecondary)),
+                Expanded(
+                  child: Text(place.hours!,
+                      style: TextStyle(
+                          fontSize: 13, color: context.palette.textSecondary)),
+                ),
               ],
             ),
           ],
@@ -707,6 +733,12 @@ class _ReviewTile extends StatelessWidget {
                 '${review.createdAt.day}/${review.createdAt.month}/${review.createdAt.year}',
                 style: TextStyle(
                     fontSize: 11, color: context.palette.textTertiary),
+              ),
+              ContentActionsMenu(
+                key: Key('review_actions_${review.id}'),
+                authorId: review.userId,
+                contentType: 'user',
+                contentId: 'reviews/${review.id}',
               ),
             ],
           ),

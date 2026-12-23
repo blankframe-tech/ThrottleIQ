@@ -19,21 +19,58 @@
     <string name="widget_auto_tracking_description">এক ট্যাপে ThrottleIQ-এর স্বয়ংক্রিয় রাইড শনাক্তকরণ সেটিং খুলুন।</string>
     <string name="widget_fuel_log_label">ThrottleIQ · তেল লিখুন</string>
     <string name="widget_fuel_log_description">এক ট্যাপে তেল ভরার হিসাব লিখুন: টাকা বা লিটার, আজ বা আগের তারিখে।</string>
+    <string name="widget_apex_hunter_label">ThrottleIQ · এপেক্স হান্টার</string>
+    <string name="widget_apex_hunter_description">সর্বোচ্চ লিন অ্যাঙ্গেল, ভারসাম্য ও এপেক্স রেটিং।</string>
+    <string name="widget_start_ride_dashboard_label">ThrottleIQ · রাইড ককপিট</string>
+    <string name="widget_start_ride_dashboard_description">বর্তমান বাইক, সর্বশেষ রাইড, দ্রুত পরিসংখ্যান, আর এক ট্যাপে রাইড শুরু ও তেল লেখা।</string>
+    <string name="widget_fuel_summary_label">ThrottleIQ · মাইলেজ ও তেলের হিসাব</string>
+    <string name="widget_fuel_summary_description">মাইলেজ (কিমি/লিটার), মাসের খরচ, সাম্প্রতিক ফিল-আপ, আর দ্রুত তেল লেখা।</string>
+    <string name="widget_analytics_label">ThrottleIQ · অ্যানালিটিক্স</string>
+    <string name="widget_analytics_description">৭ দিনের দূরত্বের চার্ট, গতি, রাইডের সময়, রাইডিং স্কোর, টানা দিন ও মাইলেজ।</string>
+    <string name="widget_maintenance_overview_label">ThrottleIQ · সার্ভিস চেকলিস্ট</string>
+    <string name="widget_maintenance_overview_description">এক নজরে বর্তমান বাইকের ওডোমিটার ও আসন্ন রক্ষণাবেক্ষণ।</string>
 
     <!-- Start ride widget -->
     <string name="widget_start_ride_title">THROTTLEIQ</string>
     <string name="widget_start_ride_cta">রাইড শুরু</string>
+    <string name="widget_cockpit_title">রাইড ককপিট</string>
+    <string name="widget_cockpit_last_ride">সর্বশেষ রাইড</string>
+    <string name="widget_cockpit_streak">টানা দিন</string>
 
     <!-- Start auto-tracking widget -->
     <string name="widget_auto_tracking_cta">অটো-ট্র্যাক</string>
 
     <!-- Log fuel widget -->
     <string name="widget_fuel_log_cta">তেল লিখুন</string>
+    <string name="widget_fuel_title">তেলের হিসাব</string>
+    <string name="widget_fuel_avg_kml">গড় মাইলেজ</string>
+    <string name="widget_fuel_last_kml">শেষ ফিল-আপ</string>
+    <string name="widget_fuel_month_spend">এই মাসে</string>
+    <string name="widget_fuel_cost_km">খরচ / দূরত্ব</string>
+    <string name="widget_fuel_recent_title">সাম্প্রতিক ফিল-আপ</string>
+
+    <!-- Apex hunter widget -->
+    <string name="widget_apex_title">এপেক্স হান্টার</string>
+    <string name="widget_apex_lean_left">সর্বোচ্চ বামে</string>
+    <string name="widget_apex_lean_right">সর্বোচ্চ ডানে</string>
+    <string name="widget_apex_lat_g">সর্বোচ্চ G</string>
+    <string name="widget_apex_symmetry_label">ভারসাম্য</string>
+    <string name="widget_apex_symmetry_short">ভারসাম্য: %1$s</string>
+    <string name="widget_apex_riding_score">রাইডিং স্কোর: %1$s</string>
 
     <!-- Ride stats widget -->
     <string name="widget_stats_title">রাইড পরিসংখ্যান</string>
     <string name="widget_stats_this_week">এই সপ্তাহ</string>
     <string name="widget_stats_all_time">সর্বমোট</string>
+    <string name="widget_stats_this_month">এই মাস</string>
+    <string name="widget_analytics_title">অ্যানালিটিক্স</string>
+    <string name="widget_analytics_avg_speed">গড় গতি</string>
+    <string name="widget_analytics_top_speed">সর্বোচ্চ গতি</string>
+    <string name="widget_analytics_ride_time">রাইডের সময়</string>
+    <string name="widget_analytics_score">স্কোর</string>
+    <string name="widget_analytics_fuel">মাইলেজ</string>
+    <string name="widget_analytics_rides">রাইড</string>
+    <string name="widget_analytics_7day">গত ৭ দিন</string>
 
     <!-- Maintenance widget -->
     <string name="widget_maintenance_title">পরবর্তী সার্ভিস</string>

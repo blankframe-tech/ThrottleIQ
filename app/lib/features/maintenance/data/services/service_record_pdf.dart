@@ -4,12 +4,13 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../../core/pdf/pdf_text.dart';
 import '../../../../core/utils/bike_image_resolver.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../domain/entities/service_visit.dart';
 
 /// The words the PDF needs, resolved by the caller in the app language —
-/// keeps this file free of Flutter and l10n so it builds in a plain test.
+/// keeps this file free of l10n so it builds in a plain test.
 class ServiceRecordStrings {
   final String title;
   final String bikeLine;
@@ -52,6 +53,10 @@ class OtherRecordRow {
   const OtherRecordRow(this.date, this.text, this.cost);
 }
 
+/// Printed in the footer, for the buyer who is handed the record.
+const kServiceRecordInstallUrl =
+    'https://www.blankframe.tech/throttle-iq/install/?c=pdf';
+
 /// A service record a second-hand buyer can read: every visit, oldest
 /// first, with receipts appended as photos. CARFAX's resale value, on paper.
 ///
@@ -90,68 +95,100 @@ Future<Uint8List> buildServiceRecordPdf({
     }
   }
 
+  // Text is prepared up front: rasterising Bangla is async, the page build
+  // is not.
+  const margin = 32.0;
+  final pageWidth = PdfPageFormat.a4.width - 2 * margin;
+  Future<pw.Widget> text(String t, pw.TextStyle style,
+          {double? maxWidth, pw.TextAlign? textAlign}) async =>
+      (await pdfText(t,
+          maxWidth: maxWidth ?? pageWidth,
+          style: style,
+          textAlign: textAlign))();
+
+  const fixed = {0: 70.0, 1: 60.0, 4: 50.0};
+  final flexUnit =
+      (pageWidth - fixed.values.reduce((a, b) => a + b)) / (3 + 1.5);
+  final widths = [70.0, 60.0, flexUnit * 3, flexUnit * 1.5, 50.0];
+  const cellPadding = 5.0;
+  const headerStyle = pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold);
+  const cellStyle = pw.TextStyle(fontSize: 9);
+  Future<List<pw.Widget>> row(List<String> cells, pw.TextStyle style) async => [
+        for (var i = 0; i < cells.length; i++)
+          await text(cells[i], style,
+              maxWidth: widths[i] - 2 * cellPadding,
+              textAlign: i == 4 ? pw.TextAlign.right : null),
+      ];
+
+  final headers = await row(
+      [s.colDate, s.colOdometer, s.colWork, s.colShop, s.colCost], headerStyle);
+  final data = [
+    for (final v in ordered)
+      await row([
+        s.formatDate(v.date),
+        s.formatKm(v.odometerKm),
+        s.workOf(v),
+        s.shopOf(v),
+        v.totalCost == null ? '' : '৳${v.totalCost!.toStringAsFixed(0)}',
+      ], cellStyle),
+    for (final o in otherRows)
+      await row([
+        s.formatDate(o.date),
+        '',
+        o.text,
+        '',
+        '৳${o.cost.toStringAsFixed(0)}',
+      ], cellStyle),
+  ];
+
+  const footerStyle = pw.TextStyle(fontSize: 8, color: PdfColors.grey600);
+  final footer =
+      await pdfText(s.footer, maxWidth: pageWidth, style: footerStyle);
+
+  final body = <pw.Widget>[
+    await text(s.title,
+        const pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+    pw.SizedBox(height: 4),
+    await text(s.bikeLine, const pw.TextStyle(fontSize: 12)),
+    await text(s.generatedOn,
+        const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+    pw.SizedBox(height: 16),
+    pw.TableHelper.fromTextArray(
+      headers: headers,
+      data: data,
+      cellPadding: const pw.EdgeInsets.all(cellPadding),
+      headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
+      columnWidths: {
+        for (final e in fixed.entries) e.key: pw.FixedColumnWidth(e.value),
+        2: const pw.FlexColumnWidth(3),
+        3: const pw.FlexColumnWidth(1.5),
+      },
+      cellAlignments: {4: pw.Alignment.centerRight},
+    ),
+    pw.SizedBox(height: 10),
+    await text(s.totalLine,
+        const pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+    for (final (v, img) in receipts) ...[
+      pw.NewPage(),
+      await text('${s.formatDate(v.date)} · ${s.formatKm(v.odometerKm)}',
+          const pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+      pw.SizedBox(height: 8),
+      pw.Image(img, fit: pw.BoxFit.contain, height: 640),
+    ],
+  ];
+
   doc.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
-    margin: const pw.EdgeInsets.all(32),
-    footer: (ctx) => pw.Text(
-      '${s.footer} · ${ctx.pageNumber}/${ctx.pagesCount}',
-      style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
-    ),
-    build: (ctx) => [
-      pw.Text(s.title,
-          style:
-              const pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
-      pw.SizedBox(height: 4),
-      pw.Text(s.bikeLine, style: const pw.TextStyle(fontSize: 12)),
-      pw.Text(s.generatedOn,
-          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
-      pw.SizedBox(height: 16),
-      pw.TableHelper.fromTextArray(
-        headers: [s.colDate, s.colOdometer, s.colWork, s.colShop, s.colCost],
-        data: [
-          for (final v in ordered)
-            [
-              s.formatDate(v.date),
-              s.formatKm(v.odometerKm),
-              s.workOf(v),
-              s.shopOf(v),
-              v.totalCost == null ? '' : '৳${v.totalCost!.toStringAsFixed(0)}',
-            ],
-          for (final o in otherRows)
-            [
-              s.formatDate(o.date),
-              '',
-              o.text,
-              '',
-              '৳${o.cost.toStringAsFixed(0)}',
-            ],
-        ],
-        headerStyle:
-            const pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
-        cellStyle: const pw.TextStyle(fontSize: 9),
-        headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
-        columnWidths: {
-          0: const pw.FixedColumnWidth(70),
-          1: const pw.FixedColumnWidth(60),
-          2: const pw.FlexColumnWidth(3),
-          3: const pw.FlexColumnWidth(1.5),
-          4: const pw.FixedColumnWidth(50),
-        },
-        cellAlignments: {4: pw.Alignment.centerRight},
+    margin: const pw.EdgeInsets.all(margin),
+    footer: (ctx) => pw.Wrap(spacing: 3, children: [
+      footer(),
+      pw.UrlLink(
+        destination: kServiceRecordInstallUrl,
+        child: pw.Text(kServiceRecordInstallUrl, style: footerStyle),
       ),
-      pw.SizedBox(height: 10),
-      pw.Text(s.totalLine,
-          style:
-              const pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-      for (final (v, img) in receipts) ...[
-        pw.NewPage(),
-        pw.Text('${s.formatDate(v.date)} · ${s.formatKm(v.odometerKm)}',
-            style: const pw.TextStyle(
-                fontSize: 11, fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 8),
-        pw.Image(img, fit: pw.BoxFit.contain, height: 640),
-      ],
-    ],
+      pw.Text('· ${ctx.pageNumber}/${ctx.pagesCount}', style: footerStyle),
+    ]),
+    build: (_) => body,
   ));
   return doc.save();
 }

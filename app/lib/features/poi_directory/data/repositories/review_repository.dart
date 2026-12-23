@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:throttleiq/core/services/cloudinary_upload_service.dart';
 import 'package:throttleiq/features/poi_directory/data/models/review_model.dart';
 import 'package:throttleiq/features/poi_directory/domain/entities/review_entity.dart';
+import 'package:throttleiq/core/cloud/parse_docs.dart';
+import 'package:throttleiq/features/poi_directory/data/ride_places_cache.dart';
 
 class ReviewRepository {
   final FirebaseFirestore _firestore;
@@ -97,9 +99,9 @@ class ReviewRepository {
         .where('placeId', isEqualTo: placeId)
         .orderBy('createdAt', descending: true)
         .get();
-    return querySnapshot.docs
-        .map((doc) => ReviewModel.fromFirestore(doc).toEntity())
-        .toList();
+    return parseEachDoc(
+        querySnapshot.docs, (doc) => ReviewModel.fromFirestore(doc).toEntity(),
+        where: 'reviews.parse');
   }
 
   /// Get reviews by a user
@@ -109,9 +111,9 @@ class ReviewRepository {
         .where('userId', isEqualTo: userId)
         .orderBy('createdAt', descending: true)
         .get();
-    return querySnapshot.docs
-        .map((doc) => ReviewModel.fromFirestore(doc).toEntity())
-        .toList();
+    return parseEachDoc(
+        querySnapshot.docs, (doc) => ReviewModel.fromFirestore(doc).toEntity(),
+        where: 'reviews.parse');
   }
 
   /// Get rating statistics for a place
@@ -160,9 +162,9 @@ class ReviewRepository {
         .where('flagged', isEqualTo: true)
         .orderBy('createdAt', descending: true)
         .get();
-    return querySnapshot.docs
-        .map((doc) => ReviewModel.fromFirestore(doc).toEntity())
-        .toList();
+    return parseEachDoc(
+        querySnapshot.docs, (doc) => ReviewModel.fromFirestore(doc).toEntity(),
+        where: 'reviews.parse');
   }
 
   /// Adds a review and bumps the place's aggregate rating in ONE
@@ -195,6 +197,8 @@ class ReviewRepository {
     // PlaceRepository) so this stays self-contained.
     final placeRef = _firestore.collection('places').doc(review.placeId);
 
+    var newSum = 0.0;
+    var newCount = 0;
     await _firestore.runTransaction((transaction) async {
       final placeSnapshot = await transaction.get(placeRef);
       if (!placeSnapshot.exists) {
@@ -205,11 +209,15 @@ class ReviewRepository {
       final currentRatingCount = (data['ratingCount'] as num?)?.toInt() ?? 0;
 
       transaction.set(reviewRef, ReviewModel.fromEntity(review).toFirestore());
+      newSum = currentRatingSum + review.stars;
+      newCount = currentRatingCount + 1;
       transaction.update(placeRef, {
-        'ratingSum': currentRatingSum + review.stars,
-        'ratingCount': currentRatingCount + 1,
+        'ratingSum': newSum,
+        'ratingCount': newCount,
       });
     });
+    // A review doesn't move `updatedAt`, so no cache pull would carry this.
+    RidePlacesCache.noteRating(review.placeId, newSum, newCount);
 
     return reviewId;
   }
@@ -220,9 +228,11 @@ class ReviewRepository {
         .collection(_collection)
         .where('placeId', isEqualTo: placeId)
         .orderBy('createdAt', descending: true)
+        // shortcut: the newest 50, one read each; page if a place ever has more.
+        .limit(50)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => ReviewModel.fromFirestore(doc).toEntity())
-            .toList());
+        .map((snapshot) => parseEachDoc(
+            snapshot.docs, (doc) => ReviewModel.fromFirestore(doc).toEntity(),
+            where: 'reviews.parse'));
   }
 }

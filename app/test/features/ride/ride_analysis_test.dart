@@ -23,7 +23,6 @@ void main() {
             speedMs: speed,
             headingDeg: (i * turn) % 360,
             altitudeM: 10 + i * climb,
-            isCornering: turn != 0,
           ),
       ];
 
@@ -43,6 +42,35 @@ void main() {
       expect(a.corners.total, 0);
       expect(a.maxGradePercent, closeTo(5, 0.2));
       expect(a.climbRateMPerMin, closeTo(45, 1));
+    });
+
+    test('altitude noise on a flat road is not a gradient', () {
+      final a = RideAnalysis.of([
+        for (var i = 0; i < 120; i++)
+          TrackSample(
+            time: t0.add(Duration(seconds: i)),
+            lat: 23.8 + i * 10 / 111000,
+            lng: 90.4,
+            speedMs: 10,
+            altitudeM: i.isEven ? 6 : 14,
+          ),
+      ]);
+      expect(a.maxGradePercent ?? 0, lessThan(3));
+    });
+
+    test('a wait with no fixes counts as stopped', () {
+      TrackSample at(int second, {bool segmentStart = false}) => TrackSample(
+            time: t0.add(Duration(seconds: second)),
+            lat: 23.8,
+            lng: 90.4,
+            speedMs: 3,
+            segmentStart: segmentStart,
+          );
+      expect(RideAnalysis.of([at(0), at(45)]).timeShare(SpeedBand.idle), 1);
+      expect(
+          RideAnalysis.of([at(0), at(45, segmentStart: true)])
+              .timeShare(SpeedBand.idle),
+          0);
     });
 
     test('an empty track measures nothing', () {
@@ -71,6 +99,19 @@ void main() {
     );
     expect((s.braking, s.throttle, s.cornering, s.pace, s.speed),
         (90, 100, 50, null, null));
+  });
+
+  test('one event on a short ride is not the worst possible score', () {
+    final s = SkillScores.of(
+      distanceM: 1500,
+      hardBrakes: 0,
+      rapidAccels: 1,
+      overspeeds: null,
+      maxLeanLeftDeg: null,
+      maxLeanRightDeg: null,
+      speedVariation: null,
+    );
+    expect((s.braking, s.throttle), (100, 60));
   });
 
   test('a lap needs the rider to leave the line and come back', () {
@@ -107,12 +148,14 @@ void main() {
         0);
   });
 
-  test('KML carries speed-coloured, extruded segments', () {
+  test('KML carries speed-coloured segments clamped to the ground', () {
     final kml = ExportService().generateKML([
       {'lat': 1.0, 'lng': 2.0, 'speed_ms': 5, 'altitude_m': 7},
       {'lat': 1.1, 'lng': 2.1, 'speed_ms': 5, 'altitude_m': null},
     ]);
     expect(kml, contains('<styleUrl>#normal</styleUrl>'));
+    expect(kml, contains('<altitudeMode>clampToGround</altitudeMode>'));
+    expect(kml, isNot(contains('<extrude>')));
     expect(kml, contains('<coordinates>2.0,1.0,7.0 2.1,1.1,0.0</coordinates>'));
   });
 

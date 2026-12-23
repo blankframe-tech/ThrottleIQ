@@ -10,6 +10,10 @@ import 'package:throttleiq/features/stats/domain/year_in_review.dart';
 import 'package:throttleiq/features/stats/domain/year_video_plan.dart';
 import 'package:throttleiq/features/stats/presentation/widgets/year_story_video_page.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
+// The plugin's own test seam; the interface comes with wakelock_plus.
+// ignore: depend_on_referenced_packages
+import 'package:wakelock_plus_platform_interface/wakelock_plus_platform_interface.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../key_screens.dart';
 
@@ -19,6 +23,7 @@ class _FakeEncoder implements YearVideoEncoder {
   bool finished = false;
   bool cancelled = false;
   bool failOnFrame = false;
+  bool refuses1080 = false;
 
   @override
   Future<void> start(
@@ -26,6 +31,9 @@ class _FakeEncoder implements YearVideoEncoder {
       required int width,
       required int height,
       required List<Map<String, Object>> audio}) async {
+    if (refuses1080 && width == 1080) {
+      throw PlatformException(code: 'video', message: 'configure failed');
+    }
     started = {'path': path, 'width': width, 'height': height, 'audio': audio};
   }
 
@@ -44,8 +52,24 @@ class _FakeEncoder implements YearVideoEncoder {
   Future<void> cancel() async => cancelled = true;
 }
 
+class _FakeWakelock extends WakelockPlusPlatformInterface {
+  bool on = false;
+  final toggles = <bool>[];
+
+  @override
+  Future<void> toggle({required bool enable}) async {
+    on = enable;
+    toggles.add(enable);
+  }
+
+  @override
+  Future<bool> get enabled async => on;
+}
+
 void main() {
   late Directory tmp;
+  late _FakeWakelock wakelock;
+  setUp(() => wakelockPlusPlatformInstance = wakelock = _FakeWakelock());
   setUpAll(() async {
     await loadKeyScreenFonts();
     tmp = Directory.systemTemp.createTempSync('year_video_test');
@@ -129,9 +153,24 @@ void main() {
         encoder.frames.fold<int>(0, (a, f) => a + f.$2.inMilliseconds);
     expect(total, plan.totalMs);
     expect(busy, [true, false]);
+    await runUntil(tester, () => !wakelock.on);
+    expect(wakelock.toggles, [true, false]);
     await tester.pump();
     expect(find.text('Share video'), findsOneWidget);
     expect(find.text('Save to Photos'), findsOneWidget);
+  });
+
+  testWidgets('falls back to 720x1280 and leaves a ride wakelock alone',
+      (tester) async {
+    wakelock.on = true; // a ride is recording
+    final encoder = _FakeEncoder()..refuses1080 = true;
+    await pumpPage(tester, encoder);
+    await tester.tap(find.byKey(const Key('year_video_create')));
+    await runUntil(tester, () => encoder.finished);
+    expect(encoder.started!['width'], 720);
+    expect(encoder.started!['height'], 1280);
+    expect(encoder.frames.map((f) => f.$1).toSet(), {720 * 1280 * 4});
+    expect(wakelock.toggles, isEmpty);
   });
 
   testWidgets('an encoder failure says so and offers another go',
@@ -145,5 +184,7 @@ void main() {
     expect(find.text("Couldn't make the video. Try again."), findsOneWidget);
     expect(find.byKey(const Key('year_video_create')), findsOneWidget);
     expect(encoder.cancelled, isTrue);
+    await runUntil(tester, () => !wakelock.on);
+    expect(wakelock.toggles, [true, false]);
   });
 }

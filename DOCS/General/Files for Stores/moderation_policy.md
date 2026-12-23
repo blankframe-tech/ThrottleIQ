@@ -19,8 +19,8 @@ response time. This meets Apple guideline 1.2 and Google Play's UGC policy
 | | |
 |---|---|
 | Not allowed | Harassment and threats, hate speech, sexual content (any involving a minor goes to the authorities), doxxing, spam/scams/impersonation, encouraging self-harm or street racing, illegal content. |
-| How riders report | Long-press a chat message; profile ⋮ → Report User (in a chat, tap the name at the top); ⋮ on a forum post or shared ride. |
-| Block | Profile ⋮ → Block User. Unblock in Settings → Privacy & Safety. |
+| How riders report | Long-press a chat message; profile ⋮ → Report User (in a chat, tap the name at the top); ⋮ on a forum post, forum reply, shared ride, place review or place page; ⋯ on a ride comment. |
+| Block | Profile ⋮ → Block User, or ⋮ on their forum post, reply or place review. Unblock in Settings → Privacy & Safety. |
 | Review | A person reads every report within 24 hours. The reported rider is never told who reported. |
 | Actions | none, warn, remove content, suspend (default 7 days), ban. Threats, sexual content involving a minor, or a repeat after a suspension: ban. |
 | Appeals | hello@blankframe.tech |

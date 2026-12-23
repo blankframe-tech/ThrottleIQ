@@ -57,15 +57,15 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
   }
 
   Future<void> _loadBike() async {
-    final List<BikeEntity> bikes;
+    final BikeEntity? found;
     try {
-      bikes = await ref.read(garageProvider.future);
+      found = await _findBike();
     } catch (e, st) {
       reportNonFatal(e, st, reason: 'AddEditBike: garage load failed');
       return;
     }
     if (!mounted) return;
-    _existingBike = bikes.where((b) => b.id == widget.bikeId).firstOrNull;
+    _existingBike = found;
     if (_existingBike != null) {
       _brandCtrl.text = _existingBike!.brand;
       _modelCtrl.text = _existingBike!.model;
@@ -82,6 +82,15 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
       _isEbike = _existingBike!.isEbike;
       setState(() {});
     }
+  }
+
+  /// The bike being edited. Falls back to every bike: a hibernated one isn't
+  /// in the garage list.
+  Future<BikeEntity?> _findBike() async {
+    bool isIt(BikeEntity b) => b.id == widget.bikeId;
+    final bikes = await ref.read(garageProvider.future);
+    return bikes.where(isIt).firstOrNull ??
+        (await ref.read(allBikesProvider.future)).where(isIt).firstOrNull;
   }
 
   /// Pick a photo, then crop it.
@@ -157,51 +166,6 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
     setState(() => _imagePath = cropped);
   }
 
-  Future<void> _connectEbike() async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.palette.surface,
-        title: Text('Connecting to E-Bike',
-            style: TextStyle(color: context.palette.textPrimary)),
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text('Scanning for bluetooth signal...',
-                  style: TextStyle(color: context.palette.textSecondary)),
-            ),
-          ],
-        ),
-      ),
-    );
-    await Future.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
-    Navigator.of(context).pop();
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.palette.surface,
-        title: Text('Connected!',
-            style: TextStyle(color: context.palette.textPrimary)),
-        content: Text(
-          'Battery: 85%\nLocation: Shared\nStatus: Online',
-          style: TextStyle(color: context.palette.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child:
-                Text('Done', style: TextStyle(color: context.palette.primary)),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
@@ -228,10 +192,7 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
     // while it was still loading used to fall into addBike and duplicate
     // the bike (issues §101.R1).
     if (widget.bikeId != null) {
-      if (_existingBike == null) {
-        final bikes = await ref.read(garageProvider.future);
-        _existingBike = bikes.where((b) => b.id == widget.bikeId).firstOrNull;
-      }
+      _existingBike ??= await _findBike();
       final existing = _existingBike;
       if (existing == null) {
         if (mounted) setState(() => _loading = false);
@@ -250,6 +211,8 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
               colorValue: _colorValue,
               isEbike: _isEbike,
               clearColor: _colorValue == null,
+              clearYear: _yearCtrl.text.trim().isEmpty,
+              clearCc: _ccCtrl.text.trim().isEmpty,
             ),
             // The notifier turns the reading into a baseline against the
             // bike's tracked km as stored at save time (critique oct27 #7).
@@ -286,6 +249,7 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
           messenger.showSnackBar(SnackBar(
             content: Text(l10n.bikeAdded),
             duration: const Duration(seconds: 6),
+            persist: false,
             action: SnackBarAction(
               label: l10n.setServiceIntervals,
               onPressed: () => router.push(
@@ -470,7 +434,7 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
               const SizedBox(height: 12),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text('This is an E-Bike',
+                title: Text(context.l10n.thisIsEbike,
                     style: TextStyle(color: context.palette.textPrimary)),
                 value: _isEbike,
                 onChanged: (val) {
@@ -478,22 +442,6 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
                 },
                 activeTrackColor: context.palette.primary,
               ),
-              if (_isEbike)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      onPressed: _connectEbike,
-                      icon: const Icon(Icons.bluetooth_connected, size: 18),
-                      label: const Text('Connect E-Bike'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: context.palette.primary,
-                        side: BorderSide(color: context.palette.primary),
-                      ),
-                    ),
-                  ),
-                ),
               const SizedBox(height: 20),
               Text(context.l10n.bikeColor,
                   style: TextStyle(

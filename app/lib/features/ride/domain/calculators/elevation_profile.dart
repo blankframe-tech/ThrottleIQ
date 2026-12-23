@@ -3,7 +3,8 @@
 ///
 /// Raw altitude is noisy — summing every raw sample-to-sample delta would
 /// count sensor jitter as climbing and descending, wildly overstating both.
-/// A short moving average smooths that jitter out before deltas are summed,
+/// A short moving average smooths that jitter out, and a change only counts
+/// once it reaches [minVariationM] from the last counted altitude,
 /// the same "don't trust raw deltas" principle `speed_baseline.dart` and
 /// `jam_time.dart` already apply to their own noisy inputs.
 ///
@@ -25,16 +26,7 @@
   if (present.length / altitudesM.length < minPresentFraction) return null;
   if (present.length < smoothingWindow * 2) return null;
 
-  final half = smoothingWindow ~/ 2;
-  final smoothed = <double>[
-    for (var i = 0; i < present.length; i++)
-      () {
-        final start = (i - half).clamp(0, present.length - 1);
-        final end = (i + half).clamp(0, present.length - 1);
-        final window = present.sublist(start, end + 1);
-        return window.reduce((a, b) => a + b) / window.length;
-      }(),
-  ];
+  final smoothed = smoothAltitudes(present, window: smoothingWindow);
 
   final minAlt = smoothed.reduce((a, b) => a < b ? a : b);
   final maxAlt = smoothed.reduce((a, b) => a > b ? a : b);
@@ -42,15 +34,32 @@
 
   double gain = 0;
   double loss = 0;
-  for (var i = 1; i < smoothed.length; i++) {
-    final delta = smoothed[i] - smoothed[i - 1];
+  var anchor = smoothed.first;
+  for (final altitude in smoothed) {
+    final delta = altitude - anchor;
+    if (delta.abs() < minVariationM) continue;
     if (delta > 0) {
       gain += delta;
     } else {
       loss += -delta;
     }
+    anchor = altitude;
   }
   return (gainM: gain, lossM: loss);
+}
+
+/// Centred moving average of [altitudesM], same length.
+List<double> smoothAltitudes(List<double> altitudesM, {int window = 5}) {
+  final half = window ~/ 2;
+  return [
+    for (var i = 0; i < altitudesM.length; i++)
+      () {
+        final start = (i - half).clamp(0, altitudesM.length - 1);
+        final end = (i + half).clamp(0, altitudesM.length - 1);
+        final slice = altitudesM.sublist(start, end + 1);
+        return slice.reduce((a, b) => a + b) / slice.length;
+      }(),
+  ];
 }
 
 /// The elevation figure stored on a ride row (schema v26), or null when the

@@ -7,6 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/database/daos/impact_event_dao.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
+import 'package:throttleiq/core/theme/app_theme.dart';
+import 'package:throttleiq/core/theme/theme_style_provider.dart';
+import 'package:throttleiq/features/ride/domain/entities/ride_entity.dart';
 import 'package:throttleiq/features/ride/presentation/widgets/impact_question_card.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 
@@ -46,12 +49,24 @@ void main() {
   Future<void> pumpCard(WidgetTester tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [impactSyncTriggerProvider.overrideWithValue(() => syncs++)],
-      child: const MaterialApp(
+      // The real theme: its full-width buttons once hid both Save buttons.
+      child: MaterialApp(
+        theme: AppTheme.build(const AppAppearance()),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SingleChildScrollView(
-              child: ImpactQuestionCard(rideId: 'ride-1')),
+              child: Column(children: [
+            const ImpactQuestionCard(rideId: 'ride-1'),
+            ReportCrashButton(
+              ride: RideEntity(
+                  id: 'ride-1',
+                  userId: 'u1',
+                  bikeId: 'b1',
+                  startTime: DateTime.utc(2026, 10, 14, 15),
+                  durationSeconds: 3600),
+            ),
+          ])),
         ),
       ),
     ));
@@ -101,6 +116,17 @@ void main() {
     expect(row['label'], 'fall');
     expect(jsonDecode(row['label_detail']! as String),
         {'severity': 'none', 'surface': 'rail_crossing'});
+  });
+
+  testWidgets('the report-a-fall sheet paints its Save button', (tester) async {
+    await pumpCard(tester);
+    await tester.tap(find.byKey(const Key('report_crash_button')));
+    await tester.pumpAndSettle();
+    await settle(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('report_crash_save')).hitTestable(),
+        findsOneWidget);
   });
 }
 

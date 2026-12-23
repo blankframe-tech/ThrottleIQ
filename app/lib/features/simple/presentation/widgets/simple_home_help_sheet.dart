@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
@@ -76,6 +77,21 @@ class SimpleHomeHelpSheet extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(l10n.simpleHomeHelpBody),
             const SizedBox(height: 16),
+            // Always there: a new rider has no contacts to call yet.
+            FilledButton.icon(
+              key: const Key('simple_home_call_999'),
+              style: FilledButton.styleFrom(
+                backgroundColor: context.palette.danger,
+                foregroundColor: AppTheme.dangerForeground(context.palette),
+              ),
+              onPressed: () => PlaceLaunchActions.call(
+                  context, Uri(scheme: 'tel', path: '999'),
+                  onFailed: () =>
+                      _showProblem(context, l10n.couldntOpenDialler)),
+              icon: const Icon(Icons.emergency_outlined),
+              label: Text(l10n.simpleHomeCall999),
+            ),
+            const SizedBox(height: 16),
             if (contacts.isLoading && !contacts.hasValue)
               const Center(child: CircularProgressIndicator())
             // Failed to load is not "no contacts": don't tell a rider who
@@ -111,37 +127,69 @@ class SimpleHomeHelpSheet extends ConsumerWidget {
   }
 }
 
-class _ContactRow extends ConsumerWidget {
+/// A dialog, not a snackbar: a snackbar lands on the page under the sheet.
+void _showProblem(BuildContext context, String message) {
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: Text(ctx.l10n.close),
+        ),
+      ],
+    ),
+  );
+}
+
+class _ContactRow extends ConsumerStatefulWidget {
   final EmergencyContactEntity contact;
   const _ContactRow({required this.contact});
 
-  Future<void> _sendLocation(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<_ContactRow> createState() => _ContactRowState();
+}
+
+class _ContactRowState extends ConsumerState<_ContactRow> {
+  /// True while waiting for the fix, which can take 15 s.
+  bool _locating = false;
+
+  EmergencyContactEntity get contact => widget.contact;
+
+  Future<void> _sendLocation() async {
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final double lat, lng;
+    final Position pos;
+    setState(() => _locating = true);
     try {
-      final pos = await ref.refresh(currentPositionProvider.future);
-      (lat, lng) = (pos.latitude, pos.longitude);
+      pos = await ref.refresh(currentPositionProvider.future);
     } catch (e, st) {
       reportSilently(e, st, where: 'Simple help: location fix');
-      messenger
-          .showSnackBar(SnackBar(content: Text(l10n.simpleHomeLocationFailed)));
+      if (mounted) _showProblem(context, l10n.simpleHomeLocationFailed);
       return;
+    } finally {
+      if (mounted) setState(() => _locating = false);
     }
+    // With no fresh fix the provider hands back the last known one: say so,
+    // or family goes to where the phone was hours ago.
+    final age = DateTime.now().difference(pos.timestamp).inMinutes;
     var opened = false;
     try {
-      opened = await launchUrl(
-          locationSmsUri(contact.phone, lat, lng, l10n.simpleHomeLocationSms));
+      opened = await launchUrl(locationSmsUri(
+          contact.phone,
+          pos.latitude,
+          pos.longitude,
+          isStaleFix(pos)
+              ? (link) => l10n.simpleHomeLocationSmsStale('$age', link)
+              : l10n.simpleHomeLocationSms));
     } catch (e, st) {
       reportSilently(e, st, where: 'Simple help: open SMS');
     }
-    if (!opened) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.simpleHomeSmsFailed)));
-    }
+    if (!opened && mounted) _showProblem(context, l10n.simpleHomeSmsFailed);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tel = telUri(contact.phone);
     return Padding(
@@ -159,14 +207,21 @@ class _ContactRow extends ConsumerWidget {
               if (tel != null)
                 FilledButton.icon(
                   key: Key('simple_home_call_${contact.id}'),
-                  onPressed: () => PlaceLaunchActions.call(context, tel),
+                  onPressed: () => PlaceLaunchActions.call(context, tel,
+                      onFailed: () =>
+                          _showProblem(context, l10n.couldntOpenDialler)),
                   icon: const Icon(Icons.call),
                   label: Text(l10n.call),
                 ),
               OutlinedButton.icon(
                 key: Key('simple_home_send_location_${contact.id}'),
-                onPressed: () => _sendLocation(context, ref),
-                icon: const Icon(Icons.share_location),
+                onPressed: _locating ? null : _sendLocation,
+                icon: _locating
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.share_location),
                 label: Text(l10n.simpleHomeSendLocation),
               ),
             ],

@@ -99,14 +99,16 @@ class ForumPostsPage {
 ForumPostsPage mergeForumPostPages(
   List<List<ForumPostEntity>> sources, {
   required int limit,
+  List<int>? pageSizes,
 }) {
   final byId = <String, ForumPostEntity>{};
   DateTime? horizon;
-  for (final source in sources) {
+  for (var i = 0; i < sources.length; i++) {
+    final source = sources[i];
     for (final p in source) {
       byId[p.id] = p;
     }
-    if (source.isNotEmpty && source.length >= limit) {
+    if (source.isNotEmpty && source.length >= (pageSizes?[i] ?? limit)) {
       final oldest = source
           .map((p) => p.createdAt)
           .reduce((a, b) => a.isBefore(b) ? a : b);
@@ -135,6 +137,9 @@ ForumPostsPage mergeForumPostPages(
     hasMore: true,
   );
 }
+
+/// One source's page, with the length that counts as full for it.
+typedef _SourcePage = ({List<ForumPostEntity> posts, int pageSize});
 
 class ForumRepository {
   static ForumRepository _instance = ForumRepository._internal();
@@ -171,6 +176,10 @@ class ForumRepository {
   Future<ForumEntity> getOrCreateForum(
       {required String brand, String? model}) async {
     final slug = bikeForumSlug(brand, model: model);
+    // A name with nothing to slug ("???") has no forum; doc('') only asserts.
+    if (slug.isEmpty) {
+      throw ArgumentError.value(brand, 'brand', 'has no forum id');
+    }
     final docRef = _forums.doc(slug);
 
     final hasModel = model != null && model.trim().isNotEmpty;
@@ -300,9 +309,9 @@ class ForumRepository {
         .limit(limit)
         .get();
 
-    return snapshot.docs
-        .map((doc) => ForumModel.fromFirestore(doc).toEntity())
-        .toList();
+    return parseEachDoc(
+        snapshot.docs, (doc) => ForumModel.fromFirestore(doc).toEntity(),
+        where: 'forums.parse');
   }
 
   /// Forums whose display name matches [query], for the Social header search.
@@ -349,9 +358,9 @@ class ForumRepository {
         .orderBy('followerCount', descending: true)
         .limit(scanLimit)
         .get();
-    return snapshot.docs
-        .map((doc) => ForumModel.fromFirestore(doc).toEntity())
-        .toList();
+    return parseEachDoc(
+        snapshot.docs, (doc) => ForumModel.fromFirestore(doc).toEntity(),
+        where: 'forums.parse');
   }
 
   /// Grants [uid] moderation rights on a custom forum. `arrayUnion` keeps
@@ -410,7 +419,7 @@ class ForumRepository {
       'replyCount': FieldValue.increment(-1),
       'lastReplyId': replyId,
     });
-    await batch.commit();
+    await ackOrQueued(batch.commit());
   }
 
   /// Gets a forum by its slug/id, or null if it hasn't been created yet.
@@ -486,7 +495,9 @@ class ForumRepository {
         (chunk) => _forums.where(FieldPath.documentId, whereIn: chunk).get()));
     return [
       for (final snap in snaps)
-        for (final doc in snap.docs) ForumModel.fromFirestore(doc).toEntity(),
+        ...parseEachDoc(
+            snap.docs, (doc) => ForumModel.fromFirestore(doc).toEntity(),
+            where: 'forums.parse'),
     ];
   }
 
@@ -514,9 +525,9 @@ class ForumRepository {
         .where('brand', whereIn: unique.take(30).toList())
         .limit(limit)
         .get();
-    return snap.docs
-        .map((doc) => ForumModel.fromFirestore(doc).toEntity())
-        .toList();
+    return parseEachDoc(
+        snap.docs, (doc) => ForumModel.fromFirestore(doc).toEntity(),
+        where: 'forums.parse');
   }
 
   /// Creates a post in a forum and bumps its `postCount`.
@@ -637,22 +648,26 @@ class ForumRepository {
     int limit = kForumPostsPageSize,
     DateTime? before,
   }) async {
-    final List<List<ForumPostEntity>> perForum;
+    final List<_SourcePage> perForum;
     if (forumIds.length == 1 && forumIds.first == kAllRidersForumId) {
       // The master group's feed: every post in every group.
       perForum = [
-        await postsFrom(_firestore.collectionGroup('posts'),
+        await _pageFrom(_firestore.collectionGroup('posts'),
             limit: limit, before: before)
       ];
     } else {
       perForum = await Future.wait([
         for (final id in forumIds)
-          postsFrom(_forums.doc(id).collection('posts'),
+          _pageFrom(_forums.doc(id).collection('posts'),
               limit: limit, before: before),
         _crossPostsInto(forumIds, limit: limit, before: before),
       ]);
     }
-    final page = mergeForumPostPages(perForum, limit: limit);
+    final page = mergeForumPostPages(
+      [for (final s in perForum) s.posts],
+      limit: limit,
+      pageSizes: [for (final s in perForum) s.pageSize],
+    );
     return ForumPostsPage(
       posts: await _hydrateVotes(page.posts),
       cursor: page.cursor,
@@ -663,17 +678,17 @@ class ForumRepository {
   /// Posts whose home is another group but that were also shared to one of
   /// [forumIds] (their `alsoIn`). A failure here (say the index is still
   /// building) costs only the cross-posts, never the forum's own list.
-  Future<List<ForumPostEntity>> _crossPostsInto(
+  Future<_SourcePage> _crossPostsInto(
     List<String> forumIds, {
     required int limit,
     DateTime? before,
   }) async {
-    if (forumIds.isEmpty) return const [];
+    if (forumIds.isEmpty) return (posts: <ForumPostEntity>[], pageSize: limit);
     try {
       // shortcut: array-contains-any takes 30 values; a Pulse following more
       // than 30 groups misses cross-posts into the rest. Split into chunks
       // if riders get there.
-      return await postsFrom(
+      return await _pageFrom(
           _firestore
               .collectionGroup('posts')
               .where('alsoIn', arrayContainsAny: forumIds.take(30).toList()),
@@ -681,7 +696,7 @@ class ForumRepository {
           before: before);
     } catch (e, st) {
       reportNonFatal(e, st, reason: 'forum cross-posts');
-      return const [];
+      return (posts: <ForumPostEntity>[], pageSize: limit);
     }
   }
 
@@ -697,13 +712,26 @@ class ForumRepository {
     Query<Map<String, dynamic>> source, {
     required int limit,
     DateTime? before,
+  }) async =>
+      (await _pageFrom(source, limit: limit, before: before)).posts;
+
+  Future<_SourcePage> _pageFrom(
+    Query<Map<String, dynamic>> source, {
+    required int limit,
+    DateTime? before,
   }) async {
     var q = source.orderBy('createdAt', descending: true);
     if (before != null) q = q.startAfter([Timestamp.fromDate(before)]);
     final snapshot = await q.limit(limit).get();
-    return parseEachDoc(
+    final posts = parseEachDoc(
         snapshot.docs, (doc) => ForumPostModel.fromFirestore(doc).toEntity(),
         where: 'forum.parsePost');
+    // A full page stays full when an unreadable doc was dropped, or one bad
+    // post would hide every older one.
+    return (
+      posts: posts,
+      pageSize: snapshot.docs.length >= limit ? posts.length : limit,
+    );
   }
 
   /// The model forums whose posts merge into a brand forum — see the
@@ -722,9 +750,9 @@ class ForumRepository {
   Future<List<ForumEntity>> _modelForumsUnder(String brand) async {
     if (brand.trim().isEmpty) return const [];
     final candidatesSnap = await _forums.where('brand', isEqualTo: brand).get();
-    final candidates = candidatesSnap.docs
-        .map((doc) => ForumModel.fromFirestore(doc).toEntity())
-        .toList();
+    final candidates = parseEachDoc(
+        candidatesSnap.docs, (doc) => ForumModel.fromFirestore(doc).toEntity(),
+        where: 'forums.parse');
     return modelForumsToMergeInto(brand, candidates);
   }
 
@@ -842,8 +870,8 @@ class ForumRepository {
         .orderBy('createdAt')
         .get();
 
-    return snapshot.docs
-        .map((doc) => ForumReplyModel.fromFirestore(doc).toEntity())
-        .toList();
+    return parseEachDoc(
+        snapshot.docs, (doc) => ForumReplyModel.fromFirestore(doc).toEntity(),
+        where: 'forums.parse');
   }
 }

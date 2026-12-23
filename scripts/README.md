@@ -6,7 +6,6 @@ Flutter app build and are not deployed with the Cloud Functions.
 
 | Script | What it does | Reversible? |
 |---|---|---|
-| [`reset_beta_data.js`](#-reset_beta_datajs--read-this-first) | Wipes **all** rider data and Auth accounts | **No** |
 | [`seed_dhaka_places.js`](#seed_dhaka_placesjs--seed-the-dhaka-places-directory) | Creates place documents for Dhaka's petrol pumps, garages and parts sellers, from OpenStreetMap | Yes — one query deletes the batch |
 | [`seed_ai_cameras.js`](#seed_ai_camerasjs--seed-dhaka-ai-traffic-enforcement-cameras) | Populates the `places` collection with Dhaka's 30+ DMP AI traffic enforcement cameras | Yes — one query deletes `createdBy == 'system:dmp-ai-camera-seed'` |
 | [`seed_police_checkposts.js`](#seed_police_checkpostsjs--seed-frequent-police-checkposts) | Populates the `places` collection with Dhaka's 30 frequent police checkpost & citation hotspots | Yes — one query deletes `createdBy == 'system:dmp-checkpost-seed'` |
@@ -267,58 +266,16 @@ Tests: `npm test` (`test/backfill_users_visibility.test.js`) and
 
 ---
 
-# ⚠️ `reset_beta_data.js` — READ THIS FIRST
+# Setup for all scripts
 
-**This script permanently and irreversibly destroys all ThrottleIQ user data.**
-
-It deletes, for every rider without exception:
-
-- every Firestore document in `users`, including each rider's ride summaries,
-  **GPS trails**, bikes, maintenance logs, saved routes, emergency contacts,
-  earned badges and notifications
-- the entire shared-ride feed (`rides`) with its likes, votes and comments
-- every forum, post, reply and vote (`forums`, `forum_follows`)
-- the follow graph and every reserved @username (`follows`, `usernames`)
-- all rider-contributed places and reviews (`places`, `reviews`)
-- all live-share sessions and crash alerts (`liveSessions`, `crashNotifications`)
-- `groupRides` and `challenges`
-- **every Firebase Authentication account** — riders will not be able to sign in,
-  and their accounts will not come back
-
-**There is no undo. There is no soft delete. There is no export step.** Firestore
-does not have a recycle bin. If you have not taken a backup, the data is gone the
-moment the script commits.
-
-If any of that is not exactly what you want, stop and do not run it.
-
----
-
-## What it is for
-
-Wiping the beta project so a fresh set of testers starts from an empty app —
-no leftover forum posts, no half-finished accounts, no stale places.
-
-## Before you run it
-
-1. **Take a backup if there is any chance you'll want the data.** From a machine
-   with `gcloud` authenticated:
-
-   ```bash
-   gcloud firestore export gs://<your-backup-bucket>/pre-beta-reset-$(date +%Y%m%d) \
-     --project=throttleiqfb
-   ```
-
-   This needs a Cloud Storage bucket that already exists. If you do not have one,
-   accept that the wipe is unrecoverable before continuing.
-
-2. **Tell your testers.** Their accounts will be deleted; they will have to sign
-   up again from scratch.
+There is no "wipe everything" script. `reset_beta_data.js` was removed once the
+app went live: `throttleiqfb` holds real riders' data, with no backup on Spark.
 
 ## Setup
 
 ### 1. Get a service-account key
 
-The script authenticates as a service account, not as you. Get a key:
+The scripts authenticate as a service account, not as you. Get a key:
 
 1. Open the [Firebase Console](https://console.firebase.google.com/) and select
    the **throttleiqfb** project.
@@ -327,12 +284,12 @@ The script authenticates as a service account, not as you. Get a key:
    somewhere outside this repository — for example `~/.secrets/throttleiqfb-admin.json`.
 
    The default "Firebase Admin SDK" service account already has the Firestore and
-   Authentication permissions this script needs.
+   Authentication permissions these scripts need.
 
 > **Treat that JSON file as a root password for the project.** Anyone holding it
 > can read and destroy all rider data. Never commit it, never paste it into a
-> chat or an issue, and delete the key from the Service accounts page once the
-> reset is done.
+> chat or an issue, and delete the key from the Service accounts page once you
+> are done.
 
 Lock down the file permissions:
 
@@ -349,7 +306,7 @@ npm install
 
 ### 3. Set the environment
 
-Both variables are required — the script refuses to run without the first, and
+Both variables are required — the scripts refuse to run without the first, and
 the Firebase Admin SDK cannot authenticate without the second.
 
 ```bash
@@ -357,103 +314,10 @@ export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.secrets/throttleiqfb-admin.json"
 export FIREBASE_PROJECT_ID="throttleiqfb"
 ```
 
-`FIREBASE_PROJECT_ID` is a deliberate seatbelt: the script aborts if it is
+`FIREBASE_PROJECT_ID` is a deliberate seatbelt: a script aborts if it is
 missing or set to anything other than `throttleiqfb`, and aborts again if the
 service-account key turns out to belong to a different project. It is there so
 this can never be pointed at the wrong project by accident.
-
-## Running it
-
-### Step 1 — dry run (this is the default)
-
-```bash
-cd scripts
-npm run reset:dry-run
-```
-
-or equivalently:
-
-```bash
-node oneoff/reset_beta_data.js
-```
-
-Running the script with **no flags does a dry run**. It walks every collection,
-prints how many documents each one holds (including nested subcollections) and
-how many Auth accounts exist, and **writes nothing**.
-
-Read that output carefully. It is your last honest look at what you are about to
-destroy. Sanity-check the numbers against what you expect — if a count is wildly
-higher or lower than you thought, find out why before continuing.
-
-### Step 2 — the real thing
-
-Only once the dry-run output looks right:
-
-```bash
-cd scripts
-npm run reset:execute
-```
-
-or equivalently:
-
-```bash
-node oneoff/reset_beta_data.js --yes-i-really-mean-it
-```
-
-Nothing is deleted without that flag. The script pauses for five seconds before
-it starts, prints a running total as it goes, and finishes with a per-collection
-summary.
-
-### Step 3 — verify
-
-Run the dry run again. Every count should read `0`.
-
-```bash
-npm run reset:dry-run
-```
-
-## Other flags
-
-| Flag | Effect |
-|---|---|
-| `--dry-run` | Explicit form of the default. Counts only. |
-| `--yes-i-really-mean-it` | Required for any deletion. |
-| `--only=a,b,c` | Restrict to specific top-level collections. Use `auth` for Firebase Auth accounts. Useful for resuming a partial run, e.g. `--only=forums,rides`. |
-| `--skip-auth` | Wipe Firestore but leave rider sign-ins intact. |
-| `--help` | Usage summary and the list of known collections. |
-
-## If it stops partway
-
-Just run it again. The script is **idempotent and resumable**: each batch commits
-independently, so an interruption (Ctrl-C, a network drop, a rate limit) only
-means fewer documents remain for the next run to find. Documents already deleted
-are simply not there the second time. A failure in one collection is logged and
-the script moves on to the next, so one bad collection does not block the rest.
-
-## Notes on the implementation
-
-- Deletes are committed in batches of **400 operations** — Firestore's hard batch
-  limit is 500, and the margin keeps each commit small enough to retry cheaply.
-- Subcollections are discovered at runtime via `listCollections()` rather than
-  hardcoded, so nothing is missed when a feature adds one.
-- It enumerates with `listDocuments()` rather than a query, so "phantom"
-  documents — ids that hold subcollections but no document of their own — are
-  caught too. Missing those would leave orphaned subcollections behind that still
-  turn up in collection-group queries.
-- Two collection names are not what you would guess, and the script is written
-  against the real ones: shared rides are the **top-level `rides`** collection
-  (there is no `shared_rides`), and in-app notifications are
-  **`users/{uid}/notifications`** (there is no top-level `notifications`).
-
-## Syntax check
-
-```bash
-node --check oneoff/reset_beta_data.js
-```
-
-or `npm run check`. This only parses the file; it does not connect to anything.
-
----
 
 # `seed_dhaka_places.js` — seed the Dhaka places directory
 
@@ -462,7 +326,7 @@ garages and parts sellers, so a rider who opens **Places** in Dhaka sees a usefu
 directory on first launch instead of an empty list waiting for someone else to
 contribute.
 
-Unlike the reset script, this one only ever **creates** documents. It never
+This one only ever **creates** documents. It never
 updates or deletes one, and every document it writes is tagged so the whole batch
 can be found again (see [Undoing a seed](#undoing-a-seed)).
 
@@ -502,7 +366,7 @@ query — which is what the app does — silently misses every one of them.
 
 ## Setup
 
-Same as the reset script: [a service-account key](#1-get-a-service-account-key),
+See [Setup](#setup): [a service-account key](#1-get-a-service-account-key),
 `npm install`, and `FIREBASE_PROJECT_ID=throttleiqfb`.
 
 One exception worth knowing: the fetch-only step below (`--out=`) needs **no
@@ -809,7 +673,7 @@ FIREBASE_PROJECT_ID=throttleiqfb node oneoff/cleanup_qa_test_riders.js --yes-i-r
 ```
 
 Requires the confirmation phrase `DELETE QA SEED DATA`, same as
-`--yes-i-really-mean-it` on the other destructive script here. This is
+`--yes-i-really-mean-it`. This is
 irreversible, but scoped only to the tagged QA batch — it cannot touch real
 rider data.
 

@@ -15,6 +15,7 @@ import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../data/repositories/ride_share_repository.dart';
 import '../../domain/entities/ride_comment_entity.dart';
 import '../../domain/entities/shared_ride_entity.dart';
+import 'comment_menu.dart';
 import 'ride_media_collage.dart';
 import 'rider_handle.dart';
 import '../../../../shared/widgets/pending_upload_label.dart';
@@ -250,7 +251,8 @@ class _SharedRideFeedCardState extends ConsumerState<SharedRideFeedCard> {
                         _stat('${ride.distanceKm.toStringAsFixed(1)} km',
                             context.l10n.distanceLabel),
                         _divider(),
-                        _stat('${ride.durationMinutes} min',
+                        _stat(
+                            '${ride.durationMinutes} ${context.l10n.analyticsUnitMin}',
                             context.l10n.duration),
                         _divider(),
                         _stat('${ride.maxSpeedKmh.toStringAsFixed(0)} km/h',
@@ -405,29 +407,37 @@ class _SharedRideFeedCardState extends ConsumerState<SharedRideFeedCard> {
         else
           ...comments.map((c) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    RichText(
-                      text: TextSpan(
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          TextSpan(
-                            text: '${c.userName}  ',
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: context.palette.textPrimary),
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${c.userName}  ',
+                                  style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: context.palette.textPrimary),
+                                ),
+                                TextSpan(
+                                  text: c.text,
+                                  style: TextStyle(
+                                      fontSize: 13,
+                                      color: context.palette.textSecondary),
+                                ),
+                              ],
+                            ),
                           ),
-                          TextSpan(
-                            text: c.text,
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: context.palette.textSecondary),
-                          ),
+                          if (c.hasPendingWrites) const PendingUploadLabel(),
                         ],
                       ),
                     ),
-                    if (c.hasPendingWrites) const PendingUploadLabel(),
+                    CommentMenu(rideId: widget.ride.id, comment: c),
                   ],
                 ),
               )),

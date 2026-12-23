@@ -17,7 +17,9 @@ void main() {
   test('save lands in Firestore and a fresh notifier reads it back', () async {
     SharedPreferences.setMockInitialValues({});
     final fs = FakeFirebaseFirestore();
-    await MedicalInfoNotifier('u1', firestore: fs).save(info);
+    final first = MedicalInfoNotifier('u1', firestore: fs);
+    await settle();
+    await first.save(info);
 
     final doc = await fs.doc('users/u1/private/medical').get();
     expect(doc.data(), info.toJson());
@@ -51,6 +53,22 @@ void main() {
     final n = MedicalInfoNotifier('u1', firestore: fs);
     await settle();
     expect(n.state, info);
+  });
+
+  test('a save before the card is read keeps the unseen fields', () async {
+    SharedPreferences.setMockInitialValues({});
+    final fs = FakeFirebaseFirestore();
+    await fs.doc('users/u1/private/medical').set(info.toJson());
+
+    final n = MedicalInfoNotifier('u1', firestore: fs);
+    await n.save(const MedicalInfoEntity(bloodGroup: 'B+'));
+    await settle();
+
+    final data = (await fs.doc('users/u1/private/medical').get()).data()!;
+    expect(data['bloodGroup'], 'B+');
+    expect(data['allergies'], 'penicillin');
+    expect(n.state.allergies, 'penicillin');
+    expect(n.state.bloodGroup, 'B+');
   });
 
   test('no uid: nothing is read or written', () async {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -510,18 +511,25 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
               ),
               child: Row(
                 children: [
-                  if (!simple) ...[
-                    const Flexible(child: PhonePlacementSelector()),
-                    const SizedBox(width: 4),
-                    const RideTerrainChip(),
-                    const SizedBox(width: 8),
-                  ],
-                  // The way back to the group map (push-to-talk) while on a
-                  // live group ride. Before this the cockpit had no link to
-                  // it at all — the Social "Riding Now" card was the only
-                  // door in.
-                  const _GroupRideTalkPill(),
-                  const Spacer(),
+                  // Wraps to a second line on a narrow phone rather than
+                  // squeezing the pill or pushing the ⋮ menu off screen.
+                  Expanded(
+                    child: Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [
+                        if (!simple) ...const [
+                          PhonePlacementSelector(),
+                          RideTerrainChip(),
+                        ],
+                        // The way back to the group map (push-to-talk) while
+                        // on a live group ride. Before this the cockpit had no
+                        // link to it at all — the Social "Riding Now" card was
+                        // the only door in.
+                        const _GroupRideTalkPill(),
+                      ],
+                    ),
+                  ),
                   const _RideClock(),
                   const SizedBox(width: 8),
                   IconButton(
@@ -561,7 +569,7 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
                             ? context.palette.primary
                             : context.palette.textPrimary,
                       ),
-                      tooltip: 'Toggle Indriyo ADAS Mirror',
+                      tooltip: context.l10n.indriyoSection,
                     ),
                   ],
                   if (!simple) const RideActionsMenu(),
@@ -1135,31 +1143,32 @@ class _GForceBar extends StatelessWidget {
         const SizedBox(height: 4),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
-          child: Stack(
-            children: [
-              Container(height: 6, color: context.palette.border),
-              // Center marker
-              Positioned(
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                      width: 2, height: 6, color: context.palette.textTertiary),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Stack(
+              children: [
+                Container(height: 6, color: context.palette.border),
+                // Center marker
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Container(
+                        width: 2,
+                        height: 6,
+                        color: context.palette.textTertiary),
+                  ),
                 ),
-              ),
-              // Fill from center
-              Positioned(
-                left: fraction < 0.5
-                    ? fraction * MediaQuery.sizeOf(context).width * 0.4
-                    : MediaQuery.sizeOf(context).width * 0.4 * 0.5,
-                width: (fraction - 0.5).abs() *
-                    MediaQuery.sizeOf(context).width *
-                    0.4,
-                top: 0,
-                bottom: 0,
-                child: Container(color: color),
-              ),
-            ],
+                // Fill from center
+                Positioned(
+                  key: const Key('gforce_fill'),
+                  left: math.min(fraction, 0.5) * constraints.maxWidth,
+                  width: (fraction - 0.5).abs() * constraints.maxWidth,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(color: color),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -1252,8 +1261,21 @@ class _GroupRideTalkPill extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ride = ref.watch(currentLiveGroupRideProvider);
     if (ride == null) return const SizedBox.shrink();
+    void open() => context.push('/group-ride/${ride.id}');
+    // No room for the label on a phone-width top bar.
+    if (MediaQuery.sizeOf(context).width < 400) {
+      return IconButton.filled(
+        onPressed: open,
+        icon: const Icon(Icons.mic),
+        tooltip: context.l10n.groupRideTalkButton,
+        style: IconButton.styleFrom(
+          backgroundColor: context.palette.primary,
+          foregroundColor: context.palette.surface,
+        ),
+      );
+    }
     return FilledButton.icon(
-      onPressed: () => context.push('/group-ride/${ride.id}'),
+      onPressed: open,
       icon: const Icon(Icons.mic, size: 18),
       label: Text(context.l10n.groupRideTalkButton),
       style: FilledButton.styleFrom(

@@ -12,6 +12,7 @@ import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../data/models/fuel_log_model.dart';
 import '../../domain/calculators/fuel_economy.dart';
 import '../../domain/entities/fuel_log.dart';
+import 'maintenance_provider.dart' show advanceOdometer;
 
 const _uuid = Uuid();
 final _dao = FuelLogDao();
@@ -87,6 +88,12 @@ class FuelLogsNotifier
       }));
     }
     _changed();
+    // Only a new or changed reading: saving an old typo again must not undo a
+    // manual odometer correction.
+    if (existing == null || (d.odometerKm - existing.odometerKm).abs() > 1) {
+      await advanceOdometer(ref, arg,
+          odometerKm: d.odometerKm, date: d.filledAt);
+    }
     return entity.id;
   }
 

@@ -100,7 +100,7 @@ test('transportState: Firestore-only viewers (no RTDB configured) read as delaye
 
 test('badgeLabel covers every state and defaults to offline', () => {
   assert.equal(core.badgeLabel('realtime'), 'Live · 1s');
-  assert.equal(core.badgeLabel('delayed'), 'Updates every 10s');
+  assert.equal(core.badgeLabel('delayed'), 'Updates every 15s');
   assert.equal(core.badgeLabel('offline'), 'Waiting for signal');
   assert.equal(core.badgeLabel('???'), 'Waiting for signal');
 });

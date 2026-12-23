@@ -105,11 +105,11 @@ class _AddMaintenanceLogScreenState
   /// One-time prefill once the bike, logs and forecast are available.
   void _prefill(List<MaintenanceEntity> logs, List<CheckForecast> forecasts) {
     if (_loaded) return;
-    final bike = ref
-        .read(garageProvider)
-        .valueOrNull
-        ?.where((b) => b.id == widget.bikeId)
-        .firstOrNull;
+    // allBikes too: a hibernated bike's visits stay editable.
+    final bike = [
+      ...?ref.read(garageProvider).valueOrNull,
+      ...?ref.read(allBikesProvider).valueOrNull,
+    ].where((b) => b.id == widget.bikeId).firstOrNull;
     if (bike == null) return;
     _loaded = true;
     _imperial = ref.read(maintenanceImperialProvider);
@@ -264,6 +264,12 @@ class _AddMaintenanceLogScreenState
     // Every line, not just the visible ones: an item ticked under "show
     // all" stays ticked after the list is collapsed again.
     final lines = {for (final l in _allLines(configs)) l.key: l};
+    // A one-item visit's price is what the cost field shows, so clearing the
+    // field must clear it, not fall back to the stored one.
+    final fieldIsItemPrice =
+        _existing.length == 1 && _existing.values.first.visitTotal == null;
+    double? priorCost(String key) =>
+        fieldIsItemPrice ? null : _existing[key]?.cost;
 
     final items = <VisitItemDraft>[
       for (final key in _ticked)
@@ -275,7 +281,7 @@ class _AddMaintenanceLogScreenState
                 lines[key]!.checkKey != null ? lines[key]!.label : null,
             // Editing must not erase per-item prices (the ride-cost estimate
             // averages them).
-            cost: _existing[key]?.cost,
+            cost: priorCost(key),
             partBrand: lines[key]!.type == ServiceType.oilChange
                 ? _oilBrandCtrl.text
                 : null,
@@ -287,7 +293,7 @@ class _AddMaintenanceLogScreenState
         VisitItemDraft(
             type: ServiceType.custom,
             customLabel: _oneOffCtrl.text,
-            cost: _existing[ServiceType.custom.name]?.cost),
+            cost: priorCost(ServiceType.custom.name)),
     ];
     if (items.isEmpty) {
       ScaffoldMessenger.of(context)
@@ -311,13 +317,25 @@ class _AddMaintenanceLogScreenState
     final notifier = ref.read(maintenanceProvider(widget.bikeId).notifier);
     final messenger = ScaffoldMessenger.of(context);
     String? newVisitId;
+    // Editing or backdating an old oil change must not switch the bike back to
+    // that oil.
+    final otherOil = latestLogFor(ServiceType.oilChange.name, [
+      for (final l
+          in ref.read(maintenanceProvider(widget.bikeId)).valueOrNull ??
+              const <MaintenanceEntity>[])
+        if (l.visitKey != widget.visitId) l,
+    ]);
+    final latestOil = otherOil == null ||
+        !isLaterService(otherOil,
+            date: draft.date, odometerKm: draft.odometerKm);
     try {
       if (_editing) {
         await notifier.updateVisit(widget.visitId!, draft);
       } else {
         newVisitId = await notifier.saveVisit(draft);
       }
-      if (_oilGrade != null &&
+      if (latestOil &&
+          _oilGrade != null &&
           items.any((i) => i.type == ServiceType.oilChange)) {
         await ref
             .read(maintenanceProfileProvider(widget.bikeId).notifier)
@@ -336,6 +354,7 @@ class _AddMaintenanceLogScreenState
       content:
           Text(_editing ? l10n.visitUpdated : l10n.visitSaved(items.length)),
       duration: const Duration(seconds: 10),
+      persist: false,
       action: newVisitId == null
           ? null
           : SnackBarAction(
@@ -388,6 +407,7 @@ class _AddMaintenanceLogScreenState
     final forecasts = ref.watch(maintenanceForecastProvider(widget.bikeId));
     final profile =
         ref.watch(maintenanceProfileProvider(widget.bikeId)).valueOrNull;
+    ref.watch(allBikesProvider);
     if (logs != null && configs != null) _prefill(logs, forecasts);
 
     if (logs == null || configs == null || !_loaded) {
@@ -400,7 +420,7 @@ class _AddMaintenanceLogScreenState
     final lines = _lines(configs);
     final dueKeys = {
       for (final f in forecasts)
-        if (f.needsAttention) f.key,
+        if (f.needsAttention) f.key: f.status,
     };
     final oilTicked = _ticked.contains(ServiceType.oilChange.name);
     final template = profile?.template;
@@ -536,12 +556,15 @@ class _AddMaintenanceLogScreenState
                               : _ticked.remove(line.key)),
                           secondary: Icon(iconForServiceType(line.type),
                               size: 20,
-                              color: dueKeys.contains(line.key)
+                              color: dueKeys.containsKey(line.key)
                                   ? context.palette.attention
                                   : context.palette.textSecondary),
                           title: Text(line.label),
-                          subtitle: dueKeys.contains(line.key)
-                              ? Text(l10n.dueSoon,
+                          subtitle: dueKeys.containsKey(line.key)
+                              ? Text(
+                                  dueKeys[line.key] == ReminderStatus.overdue
+                                      ? l10n.statusOverdue
+                                      : l10n.dueSoon,
                                   style: TextStyle(
                                       fontSize: 11,
                                       color: context.palette.attention))

@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
+import '../../../../core/services/home_widget_service.dart' show formatKm;
 import '../../../../core/utils/formatters/speed_formatter.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../ride/domain/entities/ride_entity.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart';
+import '../analytics_chart_l10n.dart';
 import '../../domain/ride_sort.dart';
 import '../providers/rider_stats_provider.dart';
 import '../widgets/ride_route_thumbnail.dart';
@@ -65,6 +68,7 @@ class _AllRidesScreenState extends ConsumerState<AllRidesScreen> {
   Widget build(BuildContext context) {
     final statsAsync = ref.watch(riderStatsProvider);
     final sort = ref.watch(rideSortProvider);
+    final imperial = ref.watch(maintenanceImperialProvider);
 
     // Re-sorting reorders the whole history, so the rows already revealed are
     // no longer the rows the rider was looking at. Collapsing back to one
@@ -159,7 +163,8 @@ class _AllRidesScreenState extends ConsumerState<AllRidesScreen> {
                           ),
                         );
                       }
-                      return AllRidesRow(ride: shown[i], sort: sort);
+                      return AllRidesRow(
+                          ride: shown[i], sort: sort, imperial: imperial);
                     },
                   ),
                 ),
@@ -218,11 +223,22 @@ class AllRidesRow extends StatelessWidget {
   final RideEntity ride;
   final RideSort sort;
 
-  const AllRidesRow({super.key, required this.ride, required this.sort});
+  /// Whether the rider reads speeds in mph.
+  final bool imperial;
+
+  const AllRidesRow(
+      {super.key,
+      required this.ride,
+      required this.sort,
+      this.imperial = false});
 
   @override
   Widget build(BuildContext context) {
     final score = rideScoreOf(ride);
+    final speedUnit = imperial ? context.l10n.unitMph : 'km/h';
+    String speed(double kmh) =>
+        chartDisplayValue(ChartUnitKind.speed, kmh, imperial: imperial)
+            .toStringAsFixed(0);
     final isCrash = ride.status == RideStatus.crash;
     final borderColor = isCrash
         ? context.palette.danger
@@ -334,7 +350,9 @@ class AllRidesRow extends StatelessWidget {
                       Expanded(
                         child: _Figure(
                             label: context.l10n.distanceLower,
-                            value: SpeedFormatter.distanceKm(ride.distanceM)),
+                            value: imperial
+                                ? formatKm(ride.distanceKm, imperial: true)
+                                : SpeedFormatter.distanceKm(ride.distanceM)),
                       ),
                       Expanded(
                         child: _Figure(
@@ -345,52 +363,50 @@ class AllRidesRow extends StatelessWidget {
                       Expanded(
                         child: _Figure(
                             label: context.l10n.avgSpeedStatLabel,
-                            value:
-                                '${ride.avgSpeedKmh.toStringAsFixed(0)} km/h'),
+                            value: '${speed(ride.avgSpeedKmh)} $speedUnit'),
                       ),
                       Expanded(
                         child: _Figure(
                             label: context.l10n.topLower,
-                            value:
-                                '${ride.maxSpeedKmh.toStringAsFixed(0)} km/h'),
+                            value: '${speed(ride.maxSpeedKmh)} $speedUnit'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  // Pills and alerts
-                  Row(
+                  // Pills and alerts. A Wrap, so a long route name is cut at
+                  // the card's width instead of pushing the row off it.
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (isCrash) ...[
+                      if (isCrash)
                         Semantics(
                           label: context.l10n.crashSuspectedBadge,
                           child: EditorialPill(context.l10n.crashSuspectedBadge,
                               tone: PillTone.overdue),
                         ),
-                        const SizedBox(width: 8),
-                      ],
-                      if (ride.routeName != null) ...[
-                        EditorialPill(
-                            context.l10n.followedRoutePill(ride.routeName!),
-                            tone: PillTone.neutral,
-                            filled: false),
-                        const SizedBox(width: 8),
-                      ],
+                      if (ride.routeName != null)
+                        DefaultTextStyle.merge(
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          child: EditorialPill(
+                              context.l10n.followedRoutePill(ride.routeName!),
+                              tone: PillTone.neutral,
+                              filled: false),
+                        ),
                       if (ride.hardBrakeCount +
                               ride.rapidAccelCount +
                               ride.highJerkCount >
                           0)
-                        Expanded(
-                          child: Text(
-                            context.l10n.hardBrakesRapidAccel(
-                                ride.hardBrakeCount,
-                                ride.rapidAccelCount,
-                                ride.highJerkCount),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 11,
-                                color: context.palette.textTertiary),
-                          ),
+                        Text(
+                          context.l10n.hardBrakesRapidAccel(ride.hardBrakeCount,
+                              ride.rapidAccelCount, ride.highJerkCount),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: context.palette.textTertiary),
                         ),
                     ],
                   ),

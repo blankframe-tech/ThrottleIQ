@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/core/utils/extensions/datetime_extensions.dart';
+import 'package:throttleiq/l10n/app_localizations.dart';
 
 /// Issue #157: a queued comment/post/reply shows when it was written, not
 /// when it reached the server, but only within the 48 h before server time.
@@ -33,5 +36,12 @@ void main() {
     expect(displayTime(null, written), written);
     final before = DateTime.now();
     expect(displayTime(null, null).isBefore(before), isFalse);
+  });
+
+  test('relative time follows the language passed in', () {
+    final t = DateTime.now().subtract(const Duration(hours: 3, minutes: 1));
+    final bn = lookupAppLocalizations(const Locale('bn'));
+    expect(t.timeAgoIn(bn), contains('আগে'));
+    expect(t.timeAgo, '3h ago');
   });
 }

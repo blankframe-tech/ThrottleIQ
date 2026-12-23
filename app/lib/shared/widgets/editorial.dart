@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_theme_context.dart';
 import '../../core/constants/app_dimensions.dart';
 import '../../core/theme/app_typography.dart';
@@ -162,18 +163,24 @@ class EditorialPill extends StatelessWidget {
     late Color line;
     switch (tone) {
       case PillTone.accent:
-        fg = filled ? Colors.white : context.palette.primary;
+        fg = filled
+            ? AppTheme.primaryButtonForeground(context.palette)
+            : context.palette.primary;
         bg = filled ? context.palette.primary : Colors.transparent;
         line = context.palette.primary;
         break;
       case PillTone.attention:
       case PillTone.dueSoon:
-        fg = filled ? Colors.white : context.palette.attention;
+        fg = filled
+            ? AppTheme.foregroundOn(context.palette, context.palette.attention)
+            : context.palette.attention;
         bg = filled ? context.palette.attention : Colors.transparent;
         line = context.palette.attention;
         break;
       case PillTone.overdue:
-        fg = filled ? Colors.white : context.palette.danger;
+        fg = filled
+            ? AppTheme.dangerForeground(context.palette)
+            : context.palette.danger;
         bg = filled ? context.palette.danger : Colors.transparent;
         line = context.palette.danger;
         break;

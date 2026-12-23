@@ -29,11 +29,25 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     // Exactly the 12-character minimum is accepted.
     await PublicLiveLinkSetting.enable(uid: 'u1', password: 'hunter22hunt');
-    expect(await PublicLiveLinkSetting.currentKey(),
+    expect(await PublicLiveLinkSetting.currentKey('u1'),
         PublicLiveLinkSetting.linkKey('u1', 'hunter22hunt'));
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getKeys().map(prefs.get).any((v) => '$v'.contains('hunter22')),
         isFalse);
+  });
+
+  test('another account on the same phone does not get the link', () async {
+    SharedPreferences.setMockInitialValues({});
+    await PublicLiveLinkSetting.enable(uid: 'u1', password: 'hunter22hunt');
+    expect(await PublicLiveLinkSetting.currentKey('u2'), isNull);
+    expect(await PublicLiveLinkSetting.isEnabled('u1'), isTrue);
+  });
+
+  test('a key saved without an owner is claimed by the first reader', () async {
+    SharedPreferences.setMockInitialValues(
+        {PublicLiveLinkSetting.prefsKey: 'k'});
+    expect(await PublicLiveLinkSetting.currentKey('u1'), 'k');
+    expect(await PublicLiveLinkSetting.currentKey('u2'), isNull);
   });
 
   test('a password under 12 characters is refused', () async {

@@ -287,6 +287,9 @@ class BikeDao {
             where: 'ride_id = ?', whereArgs: [ride['id']]);
         await txn.delete('impact_events',
             where: 'ride_id = ?', whereArgs: [ride['id']]);
+        // A share still queued would post the deleted ride publicly.
+        await txn.delete('outbox',
+            where: 'id = ?', whereArgs: ['share:${ride['id']}']);
       }
       await txn.delete('rides', where: 'bike_id = ?', whereArgs: [id]);
       final receiptRows = await txn.query('maintenance_logs',
@@ -326,6 +329,7 @@ class BikeDao {
         'deleted_bikes',
         {
           'id': id,
+          'user_id': owner.isEmpty ? null : owner.first['user_id'] as String?,
           'deleted_at': DateTime.now().toIso8601String(),
           'synced': 0,
         },
@@ -394,11 +398,16 @@ class BikeDao {
     return rows.map((r) => r['id'] as String).toSet();
   }
 
-  /// Tombstones whose remote copy still needs deleting.
-  Future<List<String>> pendingRemoteDeletions() async {
+  /// [userId]'s tombstones whose remote copy still needs deleting. Another
+  /// account's wait for that rider: deleting "their" bike from this account
+  /// finds nothing and would mark it done. Unowned (pre-v35) rows are
+  /// included.
+  Future<List<String>> pendingRemoteDeletions(String userId) async {
     final db = await DatabaseHelper.instance.database;
-    final rows =
-        await db.query('deleted_bikes', columns: ['id'], where: 'synced = 0');
+    final rows = await db.query('deleted_bikes',
+        columns: ['id'],
+        where: 'synced = 0 AND (user_id = ? OR user_id IS NULL)',
+        whereArgs: [userId]);
     return rows.map((r) => r['id'] as String).toList();
   }
 

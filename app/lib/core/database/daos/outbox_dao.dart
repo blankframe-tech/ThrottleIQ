@@ -37,6 +37,10 @@ class OutboxEntry {
 
   final Map<String, dynamic> payload;
   final DateTime createdAt;
+
+  /// `created_at` exactly as stored: tells this intent apart from a newer one
+  /// queued under the same id while this one was in flight.
+  final String? createdAtRaw;
   final int attempts;
   final DateTime? nextAttemptAt;
   final String? lastError;
@@ -60,6 +64,7 @@ class OutboxEntry {
     required this.lastError,
     this.status = OutboxStatus.pending,
     this.permanentFailures = 0,
+    this.createdAtRaw,
   });
 
   factory OutboxEntry.fromRow(Map<String, dynamic> row) {
@@ -72,6 +77,7 @@ class OutboxEntry {
       // routes it to the permanent-failure path rather than looping forever.
       payload: _decodePayload(raw, row['id'] as String),
       createdAt: DateTime.parse(row['created_at'] as String),
+      createdAtRaw: row['created_at'] as String,
       attempts: (row['attempts'] as num?)?.toInt() ?? 0,
       // Rows from before §101.C9 hold local time without a zone; parse reads
       // those as local and new UTC ones ('Z') as UTC, so both compare right.
@@ -230,20 +236,28 @@ class OutboxDao {
   Future<void> updatePayload({
     required String id,
     required Map<String, dynamic> payload,
+    String? createdAt,
   }) async {
     final db = await DatabaseHelper.instance.database;
     final encoded = await compute(_encodeOutboxPayload, payload);
     await db.update(
       'outbox',
       {'payload': encoded},
-      where: 'id = ?',
-      whereArgs: [id],
+      where: _where(createdAt),
+      whereArgs: [id, if (createdAt != null) createdAt],
     );
   }
 
-  Future<void> delete(String id) async {
+  /// [createdAt] (an entry's [OutboxEntry.createdAtRaw]) limits a delivery's
+  /// write to the intent it delivered. Omit to act on whatever holds [id].
+  static String _where(String? createdAt) =>
+      createdAt == null ? 'id = ?' : 'id = ? AND created_at = ?';
+
+  Future<void> delete(String id, {String? createdAt}) async {
     final db = await DatabaseHelper.instance.database;
-    await db.delete('outbox', where: 'id = ?', whereArgs: [id]);
+    await db.delete('outbox',
+        where: _where(createdAt),
+        whereArgs: [id, if (createdAt != null) createdAt]);
   }
 
   /// Records a failed attempt and schedules the next one.
@@ -257,12 +271,13 @@ class OutboxDao {
     required DateTime nextAttemptAt,
     bool permanent = false,
     bool dead = false,
+    String? createdAt,
   }) async {
     final db = await DatabaseHelper.instance.database;
     await db.rawUpdate(
       'UPDATE outbox SET attempts = attempts + 1, next_attempt_at = ?, '
       'last_error = ?, permanent_failures = permanent_failures + ?, '
-      'status = ? WHERE id = ?',
+      'status = ? WHERE ${_where(createdAt)}',
       [
         nextAttemptAt.toUtc().toIso8601String(),
         // Bounded: a stack trace in a queue row is worth nothing and can be
@@ -271,6 +286,7 @@ class OutboxDao {
         permanent ? 1 : 0,
         dead ? OutboxStatus.dead : OutboxStatus.pending,
         id,
+        if (createdAt != null) createdAt,
       ],
     );
   }

@@ -76,36 +76,46 @@ class PrivacyZoneSalt {
   /// offline share's decoy at a publicly known spot, and silently skipping
   /// the clip would be worse still.
   Future<(int, int)> seedsFor(String uid, List<LatLng> polyline) async {
-    // Fewer than 3 points clip to nothing whatever the seed.
-    if (polyline.length < 3) return (0, 0);
     try {
-      final data = (await _doc(uid).get()).data() ?? const {};
-      final update = <String, dynamic>{};
-      var salt = data[_saltField];
-      if (salt is! int) {
-        salt = _random.nextInt(1 << 31);
-        update[_saltField] = salt;
-      }
-      final anchors = readAnchors(data[_anchorsField]);
-      final known = anchors.length;
-      final seeds = seedsWith(salt, anchors, polyline.first, polyline.last);
-      if (anchors.length > known) {
-        update[_anchorsField] = FieldValue.arrayUnion([
-          for (final a in anchors.skip(known))
-            {'lat': a.latitude, 'lng': a.longitude},
-        ]);
-      }
-      // Bounded: offline, the write is queued and lands later; the seeds
-      // already match what it will store.
-      if (update.isNotEmpty) {
-        await ackOrQueued(_doc(uid).set(update, SetOptions(merge: true)));
-      }
-      return seeds;
+      return await storedSeedsFor(uid, polyline);
     } catch (_) {
       // Offline with nothing cached, or a write error. The ride still gets a
       // full clip around a random decoy, for this attempt only.
       return (_random.nextInt(1 << 31), _random.nextInt(1 << 31));
     }
+  }
+
+  /// [seedsFor] without the random fallback: throws when the stored salt
+  /// can't be read, or isn't read within [readTimeout].
+  Future<(int, int)> storedSeedsFor(String uid, List<LatLng> polyline,
+      {Duration? readTimeout}) async {
+    // Fewer than 3 points clip to nothing whatever the seed.
+    if (polyline.length < 3) return (0, 0);
+    final read = _doc(uid).get();
+    final snapshot =
+        await (readTimeout == null ? read : read.timeout(readTimeout));
+    final data = snapshot.data() ?? const {};
+    final update = <String, dynamic>{};
+    var salt = data[_saltField];
+    if (salt is! int) {
+      salt = _random.nextInt(1 << 31);
+      update[_saltField] = salt;
+    }
+    final anchors = readAnchors(data[_anchorsField]);
+    final known = anchors.length;
+    final seeds = seedsWith(salt, anchors, polyline.first, polyline.last);
+    if (anchors.length > known) {
+      update[_anchorsField] = FieldValue.arrayUnion([
+        for (final a in anchors.skip(known))
+          {'lat': a.latitude, 'lng': a.longitude},
+      ]);
+    }
+    // Bounded: offline, the write is queued and lands later; the seeds
+    // already match what it will store.
+    if (update.isNotEmpty) {
+      await ackOrQueued(_doc(uid).set(update, SetOptions(merge: true)));
+    }
+    return seeds;
   }
 
   /// Seeds for [start] and [end] from [salt], looking each up in [anchors]

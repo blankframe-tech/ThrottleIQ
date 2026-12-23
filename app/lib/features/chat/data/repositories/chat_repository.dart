@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/chat_entity.dart';
 import '../models/chat_model.dart';
 import 'package:throttleiq/core/cloud/write_ack.dart';
+import 'package:throttleiq/core/cloud/parse_docs.dart';
 
 /// Messages per page in a chat room (live window and each "load older").
 const int kChatMessagesPageSize = 50;
@@ -19,9 +20,9 @@ class ChatRepository {
         .where('participants', arrayContains: userId)
         .snapshots()
         .map((snap) {
-      final chats = snap.docs
-          .map((doc) => ChatModel.fromFirestore(doc.data(), doc.id))
-          .toList();
+      final chats = parseEachDoc(
+          snap.docs, (doc) => ChatModel.fromFirestore(doc.data(), doc.id),
+          where: 'chat.parseChat');
       chats.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       return chats;
     });

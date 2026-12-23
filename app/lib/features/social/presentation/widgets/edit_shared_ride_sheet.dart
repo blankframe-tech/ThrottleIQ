@@ -8,6 +8,7 @@ import '../../../../core/services/cloudinary_upload_service.dart'
     show kMaxUploadImageEdge;
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/error_reporter.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../data/repositories/ride_share_repository.dart';
 import '../../domain/entities/shared_ride_entity.dart';
@@ -40,6 +41,8 @@ class _EditSharedRideSheetState extends State<EditSharedRideSheet> {
   // new ones upload on save.
   late final List<String> _photos = [...widget.ride.photoUrls];
   bool _saving = false;
+  // Shown in the sheet: a snackbar would sit behind it.
+  String? _error;
 
   @override
   void dispose() {
@@ -63,7 +66,10 @@ class _EditSharedRideSheetState extends State<EditSharedRideSheet> {
   }
 
   Future<void> _save() async {
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     try {
       final repo = RideShareRepository();
       final urls = <String>[
@@ -76,11 +82,13 @@ class _EditSharedRideSheetState extends State<EditSharedRideSheet> {
       await repo.updateSharedRideContent(widget.ride.id,
           caption: _caption.text, photoUrls: urls);
       if (mounted) Navigator.pop(context, true);
-    } catch (e) {
+    } catch (e, st) {
+      reportSilently(e, st, where: 'editSharedRide.save');
       if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.couldNotSaveChanges(e))));
+      setState(() {
+        _saving = false;
+        _error = context.l10n.couldNotSaveChanges(e);
+      });
     }
   }
 
@@ -179,6 +187,14 @@ class _EditSharedRideSheetState extends State<EditSharedRideSheet> {
               ),
             ),
             const SizedBox(height: 20),
+            if (_error != null) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(_error!,
+                    style: TextStyle(color: context.palette.danger)),
+              ),
+              const SizedBox(height: 8),
+            ],
             FilledButton(
               onPressed: _saving ? null : _save,
               child: _saving

@@ -424,6 +424,17 @@ void main() {
         findsOneWidget);
   });
 
+  testWidgets('Find nearby: permanently denied opens app settings',
+      (tester) async {
+    positionError = const PlaceLocationException(
+        PlaceLocationProblem.permissionDeniedForever);
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('simpleBikeFindNearby')));
+    await tester.pumpAndSettle();
+    expect(
+        find.byKey(const Key('simpleBikeNearbyAppSettings')), findsOneWidget);
+  });
+
   testWidgets('Find nearby: a location error offers retry', (tester) async {
     positionError =
         const PlaceLocationException(PlaceLocationProblem.serviceDisabled);
@@ -431,6 +442,9 @@ void main() {
     await tester.tap(find.byKey(const Key('simpleBikeFindNearby')));
     await tester.pumpAndSettle();
     expect(find.text(en.errLocationOff), findsOneWidget);
+    expect(find.byKey(const Key('simpleBikeNearbyLocationSettings')),
+        findsOneWidget);
+    expect(find.byKey(const Key('simpleBikeNearbyAppSettings')), findsNothing);
 
     positionError = null;
     await tester.tap(find.byKey(const Key('simpleBikeNearbyRetry')));

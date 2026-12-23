@@ -46,6 +46,8 @@ class MySharedRidesScreen extends ConsumerWidget {
       return;
     }
     ref.invalidate(myRidesProvider);
+    // The feed still holds the deleted post otherwise.
+    ref.invalidate(rideFeedNotifierProvider);
   }
 
   @override

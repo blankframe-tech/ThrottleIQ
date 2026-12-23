@@ -42,7 +42,13 @@ class _MaintenanceRecordsScreenState
     // Deep links may omit bikeId: fall back to the active bike.
     final bike = widget.bikeId.isEmpty
         ? active
-        : bikes.where((b) => b.id == widget.bikeId).firstOrNull;
+        : bikes.where((b) => b.id == widget.bikeId).firstOrNull ??
+            // Hibernated bikes aren't in the garage list; their history is.
+            ref
+                .watch(allBikesProvider)
+                .valueOrNull
+                ?.where((b) => b.id == widget.bikeId)
+                .firstOrNull;
     if (bike == null) {
       return Scaffold(
         backgroundColor: palette.background,

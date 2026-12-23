@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/legal_notice.dart';
 import '../../../../core/i18n/l10n_context.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -18,6 +20,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  final _emailKey = GlobalKey<FormFieldState<String>>();
   bool _obscure = true;
 
   @override
@@ -39,6 +42,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _googleSignIn() async {
     await ref.read(authNotifierProvider.notifier).signInWithGoogle();
     _showErrorIfAny();
+  }
+
+  Future<void> _forgotPassword() async {
+    if (!_emailKey.currentState!.validate()) return;
+    final email = _emailCtrl.text.trim();
+    await ref.read(authNotifierProvider.notifier).sendPasswordReset(email);
+    if (!mounted) return;
+    final err = ref.read(authNotifierProvider).error;
+    // Same answer for an unknown address: don't reveal who has an account.
+    final failed = err != null &&
+        !(err is FirebaseAuthException && err.code == 'user-not-found');
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(failed
+            ? mapFirebaseAuthError(err, context.l10n)
+            : context.l10n.passwordResetSent(email))));
   }
 
   void _showErrorIfAny() {
@@ -69,6 +87,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const _ThrottleHeader(),
                 const SizedBox(height: 40),
                 _field(
+                  fieldKey: _emailKey,
                   controller: _emailCtrl,
                   label: context.l10n.email,
                   hint: 'rider@example.com',
@@ -102,7 +121,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 24),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: loading ? null : _forgotPassword,
+                    child: Text(context.l10n.forgotPassword),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 ElevatedButton(
                   onPressed: loading ? null : _submit,
                   child: loading
@@ -141,7 +167,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                const LegalNotice(),
+                const SizedBox(height: 8),
                 // Wraps the link under the prompt at large text sizes (#48).
                 Wrap(
                   alignment: WrapAlignment.center,
@@ -166,6 +194,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _field({
+    Key? fieldKey,
     required TextEditingController controller,
     required String label,
     required String hint,
@@ -175,6 +204,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     String? Function(String?)? validator,
   }) {
     return TextFormField(
+      key: fieldKey,
       controller: controller,
       keyboardType: keyboardType,
       obscureText: obscure,

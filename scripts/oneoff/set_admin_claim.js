@@ -33,8 +33,7 @@
  *   --email <address>          Required. The account to grant admin:true.
  *   --yes-i-really-mean-it     Actually write the claim. Without it, this
  *                              only looks the account up and prints what it
- *                              WOULD set — same --dry-run-by-default posture
- *                              as reset_beta_data.js in this directory.
+ *                              WOULD set.
  *   --revoke                   Remove the admin:true claim instead of
  *                              granting it (still gated by
  *                              --yes-i-really-mean-it).
@@ -42,9 +41,8 @@
  *
  * Requires GOOGLE_APPLICATION_CREDENTIALS to point at a service-account JSON
  * key with Firebase Admin rights, and FIREBASE_PROJECT_ID set to guard
- * against running this against the wrong project. See scripts/README.md for
- * how reset_beta_data.js sets up the same two things — this script expects
- * the same environment.
+ * against running this against the wrong project. See "Setup" in
+ * scripts/README.md.
  *
  * A signed-in client does not see a custom claim change until its ID token
  * refreshes (on next sign-in, or by calling `getIdToken(true)` /

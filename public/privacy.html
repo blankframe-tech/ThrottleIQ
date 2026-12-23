@@ -163,7 +163,7 @@
   <div class="container">
     <div class="header">
       <h1>🏍️ ThrottleIQ Privacy Policy</h1>
-      <p>Effective date: 8 November 2026</p>
+      <p>Effective date: 23 December 2026</p>
     </div>
 
     <div class="content">
@@ -217,13 +217,13 @@
             <td>Your public profile record</td>
           </tr>
           <tr>
-            <td><strong>Bikes, odometer readings, maintenance logs, saved routes</strong></td>
+            <td><strong>Bikes, odometer readings, maintenance logs, fuel logs, bike papers (kind, expiry date, notes), running costs, saved routes</strong></td>
             <td>The garage and maintenance features</td>
             <td>Stored on your phone and backed up to your private cloud area</td>
           </tr>
           <tr>
             <td><strong>Emergency contact names, phone numbers, and email addresses you type in</strong></td>
-            <td>So the app knows who to reach if you're in a crash</td>
+            <td>So you have them in the app and your SafeQR card can show one. ThrottleIQ never contacts them by itself</td>
             <td>Your private cloud area. The app does <em>not</em> read your phone's contact list — you type these in by hand</td>
           </tr>
           <tr>
@@ -264,7 +264,7 @@
         <li><strong>No advertising, and no data sold or shared with advertisers or data brokers. Ever.</strong></li>
         <li><strong>No advertising-style tracking.</strong> ThrottleIQ uses Firebase Analytics only to count which screens are opened and a short, fixed list of steps — signing up, signing in, starting or ending a ride, sharing a ride or a Year in Review page (which page, not what is on it), adding a bike, saving a route — so the app can be improved. It never sends your name, email, account ID, location, ride details, messages or anything you type. It does not use the advertising ID (the permission is removed from the app), does not personalise ads, and does not build an advertising profile. Events are tied to an anonymous installation identifier, not to your account. <strong>You can turn this off any time in Settings → Privacy &amp; Safety</strong>, and it is off in developer builds. Separately, Firebase Crashlytics catches app crashes — see the crash-diagnostics row in the table above — and only fires when the app itself breaks.</li>
         <li><strong>No push notifications.</strong> Notifications you see are generated on your own phone or read from your own account records. Google's messaging library is bundled with the app and, like every Firebase app, the Firebase SDKs give your installation an anonymous identifier — but ThrottleIQ never reads, stores, or sends anything to a push token, and nobody can push a message to your phone through it.</li>
-        <li><strong>No contact list, no SMS, no camera roll scanning.</strong> Photos are chosen one at a time through your phone's own picker. The microphone is used only for the group-ride voice clips described above, and only while you hold the talk button.</li>
+        <li><strong>No contact list, no SMS, no camera roll scanning.</strong> Photos are chosen one at a time through your phone's own picker. The camera is used only to scan a rider's QR code, or to take a photo you choose to attach. The microphone is used only for the group-ride voice clips described above, and only while you hold the talk button.</li>
       </ul>
 
       <h2>2. What actually leaves your phone</h2>
@@ -278,8 +278,7 @@
         <p>Two things are uploaded for each ride: the <strong>summary</strong> (date, distance,
         duration, max speed, event counts, bike) and the <strong>point-by-point GPS trail</strong>
         — the full route, with a timestamp, speed and acceleration figure at each point. Your
-        bikes, maintenance logs, saved routes and the impact records described in §7 are backed
-        up too.</p>
+        bikes, maintenance and fuel logs, bike papers, saved routes and the impact records described in §7 are backed up too.</p>
         <p>All of it lands in a private area of the database keyed to your account. Database
         security rules restrict every one of those records — the GPS trail especially — to your
         account alone. No other rider can read them, and none of it appears anywhere in the app
@@ -373,7 +372,7 @@
           </tr>
           <tr>
             <td><strong>Cloud Firestore</strong> (Google)</td>
-            <td>Your profile, ride summaries and ride GPS trails, impact records and, if you opt in, crash research records (§7), bikes, maintenance logs, saved routes, emergency contacts, SafeQR medical card, earned badges, in-app notifications, forum posts, shared rides, direct messages, places, reviews, follows, and live-session records. This is the app's database.</td>
+            <td>Your profile, ride summaries and ride GPS trails, impact records and, if you opt in, crash research records (§7), bikes, maintenance logs, fuel logs, bike papers and running costs, group rides (including members’ live positions), saved routes, emergency contacts, SafeQR medical card, earned badges, in-app notifications, forum posts, shared rides, direct messages, places, reviews, follows, and live-session records. This is the app's database.</td>
           </tr>
           <tr>
             <td><strong>Firebase Analytics</strong> (Google)</td>
@@ -388,8 +387,16 @@
             <td>Only the files you choose to upload: your profile picture, bike photos, photos you attach to a shared ride, a forum post or a place, and group-ride voice clips. Photos are stripped of their metadata (including any GPS position the camera saved) on your phone before upload. Uploads are unsigned and each one gets a public, unguessable URL that is then stored in the database. Cloudinary does not receive your rides or your account details.</td>
           </tr>
           <tr>
+            <td><strong>Thunderforest map tiles</strong> — <code>tile.thunderforest.com</code></td>
+            <td>Map tiles inside the app are fetched from Thunderforest whenever a map is drawn, for example while riding and on ride summaries. Each request necessarily reveals your device's IP address and which map squares you are looking at, which approximates where you are. Your account is never identified to them.</td>
+          </tr>
+          <tr>
             <td><strong>OpenStreetMap tile servers</strong> — <code>tile.openstreetmap.org</code></td>
-            <td>Map tiles are fetched directly from OpenStreetMap whenever a map is drawn — while riding, on ride summaries, and on the live-share page. Each request necessarily reveals your device's IP address and which map squares you are looking at, which approximates where you are. Your account is never identified to them.</td>
+            <td>Map tiles for the live-share web page are fetched directly from OpenStreetMap. Each request necessarily reveals your device's IP address and which map squares you are looking at, which approximates where you are. Your account is never identified to them.</td>
+          </tr>
+          <tr>
+            <td><strong>Nominatim</strong> (OpenStreetMap) — <code>nominatim.openstreetmap.org</code></td>
+            <td>Only when you add a place: the coordinates of the pin, to suggest its address. Your account is never identified to them.</td>
           </tr>
           <tr>
             <td><strong>Overpass API</strong> — <code>overpass-api.de</code></td>
@@ -427,6 +434,7 @@
         <li><strong>Rides are private until you share them.</strong> When you share one, you pick
         the audience: public, your followers, or mutual follows only. A shared ride carries its
         route line, stats (including a riding score worked out from counts of hard braking and rapid acceleration on that ride), your name and photo, the bike, and any caption or photo you attached.</li>
+        <li><strong>Group rides:</strong> while you take part in a group ride, your current position is shown on the map to the other members of that ride.</li>
         <li><strong>Group-ride voice clips</strong> can be heard by the other members of that group ride.</li>
         <li><strong>Route trimming.</strong> When a ride is shared, or a saved route is made public,
         the part of the route near where it starts and ends is cut off before it is uploaded: at
@@ -492,9 +500,12 @@
         shared rides.</li>
         <li>It does not expire. Anyone with your handle and the password can open it, and they can
         pass both on. Treat the password like the link itself.</li>
-        <li><strong>To stop it:</strong> turn Password link off in Settings → Privacy &amp; Safety. The
-        link and the stored last position are deleted straight away. Setting a new password turns
-        the old one off. Deleting your account also deletes it (§9).</li>
+        <li><strong>To stop it:</strong> turn Password link off in Settings → Privacy &amp; Safety, on
+        the phone where you turned it on. The link and the stored last position are deleted straight
+        away. Setting a new password on that phone turns the old one off. The app only knows about a
+        link on the phone where it was set up: after changing phones or reinstalling, turn it on
+        again with the same password and then off, or email us (§9). Deleting your account from the
+        phone where you turned it on also deletes it (§9).</li>
       </ul>
 
       <h2>7. Crash detection</h2>
@@ -542,8 +553,7 @@
         <li><strong>On your phone:</strong> rides, GPS trails, bikes and maintenance logs stay
         until you delete them in the app or uninstall it.</li>
         <li><strong>In the cloud:</strong> your profile, ride summaries, ride GPS trails, bikes,
-        maintenance logs, routes, emergency contacts, impact records, posts, reviews and shared
-        rides are kept for as long as your account exists. There is no automatic expiry on any of
+        maintenance and fuel logs, bike papers, group rides, routes, emergency contacts, impact records, posts, reviews and shared rides are kept for as long as your account exists. There is no automatic expiry on any of
         it. Crash research records (§7) are kept until you turn that setting off or delete your
         account.</li>
         <li><strong>Live-share sessions:</strong> stop being viewable 24 hours after they start;
@@ -573,16 +583,22 @@
 
       <h2>9. Deleting your account and your data</h2>
 
-      <p><strong>In the app:</strong> Settings → Delete account removes your sign-in credential
-      and everything the app stored on your phone straight away. It does <strong>not</strong>
-      remove your cloud records on its own: there is no automatic clean-up yet. Your cloud
-      records — profile, username reservation, ride summaries and GPS trails, bikes, maintenance
-      logs, saved routes, emergency contacts, impact and crash research records, badges,
-      notifications, shared rides, live sessions, crash alerts, follows, messages, photos and
-      voice clips — are deleted <strong>by hand,
-      within 30 days of your request</strong>. In a direct-message conversation the other rider
-      keeps their own messages; yours lose their text and show as from “Deleted rider”. A copy of a message or post of yours that someone reported stays with the report until 90 days after it is reviewed; your account ID is removed from it once it is reviewed (§8). To make the request, email as below; do it before
-      or after deleting in the app.</p>
+      <p><strong>In the app:</strong> in the latest version, Settings → Delete account removes your sign-in,
+      everything the app stored on your phone, and your cloud ride summaries and GPS trails, shared
+      rides, bikes, maintenance and fuel logs, saved routes, emergency contacts, SafeQR medical card,
+      follows, notifications and live-share links. Your profile is hidden. A password link (/r/) is
+      removed only if it was turned on on the phone you delete from. One turned on from another phone,
+      or before reinstalling the app, stays online with the last position it stored, for anyone who
+      has your handle and its password, until it is deleted by hand (email below). It does <strong>not</strong> remove
+      these at once: forum posts and replies, comments, reviews, places, direct messages, group rides,
+      uploaded photos, bike papers and running costs, crash research records, badges, and your profile
+      and username records. Those, and anything that could not be removed just then, are deleted
+      <strong>by hand, within 30 days of your request</strong> by email (below). Older versions of the
+      app remove only your sign-in and the data on your phone. In a direct-message conversation the
+      other rider keeps their own messages; yours lose their text and show as from “Deleted rider”.
+      A copy of a message or post of yours that someone reported stays with the report until 90 days
+      after it is reviewed; your account ID is removed from it once it is reviewed (§8). Make the
+      request before or after deleting in the app.</p>
 
       <p><strong>By email</strong> (the way to request cloud deletion, and also the route if you
       can no longer sign in):</p>
@@ -592,9 +608,9 @@
         <strong>the address you signed up with</strong>, asking for account deletion. Using the
         signup address is how the request is verified as yours.</li>
         <li>Your sign-in credential and every cloud record tied to your account is deleted:
-        profile, username reservation, ride summaries, ride GPS trails, bikes, maintenance logs,
+        profile, username reservation, ride summaries, ride GPS trails, bikes, maintenance and fuel logs, bike papers, group rides,
         saved routes, emergency contacts, impact and crash research records, badges,
-        notifications, live sessions, and crash alerts.
+        notifications, live sessions, password links, and crash alerts.
         Uploaded photos are removed from Cloudinary.</li>
         <li>Content you posted in public — forum posts and replies, comments, place entries and
         reviews — is deleted on request too. Say so in your email if you want it removed;
@@ -613,13 +629,13 @@
 
       <h2>10. Security, honestly stated</h2>
 
-      <p>All traffic to Firebase, Cloudinary, OpenStreetMap, and Overpass goes over HTTPS.
+      <p>All traffic to Firebase, Cloudinary, Thunderforest, OpenStreetMap (including Nominatim), Overpass and Open-Meteo goes over HTTPS.
       Access to the database is restricted by server-side security rules, so one rider cannot read
       another rider's private rides, bikes, maintenance logs, or emergency contacts. Sign-in is
       handled by Firebase Authentication; passwords are never stored by the app itself.</p>
 
       <p>Two things you should weigh honestly: live-share links are readable by anyone who has the
-      link, by design (§6); and this is a beta app maintained by one person, with no independent
+      link, by design (§6); and this app is maintained by one person, with no independent
       security audit and no formal breach-notification programme. If a breach affecting rider data
       is discovered, it will be reported by email to affected riders and noted on this page. Please
       make your own judgement about how much of your riding you want stored in it.</p>
@@ -648,7 +664,7 @@
       </p>
 
       <div class="meta">
-        <p>ThrottleIQ — Privacy Policy · Effective 8 November 2026</p>
+        <p>ThrottleIQ — Privacy Policy · Effective 23 December 2026</p>
         <p>Published at https://throttleiqfb.web.app/privacy.html</p>
       </div>
 

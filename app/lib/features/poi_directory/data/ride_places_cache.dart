@@ -20,8 +20,9 @@ import 'package:throttleiq/features/poi_directory/domain/entities/place_entity.d
 /// well past 5 km either side) and the Places tab. Settings clears it.
 ///
 /// shortcut: a rating change doesn't touch `updatedAt`, so a cached list
-/// card can show a rating up to [cellMaxAge] old (the detail screen streams
-/// it live); bump `updatedAt` in the review write if that matters.
+/// card can show another rider's rating up to [cellMaxAge] old (the detail
+/// screen streams it live; this rider's own review goes through
+/// [noteRating]); bump `updatedAt` in the review write if that matters.
 class RidePlacesCache {
   RidePlacesCache({
     required this.fetchCell,
@@ -51,7 +52,28 @@ class RidePlacesCache {
   /// shortcut: deletions and admin-script writes (no `updatedAt`) reach the
   /// cache only when a cell is re-read after this; add a tombstone field if
   /// they must show sooner.
-  static const cellMaxAge = Duration(days: 3);
+  static const cellMaxAge = Duration(days: 14);
+
+  static final Map<String, (double, int)> _reviewed = {};
+
+  /// The new totals of a place this rider just reviewed, from the review's
+  /// own transaction, so showing them costs no read.
+  static void noteRating(String placeId, double ratingSum, int ratingCount) =>
+      _reviewed[placeId] = (ratingSum, ratingCount);
+
+  void _applyReviewed() {
+    for (final e in _reviewed.entries) {
+      final place = _places[e.key];
+      if (place == null) continue;
+      final (sum, count) = e.value;
+      _places[e.key] = PlaceModel.fromMap(e.key, {
+        ...PlaceModel.fromEntity(place).toCacheJson(),
+        'ratingSum': sum,
+        'ratingCount': count,
+      }).toEntity();
+    }
+    _reviewed.clear();
+  }
 
   DateTime? _lastPull;
   // Refreshes and clears run one at a time: they share the file and maps.
@@ -71,6 +93,7 @@ class RidePlacesCache {
   Future<List<PlaceEntity>> nearby(
       double lat, double lng, double radiusKm) async {
     await _load();
+    _applyReviewed();
     return PlaceRepository.nearbyViaGeohashRanges(
       latitude: lat,
       longitude: lng,
@@ -212,7 +235,11 @@ class RidePlacesCache {
     try {
       // The first watermark is the device clock a day back, so a fast clock
       // skips nothing. Every later one is a server `updatedAt`.
-      final since = _lastPull ?? now.subtract(const Duration(days: 1));
+      var since = _lastPull ?? now.subtract(const Duration(days: 1));
+      // Older changes are already in every still-fresh cell, and a stale cell
+      // is re-read whole below: a long absence must not pull weeks of places.
+      final floor = now.subtract(cellMaxAge + const Duration(days: 1));
+      if (since.isBefore(floor)) since = floor;
       final (changed, newest) = await fetchSince(since);
       for (final p in changed) {
         _places[p.id] = p;

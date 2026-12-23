@@ -17,6 +17,7 @@ import '../../domain/entities/user_profile_entity.dart';
 import '../models/user_profile_model.dart';
 import 'package:throttleiq/core/cloud/parse_docs.dart';
 import 'package:throttleiq/core/cloud/write_ack.dart';
+import 'package:throttleiq/core/utils/num_cast.dart';
 import 'package:throttleiq/core/utils/error_reporter.dart';
 
 /// Doc id of `emailLookup/{id}`: lowercase hex SHA-256 of the trimmed,
@@ -108,8 +109,12 @@ class ProfileRepository {
     final snap = await ref.get();
     final existing = snap.data() ?? const {};
     final authPhoto = user.photoURL;
+    final savedName = existing['displayName'];
     final fields = <String, Object?>{
-      'displayName': user.displayName ?? existing['displayName'] ?? '',
+      // The name the rider saved wins over the sign-in provider's (PR-6).
+      'displayName': savedName is String && savedName.isNotEmpty
+          ? savedName
+          : user.displayName ?? '',
       if (authPhoto != null &&
           existing['photoUrl'] == null &&
           isAllowedPhotoUrl(authPhoto))
@@ -468,6 +473,30 @@ class ProfileRepository {
       if (theirs.exists) txn.delete(theirEdge);
       if (mine.exists) txn.delete(myEdge);
     });
+    await _dropFromSharedRides(currentUserId, blockedUserId);
+  }
+
+  /// Followers/mutual posts carry their audience in `allowedUserIds`, so a
+  /// post shared before the block still lists the blocked rider. Best effort:
+  /// the block itself already holds, so a failure here is only reported.
+  Future<void> _dropFromSharedRides(String userId, String blockedUserId) async {
+    try {
+      final mine = await _firestore
+          .collection('rides')
+          .where('userId', isEqualTo: userId)
+          .get();
+      await Future.wait([
+        for (final doc in mine.docs)
+          if (asOrNull<List>(doc.data()['allowedUserIds'])
+                  ?.contains(blockedUserId) ??
+              false)
+            ackOrQueued(doc.reference.update({
+              'allowedUserIds': FieldValue.arrayRemove([blockedUserId]),
+            })),
+      ]);
+    } catch (e, st) {
+      reportNonFatal(e, st, reason: 'profile.block.dropFromSharedRides');
+    }
   }
 
   /// Unblocks a user by removing their uid from the current user's blocks subcollection.

@@ -238,7 +238,8 @@ class AutoRideReconciler {
         }
       }
 
-      samples.add((time: fix.timestamp, speedMs: speedMs));
+      samples
+          .add((time: fix.timestamp, speedMs: speedMs, distanceM: distDelta));
       distanceM += distDelta;
 
       estimator.addGpsSample(

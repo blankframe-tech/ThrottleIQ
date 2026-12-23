@@ -308,7 +308,8 @@ class UpNextCard extends ConsumerWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: context.palette.primary,
                     foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius:
                           BorderRadius.circular(context.shape.radiusMd),
@@ -323,7 +324,8 @@ class UpNextCard extends ConsumerWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: onInk,
                     side: BorderSide(color: muted),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius:
                           BorderRadius.circular(context.shape.radiusMd),

@@ -150,6 +150,15 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
                   style: TextStyle(
                       color: context.palette.textSecondary, fontSize: 13),
                 ),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 48),
+                  child: ElevatedButton(
+                    key: const Key('maintenanceAddBike'),
+                    onPressed: () => context.push('/home/profile/add'),
+                    child: Text(context.l10n.addBike),
+                  ),
+                ),
               ],
             ),
           ),

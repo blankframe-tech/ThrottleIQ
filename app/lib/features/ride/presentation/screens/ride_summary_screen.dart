@@ -9,7 +9,9 @@ import 'package:printing/printing.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import '../../../../core/services/app_modules.dart';
+import '../../../../core/services/review_prompt.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../core/cloud/export_service.dart';
@@ -43,6 +45,8 @@ import '../widgets/change_bike_control.dart';
 import '../widgets/impact_question_card.dart';
 import '../widgets/ride_replay_controls.dart';
 import '../widgets/ride_analysis_section.dart';
+import '../widgets/ride_event_tiles.dart';
+import '../widgets/ride_image_share.dart';
 import '../../data/ride_report_pdf.dart';
 import '../../domain/calculators/ride_analysis.dart';
 import '../providers/ride_recording_provider.dart';
@@ -256,7 +260,12 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
         _odoCheckTriggered = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          unawaited(OdometerCheckSheet.maybePrompt(context, ref, rideBike));
+          // The review card waits for the odometer sheet, never over it.
+          unawaited(OdometerCheckSheet.maybePrompt(context, ref, rideBike).then(
+              (_) => maybeAskForReview(
+                  userId: rideVal.userId,
+                  rideId: rideVal.id,
+                  crashed: rideVal.status == RideStatus.crash)));
         });
       }
     }
@@ -369,10 +378,14 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(_formatDate(ride.startTime),
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  color: context.palette.onInkMuted)),
+                          // Wraps at large text sizes instead of pushing
+                          // the weather chip off the panel.
+                          Expanded(
+                            child: Text(_formatDate(ride.startTime),
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    color: context.palette.onInkMuted)),
+                          ),
                           _buildWeatherChip(context),
                         ],
                       ),
@@ -411,7 +424,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                   children: [
                     Expanded(
                       child: MetricCard(
-                        title: l10n.distanceStatLabel,
+                        title: l10n.distanceLabel,
                         value: ride.distanceKm.toStringAsFixed(1),
                         unit: 'km',
                         icon: Icons.straighten,
@@ -476,44 +489,10 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 const SizedBox(height: 12),
 
                 // ── Events ───────────────────────────────────────────────
-                Row(
-                  children: [
-                    Expanded(
-                      child: MetricCard(
-                        title: l10n.hardBrakesStatLabel,
-                        value: '${ride.hardBrakeCount}',
-                        unit: '',
-                        icon: Icons.warning_amber_rounded,
-                        accentColor: ride.hardBrakeCount > 0
-                            ? context.palette.danger
-                            : context.palette.textTertiary,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: MetricCard(
-                        title: l10n.rapidAccelStatLabel,
-                        value: '${ride.rapidAccelCount}',
-                        unit: '',
-                        icon: Icons.bolt,
-                        accentColor: ride.rapidAccelCount > 0
-                            ? context.palette.attention
-                            : context.palette.textTertiary,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: MetricCard(
-                        title: l10n.highJerkStatLabel,
-                        value: '${ride.highJerkCount}',
-                        unit: '',
-                        icon: Icons.vibration,
-                        accentColor: ride.highJerkCount > 0
-                            ? context.palette.attention
-                            : context.palette.textTertiary,
-                      ),
-                    ),
-                  ],
+                RideEventTiles(
+                  hardBrakes: ride.hardBrakeCount,
+                  rapidAccels: ride.rapidAccelCount,
+                  highJerks: ride.highJerkCount,
                 ),
                 const SizedBox(height: 12),
 
@@ -585,6 +564,16 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                       ),
                     ],
                   ],
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  key: const Key('ride_share_image'),
+                  onPressed: !_polylineLoaded
+                      ? null
+                      : () => RideImageSheet.show(context,
+                          ride: ride, polyline: _polyline, score: score),
+                  icon: const Icon(Icons.image_outlined, size: 18),
+                  label: Text(l10n.shareRide),
                 ),
                 const SizedBox(height: 16),
 
@@ -668,6 +657,10 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   /// cloud copy and never pulls it back (§90.C10), plus its shared post.
   Future<void> _deleteRide(RideEntity ride) async {
     final l10n = context.l10n;
+    // Held outside this screen: the rider can leave while the delete runs,
+    // and `ref` dies with it.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -690,35 +683,42 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     try {
       await RideDao().deleteWithTombstone(ride.id, userId: ride.userId);
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.couldNotDelete(e))));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.couldNotDelete(e))));
       return;
     }
-    // Offline, the post delete is queued by Firestore and lands later. A
-    // real failure leaves the post up, so say so instead of failing silently.
-    try {
-      await RideShareRepository().deleteSharedRide(ride.id);
-    } on FirebaseException catch (e, st) {
-      // A never-shared ride: the comments read rule denies a missing post.
-      if (e.code != 'permission-denied') _sharedPostNotRemoved(e, st);
-    } catch (e, st) {
-      _sharedPostNotRemoved(e, st);
-    }
-    ref.invalidate(rideHistoryProvider(ride.bikeId));
-    ref.invalidate(riderStatsProvider);
-    ref.invalidate(garageProvider);
-    ref.invalidate(myRidesProvider);
-    ref.read(rideFeedNotifierProvider.notifier).refresh();
+    container.invalidate(rideHistoryProvider(ride.bikeId));
+    container.invalidate(riderStatsProvider);
+    container.invalidate(garageProvider);
+    container.invalidate(latestCompletedRideIdProvider);
     unawaited(HomeWidgetService.instance.refreshFromLocalData());
+    // Not awaited: offline it takes many seconds to give up on the ack.
+    unawaited(_deleteSharedPost(
+        ride.id, container, messenger, l10n.sharedPostNotRemoved));
     if (mounted) _dismiss(context);
   }
 
-  void _sharedPostNotRemoved(Object e, StackTrace st) {
-    reportSilently(e, st, where: 'rideSummary.deleteSharedPost');
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.sharedPostNotRemoved)));
+  static Future<void> _deleteSharedPost(
+      String rideId,
+      ProviderContainer container,
+      ScaffoldMessengerState messenger,
+      String failedText) async {
+    void notRemoved(Object e, StackTrace st) {
+      reportSilently(e, st, where: 'rideSummary.deleteSharedPost');
+      messenger.showSnackBar(SnackBar(content: Text(failedText)));
+    }
+
+    // Offline, the post delete is queued by Firestore and lands later. A
+    // real failure leaves the post up, so say so instead of failing silently.
+    try {
+      await RideShareRepository().deleteSharedRide(rideId);
+    } on FirebaseException catch (e, st) {
+      // A never-shared ride: the comments read rule denies a missing post.
+      if (e.code != 'permission-denied') notRemoved(e, st);
+    } catch (e, st) {
+      notRemoved(e, st);
+    }
+    container.invalidate(myRidesProvider);
+    unawaited(container.read(rideFeedNotifierProvider.notifier).refresh());
   }
 
   // Reached two ways: pushed on top of a rides list (bike detail / all
@@ -1421,10 +1421,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
           title: l10n.rideReportTitle,
           subtitle: _formatDate(ride.startTime),
           stats: [
-            (
-              l10n.distanceStatLabel,
-              '${ride.distanceKm.toStringAsFixed(1)} km'
-            ),
+            (l10n.distanceLabel, '${ride.distanceKm.toStringAsFixed(1)} km'),
             (
               l10n.durationStatLabel,
               SpeedFormatter.durationFromSeconds(ride.durationSeconds ?? 0)
@@ -1468,23 +1465,12 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     }
   }
 
+  /// The app language's month and day names, with Western digits
+  /// (see [kNumericLocale]).
   String _formatDate(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec'
-    ];
-    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return '${weekdays[dt.weekday - 1]}, ${dt.day} ${months[dt.month - 1]} ${dt.year} · '
-        '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final date = DateFormat.yMMMEd(locale)..useNativeDigits = false;
+    final time = DateFormat.Hm(locale)..useNativeDigits = false;
+    return '${date.format(dt)} · ${time.format(dt)}';
   }
 }

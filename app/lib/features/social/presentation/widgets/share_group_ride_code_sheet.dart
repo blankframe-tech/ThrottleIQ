@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/services/app_update_gate.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -11,7 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 /// `group_ride_join_code.dart`. The code has existed on every ride since
 /// creation, but nothing ever displayed it: this is that screen, reached from
 /// [GroupRideMapScreen]'s AppBar while the ride is active.
-class ShareGroupRideCodeSheet extends StatelessWidget {
+class ShareGroupRideCodeSheet extends StatefulWidget {
   final String code;
   final String rideName;
 
@@ -34,17 +35,25 @@ class ShareGroupRideCodeSheet extends StatelessWidget {
     );
   }
 
-  void _copy(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    Clipboard.setData(ClipboardData(text: code));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.shareRideCodeCopied)));
+  @override
+  State<ShareGroupRideCodeSheet> createState() =>
+      _ShareGroupRideCodeSheetState();
+}
+
+class _ShareGroupRideCodeSheetState extends State<ShareGroupRideCodeSheet> {
+  /// Said inside the sheet: a snackbar would be hidden underneath it.
+  bool _copied = false;
+
+  void _copy() {
+    Clipboard.setData(ClipboardData(text: widget.code));
+    setState(() => _copied = true);
   }
 
   void _share(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Share.share(l10n.shareRideCodeMessage(rideName, code));
+    // The install link, for friends who don't have the app yet.
+    Share.share('${l10n.shareRideCodeMessage(widget.rideName, widget.code)}\n'
+        '$kInstallUrl?c=ride_code');
   }
 
   @override
@@ -87,7 +96,7 @@ class ShareGroupRideCodeSheet extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: Text(
-              code,
+              widget.code,
               style: TextStyle(
                 color: context.palette.textPrimary,
                 fontSize: 28,
@@ -101,8 +110,9 @@ class ShareGroupRideCodeSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => _copy(context),
-                  icon: const Icon(Icons.copy_outlined, size: 18),
+                  onPressed: _copy,
+                  icon: Icon(_copied ? Icons.check : Icons.copy_outlined,
+                      size: 18),
                   label: Text(l10n.shareRideCodeCopyAction,
                       overflow: TextOverflow.ellipsis),
                   style:
@@ -121,6 +131,15 @@ class ShareGroupRideCodeSheet extends StatelessWidget {
               ),
             ],
           ),
+          if (_copied) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.shareRideCodeCopied,
+              textAlign: TextAlign.center,
+              style:
+                  TextStyle(fontSize: 12, color: context.palette.textSecondary),
+            ),
+          ],
         ],
       ),
     );

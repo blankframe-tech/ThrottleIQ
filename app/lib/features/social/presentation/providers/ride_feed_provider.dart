@@ -16,7 +16,11 @@ import 'follow_providers.dart';
 export 'follow_providers.dart' show followingUidsProvider;
 
 /// How many rides each backing query fetches per page.
-const int kFeedPageSize = 20;
+const int kFeedPageSize = 10;
+
+/// How many rides each query behind a rider's profile fetches. Larger than a
+/// feed page because the profile list has no "Load more".
+const int kProfileRidesLimit = 20;
 
 /// Which ordering the feed chips have selected.
 ///
@@ -49,7 +53,7 @@ final rideShareRepositoryProvider =
 /// queries the feed runs, so firestore.rules' `rideVisibleTo` proves each.
 ///
 /// shortcut: one page per source (no load-more); add paging when a rider's
-/// profile needs more than [kFeedPageSize] rides.
+/// profile needs more than [kProfileRidesLimit] rides.
 final riderSharedRidesProvider = FutureProvider.autoDispose
     .family<List<SharedRideEntity>, String>((ref, author) async {
   final me = ref.watch(currentUserProvider)?.uid;
@@ -67,14 +71,14 @@ final riderSharedRidesProvider = FutureProvider.autoDispose
   final sources = await Future.wait([
     repo.getPublicRidesByAuthorChunks([
       [author]
-    ], limit: kFeedPageSize).then((chunks) => chunks.first),
+    ], limit: kProfileRidesLimit).then((chunks) => chunks.first),
     if (follows)
       // Tolerant, like the feed: a follow edge that vanished (unfollow race,
       // or the author blocking you) denies just this query.
       repo
           .getRestrictedRidesByAuthor(author,
               audiences: restrictedAudiencesFor(author, mutual),
-              limit: kFeedPageSize)
+              limit: kProfileRidesLimit)
           .catchError((Object _) => const <SharedRideEntity>[]),
   ]);
   return repo.hydrateVotesFor(sources.expand((rides) => rides).toList()
@@ -372,28 +376,36 @@ class RideFeedNotifier extends StateNotifier<FeedState> {
 
   /// Casts/changes/clears a vote (1 upvote, -1 downvote). Tapping the same
   /// arrow again clears it, mirroring RideShareRepository.vote's toggle rule.
-  Future<void> vote(String rideId, int value) async {
+  /// Returns the error if the write failed (null on success), so a caller
+  /// holding its own optimistic copy can revert it. Never throws.
+  Future<Object?> vote(String rideId, int value) async {
     final uid = _ref.read(currentUserProvider)?.uid;
-    if (uid == null) return;
+    if (uid == null) return null;
 
+    // Null for a ride opened from a profile, My Shared Rides or an older
+    // post: there is nothing to patch here, but the vote is still written.
     final ride = state.rides.where((r) => r.id == rideId).firstOrNull;
-    if (ride == null) return;
-
-    final voted = ride.withVote(value);
-    state = state.copyWith(rides: [
-      for (final r in state.rides)
-        if (r.id == rideId) voted else r,
-    ]);
+    if (ride != null) {
+      final voted = ride.withVote(value);
+      state = state.copyWith(rides: [
+        for (final r in state.rides)
+          if (r.id == rideId) voted else r,
+      ]);
+    }
 
     try {
       await _repo.vote(rideId, uid, value);
+      return null;
     } catch (e, st) {
       reportSilently(e, st, where: 'social.feed.vote');
       // Revert on failure.
-      state = state.copyWith(rides: [
-        for (final r in state.rides)
-          if (r.id == rideId) ride else r,
-      ]);
+      if (ride != null && mounted) {
+        state = state.copyWith(rides: [
+          for (final r in state.rides)
+            if (r.id == rideId) ride else r,
+        ]);
+      }
+      return e;
     }
   }
 

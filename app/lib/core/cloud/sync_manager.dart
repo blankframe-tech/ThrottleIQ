@@ -21,6 +21,7 @@ import '../../features/maintenance/presentation/providers/maintenance_provider.d
 import '../../features/ride/presentation/providers/ride_recording_provider.dart';
 import '../../features/stats/presentation/providers/rider_stats_provider.dart';
 import '../database/database_helper.dart';
+import '../utils/error_reporter.dart';
 import 'cloud_repository.dart';
 import 'firebase_providers.dart';
 import 'firestore_quota.dart';
@@ -53,7 +54,9 @@ class SyncManager {
     FirebaseAuth? auth,
     FirestoreQuota? quota,
     Future<void> Function()? quotaProbe,
+    CloudRepository? cloudRepository,
   })  : _ref = ref,
+        _injectedRepository = cloudRepository,
         _outbox = outbox ?? OutboxService(),
         _connectivity = connectivity ?? Connectivity(),
         _auth = auth ?? FirebaseAuth.instance,
@@ -70,7 +73,9 @@ class SyncManager {
 
   // Late so constructing a SyncManager doesn't touch FirebaseFirestore
   // (CloudRepository grabs the instance eagerly).
-  late final CloudRepository _cloudRepository = CloudRepository();
+  late final CloudRepository _cloudRepository =
+      _injectedRepository ?? CloudRepository();
+  final CloudRepository? _injectedRepository;
   final OutboxService _outbox;
   final Connectivity _connectivity;
   final FirebaseAuth _auth;
@@ -83,6 +88,23 @@ class SyncManager {
   /// Spacing between quota probes. Each costs 1 read, so about 8 reads per
   /// rider-day at the load test's 2 h of app time.
   static const quotaProbeInterval = Duration(minutes: 15);
+
+  /// Downloads only bring edits made on another phone, yet each pass reads at
+  /// least once per collection even when nothing changed. Uploads still run
+  /// every pass.
+  static const pullInterval = Duration(minutes: 30);
+
+  /// Shorter on return to the foreground, where another phone's edit is more
+  /// likely.
+  static const resumePullInterval = Duration(minutes: 5);
+
+  /// False while the app is in the background, where nobody is editing the
+  /// garage and an all-day tracking process shouldn't spend reads on it.
+  bool appVisible = true;
+
+  /// The last pass in which every pull succeeded; null makes the next one pull.
+  ({String uid, DateTime at})? _lastPull;
+  bool _pullFailed = false;
 
   Timer? _autoSyncTimer;
   bool _autoSyncEnabled = false;
@@ -171,6 +193,7 @@ class SyncManager {
       final previous = _lastUid;
       _lastUid = user?.uid;
       if (previous != null && previous != user?.uid) {
+        _lastPull = null;
         unawaited(PullWatermark.clear(previous));
       }
     });
@@ -187,28 +210,45 @@ class SyncManager {
   }
 
   /// One incremental-or-full download of [collection] — see [PullWatermark].
+  ///
+  /// A collection that fails (refused by the deployed rules, a document this
+  /// build can't read) returns false and is asked for again next pass, so it
+  /// can't hold back the other pulls and every upload. Over quota or no
+  /// connection still ends the pass.
   Future<bool> _pull(
     String uid,
     String collection,
     Future<bool> Function() hasLocalRows,
     Future<PullResult> Function({DateTime? since}) download,
   ) async {
-    final mark = await PullWatermark.read(uid, collection);
-    final since = PullWatermark.queryFloor(
-      watermark: mark,
-      hasLocalRows: mark == null ? false : await hasLocalRows(),
-    );
-    final result = await download(since: since);
-    await PullWatermark.write(
-      uid,
-      collection,
-      PullWatermark.advance(
-        current: since == null ? null : mark,
-        seen: result.maxSyncedAt,
-        wasFullPull: since == null,
-      ),
-    );
-    return result.pulledAny;
+    try {
+      final mark = await PullWatermark.read(uid, collection);
+      final since = PullWatermark.queryFloor(
+        watermark: mark,
+        hasLocalRows: mark == null ? false : await hasLocalRows(),
+      );
+      final result = await download(since: since);
+      await PullWatermark.write(
+        uid,
+        collection,
+        PullWatermark.advance(
+          current: since == null ? null : mark,
+          seen: result.maxSyncedAt,
+          wasFullPull: since == null,
+        ),
+      );
+      return result.pulledAny;
+    } catch (e, stack) {
+      if (isQuotaError(e) ||
+          (e is FirebaseException && e.code == 'unavailable')) {
+        rethrow;
+      }
+      _pullFailed = true;
+      debugPrint('[SyncManager] $collection pull failed: $e');
+      reportSilently(e, stack,
+          where: 'sync.pull.$collection', onceKey: collection);
+      return false;
+    }
   }
 
   /// One full maintenance pull after upgrading to schema v20. Builds before
@@ -387,21 +427,36 @@ class SyncManager {
       //
       // Incremental after the first pull since sign-in, and skipped while a
       // ride is being recorded — §90.C7.
-      final skipDownloads = _isRecording;
-      var pulledBikes = false;
-      var pulledRides = false;
-      if (!skipDownloads) {
+      //
+      // Each pull invalidates its providers as soon as it lands: a later
+      // pull that ends the pass must not leave these rows unseen.
+      final last = _lastPull;
+      final skipDownloads = _isRecording ||
+          (last != null &&
+              last.uid == uid &&
+              DateTime.now().difference(last.at).abs() < pullInterval);
+      _pullFailed = false;
+      _cloudRepository.pullIncomplete = false;
+      // Bikes on every pass while the app is on screen, even inside
+      // [pullInterval]: a bike edited here uploads as a whole document, so a
+      // stale copy would overwrite another phone's distance. An unchanged
+      // garage costs one read.
+      if (!_isRecording && (appVisible || !skipDownloads)) {
         await resetPullMarksOnceForV28(uid);
-        pulledBikes = await _pull(
+        if (await _pull(
           uid,
           'bikes',
           () =>
               _hasRows('SELECT 1 FROM bikes WHERE user_id = ? LIMIT 1', [uid]),
           ({DateTime? since}) =>
               _cloudRepository.downloadBikes(uid, since: since),
-        );
+        )) {
+          _ref?.invalidate(garageProvider);
+        }
+      }
+      if (!skipDownloads) {
         await _resetMaintenanceMarkOnceForV20(uid);
-        await _pull(
+        if (await _pull(
           uid,
           'maintenance',
           () => _hasRows('''
@@ -411,7 +466,9 @@ class SyncManager {
           ''', [uid]),
           ({DateTime? since}) =>
               _cloudRepository.downloadMaintenance(uid, since: since),
-        );
+        )) {
+          _ref?.invalidate(maintenanceProvider);
+        }
         if (await _pull(
           uid,
           'fuelLogs',
@@ -447,31 +504,32 @@ class SyncManager {
       }
       await _backfillMaintenanceSettings(uid);
       if (!skipDownloads) {
-        pulledRides = await _pull(
+        // Rides that just landed in the local table are invisible until the
+        // providers that read that table are rebuilt. riderStatsProvider watches
+        // only currentUserProvider and garageProvider, so on a device whose
+        // bikes were already local (no bikes pulled) *nothing* re-read the
+        // rides table after a download — the stat strip kept rendering whatever
+        // it computed at launch, before this download finished, until the app
+        // was restarted. That is the "phone says 43 rides / 119 km, second
+        // device says 20 / 26" report: both devices held identical rows, the
+        // second one was just showing a pre-download snapshot of them
+        // (issues §28). Invalidate on the download's own return value
+        // rather than piggybacking on the bikes pull, which is false in
+        // exactly the case that matters.
+        if (await _pull(
           uid,
           'rides',
           () =>
               _hasRows('SELECT 1 FROM rides WHERE user_id = ? LIMIT 1', [uid]),
           ({DateTime? since}) =>
               _cloudRepository.downloadRides(uid, since: since),
-        );
-      }
-      if (pulledBikes) _ref?.invalidate(garageProvider);
-      // Rides that just landed in the local table are invisible until the
-      // providers that read that table are rebuilt. riderStatsProvider watches
-      // only currentUserProvider and garageProvider, so on a device whose
-      // bikes were already local (pulledBikes == false) *nothing* re-read the
-      // rides table after a download — the stat strip kept rendering whatever
-      // it computed at launch, before this download finished, until the app
-      // was restarted. That is the "phone says 43 rides / 119 km, second
-      // device says 20 / 26" report: both devices held identical rows, the
-      // second one was just showing a pre-download snapshot of them
-      // (issues §28). Invalidate on the download's own return value
-      // rather than piggybacking on pulledBikes, which is false in exactly
-      // the case that matters.
-      if (pulledRides) {
-        _ref?.invalidate(riderStatsProvider);
-        _ref?.invalidate(rideHistoryProvider);
+        )) {
+          _ref?.invalidate(riderStatsProvider);
+          _ref?.invalidate(rideHistoryProvider);
+        }
+        if (!_pullFailed && !_cloudRepository.pullIncomplete) {
+          _lastPull = (uid: uid, at: DateTime.now());
+        }
       }
 
       // Fetch unsynced rides. Goes through the DAO rather than querying
@@ -528,7 +586,7 @@ class SyncManager {
       // download half of this sync would happily pull them back. Removing
       // them first means one sync cycle fully settles a deletion instead of
       // fighting itself.
-      for (final bikeId in await BikeDao().pendingRemoteDeletions()) {
+      for (final bikeId in await BikeDao().pendingRemoteDeletions(uid)) {
         try {
           await _cloudRepository.deleteBikeRemote(uid, bikeId);
           await BikeDao().markDeletionSynced(bikeId);
@@ -635,7 +693,7 @@ class SyncManager {
   /// new device it only ever re-uploads what was just restored. The flag is
   /// set only once every bike is queued; a failure retries next cycle.
   Future<void> _backfillMaintenanceSettings(String uid) async {
-    final key = 'maintenance_settings_backfilled_$uid';
+    final key = MaintenanceSettingsSync.backfilledPrefKey(uid);
     try {
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getBool(key) ?? false) return;
@@ -659,6 +717,11 @@ class SyncManager {
   /// Sync on return to the foreground (critique oct27 #6), at most once per
   /// [connectivityThrottle] so switching apps doesn't spend reads each time.
   Future<void> syncOnResume() async {
+    final last = _lastPull;
+    if (last != null &&
+        DateTime.now().difference(last.at) >= resumePullInterval) {
+      _lastPull = null;
+    }
     final delay = connectivitySyncDelay(
         lastSyncStartedAt: _lastSyncStartedAt, now: DateTime.now());
     if (delay == Duration.zero) await _performSync();

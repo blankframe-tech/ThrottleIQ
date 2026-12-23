@@ -25,6 +25,16 @@ class _FakeAuth extends StateNotifier<AsyncValue<void>>
         : AsyncValue.error(reject!, StackTrace.empty);
   }
 
+  final resets = <String>[];
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    resets.add(email);
+    state = reject == null
+        ? const AsyncValue.data(null)
+        : AsyncValue.error(reject!, StackTrace.empty);
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -117,8 +127,37 @@ void main() {
 
   testWidgets('"Sign Up" opens the register page', (tester) async {
     await pump(tester);
+    await tester.ensureVisible(find.text('Sign Up'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign Up'));
     await tester.pumpAndSettle();
     expect(find.text('Register page'), findsOneWidget);
+  });
+
+  testWidgets('forgot password needs an address, not a password',
+      (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Email required'), findsOneWidget);
+    expect(auth.resets, isEmpty);
+
+    await tester.enterText(field(0), ' rider@example.com ');
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(auth.resets, ['rider@example.com']);
+    expect(find.textContaining('rider@example.com has an account'),
+        findsOneWidget);
+    expect(find.text('Password too short'), findsNothing);
+  });
+
+  testWidgets('an unknown address gets the same neutral answer',
+      (tester) async {
+    await pump(tester, reject: FirebaseAuthException(code: 'user-not-found'));
+    await tester.enterText(field(0), 'nobody@example.com');
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('nobody@example.com has an account'),
+        findsOneWidget);
   });
 }

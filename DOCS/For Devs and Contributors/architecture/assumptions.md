@@ -114,6 +114,7 @@ data mid-session.
 refuses to run without both an explicit `--yes-i-really-mean-it` flag and
 a `FIREBASE_PROJECT_ID` that matches, and prints per-collection counts
 first. See `scripts/README.md`.
+(Removed 2026-12-23: the app is live, so a production wipe script must not exist.)
 
 ## Assumption 7 — schema and shared-file ownership were partitioned up front
 

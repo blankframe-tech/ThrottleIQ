@@ -31,7 +31,7 @@ throwaway movement data, over one WebSocket per client:
 
 | Feature | RTDB path | Writer cadence | Firestore it replaces |
 |---|---|---|---|
-| Partner live viewer | `/live_shares/{token}` | 1 Hz while sharing and riding | position fields of `liveSessions/{token}` (still written every 10 s as the fallback) |
+| Partner live viewer | `/live_shares/{token}` | 1 Hz while sharing and riding | position fields of `liveSessions/{token}` (still written, every 20 s, as the fallback) |
 | Group rides (**client removed 2026-10-14**, see below) | `/group_rides/{rideId}/locations/{uid}` | every 2 s when moved ≥ 5 m, 30 s heartbeat | `groupRides/{id}/memberLocations/{uid}` (demoted to a 2 min heartbeat while RTDB is healthy) |
 | Chat typing | `/chat_presence/{chatId}/{uid}` | on keystroke, throttled to 1 per 3 s; `false` after 4 s idle | nothing (new) |
 

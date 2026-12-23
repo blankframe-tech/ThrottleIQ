@@ -92,6 +92,27 @@ final currentPositionProvider = FutureProvider<Position>((ref) async {
 /// How long [currentPositionProvider] waits for a fresh fix.
 const currentPositionTimeLimit = Duration(seconds: 15);
 
+/// A fix older than this no longer says where the rider is.
+const staleFixAge = Duration(minutes: 2);
+
+bool isStaleFix(Position fix) =>
+    DateTime.now().difference(fix.timestamp) > staleFixAge;
+
+/// [currentPositionProvider] keeps its fix for the whole app session, so
+/// whoever shows distances calls this on (re)open.
+void refreshStalePosition(WidgetRef ref) {
+  if (!ref.exists(currentPositionProvider)) return;
+  final position = ref.read(currentPositionProvider);
+  final fix = position.valueOrNull;
+  if (fix != null && !position.isLoading && isStaleFix(fix)) {
+    ref.invalidate(currentPositionProvider);
+  }
+}
+
+/// How long [nearbyPlacesProvider] waits for the server before showing the
+/// cached places.
+const placesRefreshTimeout = Duration(seconds: 8);
+
 /// Every nearby place within [radiusKm] (a [placesRadiusOptionsKm] value),
 /// all categories, safety points included. The Places hub filters by
 /// category, search text and tags client-side (`applyPlacesQuery`) and pulls
@@ -109,9 +130,12 @@ final nearbyPlacesProvider =
   final position = await ref.watch(currentPositionProvider.future);
   final cache = ref.watch(placesCacheProvider);
   final (lat, lng) = (position.latitude, position.longitude);
+  final hasCached = (await cache.nearby(lat, lng, radiusKm)).isNotEmpty;
   try {
-    // Reads only cells not read in the last few days, plus what changed.
-    await cache.refresh(lat, lng, radiusKm);
+    // Reads only cells not read in the last two weeks, plus what changed.
+    final refresh = cache.refresh(lat, lng, radiusKm);
+    // With something to show, a weak connection doesn't get to spin forever.
+    await (hasCached ? refresh.timeout(placesRefreshTimeout) : refresh);
   } catch (e, st) {
     // Offline: the cached places stand in, unless there are none.
     final cached = await cache.nearby(lat, lng, radiusKm);
@@ -191,10 +215,12 @@ Future<int> importNearbyOsmPlaces(
   );
   if (candidates.isEmpty) return 0;
 
+  final nearest = nearestImportCandidates(
+      candidates, position.latitude, position.longitude);
   final existingOsmIds = await _placeRepository
-      .getExistingOsmIds(candidates.map((c) => c.osmId).toList());
+      .getExistingOsmIds(nearest.map((c) => c.osmId).toList());
   final newCandidates =
-      candidates.where((c) => !existingOsmIds.contains(c.osmId)).toList();
+      nearest.where((c) => !existingOsmIds.contains(c.osmId)).toList();
 
   // One batched write per 400 places (ids `osm_<type>_<id>`) instead of an
   // awaited add() per place.

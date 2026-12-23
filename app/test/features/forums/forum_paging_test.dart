@@ -53,6 +53,18 @@ void main() {
       expect(page.hasMore, isTrue);
     });
 
+    test('a full page that lost a bad doc still has more', () {
+      // Limit 3, one doc unreadable: two posts, but the source was full.
+      final page = mergeForumPostPages(
+          [
+            [post('a', 1), post('b', 2)]
+          ],
+          limit: 3,
+          pageSizes: [2]);
+      expect(page.hasMore, isTrue);
+      expect(page.cursor, minutesAgo(2));
+    });
+
     test('a post returned by two pages is shown once', () {
       final page = mergeForumPostPages([
         [post('x', 1)],

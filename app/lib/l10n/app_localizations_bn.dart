@@ -49,7 +49,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get emergencyContactsDescription =>
-      'দুর্ঘটনা ধরা পড়লে ও আপনি 60 সেকেন্ডের মধ্যে সাড়া না দিলে তা লগ করা হবে — স্বয়ংক্রিয় SMS/ইমেইল সতর্কতা এখনো চালু হয়নি।';
+      'আপনার SafeQR কার্ডে ও সহজ মোডের জরুরি বাটনে ব্যবহার হয়। ThrottleIQ এখনো দুর্ঘটনা ধরে না বা কাউকে সতর্ক করে না।';
 
   @override
   String get emergencyContactsNotAlertedBanner =>
@@ -105,7 +105,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navRecordLabel => 'রেকর্ড';
 
   @override
-  String get navPlacesLabel => 'স্থান';
+  String get navPlacesLabel => 'জায়গা';
 
   @override
   String get navProfileLabel => 'প্রোফাইল';
@@ -298,7 +298,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get autoTrackingLocationServicesOffMessage =>
-      'রাইড শনাক্ত করতে ThrottleIQ-কে লোকেশন সার্ভিস চালু করুন।';
+      'ThrottleIQ যাতে রাইড শনাক্ত করতে পারে, সেজন্য লোকেশন সার্ভিস চালু করুন।';
 
   @override
   String get autoTrackingPermissionDeniedMessage =>
@@ -851,7 +851,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get brakeCaps => 'ব্রেক';
 
   @override
-  String get accelCaps => 'এক্সেল';
+  String get accelCaps => 'গতি বাড়া';
 
   @override
   String get turnOnLocation => 'লোকেশন চালু করুন';
@@ -1286,7 +1286,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get duration => 'সময়কাল';
 
   @override
-  String trackPoints(Object polylineCount) {
+  String trackPoints(int polylineCount) {
     return '$polylineCountটি ট্র্যাক পয়েন্ট';
   }
 
@@ -1306,7 +1306,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get downvote => 'ডাউনভোট';
 
   @override
-  String commentsCount(Object comments) {
+  String commentsCount(int comments) {
     return '$commentsটি কমেন্ট';
   }
 
@@ -1367,7 +1367,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noForumsMatchThat => 'এমন কোনো ফোরাম নেই।';
 
   @override
-  String followersPosts(Object followerCount, Object postCount) {
+  String followersPosts(int followerCount, int postCount) {
     return '$followerCount ফলোয়ার · $postCountটি পোস্ট';
   }
 
@@ -1602,7 +1602,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get topics => 'বিষয়';
 
   @override
-  String postsFollowers(Object postCount, Object followerCount) {
+  String postsFollowers(int postCount, int followerCount) {
     return '$postCountটি পোস্ট · $followerCount ফলোয়ার';
   }
 
@@ -1902,7 +1902,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get dueSoonTitle => 'শীঘ্রই বাকি';
+  String get dueSoonTitle => 'শীঘ্রই করতে হবে';
 
   @override
   String get whatWouldLikeMaintain => 'কী কী মেইনটেইন করতে চান?';
@@ -1930,7 +1930,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get seeAll20Checks => '20+ চেক ও অ্যাডভান্সড সেটআপ দেখুন';
 
   @override
-  String get dueSoon => 'শীঘ্রই বাকি';
+  String get dueSoon => 'শীঘ্রই করতে হবে';
 
   @override
   String intervalEvery(Object imperial) {
@@ -2751,7 +2751,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String serviceDueIn(String item, String km) {
-    return '$item · আরও $km কিমি পরে বাকি';
+    return '$item · আর $km কিমি পরে করতে হবে';
   }
 
   @override
@@ -3415,7 +3415,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String hardBrakesRapidAccel(
-      Object hardBrakeCount, Object rapidAccelCount, Object highJerkCount) {
+      int hardBrakeCount, Object rapidAccelCount, int highJerkCount) {
     return '$hardBrakeCountটি হার্ড ব্রেক · $rapidAccelCountটি র‍্যাপিড এক্সেল · $highJerkCountটি ঝাঁকুনি';
   }
 
@@ -4930,7 +4930,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get groupRideRideStats => 'রাইডের তথ্য';
 
   @override
-  String get maintSettingsTitle => 'রক্ষণাবেক্ষণ সেটিংস';
+  String get maintSettingsTitle => 'মেইনটেন্যান্স সেটিংস';
 
   @override
   String get maintCustomizeChecks => 'চেক কাস্টমাইজ করুন';
@@ -6006,13 +6006,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get communityClubs => 'রাইডার ক্লাব';
 
   @override
-  String get clubMaintainerBadge => 'রক্ষণাবেক্ষণকারী';
+  String get clubMaintainerBadge => 'মেইনটেইনার';
 
   @override
   String get boardWrenchBench => 'রেঞ্চ বেঞ্চ';
 
   @override
-  String get boardWrenchBenchBlurb => 'রক্ষণাবেক্ষণ, সার্ভিসিং, নিজে মেরামত';
+  String get boardWrenchBenchBlurb => 'মেইনটেন্যান্স, সার্ভিসিং, নিজে মেরামত';
 
   @override
   String get boardSparkPlug => 'স্পার্ক প্লাগ কর্নার';
@@ -6099,7 +6099,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get forumAttachmentRide => 'রাইডের সারাংশ';
 
   @override
-  String get forumAttachmentMaintenance => 'রক্ষণাবেক্ষণ লগ';
+  String get forumAttachmentMaintenance => 'মেইনটেন্যান্স লগ';
 
   @override
   String get forumRemoveAttachment => 'সংযুক্তি সরান';
@@ -6245,7 +6245,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get archiveOptServiceLogsHint =>
-      'এই বাইকের রক্ষণাবেক্ষণের ইতিহাস মুছে দেয়।';
+      'এই বাইকের মেইনটেন্যান্সের ইতিহাস মুছে দেয়।';
 
   @override
   String get archiveOptPhotos => 'ছবি';
@@ -6396,11 +6396,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'পরিবারকে একটি লাইভ লিংক পাঠান, যাতে তারা আপনার রাইড দেখতে পারে। রাইড শেষ হলে এটি বন্ধ হয়ে যায়।';
 
   @override
-  String get tourCockpitSafetyTitle => 'রাইড সতর্কতা ও দুর্ঘটনা যাচাই';
+  String get tourCockpitSafetyTitle => 'রাইড সতর্কতা';
 
   @override
   String get tourCockpitSafetyBody =>
-      'অতিরিক্ত গতি, হঠাৎ ব্রেক ও ক্লান্তি নিয়ে সতর্কবার্তা পান। দুর্ঘটনা সন্দেহ হলে \"আমি ঠিক আছি\" ট্যাপ করুন, নইলে আপনার জরুরি যোগাযোগদের জানানো হবে।';
+      'অতিরিক্ত গতি, হঠাৎ ব্রেক ও ক্লান্তি নিয়ে সতর্কবার্তা পান। ThrottleIQ এখনো দুর্ঘটনা ধরে না বা আপনার হয়ে কাউকে খবর দেয় না।';
 
   @override
   String get tourCockpitJamTitle => 'জ্যাম চিহ্নিত করুন';
@@ -6424,21 +6424,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tourAutoDetectBody =>
-      'সেটিংসে অটো ট্র্যাকিং চালু করুন, তাহলে রওনা দিলেই নিজে থেকে রেকর্ডিং শুরু হবে।';
+      'সেটিংসে \"স্বয়ংক্রিয়ভাবে রাইড শনাক্ত করুন\" চালু করুন, তাহলে রওনা দিলেই নিজে থেকে রেকর্ডিং শুরু হবে।';
 
   @override
-  String get tourAutoFilterTitle => 'রাইড নয় এমন যাত্রা বাদ';
+  String get tourAutoFilterTitle => 'ছোট যাত্রা বাদ';
 
   @override
   String get tourAutoFilterBody =>
-      'হাঁটা, বাস ও গাড়ির যাত্রা বাদ পড়ে, শুধু মোটরসাইকেল রাইড রাখা হয়।';
+      'হাঁটা ও খুব ছোট যাত্রা বাদ পড়ে। বাস বা গাড়ির যাত্রাও রেকর্ড হতে পারে: সেটি মুছে দিন, দূরত্বও বাইক থেকে বাদ যাবে।';
 
   @override
   String get tourAutoHistoryTitle => 'শনাক্তকরণ দেখুন';
 
   @override
   String get tourAutoHistoryBody =>
-      'অটো ট্র্যাকিং টাইল থেকে শনাক্তকরণের ইতিহাস খুলে দেখুন কী রেকর্ড হয়েছে এবং কেন।';
+      'শনাক্ত হওয়া রাইড আপনার রাইড তালিকায় দেখা যায়। যেকোনোটি খুলে দেখুন বা মুছুন।';
 
   @override
   String get tourRidesTitle => 'সংখ্যায় আপনার রাইডিং';
@@ -6497,14 +6497,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'বাইক বিক্রি করেছেন? আর্কাইভ করুন। এটি 90 দিন আর্কাইভ করা বাইকের তালিকায় থাকে, এর মধ্যে আবার ফিরিয়ে আনতে পারবেন।';
 
   @override
-  String get tourMaintenanceTitle => 'সময়মতো রক্ষণাবেক্ষণ';
+  String get tourMaintenanceTitle => 'সময়মতো মেইনটেন্যান্স';
 
   @override
   String get tourMaintenanceSubtitle =>
       'আপনি আসলে যত কিলোমিটার চালান, তার ভিত্তিতে সার্ভিস রিমাইন্ডার।';
 
   @override
-  String get tourMaintenanceLocation => 'গ্যারেজ › রক্ষণাবেক্ষণ';
+  String get tourMaintenanceLocation => 'গ্যারেজ › মেইনটেন্যান্স';
 
   @override
   String get tourMaintenanceDueTitle => 'কী বাকি, এক নজরে';
@@ -6633,7 +6633,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tourForumsBikeBody =>
-      'পোস্টে আপনার বাইক বা রক্ষণাবেক্ষণ লগ যুক্ত করুন, যাতে সবাই জানে আপনি ঠিক কোন বাইক চালান।';
+      'পোস্টে আপনার বাইক বা মেইনটেন্যান্স লগ যুক্ত করুন, যাতে সবাই জানে আপনি ঠিক কোন বাইক চালান।';
 
   @override
   String get tourGarageSubtitleNoTracking =>
@@ -6991,7 +6991,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get communityOffDescription => 'কমিউনিটি নেই';
 
   @override
-  String get placesModuleTitle => 'প্লেস ও রুট';
+  String get placesModuleTitle => 'জায়গা ও রুট';
 
   @override
   String get placesModuleSubtitle =>
@@ -7002,7 +7002,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get rideTrackingModuleSubtitle =>
-      'রেকর্ডিং, রাইড অ্যানালিটিক্স, স্বয়ংক্রিয় ওডোমিটার ও ক্র্যাশ শনাক্তকরণ। আপনার লোকেশন ব্যবহার করে।';
+      'রেকর্ডিং, রাইড অ্যানালিটিক্স ও স্বয়ংক্রিয় ওডোমিটার। আপনার লোকেশন ব্যবহার করে।';
 
   @override
   String get moduleKeepOnAction => 'চালু রাখুন';
@@ -7025,18 +7025,18 @@ class AppLocalizationsBn extends AppLocalizations {
       'ফোরামও হারাবেন, যেখানে আপনার একই বাইকের মালিকরা প্রশ্নের উত্তর দেন ও সমাধান শেয়ার করেন। আগে পোস্ট করা সবকিছু থেকে যাবে।';
 
   @override
-  String get placesOffWarningTitle => 'প্লেস বন্ধ করবেন?';
+  String get placesOffWarningTitle => 'জায়গা বন্ধ করবেন?';
 
   @override
   String get placesOffWarningBody =>
-      'পেট্রোল পাম্প, মেকানিক, পুলিশ চেকপোস্ট, স্পিড ক্যামেরা বা আপনার সেভ করা রুট দেখবেন না, যা আশেপাশের রাইডাররা যাচাই করেছেন।';
+      'রাইডারদের যোগ করা ও OpenStreetMap থেকে আসা জায়গা (পেট্রোল পাম্প, মেকানিক, পুলিশ চেকপোস্ট, স্পিড ক্যামেরা) বা আপনার সেভ করা রুট দেখবেন না।';
 
   @override
   String get rideTrackingOffWarningTitle => 'রাইড ট্র্যাকিং বন্ধ করবেন?';
 
   @override
   String get rideTrackingOffWarningBody =>
-      'ThrottleIQ আপনার লোকেশন ব্যবহার বন্ধ করবে। রাইড রেকর্ডিং, অ্যানালিটিক্স, ট্রিপ শনাক্তকরণ ও ক্র্যাশ শনাক্তকরণ বন্ধ হবে, আর সার্ভিস রিমাইন্ডার শুধু আপনার দেওয়া ওডোমিটার রিডিং ব্যবহার করবে। আগের রাইডগুলো থেকে যাবে।';
+      'ThrottleIQ আপনার লোকেশন ব্যবহার বন্ধ করবে। রাইড রেকর্ডিং, অ্যানালিটিক্স ও ট্রিপ শনাক্তকরণ বন্ধ হবে, আর সার্ভিস রিমাইন্ডার শুধু আপনার দেওয়া ওডোমিটার রিডিং ব্যবহার করবে। আগের রাইডগুলো থেকে যাবে।';
 
   @override
   String get rideTrackingOffDuringRide =>
@@ -7111,7 +7111,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get simpleRidesNotFound => 'এই রাইডটি এই ফোনে নেই।';
 
   @override
-  String get simpleBikeChecksTitle => 'রক্ষণাবেক্ষণ';
+  String get simpleBikeChecksTitle => 'মেইনটেন্যান্স';
 
   @override
   String get simpleBikeCheckOk => 'ঠিক আছে';
@@ -7135,7 +7135,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'এখনো কোনো চেক সেট করা হয়নি। কোনটা শেষ কবে করেছেন জানান, আমরা মনে করিয়ে দেব।';
 
   @override
-  String get simpleBikeSetupAction => 'রক্ষণাবেক্ষণ সেট আপ করুন';
+  String get simpleBikeSetupAction => 'মেইনটেন্যান্স সেট আপ করুন';
 
   @override
   String get simpleBikeFuelTitle => 'জ্বালানির হিসাব';
@@ -7193,7 +7193,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get simpleModeOnBody =>
-      'আপনি শুধু দরকারি জিনিস দেখবেন। ফোরাম, চ্যাট, রাইড ফিড, প্লেস, রুট আর বিস্তারিত পরিসংখ্যান লুকানো থাকবে, মুছে যাবে না। যেকোনো সময় সেটিংস → অ্যাডভান্সড থেকে বন্ধ করলেই সব ফিরে আসবে।';
+      'আপনি শুধু দরকারি জিনিস দেখবেন। ফোরাম, চ্যাট, রাইড ফিড, জায়গা, রুট আর বিস্তারিত পরিসংখ্যান লুকানো থাকবে, মুছে যাবে না। যেকোনো সময় সেটিংস থেকে বন্ধ করলেই সব ফিরে আসবে।';
 
   @override
   String get simpleModeOnAction => 'সহজ মোড চালু করুন';
@@ -7565,7 +7565,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get indriyoDescription =>
-      'রাইডের সময় ব্লাইন্ড-স্পট সতর্কতাসহ পেছনের দৃশ্য দেখতে ইন্দ্রিয় রিয়ার ক্যামেরা যুক্ত করুন।';
+      'রাইডের সময় পেছনের দৃশ্য দেখতে ইন্দ্রিয় রিয়ার ক্যামেরা যুক্ত করুন। এটি কোনো সতর্কতা দেয় না।';
 
   @override
   String get indriyoEnableTitle => 'ইন্দ্রিয় ব্যবহার করুন';
@@ -7785,7 +7785,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get goalsFootnote =>
-      'কিছুই মুছে যায় না। Settings → Advanced থেকে যেকোনো সময় বদলাতে পারবেন।';
+      'কিছুই মুছে যায় না। সেটিংস → অ্যাডভান্সড থেকে যেকোনো সময় বদলাতে পারবেন।';
 
   @override
   String get goalsContinue => 'এগিয়ে যান';
@@ -7873,7 +7873,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get bikeNotesCostHint => 'খরচ ৳ (ঐচ্ছিক)';
 
   @override
-  String get bikeNotesPin => 'রক্ষণাবেক্ষণ পাতায় পিন করুন';
+  String get bikeNotesPin => 'মেইনটেন্যান্স পাতায় পিন করুন';
 
   @override
   String get bikeNotesAdd => 'যোগ করুন';
@@ -8128,4 +8128,191 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get rideReportTitle => 'ThrottleIQ রাইড রিপোর্ট';
+
+  @override
+  String get recordingPreciseLocationOff =>
+      'সঠিক (Precise) লোকেশন বন্ধ আছে। রাইড রেকর্ড করতে সেটিংসে গিয়ে চালু করুন।';
+
+  @override
+  String get autoTrackingChannelName => 'রাইড রেকর্ডিং';
+
+  @override
+  String get autoTrackingChannelDesc =>
+      'ThrottleIQ যখন রাইড রেকর্ড করে বা রাইড শুরু হওয়ার অপেক্ষায় থাকে, তখন দেখানো হয়।';
+
+  @override
+  String get autoTrackingWatchingNotification => 'রাইড শনাক্ত করার অপেক্ষায়';
+
+  @override
+  String get indriyoNoSignal => 'ক্যামেরার সিগন্যাল নেই';
+
+  @override
+  String get indriyoMirrorOnly => 'শুধু আয়না - কোনো সতর্কতা নেই';
+
+  @override
+  String statsShareGetApp(String link) {
+    return 'ThrottleIQ নিন: $link';
+  }
+
+  @override
+  String groupRideRemoveRiderTitle(String name) {
+    return '$name-কে এই রাইড থেকে সরাবেন?';
+  }
+
+  @override
+  String get groupRideRemoveRiderBody =>
+      'গ্রুপ কোথায় আছে তিনি আর দেখতে পাবেন না, এবং কোড দিয়ে এই রাইডে আবার যোগ দিতে পারবেন না।';
+
+  @override
+  String get groupRideEndForAllTitle => 'সবার জন্য গ্রুপ রাইড শেষ করবেন?';
+
+  @override
+  String get groupRideEndForAllBody =>
+      'রাইডটি আপনি শুরু করেছেন, তাই আপনি ছেড়ে গেলে পুরো গ্রুপের জন্য এটি শেষ হয়ে যাবে এবং রাইড কোডটি আর কাজ করবে না। আপনার নিজের রাইড রেকর্ডিং চলতে থাকবে।';
+
+  @override
+  String notifFollowedYou(String name) {
+    return '$name আপনাকে ফলো করা শুরু করেছেন';
+  }
+
+  @override
+  String notifInvitedToRide(String name) {
+    return '$name আপনাকে একসাথে রাইড করতে আমন্ত্রণ জানিয়েছেন';
+  }
+
+  @override
+  String notifJoinedYourRide(String name) {
+    return '$name আপনার রাইডে যোগ দিয়েছেন';
+  }
+
+  @override
+  String get feedLiveBadge => 'লাইভ';
+
+  @override
+  String feedRidingCount(int count) {
+    return '$count জন রাইডে আছেন';
+  }
+
+  @override
+  String get deleteReplyQuestion => 'রিপ্লাই মুছবেন?';
+
+  @override
+  String forumReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি রিপ্লাই',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeAdded => 'জায়গা যোগ করা হয়েছে';
+
+  @override
+  String get simpleHomeCall999 => '999-এ কল করুন (জরুরি)';
+
+  @override
+  String simpleHomeLocationSmsStale(String minutes, String link) {
+    return 'আমার সাহায্য দরকার। $minutes মিনিট আগের শেষ জানা অবস্থান: $link';
+  }
+
+  @override
+  String get privacyPolicy => 'গোপনীয়তা নীতি';
+
+  @override
+  String get privacyPolicySubtitle => 'আমরা কী রাখি, কে দেখে, আর কীভাবে মুছবেন';
+
+  @override
+  String get byContinuingYouAgree =>
+      'চালিয়ে গেলে আপনি কমিউনিটি নিয়ম ও গোপনীয়তা নীতি মেনে নিচ্ছেন।';
+
+  @override
+  String get forgotPassword => 'পাসওয়ার্ড ভুলে গেছেন?';
+
+  @override
+  String passwordResetSent(String email) {
+    return '$email দিয়ে অ্যাকাউন্ট থাকলে পাসওয়ার্ড রিসেটের লিংক পাঠানো হচ্ছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।';
+  }
+
+  @override
+  String get deleteAccountExplain =>
+      'এটি আর ফেরানো যাবে না। আপনাকে আবার সাইন ইন করতে বলা হতে পারে।\n\nএখনই মুছে যাবে: আপনার সাইন-ইন, এই ফোনে রাখা সবকিছু, এবং ক্লাউডে থাকা রাইড ও GPS ট্র্যাক, শেয়ার করা রাইড, বাইক, মেইনটেন্যান্স ও ফুয়েল লগ, সেভ করা রুট, জরুরি কন্টাক্ট, মেডিকেল কার্ড, ফলো, নোটিফিকেশন ও লাইভ লিংক। আপনার প্রোফাইল লুকিয়ে ফেলা হবে।\n\nএখনই মুছবে না: ফোরাম পোস্ট ও রিপ্লাই, কমেন্ট, রিভিউ, জায়গা, মেসেজ, গ্রুপ রাইড, আপলোড করা ছবি, দুর্ঘটনার রেকর্ড, ব্যাজ, এবং আপনার প্রোফাইল ও ইউজারনেমের রেকর্ড। এগুলো, আর এখন যা মোছা যায়নি, তা মুছতে যে ইমেইল দিয়ে সাইন আপ করেছিলেন সেটি থেকে hello@blankframe.tech-এ ইমেইল করুন। 30 দিনের মধ্যে আমরা নিজেরাই মুছে দেব।';
+
+  @override
+  String bugReportSendTo(String email) {
+    return 'রিপোর্টটি $email ঠিকানায় পাঠান।';
+  }
+
+  @override
+  String get timeAgoJustNow => 'এইমাত্র';
+
+  @override
+  String timeAgoMinutes(String count) {
+    return '$count মিনিট আগে';
+  }
+
+  @override
+  String timeAgoHours(String count) {
+    return '$count ঘণ্টা আগে';
+  }
+
+  @override
+  String timeAgoDays(String count) {
+    return '$count দিন আগে';
+  }
+
+  @override
+  String get thisIsEbike => 'এটি একটি ই-বাইক';
+
+  @override
+  String get checkHintFuel => 'যেমন: Octane 95, Shell V-Power, 14 লিটার ট্যাংক';
+
+  @override
+  String get checkHintOilChange => 'যেমন: Motul 7100 10W-40 সিনথেটিক (1.2L)';
+
+  @override
+  String get checkHintOilFilter => 'যেমন: K&N KN-204-1, OEM 16097-0008';
+
+  @override
+  String get checkHintTire =>
+      'যেমন: সামনে: 110/70 R17 (DOT 2423), পেছনে: 140/70 R17 (DOT 3023)';
+
+  @override
+  String get checkHintChain =>
+      'যেমন: DID 520 X-Ring (114 লিংক), Motul চেইন পেস্ট';
+
+  @override
+  String get checkHintChainTension => 'যেমন: সাইড স্ট্যান্ডে 25-30 মিমি ঢিলা';
+
+  @override
+  String get checkHintBrakeFluid =>
+      'যেমন: Motul DOT 5.1 / DOT 4 হাইড্রলিক ফ্লুইড';
+
+  @override
+  String get checkHintFrontPads => 'যেমন: Brembo Sintered 07BB38SA';
+
+  @override
+  String get checkHintRearPads => 'যেমন: Nissin OEM রিয়ার প্যাড / শু';
+
+  @override
+  String get checkHintSparkPlug => 'যেমন: NGK CPR8EA-9, 0.8-0.9mm গ্যাপ';
+
+  @override
+  String get checkHintBattery => 'যেমন: Yuasa YTX9-BS 12V 8Ah AGM';
+
+  @override
+  String get checkHintCoolant => 'যেমন: Motul Motocool Expert 50:50 প্রিমিক্স';
+
+  @override
+  String get checkHintAirFilter =>
+      'যেমন: BMC / K&N ধোয়া যায় এমন এয়ার ফিল্টার';
+
+  @override
+  String get checkHintOther =>
+      'যেমন: ব্র্যান্ড, স্পেক, পার্ট নম্বর, তৈরির তারিখ, নোট...';
+
+  @override
+  String get placeAddedOnRideMap =>
+      'স্পিড ক্যামেরা যোগ হয়েছে। এটি রাইড ম্যাপে দেখা যাবে।';
 }

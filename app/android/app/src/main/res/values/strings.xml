@@ -52,6 +52,8 @@
     <string name="widget_apex_lean_right">MAX RIGHT</string>
     <string name="widget_apex_lat_g">PEAK G</string>
     <string name="widget_apex_symmetry_label">SYMMETRY</string>
+    <string name="widget_apex_symmetry_short">SYM: %1$s</string>
+    <string name="widget_apex_riding_score">RIDING SCORE: %1$s</string>
 
     <!-- Ride stats & analytics widgets -->
     <string name="widget_stats_title">RIDE STATS</string>

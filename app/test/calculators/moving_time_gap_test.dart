@@ -4,6 +4,12 @@ import 'package:throttleiq/features/ride/domain/calculators/average_speed.dart';
 /// §78.11: a GPS gap is credited as moving time by distance, not by the
 /// speed of the fix that ends it.
 void main() {
+  test('a wait between two moving fixes is not all moving time', () {
+    final ms = movingMsForGap(
+        gapMs: 45000, prevSpeedMs: 1.5, speedMs: 2, distanceM: 4);
+    expect(ms, closeTo(2300, 50));
+  });
+
   test('50 s gap, 0 → 5 m/s over 10 m adds about 4 s, not 50 s', () {
     final ms = movingMsForGap(
       gapMs: 50000,
@@ -24,8 +30,7 @@ void main() {
 
   test('a normal fix interval follows the ending fix', () {
     expect(
-        movingMsForGap(
-            gapMs: 1000, prevSpeedMs: 0, speedMs: 3, distanceM: 1.5),
+        movingMsForGap(gapMs: 1000, prevSpeedMs: 0, speedMs: 3, distanceM: 1.5),
         1000);
     expect(
         movingMsForGap(
@@ -35,8 +40,7 @@ void main() {
 
   test('distance-based credit never exceeds the gap', () {
     expect(
-      movingMsForGap(
-          gapMs: 10000, prevSpeedMs: 0, speedMs: 2, distanceM: 500),
+      movingMsForGap(gapMs: 10000, prevSpeedMs: 0, speedMs: 2, distanceM: 500),
       10000,
     );
   });
@@ -56,7 +60,6 @@ void main() {
 
   test('non-positive gaps add nothing', () {
     expect(
-        movingMsForGap(gapMs: 0, prevSpeedMs: 5, speedMs: 5, distanceM: 5),
-        0);
+        movingMsForGap(gapMs: 0, prevSpeedMs: 5, speedMs: 5, distanceM: 5), 0);
   });
 }

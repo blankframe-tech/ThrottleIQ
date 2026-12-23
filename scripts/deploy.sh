@@ -98,7 +98,8 @@ if [ -z "$RELEASE_TAG" ]; then
   if [[ "$PUBSPEC_VERSION" =~ beta\.([0-9.]+) ]]; then
     RELEASE_TAG="beta-v${BASH_REMATCH[1]}"
   else
-    RELEASE_TAG="v${PUBSPEC_VERSION%%+*}"
+    # The build number is part of the tag: a hotfix reuses the versionName.
+    RELEASE_TAG="v${PUBSPEC_VERSION%%+*}-build${PUBSPEC_VERSION##*+}"
   fi
 fi
 echo "🏷️ Target Release Tag: ${RELEASE_TAG}"
@@ -183,7 +184,8 @@ if [ "$CURRENT_BRANCH" = main ]; then
     RELEASE_BRANCH="release/${RELEASE_TAG}"
     echo "Pushing main to origin/${RELEASE_BRANCH}..."
     git push ${PUSH_FLAGS[@]+"${PUSH_FLAGS[@]}"} origin "HEAD:refs/heads/${RELEASE_BRANCH}"
-    if gh pr view "${RELEASE_BRANCH}" >/dev/null 2>&1; then
+    # Not `gh pr view`: that also finds an already merged PR for the branch.
+    if [ -n "$(gh pr list --head "${RELEASE_BRANCH}" --state open --json number --jq '.[].number')" ]; then
       echo "PR for ${RELEASE_BRANCH} already open."
     else
       gh pr create --base main --head "${RELEASE_BRANCH}" \

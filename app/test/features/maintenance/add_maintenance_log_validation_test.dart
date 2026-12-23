@@ -34,32 +34,38 @@ void main() {
       bikeId: 'b1', template: templateById('bajaj_pulsar_150'));
 
   late _Logs logsNotifier;
+  late _Profile profileNotifier;
 
   Future<void> pump(WidgetTester tester,
-      {bool throwOnSave = false, bool imperial = false}) async {
+      {bool throwOnSave = false,
+      bool imperial = false,
+      List<MaintenanceEntity> logs = const [],
+      String? visitId}) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    logsNotifier = _Logs(throwOnSave: throwOnSave);
+    logsNotifier = _Logs(throwOnSave: throwOnSave, logs: logs);
+    profileNotifier = _Profile(MaintenanceProfileEntity(
+      bikeId: 'b1',
+      templateId: 'bajaj_pulsar_150',
+      ridingProfile: RidingProfile.severe,
+      onboardedAt: now,
+    ));
 
     final router = GoRouter(routes: [
       GoRoute(
           path: '/',
-          builder: (_, __) => const AddMaintenanceLogScreen(bikeId: 'b1')),
+          builder: (_, __) =>
+              AddMaintenanceLogScreen(bikeId: 'b1', visitId: visitId)),
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
         garageProvider.overrideWith(() => _Garage([bike])),
         maintenanceProvider.overrideWith(() => logsNotifier),
         maintenanceConfigProvider.overrideWith(() => _Configs(configs)),
-        maintenanceProfileProvider
-            .overrideWith(() => _Profile(MaintenanceProfileEntity(
-                  bikeId: 'b1',
-                  templateId: 'bajaj_pulsar_150',
-                  ridingProfile: RidingProfile.severe,
-                  onboardedAt: now,
-                ))),
+        maintenanceProfileProvider.overrideWith(() => profileNotifier),
+        allBikesProvider.overrideWith((ref) async => [bike]),
         isMaintenanceCustomizedProvider.overrideWith((ref, id) async => true),
         bikeUsageProvider.overrideWith((ref, id) async => const BikeUsage(
             UsageStats(
@@ -197,6 +203,33 @@ void main() {
     expect(logsNotifier.lastDraft!.odometerKm, 13500);
   });
 
+  testWidgets('clearing the cost of a one-item visit clears its price',
+      (tester) async {
+    await pump(tester,
+        visitId: 'old',
+        logs: [_oil('old', DateTime(2026, 1, 1), 12500, cost: 500)]);
+    await tester.enterText(find.byKey(const Key('visitCost')), '');
+    await tapSave(tester);
+    expect(logsNotifier.lastDraft!.items.single.cost, isNull);
+  });
+
+  testWidgets('only the latest oil change sets the bike oil grade',
+      (tester) async {
+    final logs = [
+      _oil('old', DateTime(2025, 6, 1), 12000),
+      _oil('new', DateTime(2026, 6, 1), 13000),
+    ];
+    await pump(tester, visitId: 'old', logs: logs);
+    await tapSave(tester);
+    expect(logsNotifier.saveCalls, 1);
+    expect(profileNotifier.applied, isNull);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, visitId: 'new', logs: logs);
+    await tapSave(tester);
+    expect(profileNotifier.applied, OilGrade.mineral);
+  });
+
   testWidgets('imperial: shows miles, saves km', (tester) async {
     await pump(tester, imperial: true);
     expect(find.text('mi'), findsOneWidget);
@@ -210,6 +243,20 @@ void main() {
     expect(logsNotifier.lastDraft!.odometerKm, closeTo(1609.3, 0.5));
   });
 }
+
+MaintenanceEntity _oil(String visit, DateTime date, double km,
+        {double? cost}) =>
+    MaintenanceEntity(
+      id: visit,
+      visitId: visit,
+      bikeId: 'b1',
+      serviceType: ServiceType.oilChange,
+      date: date,
+      odometerKm: km,
+      cost: cost,
+      partGrade: OilGrade.mineral.name,
+      createdAt: date,
+    );
 
 class _Imperial extends MaintenanceImperialNotifier {
   _Imperial() {
@@ -225,12 +272,19 @@ class _Garage extends GarageNotifier {
 }
 
 class _Logs extends MaintenanceNotifier {
-  _Logs({this.throwOnSave = false});
+  _Logs({this.throwOnSave = false, this.logs = const []});
   final bool throwOnSave;
+  final List<MaintenanceEntity> logs;
   int saveCalls = 0;
   VisitDraft? lastDraft;
   @override
-  Future<List<MaintenanceEntity>> build(String bikeId) async => const [];
+  Future<List<MaintenanceEntity>> build(String bikeId) async => logs;
+  @override
+  Future<void> updateVisit(String visitKey, VisitDraft draft) async {
+    saveCalls++;
+    lastDraft = draft;
+  }
+
   @override
   Future<String> saveVisit(VisitDraft draft) async {
     saveCalls++;
@@ -252,4 +306,7 @@ class _Profile extends MaintenanceProfileNotifier {
   final MaintenanceProfileEntity? _p;
   @override
   Future<MaintenanceProfileEntity?> build(String bikeId) async => _p;
+  OilGrade? applied;
+  @override
+  Future<void> applyOilGrade(OilGrade grade) async => applied = grade;
 }

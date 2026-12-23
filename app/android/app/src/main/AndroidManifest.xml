@@ -168,6 +168,23 @@
             android:foregroundServiceType="location"
             android:exported="false" />
 
+        <!-- flutter_local_notifications scheduled notifications (day-end summary,
+             calendar maintenance alerts). The plugin does not merge these in:
+             without them the alarm fires into nothing and is lost on reboot. -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
         <!-- Home-screen App Widgets.
              Must be exported: the launcher process sends APPWIDGET_UPDATE
              broadcasts to them from outside the app. Data comes from the
@@ -293,6 +310,10 @@
                 android:resource="@xml/maintenance_overview_widget_info" />
         </receiver>
 
+        <!-- Status-bar icon of the ride recording foreground service. -->
+        <meta-data
+            android:name="com.bft.throttleiq.notification_icon"
+            android:resource="@drawable/ic_stat_ride" />
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

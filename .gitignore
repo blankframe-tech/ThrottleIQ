@@ -186,3 +186,7 @@ DOCS/private/
 .agents/mcp_config.json
 .agentsroom/handoff-context-*.txt
 .agents/hooks.json
+
+# Ride recordings carry home locations: never commit them (public repo).
+DOCS/**/*.gpx
+DOCS/**/thisweek/ride_*/

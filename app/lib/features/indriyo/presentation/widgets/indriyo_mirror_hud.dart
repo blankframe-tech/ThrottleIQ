@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/i18n/l10n_context.dart';
 import '../../domain/indriyo_models.dart';
 import '../../data/mjpeg_stream_service.dart';
 import '../providers/indriyo_provider.dart';
@@ -78,8 +79,12 @@ class _IndriyoMirrorHudState extends ConsumerState<IndriyoMirrorHud>
 
   @override
   Widget build(BuildContext context) {
-    final threatState = ref.watch(indriyoProvider);
     final settings = ref.watch(indriyoSettingsProvider);
+    final demo = settings.isSimulationMode;
+    // Nothing analyses camera frames, so only the demo may show a threat (and
+    // the notifier still holds the demo's last one after it is switched off).
+    final threatState =
+        demo ? ref.watch(indriyoProvider) : const IndriyoThreatState();
 
     // Haptic feedback triggers on threat escalation
     if (threatState.highestThreat != _lastThreat) {
@@ -91,7 +96,8 @@ class _IndriyoMirrorHudState extends ConsumerState<IndriyoMirrorHud>
       }
     }
 
-    final borderColor = _getBorderColor(threatState.highestThreat);
+    final borderColor =
+        demo ? _getBorderColor(threatState.highestThreat) : Colors.white24;
 
     return AnimatedBuilder(
       animation: _flashController,
@@ -128,8 +134,19 @@ class _IndriyoMirrorHudState extends ConsumerState<IndriyoMirrorHud>
                   fit: BoxFit.cover,
                   gaplessPlayback: true,
                 )
+              else if (demo)
+                _buildSimulatedMirrorBackground(threatState)
               else
-                _buildSimulatedMirrorBackground(threatState),
+                Center(
+                  child: Text(
+                    context.l10n.indriyoNoSignal,
+                    style: TextStyle(
+                      color: Colors.grey[400],
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
 
               // 2. Left Blind Spot Peripheral Indicator
               if (threatState.leftBlindSpotActive)
@@ -192,9 +209,11 @@ class _IndriyoMirrorHudState extends ConsumerState<IndriyoMirrorHud>
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            settings.isSimulationMode
+                            demo
                                 ? 'DEMO SIMULATOR'
-                                : 'LIVE TAIL CAM',
+                                : (_liveFrame == null
+                                    ? 'TAIL CAM'
+                                    : 'LIVE TAIL CAM'),
                             style: TextStyle(
                               color: Colors.grey[400],
                               fontSize: 10,
@@ -285,44 +304,52 @@ class _IndriyoMirrorHudState extends ConsumerState<IndriyoMirrorHud>
                           Icon(
                             Icons.circle,
                             size: 8,
-                            color: threatState.highestThreat ==
-                                    ThreatLevel.critical
-                                ? const Color(0xFFFF2A4B)
-                                : (threatState.highestThreat ==
-                                        ThreatLevel.warning
-                                    ? const Color(0xFFFF9D00)
-                                    : const Color(0xFF30D158)),
+                            color: !demo
+                                ? Colors.grey
+                                : threatState.highestThreat ==
+                                        ThreatLevel.critical
+                                    ? const Color(0xFFFF2A4B)
+                                    : (threatState.highestThreat ==
+                                            ThreatLevel.warning
+                                        ? const Color(0xFFFF9D00)
+                                        : const Color(0xFF30D158)),
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            threatState.highestThreat == ThreatLevel.critical
-                                ? 'CRITICAL EVASION ALERT'
-                                : (threatState.highestThreat ==
-                                        ThreatLevel.warning
-                                    ? 'BLIND SPOT OCCUPIED'
-                                    : 'MONITORING REAR CORRIDOR'),
+                            !demo
+                                ? context.l10n.indriyoMirrorOnly
+                                : threatState.highestThreat ==
+                                        ThreatLevel.critical
+                                    ? 'CRITICAL EVASION ALERT'
+                                    : (threatState.highestThreat ==
+                                            ThreatLevel.warning
+                                        ? 'BLIND SPOT OCCUPIED'
+                                        : 'MONITORING REAR CORRIDOR'),
                             style: TextStyle(
-                              color: threatState.highestThreat ==
-                                      ThreatLevel.critical
-                                  ? const Color(0xFFFF2A4B)
-                                  : (threatState.highestThreat ==
-                                          ThreatLevel.warning
-                                      ? const Color(0xFFFF9D00)
-                                      : const Color(0xFF30D158)),
+                              color: !demo
+                                  ? Colors.grey
+                                  : threatState.highestThreat ==
+                                          ThreatLevel.critical
+                                      ? const Color(0xFFFF2A4B)
+                                      : (threatState.highestThreat ==
+                                              ThreatLevel.warning
+                                          ? const Color(0xFFFF9D00)
+                                          : const Color(0xFF30D158)),
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
-                      Text(
-                        '${threatState.fps.toStringAsFixed(0)} FPS | ${threatState.latencyMs.toStringAsFixed(0)}ms',
-                        style: TextStyle(
-                          color: Colors.grey[500],
-                          fontSize: 9,
-                          fontFamily: 'monospace',
+                      if (demo)
+                        Text(
+                          '${threatState.fps.toStringAsFixed(0)} FPS | ${threatState.latencyMs.toStringAsFixed(0)}ms',
+                          style: TextStyle(
+                            color: Colors.grey[500],
+                            fontSize: 9,
+                            fontFamily: 'monospace',
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

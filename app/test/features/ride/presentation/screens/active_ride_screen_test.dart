@@ -12,6 +12,8 @@ import 'package:throttleiq/features/ride/presentation/providers/live_ride_places
 import 'package:throttleiq/features/ride/presentation/providers/ride_recording_provider.dart';
 import 'package:throttleiq/features/ride/presentation/screens/active_ride_screen.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
+import 'package:throttleiq/features/social/domain/entities/group_ride_entity.dart';
+import 'package:throttleiq/features/social/presentation/providers/group_ride_providers.dart';
 
 /// The cockpit's controls against a fake recorder (§83.28): pause/resume,
 /// end ride, discard, the crash gate and the idle redirect. The real notifier
@@ -69,9 +71,12 @@ void main() {
   late _FakeRecorder recorder;
 
   Future<void> pump(WidgetTester tester, RideRecordingState initial,
-      {Map<String, Object> prefs = const {}}) async {
+      {Map<String, Object> prefs = const {},
+      Size size = const Size(420, 900),
+      Locale? locale,
+      GroupRideEntity? groupRide}) async {
     SharedPreferences.setMockInitialValues(prefs);
-    tester.view.physicalSize = const Size(420, 900);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     recorder = _FakeRecorder(initial);
@@ -94,8 +99,10 @@ void main() {
         rideRecordingProvider.overrideWith((ref) => recorder),
         liveRidePlacesProvider.overrideWith((ref) => _NoPlaces()),
         canLabelJamsProvider.overrideWithValue(false),
+        currentLiveGroupRideProvider.overrideWithValue(groupRide),
       ],
       child: MaterialApp.router(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
@@ -218,7 +225,7 @@ void main() {
     // Off by default (Settings → Advanced → Indriyo).
     await pump(tester, active);
     expect(find.byIcon(Icons.radar_rounded), findsNothing);
-    expect(find.byTooltip('Toggle Indriyo ADAS Mirror'), findsNothing);
+    expect(find.byTooltip('Indriyo mirror'), findsNothing);
   });
 
   testWidgets('a restored ride shows the "kept from last time" banner',
@@ -254,6 +261,19 @@ void main() {
     });
   });
 
+  testWidgets('the G bar fills from its centre: accelerating goes right',
+      (tester) async {
+    await pump(
+        tester,
+        const RideRecordingState(
+            status: RecordingStatus.active,
+            imuAxisCalibrated: true,
+            sensorAccelMs2: 3));
+    final fill = tester.getRect(find.byKey(const Key('gforce_fill')));
+    expect(fill.left, moreOrLessEquals(420 / 2, epsilon: 1));
+    expect(fill.width, greaterThan(0));
+  });
+
   group('the top bar', () {
     // Indriyo on, so its mirror button would show in the full app.
     const prefs = {'indriyo_enabled': true};
@@ -263,15 +283,37 @@ void main() {
       await pump(tester, active, prefs: prefs);
       expect(find.byType(PhonePlacementSelector), findsOneWidget);
       expect(find.byTooltip('Turn on & share live location'), findsOneWidget);
-      expect(find.byTooltip('Toggle Indriyo ADAS Mirror'), findsOneWidget);
+      expect(find.byTooltip('Indriyo mirror'), findsOneWidget);
       expect(find.byType(RideActionsMenu), findsOneWidget);
+    });
+
+    testWidgets('a small phone with large Bangla text on a group ride fits',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester, active,
+          prefs: prefs,
+          size: const Size(360, 740),
+          locale: const Locale('bn'),
+          groupRide: GroupRideEntity(
+              id: 'g1',
+              creatorId: 'u1',
+              creatorName: 'A',
+              name: 'Ride',
+              startTime: DateTime(2026, 12, 22),
+              status: GroupRideStatus.active,
+              createdAt: DateTime(2026, 12, 22)));
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(RideActionsMenu).hitTestable(), findsOneWidget);
+      expect(find.byIcon(Icons.mic).hitTestable(), findsOneWidget);
     });
 
     testWidgets('Simple mode: only Share (and the ride timer)', (tester) async {
       await pump(tester, active, prefs: {...prefs, 'module_simple': true});
       expect(find.byTooltip('Turn on & share live location'), findsOneWidget);
       expect(find.byType(PhonePlacementSelector), findsNothing);
-      expect(find.byTooltip('Toggle Indriyo ADAS Mirror'), findsNothing);
+      expect(find.byTooltip('Indriyo mirror'), findsNothing);
       expect(find.byType(RideActionsMenu), findsNothing);
     });
   });

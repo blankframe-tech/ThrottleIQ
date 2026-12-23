@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
@@ -39,7 +40,10 @@ class _SimpleBikeNearbyState extends ConsumerState<SimpleBikeNearby> {
         if (!_open)
           OutlinedButton.icon(
             key: const Key('simpleBikeFindNearby'),
-            onPressed: () => setState(() => _open = true),
+            onPressed: () {
+              refreshStalePosition(ref);
+              setState(() => _open = true);
+            },
             icon: const Icon(Icons.near_me_outlined),
             label: Text(l10n.simpleBikeNearbyAction),
           )
@@ -62,6 +66,27 @@ class _SimpleBikeNearbyState extends ConsumerState<SimpleBikeNearby> {
         children: [
           Text(_errorText(error, l10n)),
           const SizedBox(height: 8),
+          // Retry alone can't fix these two.
+          if (error
+              case PlaceLocationException(
+                problem: PlaceLocationProblem.serviceDisabled
+              ))
+            FilledButton.icon(
+              key: const Key('simpleBikeNearbyLocationSettings'),
+              onPressed: Geolocator.openLocationSettings,
+              icon: const Icon(Icons.location_on_outlined),
+              label: Text(l10n.turnOnLocation),
+            ),
+          if (error
+              case PlaceLocationException(
+                problem: PlaceLocationProblem.permissionDeniedForever
+              ))
+            FilledButton.icon(
+              key: const Key('simpleBikeNearbyAppSettings'),
+              onPressed: Geolocator.openAppSettings,
+              icon: const Icon(Icons.settings_outlined),
+              label: Text(l10n.openAppSettings),
+            ),
           OutlinedButton.icon(
             key: const Key('simpleBikeNearbyRetry'),
             onPressed: () {

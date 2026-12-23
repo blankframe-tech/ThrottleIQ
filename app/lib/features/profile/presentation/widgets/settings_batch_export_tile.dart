@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/cloud/export_service.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/parse_localized_number.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -46,6 +47,9 @@ class _BatchExportSheetState extends ConsumerState<BatchExportSheet> {
   final _maxKm = TextEditingController();
   bool _busy = false;
 
+  /// Shown in the sheet: a snackbar would sit underneath it.
+  String? _message;
+
   @override
   void dispose() {
     _minKm.dispose();
@@ -66,10 +70,12 @@ class _BatchExportSheetState extends ConsumerState<BatchExportSheet> {
 
   Future<void> _export() async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final uid = ref.read(currentUserProvider)?.uid;
     if (uid == null) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
     try {
       final files = await ref.read(exportServiceProvider).exportRidesBatch(
             userId: uid,
@@ -77,19 +83,18 @@ class _BatchExportSheetState extends ConsumerState<BatchExportSheet> {
             from: _range?.start,
             // The picker's end is midnight of the last day; include that day.
             to: _range?.end.add(const Duration(days: 1)),
-            minKm: double.tryParse(_minKm.text.trim()),
-            maxKm: double.tryParse(_maxKm.text.trim()),
+            minKm: parseLocalizedNumber(_minKm.text),
+            maxKm: parseLocalizedNumber(_maxKm.text),
           );
       if (files.isEmpty) {
-        messenger
-            .showSnackBar(SnackBar(content: Text(l10n.batchExportNoRides)));
+        if (mounted) setState(() => _message = l10n.batchExportNoRides);
         return;
       }
       await Share.shareXFiles([for (final f in files) XFile(f.path)],
           subject: l10n.rideExportShareSubject);
     } catch (e) {
       debugPrint('[BatchExport] failed: $e');
-      messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailedMessage)));
+      if (mounted) setState(() => _message = l10n.exportFailedMessage);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -169,6 +174,12 @@ class _BatchExportSheetState extends ConsumerState<BatchExportSheet> {
             ],
           ),
           const SizedBox(height: 20),
+          if (_message != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(_message!,
+                  style: TextStyle(color: context.palette.danger)),
+            ),
           FilledButton.icon(
             key: const Key('batch_export_go'),
             onPressed: _busy ? null : _export,

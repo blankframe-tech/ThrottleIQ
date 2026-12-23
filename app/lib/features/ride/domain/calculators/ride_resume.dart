@@ -175,8 +175,14 @@ RideResumeAggregates rebuildRideAggregates(
   for (var i = 1; i <= fixes.length; i++) {
     if (i == fixes.length || segmentStartIndices.contains(i)) {
       movingSecs += movingSeconds([
-        for (final f in fixes.sublist(segStart, i))
-          (time: f.time, speedMs: f.speedMs),
+        for (var j = segStart; j < i; j++)
+          (
+            time: fixes[j].time,
+            speedMs: fixes[j].speedMs,
+            distanceM: j == segStart
+                ? 0.0
+                : _segmentDistance(fixes[j - 1], fixes[j], hasSpeedInfo),
+          ),
       ]);
       segStart = i;
     }

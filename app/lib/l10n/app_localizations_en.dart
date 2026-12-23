@@ -49,7 +49,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencyContactsDescription =>
-      'Logged if a crash is detected and you don\'t respond within 60 seconds. Automatic SMS/email alerts aren\'t live yet.';
+      'Used on your SafeQR card and the Emergency button in Simple mode. ThrottleIQ does not detect crashes or alert anyone yet.';
 
   @override
   String get emergencyContactsNotAlertedBanner =>
@@ -1286,8 +1286,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duration => 'Duration';
 
   @override
-  String trackPoints(Object polylineCount) {
-    return '$polylineCount track points';
+  String trackPoints(int polylineCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      polylineCount,
+      locale: localeName,
+      other: '$polylineCount track points',
+      one: '1 track point',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1306,8 +1312,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downvote => 'Downvote';
 
   @override
-  String commentsCount(Object comments) {
-    return '$comments comments';
+  String commentsCount(int comments) {
+    String _temp0 = intl.Intl.pluralLogic(
+      comments,
+      locale: localeName,
+      other: '$comments comments',
+      one: '1 comment',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1366,8 +1378,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noForumsMatchThat => 'No forums match that.';
 
   @override
-  String followersPosts(Object followerCount, Object postCount) {
-    return '$followerCount followers · $postCount posts';
+  String followersPosts(int followerCount, int postCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      followerCount,
+      locale: localeName,
+      other: '$followerCount followers',
+      one: '1 follower',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      postCount,
+      locale: localeName,
+      other: '$postCount posts',
+      one: '1 post',
+    );
+    return '$_temp0 · $_temp1';
   }
 
   @override
@@ -1601,8 +1625,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topics => 'Topics';
 
   @override
-  String postsFollowers(Object postCount, Object followerCount) {
-    return '$postCount posts · $followerCount followers';
+  String postsFollowers(int postCount, int followerCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      postCount,
+      locale: localeName,
+      other: '$postCount posts',
+      one: '1 post',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      followerCount,
+      locale: localeName,
+      other: '$followerCount followers',
+      one: '1 follower',
+    );
+    return '$_temp0 · $_temp1';
   }
 
   @override
@@ -3416,8 +3452,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hardBrakesRapidAccel(
-      Object hardBrakeCount, Object rapidAccelCount, Object highJerkCount) {
-    return '$hardBrakeCount hard brakes · $rapidAccelCount rapid accel · $highJerkCount jerks';
+      int hardBrakeCount, Object rapidAccelCount, int highJerkCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hardBrakeCount,
+      locale: localeName,
+      other: '$hardBrakeCount hard brakes',
+      one: '1 hard brake',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      highJerkCount,
+      locale: localeName,
+      other: '$highJerkCount jerks',
+      one: '1 jerk',
+    );
+    return '$_temp0 · $rapidAccelCount rapid accel · $_temp1';
   }
 
   @override
@@ -5761,7 +5809,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serviceRecordTotal(int count, String total) {
-    return '$count visits · ৳$total in total';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits',
+      one: '1 visit',
+    );
+    return '$_temp0 · ৳$total in total';
   }
 
   @override
@@ -6418,11 +6472,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Send family a live link so they can follow your ride. It stops when the ride ends.';
 
   @override
-  String get tourCockpitSafetyTitle => 'Ride alerts and crash check';
+  String get tourCockpitSafetyTitle => 'Ride alerts';
 
   @override
   String get tourCockpitSafetyBody =>
-      'Get warned about overspeed, hard braking and fatigue. After a suspected crash, tap \"I\'m OK\" or your emergency contacts are notified.';
+      'Get warned about overspeed, hard braking and fatigue. ThrottleIQ does not detect crashes or contact anyone for you yet.';
 
   @override
   String get tourCockpitJamTitle => 'Label traffic jams';
@@ -6446,21 +6500,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourAutoDetectBody =>
-      'Enable Auto Tracking in Settings and recording starts by itself when you ride off.';
+      'Turn on \"Detect rides automatically\" in Settings and recording starts by itself when you ride off.';
 
   @override
-  String get tourAutoFilterTitle => 'Skips what isn\'t a ride';
+  String get tourAutoFilterTitle => 'Skips short trips';
 
   @override
   String get tourAutoFilterBody =>
-      'Walks, buses and car trips are filtered out, so only motorcycle rides are kept.';
+      'Walks and very short trips are skipped. A bus or car trip can still be recorded: delete it and its distance comes off your bike.';
 
   @override
   String get tourAutoHistoryTitle => 'Review detections';
 
   @override
   String get tourAutoHistoryBody =>
-      'Open the detection history from the Auto Tracking tile to see what was recorded and why.';
+      'Detected rides appear in your Rides list. Open one to check it or delete it.';
 
   @override
   String get tourRidesTitle => 'Your riding, in numbers';
@@ -7025,7 +7079,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideTrackingModuleSubtitle =>
-      'Recording, ride analytics, automatic odometer and crash detection. Uses your location.';
+      'Recording, ride analytics and automatic odometer. Uses your location.';
 
   @override
   String get moduleKeepOnAction => 'Keep it on';
@@ -7052,14 +7106,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placesOffWarningBody =>
-      'You won\'t see fuel stations, mechanics, police checkposts, speed cameras or your saved routes, all checked by riders near you.';
+      'You won\'t see places added by riders or from OpenStreetMap (fuel stations, mechanics, police checkposts, speed cameras) or your saved routes.';
 
   @override
   String get rideTrackingOffWarningTitle => 'Turn off ride tracking?';
 
   @override
   String get rideTrackingOffWarningBody =>
-      'ThrottleIQ will stop using your location. Ride recording, analytics, trip detection and crash detection turn off, and service reminders can only use the odometer readings you enter. Your past rides are kept.';
+      'ThrottleIQ will stop using your location. Ride recording, analytics and trip detection turn off, and service reminders can only use the odometer readings you enter. Your past rides are kept.';
 
   @override
   String get rideTrackingOffDuringRide =>
@@ -7216,7 +7270,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get simpleModeOnBody =>
-      'You\'ll see just the basics. Forums, chat, the ride feed, Places, routes and detailed stats are hidden, not deleted. Turn it off any time in Settings → Advanced to get them back.';
+      'You\'ll see just the basics. Forums, chat, the ride feed, Places, routes and detailed stats are hidden, not deleted. Turn it off any time in Settings to get them back.';
 
   @override
   String get simpleModeOnAction => 'Switch to Simple';
@@ -7586,7 +7640,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get indriyoDescription =>
-      'Pair the Indriyo rear camera to see a rear-view mirror with blind-spot alerts while you ride.';
+      'Pair the Indriyo rear camera to see a rear-view mirror while you ride. It gives no alerts.';
 
   @override
   String get indriyoEnableTitle => 'Use Indriyo';
@@ -8145,4 +8199,193 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideReportTitle => 'ThrottleIQ ride report';
+
+  @override
+  String get recordingPreciseLocationOff =>
+      'Precise location is off. Turn it on in Settings to record a ride.';
+
+  @override
+  String get autoTrackingChannelName => 'Ride recording';
+
+  @override
+  String get autoTrackingChannelDesc =>
+      'Shown while ThrottleIQ records a ride or watches for one.';
+
+  @override
+  String get autoTrackingWatchingNotification => 'Watching for rides';
+
+  @override
+  String get indriyoNoSignal => 'NO CAMERA SIGNAL';
+
+  @override
+  String get indriyoMirrorOnly => 'MIRROR ONLY - NO ALERTS';
+
+  @override
+  String statsShareGetApp(String link) {
+    return 'Get ThrottleIQ: $link';
+  }
+
+  @override
+  String groupRideRemoveRiderTitle(String name) {
+    return 'Remove $name from this ride?';
+  }
+
+  @override
+  String get groupRideRemoveRiderBody =>
+      'They stop seeing where the group is, and can\'t rejoin this ride with the code.';
+
+  @override
+  String get groupRideEndForAllTitle => 'End group ride for everyone?';
+
+  @override
+  String get groupRideEndForAllBody =>
+      'You started this ride, so leaving ends it for the whole group and the ride code stops working. Your own ride recording keeps running.';
+
+  @override
+  String notifFollowedYou(String name) {
+    return '$name started following you';
+  }
+
+  @override
+  String notifInvitedToRide(String name) {
+    return '$name invited you to ride together';
+  }
+
+  @override
+  String notifJoinedYourRide(String name) {
+    return '$name joined your ride';
+  }
+
+  @override
+  String get feedLiveBadge => 'LIVE';
+
+  @override
+  String feedRidingCount(int count) {
+    return '$count riding';
+  }
+
+  @override
+  String get deleteReplyQuestion => 'Delete reply?';
+
+  @override
+  String forumReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeAdded => 'Place added';
+
+  @override
+  String get simpleHomeCall999 => 'Call 999 (emergency)';
+
+  @override
+  String simpleHomeLocationSmsStale(String minutes, String link) {
+    return 'I need help. My last known location, $minutes min old: $link';
+  }
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyPolicySubtitle =>
+      'What we store, who sees it, and how to delete it';
+
+  @override
+  String get byContinuingYouAgree =>
+      'By continuing you agree to the community rules and the privacy policy.';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String passwordResetSent(String email) {
+    return 'If $email has an account, a password reset link is on its way. Check your inbox and spam folder.';
+  }
+
+  @override
+  String get deleteAccountExplain =>
+      'This can\'t be undone. You may be asked to sign in again.\n\nDeleted now: your sign-in, everything on this phone, and your cloud rides and GPS tracks, shared rides, bikes, maintenance and fuel logs, saved routes, emergency contacts, medical card, follows, notifications and live links. Your profile is hidden.\n\nNot deleted now: forum posts and replies, comments, reviews, places, messages, group rides, uploaded photos, crash records, badges, and your profile and username records. These, and anything that could not be removed just now, are deleted by hand within 30 days when you email hello@blankframe.tech from the address you signed up with.';
+
+  @override
+  String bugReportSendTo(String email) {
+    return 'Send the report to $email.';
+  }
+
+  @override
+  String get timeAgoJustNow => 'just now';
+
+  @override
+  String timeAgoMinutes(String count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String timeAgoHours(String count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String timeAgoDays(String count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String get thisIsEbike => 'This is an E-Bike';
+
+  @override
+  String get checkHintFuel =>
+      'e.g. Octane 95, Shell V-Power, 14L tank capacity';
+
+  @override
+  String get checkHintOilChange => 'e.g. Motul 7100 10W-40 Synthetic (1.2L)';
+
+  @override
+  String get checkHintOilFilter => 'e.g. K&N KN-204-1, OEM 16097-0008';
+
+  @override
+  String get checkHintTire =>
+      'e.g. Front: 110/70 R17 (DOT 2423), Rear: 140/70 R17 (DOT 3023)';
+
+  @override
+  String get checkHintChain =>
+      'e.g. DID 520 X-Ring (114 links), Motul chain paste';
+
+  @override
+  String get checkHintChainTension => 'e.g. 25-30 mm slack on side stand';
+
+  @override
+  String get checkHintBrakeFluid =>
+      'e.g. Motul DOT 5.1 / DOT 4 hydraulic fluid';
+
+  @override
+  String get checkHintFrontPads => 'e.g. Brembo Sintered 07BB38SA';
+
+  @override
+  String get checkHintRearPads => 'e.g. Nissin OEM Rear Pads / Shoes';
+
+  @override
+  String get checkHintSparkPlug => 'e.g. NGK CPR8EA-9, 0.8-0.9mm gap';
+
+  @override
+  String get checkHintBattery => 'e.g. Yuasa YTX9-BS 12V 8Ah AGM';
+
+  @override
+  String get checkHintCoolant => 'e.g. Motul Motocool Expert 50:50 Premix';
+
+  @override
+  String get checkHintAirFilter => 'e.g. BMC / K&N washable air filter element';
+
+  @override
+  String get checkHintOther =>
+      'e.g. Brand, specs, part numbers, manufacture dates, notes...';
+
+  @override
+  String get placeAddedOnRideMap =>
+      'Speed camera added. It shows on the ride map.';
 }

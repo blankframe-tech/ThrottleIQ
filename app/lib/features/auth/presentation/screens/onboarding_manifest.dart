@@ -362,7 +362,7 @@ List<OnboardingSlide> onboardingSlides(
               title: l10n.tourAutoDetectTitle,
               description: l10n.tourAutoDetectBody,
               icon: Icons.auto_awesome,
-              at: const Offset(0.72, 0.385),
+              at: const Offset(0.72, 0.3),
             ),
             SlidePointer(
               number: 2,

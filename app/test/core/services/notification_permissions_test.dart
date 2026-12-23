@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/core/constants/sensor_constants.dart';
 import 'package:throttleiq/core/services/notification_service.dart';
 
@@ -10,6 +11,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('dexterous.com/flutter/local_notifications');
   final calls = <String>[];
+  final deleted = <Object?>[];
 
   setUp(() {
     calls.clear();
@@ -19,6 +21,13 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       calls.add(call.method);
+      if (call.method == 'deleteNotificationChannel') {
+        deleted.add(call.arguments);
+      }
+      if (call.method == 'createNotificationChannel') {
+        expect((call.arguments as Map)['id'],
+            isNot(NotificationService.crashChannelId));
+      }
       return true;
     });
   });
@@ -36,5 +45,12 @@ void main() {
     expect(await NotificationService.instance.requestPermissions(), isTrue);
     expect(calls, contains('requestNotificationsPermission'));
     expect(calls, isNot(contains('requestFullScreenIntentPermission')));
+  });
+
+  test('init removes the crash channel while crash alerts are off', () async {
+    SharedPreferences.setMockInitialValues({});
+    await NotificationService.instance.init();
+    expect(deleted, [NotificationService.crashChannelId]);
+    expect(calls, contains('createNotificationChannel'));
   });
 }

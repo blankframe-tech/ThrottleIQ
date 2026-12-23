@@ -15,6 +15,15 @@ class _FakeUser extends Fake implements User {
   final List<String> log = [];
   AuthCredential? reauthCredential;
 
+  /// How old the sign-in is; [deleteError] users start stale.
+  Duration get sessionAge => deleteError != null && reauthCredential == null
+      ? const Duration(hours: 1)
+      : Duration.zero;
+
+  @override
+  Future<IdTokenResult> getIdTokenResult([bool forceRefresh = false]) async =>
+      _FakeToken(sessionAge);
+
   @override
   String get uid => 'u1';
   @override
@@ -33,8 +42,16 @@ class _FakeUser extends Fake implements User {
   @override
   Future<void> delete() async {
     log.add('delete');
-    if (deleteError != null && reauthCredential == null) throw deleteError!;
   }
+}
+
+class _FakeToken extends Fake implements IdTokenResult {
+  _FakeToken(this.age);
+  final Duration age;
+  @override
+  DateTime? get issuedAtTime => DateTime(2026, 12, 22, 12);
+  @override
+  DateTime? get authTime => issuedAtTime!.subtract(age);
 }
 
 class _FakeCred extends Fake implements UserCredential {}
@@ -161,6 +178,33 @@ void main() {
         throwsA(isA<FirebaseAuthException>()
             .having((e) => e.code, 'code', 'requires-recent-login')),
       );
+      // Refused up front: an old session destroys nothing.
+      expect(user.log, isEmpty);
+    });
+
+    test('links and cloud data go while signed in, before the Auth user',
+        () async {
+      final user = _FakeUser();
+      final n = AuthNotifier(_FakeAuth(user, []),
+          beforeSignOut: () async => user.log.add('stopSharing'),
+          beforeDeleteAccount: (uid) async => user.log.add('erase $uid'));
+      await n.deleteAccount();
+      expect(user.log, ['stopSharing', 'erase u1', 'delete']);
+    });
+
+    test('a stale session erases nothing, and a failing erase still deletes',
+        () async {
+      final stale = _FakeUser(deleteError: needsLogin());
+      final n = AuthNotifier(_FakeAuth(stale, []),
+          beforeDeleteAccount: (uid) async => stale.log.add('erase'));
+      await expectLater(
+          n.deleteAccount(), throwsA(isA<FirebaseAuthException>()));
+      expect(stale.log, isEmpty);
+
+      final user = _FakeUser();
+      await AuthNotifier(_FakeAuth(user, []),
+              beforeDeleteAccount: (uid) async => throw StateError('offline'))
+          .deleteAccount();
       expect(user.log, ['delete']);
     });
 
@@ -172,7 +216,7 @@ void main() {
       expect(await n.reauthenticate(password: 'hunter2'), isTrue);
       expect(user.reauthCredential, isA<EmailAuthCredential>());
       await n.deleteAccount();
-      expect(user.log, ['delete', 'reauth', 'delete']);
+      expect(user.log, ['reauth', 'delete']);
     });
 
     test('a deleted account also clears the device caches', () async {

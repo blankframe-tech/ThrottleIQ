@@ -14,7 +14,8 @@ void main() {
       expect(elevationGainLoss(altitudes), isNull);
     });
 
-    test('returns null when there are too few samples for the smoothing window', () {
+    test('returns null when there are too few samples for the smoothing window',
+        () {
       expect(elevationGainLoss([100.0, 101.0, 102.0]), isNull);
     });
 
@@ -24,6 +25,12 @@ void main() {
         (i) => 100.0 + (i.isEven ? 0.4 : -0.4),
       );
       expect(elevationGainLoss(altitudes), isNull);
+    });
+
+    test('jitter that clears the noise floor overall still climbs nothing', () {
+      final altitudes =
+          List<double?>.generate(500, (i) => i.isEven ? 8.0 : 12.0);
+      expect(rideElevationGainLoss(altitudes), (gainM: 0.0, lossM: 0.0));
     });
 
     test('reports gain and loss for a clean up-then-down profile', () {

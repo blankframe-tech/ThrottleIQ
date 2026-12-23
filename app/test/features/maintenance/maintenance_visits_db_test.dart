@@ -309,4 +309,72 @@ void main() {
     // The local insurance row wins over the cloud's.
     expect(papers['insurance'], DateTime(2027, 6, 1).toIso8601String());
   });
+
+  test('swapping the only item of a visit keeps its receipt', () async {
+    final tmp = await Directory.systemTemp.createTemp('receipts');
+    addTearDown(() => tmp.delete(recursive: true));
+    final receipt = File('${tmp.path}/r.jpg')..writeAsBytesSync([1, 2, 3]);
+    final c = container();
+    final n = c.read(maintenanceProvider('b1').notifier);
+    VisitDraft draft(ServiceType t) => VisitDraft(
+          date: DateTime(2026, 10, 1),
+          odometerKm: 24500,
+          receiptPath: receipt.path,
+          items: [VisitItemDraft(type: t)],
+        );
+    final visitId = await n.saveVisit(draft(ServiceType.chain));
+    await n.updateVisit(visitId, draft(ServiceType.oilChange));
+
+    final logs = await c.read(maintenanceProvider('b1').future);
+    expect(logs.single.serviceType, ServiceType.oilChange);
+    expect(logs.single.receiptPath, receipt.path);
+    expect(receipt.existsSync(), isTrue);
+  });
+
+  test('a higher reading logged today moves the odometer on', () async {
+    final c = container();
+    final n = c.read(maintenanceProvider('b1').notifier);
+    Future<Object?> odometer() async =>
+        (await db.query('bikes')).single['odometer_km'];
+
+    Future<void> log(DateTime date, double km) => n.addLog(
+        bikeId: 'b1',
+        serviceType: ServiceType.chain,
+        date: date,
+        odometerKm: km);
+
+    await log(DateTime(2026, 10, 1), 30000); // backdated
+    await log(DateTime.now(), 100); // lower
+    expect(await odometer(), 24000.0);
+    await log(DateTime.now(), 27000);
+    expect(await odometer(), 27000.0);
+    await log(DateTime.now(), 125000); // typo for 12500 or 27500
+    expect(await odometer(), 27000.0);
+  });
+
+  test('resetting intervals keeps last done, notes and costs', () async {
+    final c = container();
+    final n = c.read(maintenanceConfigProvider('b1').notifier);
+    final chain = (await c.read(maintenanceConfigProvider('b1').future))
+        .firstWhere((x) => x.serviceType == ServiceType.chain);
+    await n.updateSingleConfig(chain.copyWith(
+        intervalKm: 999,
+        source: IntervalSource.user,
+        baselineKm: 23000,
+        notes: 'note',
+        typicalCost: 250));
+
+    await c.read(maintenanceProfileProvider('b1').future);
+    await c.read(maintenanceProfileProvider('b1').notifier).completeSetup(
+        MaintenanceSetupDraft(
+            template: templateById('generic_mid'), resetIntervals: true));
+
+    final after = (await c.read(maintenanceConfigProvider('b1').future))
+        .firstWhere((x) => x.serviceType == ServiceType.chain);
+    expect(after.intervalKm, isNot(999));
+    expect(after.source, IntervalSource.template);
+    expect(after.baselineKm, 23000);
+    expect(after.notes, 'note');
+    expect(after.typicalCost, 250);
+  });
 }

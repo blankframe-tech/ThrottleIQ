@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'core/cloud/sync_manager.dart';
 import 'core/i18n/locale_provider.dart';
 import 'core/router/app_router.dart';
@@ -11,6 +12,7 @@ import 'core/services/app_update_gate.dart';
 import 'core/services/auto_tracking_service.dart';
 import 'core/services/home_widget_service.dart';
 import 'core/services/notification_service.dart';
+import 'core/utils/error_reporter.dart';
 import 'features/ride/presentation/widgets/voice_coach_listener.dart';
 import 'features/maintenance/data/services/maintenance_alerts.dart';
 import 'features/ride/data/repositories/auto_ride_reconciler_service.dart';
@@ -28,12 +30,14 @@ import 'features/ride/presentation/providers/ride_recording_provider.dart';
 import 'features/social/presentation/providers/group_ride_providers.dart';
 import 'features/stats/presentation/providers/badge_sync_provider.dart';
 import 'l10n/app_localizations.dart';
+import 'shared/widgets/android_nav_bar_inset.dart';
 import 'shared/widgets/keyboard_dismiss_wrapper.dart';
 import 'shared/widgets/root_messenger.dart';
 import 'shared/widgets/sideload_blocked_screen.dart';
 import 'shared/widgets/update_required_screen.dart';
 import 'features/social/presentation/follow_link_listener.dart';
 import 'core/i18n/l10n_context.dart';
+import 'core/theme/app_theme_context.dart';
 
 class ThrottleIQApp extends ConsumerStatefulWidget {
   const ThrottleIQApp({super.key});
@@ -89,7 +93,7 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
     // from a bare launch intent.
     HomeWidgetService.instance.registerAutoTrackingHandler(() {
       if (!mounted) return;
-      ref.read(routerProvider).go('/settings');
+      openSettingsOverHome(ref.read(routerProvider));
     });
     // "Log fuel" widget: straight to the add-fill-up form for the active
     // bike (the garage may still be loading on a cold start, hence the await).
@@ -145,7 +149,7 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
     _locationServiceSub = Geolocator.getServiceStatusStream().listen(
       (status) {
         if (status == ServiceStatus.enabled && mounted) {
-          _invalidateLocationProviders();
+          unawaited(_invalidateLocationProviders());
         }
       },
       // A platform error on this stream was otherwise uncaught and reported
@@ -163,12 +167,24 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
         ?.id;
   }
 
-  /// Clears the error state of every provider that depends on device GPS so
-  /// they re-run their checks immediately when the service becomes available.
-  void _invalidateLocationProviders() {
-    ref.invalidate(currentPositionProvider);
+  /// Re-runs the GPS-dependent providers, so a failed or old position recovers
+  /// without a restart. See [shouldRefetchPosition] for when the fix itself is
+  /// fetched again.
+  Future<void> _invalidateLocationProviders() async {
     ref.invalidate(nearbyPlacesProvider);
     ref.invalidate(autoTrackingEnabledProvider);
+    // Nobody has asked for a position yet: don't start now.
+    if (!ref.exists(currentPositionProvider)) return;
+    try {
+      final permission = await Geolocator.checkPermission();
+      if (!mounted) return;
+      final position = ref.read(currentPositionProvider);
+      if (shouldRefetchPosition(position, permission, DateTime.now())) {
+        ref.invalidate(currentPositionProvider);
+      }
+    } catch (e, st) {
+      reportSilently(e, st, where: 'app.refetchPosition');
+    }
   }
 
   @override
@@ -187,6 +203,8 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
   /// keeps apps alive could be days.
   @override
   void didChangeAppLifecycleState(AppLifecycleState appState) {
+    ref.read(syncManagerProvider).appVisible =
+        appState == AppLifecycleState.resumed;
     if (appState != AppLifecycleState.resumed) return;
     unawaited(_reconcileDetectedRides());
     // A ride saved just before MIUI froze the app must not wait for the
@@ -202,7 +220,7 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
     ref.invalidate(autoTrackingEnabledProvider);
     // Also reset location-dependent providers so the Places tab and any other
     // GPS feature recovers without a restart after the rider enables location.
-    _invalidateLocationProviders();
+    unawaited(_invalidateLocationProviders());
   }
 
   Future<void> _reconcileDetectedRides() async {
@@ -230,7 +248,24 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
         );
         if (effect == AuthSideEffect.none) return;
         final sync = ref.read(syncManagerProvider);
+        // The home-screen widgets follow the account at once: placeholders on
+        // sign-out, never the previous rider's numbers.
+        unawaited(HomeWidgetService.instance.refreshFromLocalData());
         if (effect == AuthSideEffect.signedIn) {
+          // A new Google account already has a display name, so the router's
+          // onboarding redirect never fires for it. Only on a sign-in made
+          // just now (prev is a resolved "signed out"), not a restored one.
+          final user = next.valueOrNull!;
+          if (prev != null &&
+              prev.hasValue &&
+              prev.value == null &&
+              isNewGoogleAccount(
+                user.providerData.map((p) => p.providerId),
+                user.metadata.creationTime,
+                user.metadata.lastSignInTime,
+              )) {
+            ref.read(routerProvider).go('/auth/onboarding');
+          }
           sync.startAutoSync();
           // Pick up any ride that was still recording when the app last went
           // away (swiped out of recents, killed process — no chance to call
@@ -298,6 +333,9 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
           );
         } else {
           sync.stopAutoSync();
+          // Signed out or account deleted: cancel this rider's scheduled
+          // reminders now, not at the next app resume.
+          MaintenanceAlerts.instance.scheduleEvaluate();
           // Stop first, then forget the owner, so nothing detected in between
           // can be stamped with the rider who just signed out.
           unawaited(
@@ -359,11 +397,14 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
         builder: (context, child) => _ClampedTextScale(
           child: VoiceCoachListener(
             child: KeyboardDismissWrapper(
-              child: sideloadBlocked
-                  ? const SideloadBlockedScreen()
-                  : updateRequired
-                      ? const UpdateRequiredScreen()
-                      : child ?? const SizedBox.shrink(),
+              child: AndroidNavBarInset(
+                color: context.palette.surface,
+                child: sideloadBlocked
+                    ? const SideloadBlockedScreen()
+                    : updateRequired
+                        ? const UpdateRequiredScreen()
+                        : child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         ),
@@ -389,6 +430,49 @@ AuthSideEffect authSideEffect(
 }) {
   if (isError || prevUid == nextUid) return AuthSideEffect.none;
   return nextUid != null ? AuthSideEffect.signedIn : AuthSideEffect.signedOut;
+}
+
+/// Whether a Google sign-in just created the account: Firebase stamps both
+/// times together then. Server times, so the phone's clock doesn't matter.
+@visibleForTesting
+bool isNewGoogleAccount(
+  Iterable<String> providerIds,
+  DateTime? createdAt,
+  DateTime? lastSignInAt,
+) =>
+    providerIds.contains('google.com') &&
+    createdAt != null &&
+    lastSignInAt != null &&
+    lastSignInAt.difference(createdAt).abs() < const Duration(minutes: 1);
+
+/// Whether a resume (or GPS coming back on) should fetch the position again.
+/// Never without permission: the provider would prompt, and the prompt itself
+/// pauses and resumes the app. A recent fix is kept, so coming back from the
+/// camera doesn't move the pin on Add Place.
+@visibleForTesting
+bool shouldRefetchPosition(
+  AsyncValue<Position> position,
+  LocationPermission permission,
+  DateTime now,
+) {
+  if (position.isLoading) return false;
+  if (permission != LocationPermission.whileInUse &&
+      permission != LocationPermission.always) {
+    return false;
+  }
+  return position.hasError ||
+      now.difference(position.requireValue.timestamp) >
+          const Duration(minutes: 10);
+}
+
+/// `/settings` sits outside the tab shell: opened with `go` it is the only
+/// page, with no way back. So it goes on top of home.
+@visibleForTesting
+void openSettingsOverHome(GoRouter router) {
+  router.go('/home/record');
+  // Signed out, the redirect lands on login instead: nothing to add there.
+  final path = router.routerDelegate.currentConfiguration.uri.path;
+  if (path.startsWith('/home')) unawaited(router.push('/settings'));
 }
 
 /// Fallback shown when building the app itself throws. Brings its own

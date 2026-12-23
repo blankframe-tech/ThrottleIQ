@@ -22,6 +22,9 @@ class BugReportService {
   BugReportService._();
   static final BugReportService instance = BugReportService._();
 
+  /// The contact published in the privacy policy.
+  static const supportEmail = 'hello@blankframe.tech';
+
   /// Saves the report to disk and opens the native share sheet.
   ///
   /// Returns the saved [File] on success, or null if saving failed (in which
@@ -49,7 +52,8 @@ class BugReportService {
         await Share.shareXFiles(
           [XFile(savedFile.path, mimeType: 'application/json')],
           subject: 'ThrottleIQ Bug Report',
-          text: 'Bug report from ThrottleIQ. Please send this to the dev team.',
+          text: 'Bug report from ThrottleIQ. Please send this to '
+              '$supportEmail.',
         );
       } else {
         await Share.share(

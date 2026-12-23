@@ -39,7 +39,7 @@ final lapTimerProvider =
 
 class LapTimerNotifier extends StateNotifier<LapState?> {
   LapTimerNotifier(this._ref) : super(null) {
-    _ref.listen(rideRecordingProvider, (_, next) {
+    _ref.listen(rideRecordingProvider, (previous, next) {
       final detector = _detector;
       if (detector == null) return;
       if (next.status == RecordingStatus.idle) {
@@ -48,7 +48,9 @@ class LapTimerNotifier extends StateNotifier<LapState?> {
       }
       final at = next.currentPosition;
       if (next.status != RecordingStatus.active || at == null) return;
-      if (detector.add(at.latitude, at.longitude, next.elapsed)) _publish();
+      // Only a new fix can cross the line; a timer tick repeats the last one.
+      if (identical(previous?.currentPosition, at)) return;
+      if (detector.add(at.latitude, at.longitude, _rideTime)) _publish();
     });
   }
 
@@ -60,11 +62,13 @@ class LapTimerNotifier extends StateNotifier<LapState?> {
     final ride = _ref.read(rideRecordingProvider);
     final at = ride.currentPosition;
     if (at == null) return false;
-    _detector =
-        LapDetector(lat: at.latitude, lng: at.longitude, at: ride.elapsed);
+    _detector = LapDetector(lat: at.latitude, lng: at.longitude, at: _rideTime);
     _publish();
     return true;
   }
+
+  Duration get _rideTime =>
+      _ref.read(rideRecordingProvider.notifier).activeRideTime;
 
   void stop() {
     _detector = null;

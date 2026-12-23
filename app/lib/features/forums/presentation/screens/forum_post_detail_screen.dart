@@ -19,6 +19,7 @@ import '../../domain/forum_permissions.dart';
 import '../../domain/forum_solution.dart';
 import '../providers/forum_bookmarks_provider.dart';
 import '../providers/forum_providers.dart';
+import '../widgets/content_actions_menu.dart';
 import '../widgets/forum_post_badges.dart';
 import '../widgets/forum_post_images.dart';
 import '../../../../core/i18n/l10n_context.dart';
@@ -73,7 +74,7 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
           .getReplies(forumId: widget.forumId, postId: widget.postId);
       if (!mounted) return;
       setState(() {
-        _post = post;
+        _post = post == null ? null : dropMissingSolution(post, replies);
         _replies = replies;
         _loading = false;
       });
@@ -131,7 +132,9 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
       if (!mounted) return;
       setState(() => _post = post);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.forumCouldNotUpdateSolution(e))),
+        SnackBar(
+            content: Text(context.l10n.forumCouldNotUpdateSolution(
+                mapFirestoreError(e, context.l10n)))),
       );
     } finally {
       if (mounted) setState(() => _updatingSolution = false);
@@ -172,6 +175,78 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
     }
   }
 
+  Future<void> _deletePost(ForumPostEntity post) async {
+    final ok = await confirmContentDelete(context,
+        title: context.l10n.deletePostQuestion,
+        body: context.l10n.thisRemovesPostIts);
+    if (!ok || !mounted) return;
+    try {
+      await ForumRepository()
+          .deletePost(forumId: post.forumId, postId: post.id);
+      if (!mounted) return;
+      for (final list in _liveLists()) {
+        ref.read(list.notifier).removePost(post.id);
+      }
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) {
+        navigator.pop();
+      } else {
+        context.go('/forums/${post.forumId}');
+      }
+    } catch (e, st) {
+      reportSilently(e, st, where: 'forum.deletePost');
+      _showDeleteFailed(e);
+    }
+  }
+
+  Future<void> _deleteReply(ForumReplyEntity reply) async {
+    final ok = await confirmContentDelete(context,
+        title: context.l10n.deleteReplyQuestion);
+    if (!ok || !mounted) return;
+    try {
+      await ForumRepository().deleteReply(
+          forumId: widget.forumId, postId: widget.postId, replyId: reply.id);
+      if (!mounted) return;
+      for (final list in _liveLists()) {
+        ref.read(list.notifier).incrementReplyCount(widget.postId, by: -1);
+      }
+      // The rules let only the author write this; for a moderator's delete
+      // [dropMissingSolution] still shows the post as unsolved here.
+      final post = _post;
+      if (post != null &&
+          post.solutionReplyId == reply.id &&
+          canMarkSolution(post, ref.read(currentUserProvider)?.uid)) {
+        await _applySolution((isSolved: false, solutionReplyId: null));
+      }
+      await _load();
+    } catch (e, st) {
+      reportSilently(e, st, where: 'forum.deleteReply');
+      _showDeleteFailed(e);
+    }
+  }
+
+  void _showDeleteFailed(Object e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+          content: Text(
+              context.l10n.couldNotDelete(mapFirestoreError(e, context.l10n)))),
+    );
+  }
+
+  /// Own content, or the forum's admin/creator/maintainer (the rules agree).
+  bool _canDelete(String authorId) {
+    final uid = ref.watch(currentUserProvider)?.uid;
+    if (uid == null) return false;
+    if (uid == authorId) return true;
+    final forum = ref.watch(forumByIdProvider(widget.forumId)).valueOrNull;
+    return forum != null &&
+        canModerate(
+            forum: forum,
+            uid: uid,
+            isAdmin: ref.watch(isAdminProvider).valueOrNull ?? false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final post = _post;
@@ -194,6 +269,15 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
               onPressed: () => ref
                   .read(forumBookmarksProvider.notifier)
                   .toggle(post, forumName: forumName),
+            ),
+          if (post != null)
+            ContentActionsMenu(
+              key: const Key('post_actions'),
+              authorId: post.userId,
+              contentType: 'post',
+              contentId: 'forums/${post.forumId}/posts/${post.id}',
+              onDelete:
+                  _canDelete(post.userId) ? () => _deletePost(post) : null,
             ),
         ],
       ),
@@ -260,7 +344,7 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
               Container(height: 1, color: context.palette.border),
               const SizedBox(height: 16),
               Text(
-                '${replies.length} ${replies.length == 1 ? 'reply' : 'replies'}',
+                context.l10n.forumReplyCount(replies.length),
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -403,28 +487,48 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
             ),
             const SizedBox(height: 8),
           ],
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: ref.watch(appModulesProvider).social
-                ? () => context.push('/profile/${reply.userId}')
-                : null,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                UserAvatar(
-                    photoUrl: reply.userPhotoUrl,
-                    name: reply.userName,
-                    radius: 11),
-                const SizedBox(width: 8),
-                Text(
-                  reply.userName,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: context.palette.textPrimary),
+          Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: ref.watch(appModulesProvider).social
+                        ? () => context.push('/profile/${reply.userId}')
+                        : null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        UserAvatar(
+                            photoUrl: reply.userPhotoUrl,
+                            name: reply.userName,
+                            radius: 11),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            reply.userName,
+                            style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: context.palette.textPrimary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            ),
+              ),
+              ContentActionsMenu(
+                key: Key('reply_actions_${reply.id}'),
+                authorId: reply.userId,
+                contentType: 'user',
+                contentId:
+                    'forums/${widget.forumId}/posts/${widget.postId}/replies/${reply.id}',
+                onDelete:
+                    _canDelete(reply.userId) ? () => _deleteReply(reply) : null,
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(reply.body,
@@ -460,29 +564,32 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
   }
 
   Widget _buildComposer() {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMd),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _replyController,
-              style:
-                  TextStyle(color: context.palette.textPrimary, fontSize: 13),
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: context.l10n.writeReply,
-                hintStyle: TextStyle(color: context.palette.textTertiary),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(AppDimensions.paddingMd),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _replyController,
+                style:
+                    TextStyle(color: context.palette.textPrimary, fontSize: 13),
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: context.l10n.writeReply,
+                  hintStyle: TextStyle(color: context.palette.textTertiary),
+                ),
+                onSubmitted: (_) => _submitReply(),
               ),
-              onSubmitted: (_) => _submitReply(),
             ),
-          ),
-          IconButton(
-            tooltip: context.l10n.send,
-            icon: Icon(Icons.send, color: context.palette.primary),
-            onPressed: _submitReply,
-          ),
-        ],
+            IconButton(
+              tooltip: context.l10n.send,
+              icon: Icon(Icons.send, color: context.palette.primary),
+              onPressed: _submitReply,
+            ),
+          ],
+        ),
       ),
     );
   }

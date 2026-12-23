@@ -302,6 +302,7 @@ class _ProfileBody extends ConsumerWidget {
                               SnackBar(
                                 content:
                                     Text(mapFirestoreError(e, context.l10n)),
+                                persist: false,
                                 action: SnackBarAction(
                                   label: context.l10n.report,
                                   onPressed: () => BugReportSheet.show(context),

@@ -30,7 +30,7 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = mapFirestoreError(error, context.l10n);
-    final offline = message.startsWith("You're offline");
+    final offline = message == context.l10n.errOffline;
 
     return Center(
       child: Padding(
@@ -44,11 +44,13 @@ class ErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: context.palette.textSecondary, fontSize: 14),
+              style:
+                  TextStyle(color: context.palette.textSecondary, fontSize: 14),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
-              OutlinedButton(onPressed: onRetry, child: Text(context.l10n.tryAgain)),
+              OutlinedButton(
+                  onPressed: onRetry, child: Text(context.l10n.tryAgain)),
             ],
             if (showBugReport) ...[
               const SizedBox(height: 8),

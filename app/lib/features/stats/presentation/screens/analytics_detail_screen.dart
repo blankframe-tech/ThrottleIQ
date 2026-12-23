@@ -76,7 +76,7 @@ class _AnalyticsDetailScreenState extends ConsumerState<AnalyticsDetailScreen> {
     final detail = chart.detail(_input, _range, now: _now);
     final series = spec.displayPoints(detail.series, imperial: imperial);
     final trend = detail.trend;
-    final summary = MetricSummary.of(series.map((p) => p.value));
+    final summary = MetricSummary.of(chart.summaryValues(series));
     final table = spec.buildTable(
       l10n,
       series,

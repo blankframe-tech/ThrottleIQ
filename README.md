@@ -13,7 +13,7 @@ Offline-first. Built in Bangladesh, in English and বাংলা.
 ![Flutter](https://img.shields.io/badge/Flutter-Dart%203-02569B?style=for-the-badge&logo=flutter&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
 ![Tests](https://img.shields.io/badge/tests-2100%2B-C6F432?style=for-the-badge)
-[![Release](https://img.shields.io/badge/beta-v4.7.1-C6F432?style=for-the-badge)](https://github.com/blankframe-tech/ThrottleIQ/releases/tag/beta-v4.7.1)
+[![Google Play](https://img.shields.io/badge/Google%20Play-Get%20the%20app-C6F432?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.bft.throttleiq)
 
 <br/>
 
@@ -34,11 +34,9 @@ Offline-first. Built in Bangladesh, in English and বাংলা.
 
 ---
 
-> **Status:** pre-launch beta `1.0.0-beta.4.7.1+29`, tagged
-> [`beta-v4.7.1`](https://github.com/blankframe-tech/ThrottleIQ/releases/tag/beta-v4.7.1).
-> Real riders are testing a signed Android build from GitHub Releases and a Play
-> Console internal-testing track. There is no public Play Store or App Store
-> listing yet. App id: `com.bft.throttleiq`.
+> **Status:** version `1.0.0` is live on Android:
+> **[get ThrottleIQ on Google Play](https://play.google.com/store/apps/details?id=com.bft.throttleiq)**.
+> There is no App Store listing yet. App id: `com.bft.throttleiq`.
 > Current state, open issues and the feature map:
 > [`HANDOFF_Document.md`](DOCS/Handoff%20for%20agents%20and%20Todos/HANDOFF_Document.md).
 
@@ -105,7 +103,7 @@ Everything is under [`DOCS/`](DOCS/README.md). Start with [`HANDOFF_Document.md`
 
 ## 🗺️ Roadmap
 
-- **Now**: Play Store and App Store submission, growing the real-rider beta, marketing launch in Bangladesh.
+- **Now**: marketing launch in Bangladesh on Google Play, and App Store submission.
 - **Next**: crash detection field calibration, then real alert delivery (needs an SMS/email provider and Blaze).
 - **Later**: lean-angle tracking, clubs and events, weekly reports, curvy-route planner, Indriyo hardware integration in the main app.
 
@@ -137,4 +135,4 @@ The exact wording is the "Additional Use Grant" at the top of [LICENSE](LICENSE)
 
 ---
 
-*Built for riders. Ride safe. 🏍️ · Last updated: 2026-11-07*
+*Built for riders. Ride safe. 🏍️ · Last updated: 2026-12-23*

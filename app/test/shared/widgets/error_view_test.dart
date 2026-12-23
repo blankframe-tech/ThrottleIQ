@@ -5,11 +5,27 @@ import 'package:throttleiq/l10n/app_localizations.dart';
 
 void main() {
   group('ErrorView', () {
-    testWidgets('renders friendly mapped message for network error', (tester) async {
+    testWidgets('offline icon shows in Bangla too', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('bn'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ErrorView(error: Exception('Failed host lookup: x')),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
+    });
+
+    testWidgets('renders friendly mapped message for network error',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ErrorView(
               error: Exception('Failed host lookup: firestore.googleapis.com'),
@@ -18,7 +34,10 @@ void main() {
         ),
       );
 
-      expect(find.text("You're offline. Check your internet connection and try again."), findsOneWidget);
+      expect(
+          find.text(
+              "You're offline. Check your internet connection and try again."),
+          findsOneWidget);
       expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
       expect(find.text('Report a Problem'), findsNothing);
     });
@@ -27,8 +46,8 @@ void main() {
       var retried = false;
       await tester.pumpWidget(
         MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ErrorView(
               error: Exception('Some error'),
@@ -43,11 +62,12 @@ void main() {
       expect(retried, isTrue);
     });
 
-    testWidgets('renders Report a Problem button when showBugReport is true', (tester) async {
+    testWidgets('renders Report a Problem button when showBugReport is true',
+        (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ErrorView(
               error: Exception('Some error'),

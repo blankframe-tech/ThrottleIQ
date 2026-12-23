@@ -74,6 +74,7 @@ void showRecordingBlockedSnackBar(
   messenger.showSnackBar(SnackBar(
     content: Text(recordingErrorText(context.l10n, state)),
     duration: const Duration(seconds: 6),
+    persist: false,
     action: switch (state.blockKind) {
       RecordingBlockKind.locationServicesOff => SnackBarAction(
           label: context.l10n.turnOnCaps,
@@ -97,7 +98,10 @@ void showRecordingBlockedSnackBar(
 String recordingErrorText(AppLocalizations l10n, RideRecordingState state) =>
     switch (state.blockKind) {
       RecordingBlockKind.locationServicesOff => l10n.recordingLocationOff,
-      RecordingBlockKind.permissionDenied => l10n.recordingPermissionDenied,
+      RecordingBlockKind.permissionDenied =>
+        state.error == kPreciseLocationRecordingError
+            ? l10n.recordingPreciseLocationOff
+            : l10n.recordingPermissionDenied,
       RecordingBlockKind.none => switch (state.error) {
           kNoBikeRecordingError => l10n.addBikeBeforeRecording,
           kStartFailedRecordingError => l10n.recordingStartFailed,

@@ -124,15 +124,16 @@ enum WidgetKeys {
     static let themeIsDark = "ti_theme_is_dark"
 }
 
+// home_widget only reports a tap to Dart when the URL carries `homeWidget`.
 enum WidgetLinks {
-    static let startRide = URL(string: "throttleiq://startride")!
-    static let autoTracking = URL(string: "throttleiq://autotracking")!
-    static let fuelLog = URL(string: "throttleiq://fuellog")!
-    static let fuelHistory = URL(string: "throttleiq://fuel")!
-    static let stats = URL(string: "throttleiq://stats")!
-    static let analytics = URL(string: "throttleiq://analytics")!
-    static let maintenance = URL(string: "throttleiq://maintenance")!
-    static let apexHunter = URL(string: "throttleiq://apexhunter")!
+    static let startRide = URL(string: "throttleiq://startride?homeWidget")!
+    static let autoTracking = URL(string: "throttleiq://autotracking?homeWidget")!
+    static let fuelLog = URL(string: "throttleiq://fuellog?homeWidget")!
+    static let fuelHistory = URL(string: "throttleiq://fuel?homeWidget")!
+    static let stats = URL(string: "throttleiq://stats?homeWidget")!
+    static let analytics = URL(string: "throttleiq://analytics?homeWidget")!
+    static let maintenance = URL(string: "throttleiq://maintenance?homeWidget")!
+    static let apexHunter = URL(string: "throttleiq://apexhunter?homeWidget")!
 }
 
 enum Placeholder {

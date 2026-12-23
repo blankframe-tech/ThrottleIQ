@@ -65,7 +65,7 @@ class DatabaseHelper {
   /// Current schema version. One constant so the production open and the
   /// test schema builder can't drift apart when the next migration lands —
   /// bump this together with a new `if (oldVersion < N)` step in [_onUpgrade].
-  static const int schemaVersion = 34;
+  static const int schemaVersion = 35;
 
   bool _looksCorrupt(Object error) {
     final message = error.toString().toLowerCase();
@@ -451,6 +451,10 @@ class DatabaseHelper {
           db, 'rides', 'max_lean_left_deg', 'max_lean_left_deg REAL');
       await _addColumnIfMissing(
           db, 'rides', 'max_lean_right_deg', 'max_lean_right_deg REAL');
+    }
+    if (oldVersion < 35 && newVersion >= 35) {
+      // Whose bike was deleted, so only that account deletes it remotely.
+      await _addColumnIfMissing(db, 'deleted_bikes', 'user_id', 'user_id TEXT');
     }
   }
 
@@ -1067,7 +1071,8 @@ class DatabaseHelper {
     CREATE TABLE IF NOT EXISTS deleted_bikes (
       id TEXT PRIMARY KEY,
       deleted_at TEXT NOT NULL,
-      synced INTEGER NOT NULL DEFAULT 0
+      synced INTEGER NOT NULL DEFAULT 0,
+      user_id TEXT
     )
   ''';
 
@@ -1250,6 +1255,25 @@ class DatabaseHelper {
     }
   }
 
+  /// Queues [userId]'s rows for upload again, for when their cloud copy was
+  /// erased but the account survived (a deletion that failed at the last step).
+  Future<void> requeueCloudUploads(String userId) async {
+    final db = await database;
+    const mine = 'bike_id IN (SELECT id FROM bikes WHERE user_id = ?)';
+    await db.transaction((txn) async {
+      await txn.update('rides', {'synced': 0, 'track_synced': 0},
+          where: 'user_id = ?', whereArgs: [userId]);
+      for (final table in const ['bikes', 'bike_notes']) {
+        await txn.update(table, {'synced': 0},
+            where: 'user_id = ?', whereArgs: [userId]);
+      }
+      for (final table in const ['maintenance_logs', 'fuel_logs']) {
+        await txn.update(table, {'synced': 0},
+            where: mine, whereArgs: [userId]);
+      }
+    });
+  }
+
   /// Completely deletes all local database rows associated with [userId].
   ///
   /// Required for the Account Deletion flow (Apple App Store Guideline 5.1.1(v)).
@@ -1287,8 +1311,8 @@ class DatabaseHelper {
   /// §62 once these tables can be properly attributed.
   ///
   /// Since v15 `auto_detections` does carry a `user_id`, so rows stamped with
-  /// this account are deleted below. Pre-v15 rows (NULL owner) are still left
-  /// alone, as is `deleted_bikes`.
+  /// this account are deleted below, as are `deleted_bikes` rows stamped with
+  /// it since v35. Unowned older rows of both are still left alone.
   Future<void> deleteUserData(String userId) async {
     final db = await database;
     await db.transaction((txn) async {
@@ -1303,6 +1327,8 @@ class DatabaseHelper {
       await txn.delete('rides', where: 'user_id = ?', whereArgs: [userId]);
       await txn
           .delete('deleted_rides', where: 'user_id = ?', whereArgs: [userId]);
+      await txn
+          .delete('deleted_bikes', where: 'user_id = ?', whereArgs: [userId]);
       await txn
           .delete('impact_events', where: 'user_id = ?', whereArgs: [userId]);
 

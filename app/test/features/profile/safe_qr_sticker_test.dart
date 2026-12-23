@@ -15,7 +15,8 @@ void main() {
   Future<pw.Font> bengali() async => pw.Font.ttf(
       await rootBundle.load('assets/fonts/NotoSansBengali-Variable.ttf'));
 
-  Future<Uint8List> build(dynamic l10n, {int copies = 6}) async => buildSafeQrStickerPdf(
+  Future<Uint8List> build(dynamic l10n, {int copies = 6}) async =>
+      buildSafeQrStickerPdf(
         payload: 'THROTTLEIQ SAFE-QR\nBlood group: O+',
         title: l10n.safeQrStickerTitle as String,
         caption: l10n.safeQrStickerCaption as String,
@@ -32,9 +33,10 @@ void main() {
   test('builds a valid PDF in Bangla using the bundled font', () async {
     final bytes = await build(AppLocalizationsBn());
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    // Bangla embeds the Bengali font, so it is materially larger than English.
-    final en = await build(AppLocalizationsEn());
-    expect(bytes.length, greaterThan(en.length));
+    // package:pdf cannot shape Bengali, so Bangla runs are drawn by Flutter
+    // and embedded as images.
+    expect(String.fromCharCodes(bytes),
+        matches(RegExp(r'/Subtype\s*/Image[^A-Za-z]')));
   });
 
   test('more copies make a bigger sheet, never a broken one', () async {
@@ -44,6 +46,7 @@ void main() {
   });
 
   test('the Bengali font asset the sticker depends on exists', () {
-    expect(File('assets/fonts/NotoSansBengali-Variable.ttf').existsSync(), isTrue);
+    expect(
+        File('assets/fonts/NotoSansBengali-Variable.ttf').existsSync(), isTrue);
   });
 }

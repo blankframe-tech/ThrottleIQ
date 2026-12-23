@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../../core/pdf/pdf_text.dart';
+
 /// Builds the printable SafeQR sticker sheet (issues §78.24).
 ///
 /// The point of printing: the in-app card is useless to a first responder when
@@ -11,8 +13,8 @@ import 'package:pdf/widgets.dart' as pw;
 /// what comes out of a home printer is scannable and cut-to-size, with the
 /// same code repeated [copies] times to cut into several stickers.
 ///
-/// Pure: fonts are passed in, so tests can run without the asset bundle and the
-/// caller decides how Bengali glyphs are covered (the PDF default face has none).
+/// Fonts are passed in, so tests can run without the asset bundle. Bangla title
+/// and caption are embedded as images (see [pdfText]).
 Future<Uint8List> buildSafeQrStickerPdf({
   required String payload,
   required String title,
@@ -29,6 +31,19 @@ Future<Uint8List> buildSafeQrStickerPdf({
     fontFallback: [if (fallbackFont != null) fallbackFont],
   );
   final side = qrSideMm * PdfPageFormat.mm;
+  // The sticker's width less its padding.
+  final textWidth = side + 4 * PdfPageFormat.mm;
+  final titleText = await pdfText(title,
+      maxWidth: textWidth,
+      textAlign: pw.TextAlign.center,
+      style: const pw.TextStyle(
+          fontSize: 9,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColors.red800));
+  final captionText = await pdfText(caption,
+      maxWidth: textWidth,
+      textAlign: pw.TextAlign.center,
+      style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800));
 
   pw.Widget sticker() => pw.Container(
         width: side + 16 * PdfPageFormat.mm,
@@ -40,24 +55,25 @@ Future<Uint8List> buildSafeQrStickerPdf({
         child: pw.Column(
           mainAxisSize: pw.MainAxisSize.min,
           children: [
-            pw.Text(title,
-                textAlign: pw.TextAlign.center,
-                style: const pw.TextStyle(
-                    fontSize: 9,
-                    fontWeight: pw.FontWeight.bold,
-                    color: PdfColors.red800)),
+            titleText(),
             pw.SizedBox(height: 3 * PdfPageFormat.mm),
             pw.BarcodeWidget(
-              barcode: pw.Barcode.qrCode(errorCorrectLevel: pw.BarcodeQRCorrectionLevel.medium),
+              barcode: pw.Barcode.qrCode(
+                  errorCorrectLevel: pw.BarcodeQRCorrectionLevel.medium),
               data: payload,
               width: side,
               height: side,
               drawText: false,
             ),
             pw.SizedBox(height: 3 * PdfPageFormat.mm),
-            pw.Text(caption,
-                textAlign: pw.TextAlign.center,
-                style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800)),
+            captionText(),
+            // Who made it, small, grey and ruled off below the medical text.
+            pw.SizedBox(height: 2 * PdfPageFormat.mm),
+            pw.Divider(height: 0, thickness: 0.3, color: PdfColors.grey400),
+            pw.SizedBox(height: 1 * PdfPageFormat.mm),
+            pw.Text('ThrottleIQ · blankframe.tech/throttle-iq',
+                style: const pw.TextStyle(
+                    fontSize: 5.5, color: PdfColors.grey600)),
           ],
         ),
       );

@@ -111,7 +111,8 @@ class NotificationRepository {
   Stream<List<AppNotificationEntity>> watchNotifications(String uid) {
     return _notifs(uid)
         .orderBy('createdAt', descending: true)
-        .limit(50)
+        // Listened from the first screen, and each app start re-reads them.
+        .limit(20)
         .snapshots()
         .map((snap) => snap.docs.map(_fromDoc).toList());
   }

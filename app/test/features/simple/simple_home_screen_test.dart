@@ -29,6 +29,8 @@ import 'package:throttleiq/features/simple/presentation/screens/simple_home_scre
 import 'package:throttleiq/features/simple/presentation/widgets/simple_home_help_sheet.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
+// ignore: depend_on_referenced_packages, url_launcher's own test seam
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../key_screens.dart' show loadKeyScreenFonts;
 
@@ -173,6 +175,21 @@ class _Recorder extends StateNotifier<RideRecordingState>
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Launcher extends UrlLauncherPlatform {
+  _Launcher({this.result = true});
+  final bool result;
+  final urls = <String>[];
+
+  @override
+  Null get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    urls.add(url);
+    return result;
+  }
 }
 
 Future<ProviderContainer> _pump(
@@ -418,6 +435,45 @@ void main() {
       expect(_key('simple_home_contacts_retry'), findsOneWidget);
       expect(find.text(_en.simpleHomeNoContacts), findsNothing);
       expect(_key('simple_home_add_contact'), findsNothing);
+    });
+
+    testWidgets('999 is there with no contacts at all', (tester) async {
+      final launcher = _Launcher();
+      UrlLauncherPlatform.instance = launcher;
+      await _pump(tester);
+      await tester.tap(_key('simple_home_help'));
+      await tester.pumpAndSettle();
+      await tester.tap(_key('simple_home_call_999'));
+      await tester.pumpAndSettle();
+      expect(launcher.urls, ['tel:999']);
+    });
+
+    testWidgets('an old last-known fix is said to be old in the SMS',
+        (tester) async {
+      final launcher = _Launcher();
+      UrlLauncherPlatform.instance = launcher;
+      // _position is stamped 2026-01-01.
+      await _pump(tester, contacts: [mum]);
+      await tester.tap(_key('simple_home_help'));
+      await tester.pumpAndSettle();
+      await tester.tap(_key('simple_home_send_location_c1'));
+      await tester.pumpAndSettle();
+      expect(Uri.decodeComponent(launcher.urls.single), contains('min old'));
+    });
+
+    testWidgets('a failure is shown above the sheet, not under it',
+        (tester) async {
+      UrlLauncherPlatform.instance = _Launcher(result: false);
+      await _pump(tester, contacts: [mum]);
+      await tester.tap(_key('simple_home_help'));
+      await tester.pumpAndSettle();
+      await tester.tap(_key('simple_home_send_location_c1'));
+      await tester.pumpAndSettle();
+      expect(
+          find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.text(_en.simpleHomeSmsFailed)),
+          findsOneWidget);
     });
 
     test('the location SMS: number, encoded body with a Maps link', () {

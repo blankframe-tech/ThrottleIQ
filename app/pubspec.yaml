@@ -1,7 +1,7 @@
 name: throttleiq
 description: Motorcycle tracking, intelligence, and memory platform
 publish_to: 'none'
-version: 1.0.0+49
+version: 1.0.0+50
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -171,6 +171,7 @@ dependencies:
   # Official flutter.dev plugin; image_picker can't open arbitrary files.
   file_selector: ^1.1.0
   flutter_tts: ^4.2.5
+  in_app_review: ^2.0.12
 
 dev_dependencies:
   flutter_test:

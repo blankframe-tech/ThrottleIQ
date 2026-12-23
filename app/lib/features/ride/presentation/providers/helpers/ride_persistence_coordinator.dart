@@ -8,6 +8,8 @@ import 'package:throttleiq/core/constants/ride_prefs_keys.dart';
 import 'package:throttleiq/core/database/daos/bike_dao.dart';
 import 'package:throttleiq/core/database/daos/ride_dao.dart';
 import 'package:throttleiq/core/database/daos/ride_point_dao.dart';
+import 'package:throttleiq/core/services/app_update_gate.dart'
+    show roadSpeedSamplesEnabled;
 import 'package:throttleiq/core/services/weather_service.dart';
 import 'package:throttleiq/core/utils/badges.dart';
 import 'package:throttleiq/core/utils/num_cast.dart';
@@ -45,6 +47,7 @@ class RidePersistenceCoordinator {
   static const String _prefsStartTime = 'ride_start_time';
   static const String _prefsElapsedS = RidePrefsKeys.elapsedSeconds;
   static const String _prefsEventCounts = 'ride_event_counts';
+  static const String _prefsSharingStopped = 'ride_live_sharing_stopped';
 
   static const int _bufferFlushSize = 5;
   static const Duration _bufferFlushInterval = Duration(seconds: 3);
@@ -108,6 +111,19 @@ class RidePersistenceCoordinator {
     await prefs.setString(_prefsStartTime, ride.startTime.toIso8601String());
     await prefs.setInt(_prefsElapsedS, 0);
     await prefs.remove(_prefsEventCounts);
+    await prefs.remove(_prefsSharingStopped);
+  }
+
+  /// Remembers "Stop sharing now" for the current ride across an app kill, so
+  /// a cold resume doesn't share it again.
+  Future<void> setSharingStopped(bool stopped) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefsSharingStopped, stopped);
+  }
+
+  Future<bool> isSharingStopped() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_prefsSharingStopped) ?? false;
   }
 
   /// Snapshots the ride clock and [detector]'s event counts, throttled to
@@ -156,6 +172,7 @@ class RidePersistenceCoordinator {
     await prefs.remove(_prefsStartTime);
     await prefs.remove(_prefsElapsedS);
     await prefs.remove(_prefsEventCounts);
+    await prefs.remove(_prefsSharingStopped);
   }
 
   /// Retrieves saved active ride ID if any.
@@ -170,9 +187,11 @@ class RidePersistenceCoordinator {
     return prefs.getInt(_prefsElapsedS);
   }
 
-  /// Contributes per-segment speeds to anonymous shared pool.
+  /// Contributes per-segment speeds to anonymous shared pool, only while
+  /// [roadSpeedSamplesEnabled].
   Future<void> publishSegmentBaselines(
       String rideId, DateTime startTime) async {
+    if (!roadSpeedSamplesEnabled) return;
     final rows = await _pointDao.getForRide(rideId);
     if (rows.length < 2) return;
 

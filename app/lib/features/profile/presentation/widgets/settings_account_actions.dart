@@ -14,26 +14,30 @@ class SettingsAccountActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // Deleting takes a while: no second tap, no sign-out half-way.
+    final busy = ref.watch(authNotifierProvider).isLoading;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OutlinedButton.icon(
-          onPressed: () async {
-            try {
-              await ref.read(authNotifierProvider.notifier).signOut();
-              if (context.mounted) context.go('/auth/login');
-            } on Exception catch (e) {
-              debugPrint('signOut failed: $e');
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(context.l10n.signOutFailed),
-                    backgroundColor: context.palette.danger,
-                  ),
-                );
-              }
-            }
-          },
+          onPressed: busy
+              ? null
+              : () async {
+                  try {
+                    await ref.read(authNotifierProvider.notifier).signOut();
+                    if (context.mounted) context.go('/auth/login');
+                  } on Exception catch (e) {
+                    debugPrint('signOut failed: $e');
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(context.l10n.signOutFailed),
+                          backgroundColor: context.palette.danger,
+                        ),
+                      );
+                    }
+                  }
+                },
           icon: const Icon(Icons.logout, size: 18),
           label: Text(l10n.signOutAction),
           style: OutlinedButton.styleFrom(
@@ -44,7 +48,7 @@ class SettingsAccountActions extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         TextButton.icon(
-          onPressed: () => _confirmDeleteAccount(context, ref),
+          onPressed: busy ? null : () => _confirmDeleteAccount(context, ref),
           icon: const Icon(Icons.delete_forever, size: 18),
           label: Text(context.l10n.deleteAccount),
           style: TextButton.styleFrom(
@@ -74,8 +78,9 @@ class SettingsAccountActions extends ConsumerWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
+        scrollable: true,
         content: Text(
-          dialogCtx.l10n.thisActionIrreversibleAll,
+          dialogCtx.l10n.deleteAccountExplain,
           style: TextStyle(
             color: dialogCtx.palette.textSecondary,
             fontSize: 14,
@@ -100,7 +105,11 @@ class SettingsAccountActions extends ConsumerWidget {
 
     if (confirmed == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.deletingAccount)),
+        SnackBar(
+          content: Text(context.l10n.deletingAccount),
+          // Hidden again as soon as the deletion ends or fails.
+          duration: const Duration(minutes: 3),
+        ),
       );
       await _deleteAccountWithReauth(context, ref);
     }
@@ -116,8 +125,9 @@ class SettingsAccountActions extends ConsumerWidget {
     final router = GoRouter.of(context);
     final l10n = context.l10n;
     final danger = context.palette.danger;
-    void fail(String message) => messenger.showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: danger));
+    void fail(String message) => messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message), backgroundColor: danger));
 
     String deleteFailure(Object e) {
       debugPrint('deleteAccount failed: $e');
@@ -142,10 +152,16 @@ class SettingsAccountActions extends ConsumerWidget {
         String? password;
         if (isPasswordUser) {
           password = await _askPassword(context);
-          if (password == null) return; // cancelled — nothing was deleted
+          if (password == null) {
+            messenger.hideCurrentSnackBar();
+            return; // cancelled — nothing was deleted
+          }
         }
         try {
-          if (!await auth.reauthenticate(password: password)) return;
+          if (!await auth.reauthenticate(password: password)) {
+            messenger.hideCurrentSnackBar();
+            return;
+          }
         } on firebase_auth.FirebaseAuthException catch (re) {
           debugPrint('reauthenticate failed: ${re.code}');
           fail(re.code == 'wrong-password' || re.code == 'invalid-credential'
@@ -157,6 +173,7 @@ class SettingsAccountActions extends ConsumerWidget {
         }
         await auth.deleteAccount();
       }
+      messenger.hideCurrentSnackBar();
       router.go('/auth/login');
     } on Exception catch (e) {
       fail(deleteFailure(e));

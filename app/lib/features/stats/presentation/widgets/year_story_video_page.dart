@@ -9,9 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../../core/analytics/analytics_service.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/app_update_gate.dart'
+    show kYearInReviewInstallUrl;
 import '../../../../core/utils/error_reporter.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../data/year_video_encoder.dart';
@@ -68,6 +71,7 @@ class _YearStoryVideoPageState extends State<YearStoryVideoPage> {
   static const _fps = 15;
   static const _entranceFrames = 24; // 1.6 s: the entrance has settled by then
   static const _pixelRatio = 3.0; // 360x640 canvas -> 1080x1920
+  static const _fallbackPixelRatio = 2.0; // -> 720x1280
 
   @override
   void dispose() {
@@ -102,6 +106,28 @@ class _YearStoryVideoPageState extends State<YearStoryVideoPage> {
     return frames;
   }
 
+  /// Filming takes minutes on a cheap phone and draws no frames once the
+  /// screen times out. Returns true if this turned the wakelock on, so a
+  /// recording ride's own wakelock is never dropped.
+  Future<bool> _holdScreenOn() async {
+    try {
+      if (await WakelockPlus.enabled) return false;
+      await WakelockPlus.enable();
+      return true;
+    } catch (e, st) {
+      reportSilently(e, st, where: 'yearInReview.wakelockEnable');
+      return false;
+    }
+  }
+
+  Future<void> _releaseScreen() async {
+    try {
+      await WakelockPlus.disable();
+    } catch (e, st) {
+      reportSilently(e, st, where: 'yearInReview.wakelockDisable');
+    }
+  }
+
   Future<void> _make() async {
     final year = widget.review.year;
     setState(() {
@@ -109,7 +135,9 @@ class _YearStoryVideoPageState extends State<YearStoryVideoPage> {
       _progress = 0;
     });
     widget.onBusy(true);
+    var holding = false;
     try {
+      holding = await _holdScreenOn();
       final plan = yearVideoPlan(widget.pages.length);
       final dir = await getTemporaryDirectory();
       final out = '${dir.path}/throttleiq_${year}_year.mp4';
@@ -126,12 +154,22 @@ class _YearStoryVideoPageState extends State<YearStoryVideoPage> {
           for (final f in _frames(widget.pages[i], plan.pageMs[i]))
             (widget.pages[i], f.$1, f.$2),
       ];
-      await widget.encoder.start(
-        path: out,
-        width: (YearCard.size.width * _pixelRatio).round(),
-        height: (YearCard.size.height * _pixelRatio).round(),
-        audio: audio,
-      );
+      var ratio = _pixelRatio;
+      Future<void> start() => widget.encoder.start(
+            path: out,
+            width: (YearCard.size.width * ratio).round(),
+            height: (YearCard.size.height * ratio).round(),
+            audio: audio,
+          );
+      try {
+        await start();
+      } on PlatformException catch (e, st) {
+        // Some low-end encoders refuse portrait 1080p.
+        reportSilently(e, st, where: 'yearInReview.video1080');
+        if (!_alive) return;
+        ratio = _fallbackPixelRatio;
+        await start();
+      }
       for (var i = 0; i < schedule.length; i++) {
         if (!_alive) return; // dispose cancelled it
         final (page, t, ms) = schedule[i];
@@ -144,7 +182,7 @@ class _YearStoryVideoPageState extends State<YearStoryVideoPage> {
         final boundary = _frameKey.currentContext?.findRenderObject()
             as RenderRepaintBoundary?;
         if (boundary == null) throw StateError('frame not laid out');
-        final image = await boundary.toImage(pixelRatio: _pixelRatio);
+        final image = await boundary.toImage(pixelRatio: ratio);
         final bytes =
             await image.toByteData(format: ui.ImageByteFormat.rawRgba);
         image.dispose();
@@ -173,6 +211,8 @@ class _YearStoryVideoPageState extends State<YearStoryVideoPage> {
         _filming = null;
       });
       widget.onBusy(false);
+    } finally {
+      if (holding) await _releaseScreen();
     }
   }
 
@@ -188,6 +228,7 @@ class _YearStoryVideoPageState extends State<YearStoryVideoPage> {
     try {
       final result = await Share.shareXFiles(
         [XFile(file, mimeType: 'video/mp4')],
+        text: context.l10n.statsShareGetApp(kYearInReviewInstallUrl),
         sharePositionOrigin: origin,
       );
       if (result.status != ShareResultStatus.dismissed) {

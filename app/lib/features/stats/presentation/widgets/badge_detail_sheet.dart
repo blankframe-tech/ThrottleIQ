@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/services/app_update_gate.dart' show kInstallUrl;
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/badges.dart';
 import '../../../../shared/widgets/editorial.dart';
@@ -134,7 +135,8 @@ class BadgeDetailSheet extends ConsumerWidget {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: () => Share.share(l.badgeShareText(name)),
+                    onPressed: () => Share.share('${l.badgeShareText(name)}\n'
+                        '${l.statsShareGetApp('$kInstallUrl?c=badge')}'),
                     icon: const Icon(Icons.ios_share, size: 18),
                     label: Text(l.badgeShareAction),
                   ),

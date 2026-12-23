@@ -25,6 +25,13 @@ class MedicalInfoNotifier extends StateNotifier<MedicalInfoEntity> {
   final String? _uid;
   final FirebaseFirestore _firestore;
 
+  /// Whether the stored card has been read. Until then the fields on screen
+  /// aren't the whole card, and a full write would blank the rest of it.
+  bool _loaded = false;
+
+  /// Non-empty fields saved before the card was read.
+  Map<String, String> _early = const {};
+
   MedicalInfoNotifier(this._uid, {FirebaseFirestore? firestore})
       : _firestore = firestore ?? FirebaseFirestore.instance,
         super(const MedicalInfoEntity()) {
@@ -45,11 +52,12 @@ class MedicalInfoNotifier extends StateNotifier<MedicalInfoEntity> {
     try {
       final snap = await _doc.get();
       if (!mounted) return; // disposed while the read was in flight
+      _loaded = true;
       if (snap.exists) {
-        state = MedicalInfoEntity.fromJson(snap.data()!);
+        state = MedicalInfoEntity.fromJson({...snap.data()!, ..._early});
       } else if (legacy != null) {
-        state = legacy;
-        await ackOrQueued(_doc.set(legacy.toJson()));
+        state = MedicalInfoEntity.fromJson({...legacy.toJson(), ..._early});
+        await ackOrQueued(_doc.set(state.toJson()));
       }
       // Only drop the local copy once Firestore has (or has queued) a copy.
       if (legacy != null) await prefs.remove(_legacyKey);
@@ -57,7 +65,9 @@ class MedicalInfoNotifier extends StateNotifier<MedicalInfoEntity> {
       // Offline with nothing cached: show the local copy if there is one,
       // and keep it for the next launch to move up.
       reportSilently(e, st, where: 'medicalInfo.load');
-      if (mounted && legacy != null) state = legacy;
+      if (mounted && legacy != null) {
+        state = MedicalInfoEntity.fromJson({...legacy.toJson(), ..._early});
+      }
     }
   }
 
@@ -77,7 +87,12 @@ class MedicalInfoNotifier extends StateNotifier<MedicalInfoEntity> {
   Future<void> save(MedicalInfoEntity info) async {
     if (_uid == null) return;
     state = info;
-    await ackOrQueued(_doc.set(info.toJson()));
+    if (_loaded) {
+      await ackOrQueued(_doc.set(info.toJson()));
+      return;
+    }
+    _early = {...info.toJson()}..removeWhere((_, value) => value.isEmpty);
+    await ackOrQueued(_doc.set(_early, SetOptions(merge: true)));
   }
 }
 

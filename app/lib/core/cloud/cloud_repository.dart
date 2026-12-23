@@ -8,8 +8,10 @@ import '../database/database_helper.dart';
 import '../database/daos/bike_dao.dart';
 import '../database/daos/ride_dao.dart';
 import '../database/daos/ride_point_dao.dart';
+import '../services/app_update_gate.dart' show roadSpeedSamplesEnabled;
 import '../services/cloudinary_upload_service.dart';
 import '../utils/bike_image_resolver.dart';
+import '../utils/num_cast.dart';
 import 'maintenance_settings_sync.dart';
 import '../database/daos/maintenance_dao.dart';
 import '../database/daos/fuel_log_dao.dart';
@@ -33,6 +35,19 @@ class CloudRepository {
   CloudRepository.withFirestore(this._firestore);
 
   final FirebaseFirestore _firestore;
+
+  /// Set when a download answered from the offline cache (server not
+  /// reached) or left something unfetched, so the pass must not count as a
+  /// complete pull. SyncManager clears it before each pass.
+  bool pullIncomplete = false;
+
+  Future<QuerySnapshot<Map<String, dynamic>>> _pullGet(
+      Query<Map<String, dynamic>> query) async {
+    final snap = await query.get();
+    if (snap.metadata.isFromCache) pullIncomplete = true;
+    return snap;
+  }
+
   late final RideDao _rideDao = RideDao();
   late final RidePointDao _pointDao = RidePointDao();
   late final BikeDao _bikeDao = BikeDao();
@@ -79,11 +94,22 @@ class CloudRepository {
       refs.addAll(track.docs.map((d) => d.reference));
     }
     refs.addAll(rides.docs.map((d) => d.reference));
-    final notes = await userDoc
-        .collection('bikeNotes')
+    try {
+      final notes = await userDoc
+          .collection('bikeNotes')
+          .where('bike_id', isEqualTo: bikeId)
+          .get(_serverOnly);
+      refs.addAll(notes.docs.map((d) => d.reference));
+    } on FirebaseException catch (e) {
+      // Rules without `bikeNotes` refuse the query; no note can have been
+      // written under them either, and the bike must still go.
+      if (e.code != 'permission-denied') rethrow;
+    }
+    final logs = await userDoc
+        .collection('maintenance')
         .where('bike_id', isEqualTo: bikeId)
         .get(_serverOnly);
-    refs.addAll(notes.docs.map((d) => d.reference));
+    refs.addAll(logs.docs.map((d) => d.reference));
     // Its maintenance settings backup (issues §88.2) — otherwise orphaned.
     refs.add(MaintenanceSettingsSync.docRef(_firestore, uid, bikeId));
     refs.add(userDoc.collection('bikes').doc(bikeId));
@@ -461,10 +487,9 @@ class CloudRepository {
     final db = await DatabaseHelper.instance.database;
     final local = await _localStamps(db, 'bike_notes');
     final deletedBikes = await _bikeDao.deletedIds();
-    final snap = await _sinceQuery(
-            _firestore.collection('users').doc(uid).collection('bikeNotes'),
-            since)
-        .get();
+    final snap = await _pullGet(_sinceQuery(
+        _firestore.collection('users').doc(uid).collection('bikeNotes'),
+        since));
     final maxSyncedAt = newestSyncedAt(snap.docs.map((d) => d.data()));
 
     var pulledAny = false;
@@ -512,13 +537,12 @@ class CloudRepository {
     final local = await _localStamps(db, 'fuel_logs');
     final deletedIds = await FuelLogDao().deletedIds();
     final deletedBikes = await _bikeDao.deletedIds();
-    final snap = await _sinceQuery(
-            _firestore
-                .collection('users')
-                .doc(uid)
-                .collection(FuelLogModel.collection),
-            since)
-        .get();
+    final snap = await _pullGet(_sinceQuery(
+        _firestore
+            .collection('users')
+            .doc(uid)
+            .collection(FuelLogModel.collection),
+        since));
     final maxSyncedAt = newestSyncedAt(snap.docs.map((d) => d.data()));
 
     var pulledAny = false;
@@ -596,13 +620,14 @@ class CloudRepository {
     final bikeColumns = (await db.rawQuery('PRAGMA table_info(bikes)'))
         .map((row) => row['name'] as String)
         .toSet();
-    final snap = await _sinceQuery(
-            _firestore.collection('users').doc(uid).collection('bikes'), since)
-        .get();
+    final snap = await _pullGet(_sinceQuery(
+        _firestore.collection('users').doc(uid).collection('bikes'), since));
     final maxSyncedAt = newestSyncedAt(snap.docs.map((d) => d.data()));
 
-    final hasLocalActive = local.isNotEmpty &&
-        (await db.query('bikes', where: 'is_active = 1', limit: 1)).isNotEmpty;
+    // This rider's only: another account's bikes stay on a shared phone.
+    final hasLocalActive = (await db.query('bikes',
+            where: 'is_active = 1 AND user_id = ?', whereArgs: [uid], limit: 1))
+        .isNotEmpty;
     var pulledAnyActive = false;
     var pulledAny = false;
     DateTime? firstFailed;
@@ -770,10 +795,10 @@ class CloudRepository {
     // Logs deleted on this device must stay deleted (§94.2) — "missing
     // locally" is exactly what a deleted log looks like.
     final deletedIds = await MaintenanceDao().deletedIds();
-    final snap = await _sinceQuery(
-            _firestore.collection('users').doc(uid).collection('maintenance'),
-            since)
-        .get();
+    final deletedBikes = await _bikeDao.deletedIds();
+    final snap = await _pullGet(_sinceQuery(
+        _firestore.collection('users').doc(uid).collection('maintenance'),
+        since));
     final maxSyncedAt = newestSyncedAt(snap.docs.map((d) => d.data()));
 
     var pulledAny = false;
@@ -781,6 +806,7 @@ class CloudRepository {
     for (final doc in snap.docs) {
       final mine = local[doc.id];
       if (deletedIds.contains(doc.id) ||
+          deletedBikes.contains(doc.data()['bike_id']) ||
           (mine != null && !downloadReplacesLocal(doc.data(), mine))) {
         continue;
       }
@@ -842,6 +868,7 @@ class CloudRepository {
         _settingsChecked.add(key);
       } catch (e) {
         // Left unmarked, so the next cycle tries again.
+        pullIncomplete = true;
         debugPrint(
             '[CloudRepository] maintenance settings download skipped for $bikeId: $e');
       }
@@ -875,13 +902,11 @@ class CloudRepository {
         .map((row) => row['name'] as String)
         .toSet();
     final deletedIds = await _rideDao.deletedIds();
-    // Rides of a bike this device deleted can never insert (FK) and will be
-    // removed remotely by deleteBikeRemote, so they must not pin the
-    // watermark (issues §101.C3).
+    // Rides of a bike deleted here stay deleted. The download runs before
+    // deleteBikeRemote, and `rides.bike_id` has no foreign key to stop them.
     final deletedBikeIds = await _bikeDao.deletedIds();
-    final snap = await _sinceQuery(
-            _firestore.collection('users').doc(uid).collection('rides'), since)
-        .get();
+    final snap = await _pullGet(_sinceQuery(
+        _firestore.collection('users').doc(uid).collection('rides'), since));
     final maxSyncedAt = newestSyncedAt(snap.docs.map((d) => d.data()));
 
     var pulledAny = false;
@@ -890,6 +915,7 @@ class CloudRepository {
       final mine = local[doc.id];
       if (!isFinishedRideDoc(doc.data()) ||
           deletedIds.contains(doc.id) ||
+          deletedBikeIds.contains(doc.data()['bike_id']) ||
           (mine != null && !downloadReplacesLocal(doc.data(), mine))) {
         continue;
       }
@@ -915,17 +941,10 @@ class CloudRepository {
           pulledAny = true;
         }
       } catch (e) {
-        // Per-doc, deliberately. `rides.bike_id` is a FOREIGN KEY and
-        // database_helper turns `PRAGMA foreign_keys` ON, so a ride whose
-        // bike never made it down (deleted locally, so skipped by
-        // downloadBikes' tombstone check) throws here. Unguarded, that one
-        // row aborted the whole loop and every remaining doc was silently
-        // skipped — and since Firestore returns docs in id order, the same
-        // arbitrary subset landed every cycle and the count never moved.
+        // Per-doc, deliberately: unguarded, one bad row aborted the whole
+        // loop and every remaining doc was silently skipped.
         debugPrint('[CloudRepository] ride download skipped for ${doc.id}: $e');
-        if (!deletedBikeIds.contains(data['bike_id'])) {
-          firstFailed = earlierFailure(firstFailed, doc.data());
-        }
+        firstFailed = earlierFailure(firstFailed, doc.data());
       }
     }
     // A failed ride is asked for again next cycle (issues §101.C3).
@@ -1057,13 +1076,19 @@ class CloudRepository {
 
   /// Historical speed samples (km/h) for a road segment (a geohash cell —
   /// see `domain/calculators/segment_speed_aggregator.dart`), most recent
-  /// day first (random order within a day), capped at [limit] so this stays
-  /// a bounded read as the pool grows. Read-only: the write side is
+  /// day first (random order within a day), capped at [limit] (one read per
+  /// sample) and kept for the session, so reopening a ride costs nothing.
+  /// Empty, with no read, while [roadSpeedSamplesEnabled] is off.
+  /// Read-only: the write side is
   /// `RidePersistenceCoordinator.publishSegmentBaselines`, alongside this
   /// app's other fire-and-forget post-ride writes. Samples without `day`
   /// (written before 2026-11) are skipped by the ordering.
   Future<List<double>> fetchRoadSpeedSamples(String segmentId,
-      {int limit = 200}) async {
+      {int limit = 30}) async {
+    if (!roadSpeedSamplesEnabled) return const [];
+    final session = _roadSpeedSamples[_firestore] ??= {};
+    final cached = session[segmentId];
+    if (cached != null) return cached;
     final snapshot = await _firestore
         .collection('roadSpeedSamples')
         .doc(segmentId)
@@ -1071,9 +1096,17 @@ class CloudRepository {
         .orderBy('day', descending: true)
         .limit(limit)
         .get();
-    return snapshot.docs
-        .map((d) => (d.data()['speedKmh'] as num?)?.toDouble())
+    final speeds = snapshot.docs
+        .map((d) => asDoubleOrNull(d.data()['speedKmh']))
         .whereType<double>()
         .toList();
+    // Not an empty cache answer: offline, that isn't the server's word.
+    if (speeds.isNotEmpty || !snapshot.metadata.isFromCache) {
+      session[segmentId] = speeds;
+    }
+    return speeds;
   }
+
+  /// Per database, not per instance: callers build their own repository.
+  static final _roadSpeedSamples = Expando<Map<String, List<double>>>();
 }

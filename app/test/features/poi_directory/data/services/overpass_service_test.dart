@@ -131,8 +131,7 @@ void main() {
   });
 
   group('OverpassService.parseElement ways (issues §101.P5)', () {
-    test('reads coords from center for a way and keeps its type in osmId',
-        () {
+    test('reads coords from center for a way and keeps its type in osmId', () {
       final candidate = service.parseElement({
         'type': 'way',
         'id': 1,
@@ -160,8 +159,7 @@ void main() {
   });
 
   group('OverpassService.fetchNearby request (issues §101.P5)', () {
-    test('sends a User-Agent and client timeouts; a failure returns []',
-        () async {
+    test('sends a User-Agent and client timeouts; a failure throws', () async {
       RequestOptions? captured;
       final dio = Dio()
         ..interceptors.add(InterceptorsWrapper(
@@ -174,13 +172,14 @@ void main() {
           },
         ));
 
-      final result = await OverpassService(dio: dio).fetchNearby(
-        latitude: 23.81,
-        longitude: 90.41,
-        radiusMeters: 5000,
+      await expectLater(
+        OverpassService(dio: dio).fetchNearby(
+          latitude: 23.81,
+          longitude: 90.41,
+          radiusMeters: 5000,
+        ),
+        throwsA(isA<DioException>()),
       );
-
-      expect(result, isEmpty);
       expect(captured, isNotNull);
       expect(captured!.headers['User-Agent'], OverpassService.userAgent);
       expect(captured!.receiveTimeout, isNotNull);
@@ -190,5 +189,49 @@ void main() {
       expect(query, contains('nwr["amenity"="fuel"]'));
       expect(query, contains('out center;'));
     });
+  });
+
+  test('an import is capped: motorcycle places first, then the nearest', () {
+    OverpassCandidate c(String id, PlaceCategory category, double lat) =>
+        OverpassCandidate(
+            osmId: id,
+            name: id,
+            category: category,
+            latitude: lat,
+            longitude: 90.41,
+            address: '');
+
+    final picked = nearestImportCandidates([
+      for (var i = 0; i < 200; i++)
+        c('cafe$i', PlaceCategory.recreation, 23.81 + i * 0.0001),
+      c('farPump', PlaceCategory.fuel, 23.99),
+      c('nearPump', PlaceCategory.fuel, 23.82),
+    ], 23.81, 90.41);
+
+    expect(picked, hasLength(osmImportMaxPlaces));
+    expect([picked[0].osmId, picked[1].osmId], ['nearPump', 'farPump']);
+    expect(picked[2].osmId, 'cafe0');
+    expect(picked.map((p) => p.osmId), isNot(contains('cafe199')));
+  });
+
+  test('an import keeps the nearest places, motorcycle ones before cafes', () {
+    OverpassCandidate at(String id, PlaceCategory category, double lat) =>
+        OverpassCandidate(
+          osmId: id,
+          name: id,
+          category: category,
+          latitude: lat,
+          longitude: 90.4,
+          address: '',
+        );
+    final kept = nearestImportCandidates([
+      at('cafe', PlaceCategory.recreation, 23.8),
+      for (var i = osmImportMaxPlaces; i > 0; i--)
+        at('pump$i', PlaceCategory.fuel, 23.8 + i * 0.001),
+    ], 23.8, 90.4);
+
+    expect(kept, hasLength(osmImportMaxPlaces));
+    expect(kept.first.osmId, 'pump1');
+    expect(kept.map((c) => c.osmId), isNot(contains('cafe')));
   });
 }

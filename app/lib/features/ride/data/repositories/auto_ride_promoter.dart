@@ -7,6 +7,7 @@ import '../../../../core/database/daos/auto_detection_dao.dart';
 import '../../../../core/database/daos/bike_dao.dart';
 import '../../../../core/database/database_helper.dart';
 import '../../domain/calculators/auto_ride_reconciler.dart';
+import '../../domain/calculators/average_speed.dart';
 import '../../domain/calculators/daily_ride_summary.dart';
 import '../../domain/calculators/elevation_profile.dart';
 import '../../domain/entities/ride_entity.dart';
@@ -111,7 +112,14 @@ class AutoRidePromoter {
       startTime: c.start,
       endTime: c.end,
       distanceM: distanceM,
-      avgSpeedMs: moving > 0 ? distanceM / moving : null,
+      // Clamped to the max: distance includes detection gaps, moving time
+      // doesn't.
+      avgSpeedMs: moving > 0
+          ? averageSpeedMs(
+              distanceM: distanceM,
+              movingSeconds: moving,
+              maxSpeedMs: c.maxSpeedMs)
+          : null,
       maxSpeedMs: c.maxSpeedMs,
       durationSeconds: c.rideSeconds,
       movingSeconds: moving,

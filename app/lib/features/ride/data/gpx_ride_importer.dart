@@ -2,7 +2,9 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/daos/ride_dao.dart';
+import '../../../core/constants/sensor_constants.dart';
 import '../../../core/database/database_helper.dart';
+import '../../../core/utils/geo_math.dart';
 import '../domain/calculators/auto_ride_reconciler.dart';
 import '../domain/calculators/elevation_profile.dart';
 import '../domain/entities/ride_entity.dart';
@@ -69,8 +71,7 @@ List<StagedFix> parseGpx(String text) {
       timestamp: time.toLocal(),
       lat: lat,
       lng: lng,
-      // GPX has no speed; the replay derives it from position and time.
-      speedMs: 0,
+      speedMs: 0, // GPX has none; filled in below, once sorted.
       accuracyM: null,
       altitudeM: ele != null && ele.isFinite ? ele : null,
       headingDeg: null,
@@ -79,7 +80,31 @@ List<StagedFix> parseGpx(String text) {
   if (fixes.length < 2) {
     throw const GpxImportException(GpxImportError.noTrack);
   }
-  return fixes..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+  fixes.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+  // Speed has to be derived here: the replay's own position-only fallback
+  // drops moves of 10 m or less, which is most of a 1 Hz city ride.
+  double speedAt(int i) {
+    final a = fixes[i - 1], b = fixes[i];
+    final dt = b.timestamp.difference(a.timestamp).inMilliseconds / 1000.0;
+    if (dt < 0.1) return 0;
+    final v = haversineMeters(a.lat, a.lng, b.lat, b.lng) / dt;
+    return v <= SensorConstants.maxPlausibleSpeedMs ? v : 0;
+  }
+
+  return [
+    for (var i = 0; i < fixes.length; i++)
+      (
+        timestamp: fixes[i].timestamp,
+        lat: fixes[i].lat,
+        lng: fixes[i].lng,
+        // The first point takes the second's, so a track that starts at
+        // speed doesn't read as a jump from standstill.
+        speedMs: speedAt(i == 0 ? 1 : i),
+        accuracyM: null,
+        altitudeM: fixes[i].altitudeM,
+        headingDeg: null,
+      ),
+  ];
 }
 
 /// Saves a GPX track (e.g. history from another app) as a completed ride.

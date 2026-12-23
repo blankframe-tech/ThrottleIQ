@@ -124,6 +124,24 @@ void main() {
       await db.close();
     });
 
+    test('1 Hz city-speed points under 10 m apart all count', () async {
+      final start = DateTime.utc(2026, 3, 2, 8);
+      final gpx = '<gpx><trk><trkseg>'
+          '${[
+        for (var i = 0; i < 200; i++)
+          '<trkpt lat="${23.8 + i * 0.000063}" lon="90.4"><time>' // ~7 m
+              '${start.add(Duration(seconds: i)).toIso8601String()}'
+              '</time></trkpt>',
+      ].join()}</trkseg></trk></gpx>';
+
+      final ride = await GpxRideImporter()
+          .importGpx(userId: 'u1', bikeId: 'b1', gpx: gpx);
+
+      expect(ride.distanceM, closeTo(199 * 7, 30));
+      expect(ride.maxSpeedMs, closeTo(7, 1));
+      expect(ride.movingSeconds, closeTo(199, 2));
+    });
+
     test('saves a completed ride with points and credits the bike', () async {
       final saved = await GpxRideImporter()
           .importGpx(userId: 'u1', bikeId: 'b1', gpx: _exported());

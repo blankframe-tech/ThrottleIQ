@@ -343,10 +343,10 @@ class ForumPostsNotifier extends StateNotifier<List<ForumPostEntity>> {
 
   /// Patches the cached reply count after a successful post, mirroring
   /// RideFeedNotifier.incrementCommentCount.
-  void incrementReplyCount(String postId) {
+  void incrementReplyCount(String postId, {int by = 1}) {
     state = [
       for (final p in state)
-        if (p.id == postId) p.copyWith(replyCount: p.replyCount + 1) else p,
+        if (p.id == postId) p.copyWith(replyCount: p.replyCount + by) else p,
     ];
   }
 

@@ -83,6 +83,8 @@ Method: read `app/android/app/src/main/AndroidManifest.xml`, `app/pubspec.yaml`,
 | Encrypted in transit | Yes | every host in `app/lib` is `https://` (Firebase, `api.cloudinary.com`, `tile.openstreetmap.org`, `overpass-api.de`, `nominatim.openstreetmap.org`, `api.open-meteo.com`) |
 | Users can request deletion | Yes (in-app delete plus manual cloud deletion within 30 days by email) | privacy.html §9; `data_safety_and_permissions.md` |
 
+**Update 2026-12-23:** the DRAFT CSV now also ticks Health info (option (a) below: collected, not shared, optional, App functionality + Analytics). The counts in this file predate that.
+
 ## 2. Diff summary vs the existing CSV
 
 | Change | Why |

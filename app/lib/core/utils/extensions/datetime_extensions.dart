@@ -1,10 +1,17 @@
+import 'dart:ui';
+
+import '../../../l10n/app_localizations.dart';
+
 extension DateTimeExtensions on DateTime {
-  String get timeAgo {
+  String get timeAgo => timeAgoIn(lookupAppLocalizations(const Locale('en')));
+
+  /// "3h ago", in the rider's language. Widgets use this one.
+  String timeAgoIn(AppLocalizations l10n) {
     final diff = DateTime.now().difference(this);
-    if (diff.inDays > 0) return '${diff.inDays}d ago';
-    if (diff.inHours > 0) return '${diff.inHours}h ago';
-    if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
-    return 'just now';
+    if (diff.inDays > 0) return l10n.timeAgoDays('${diff.inDays}');
+    if (diff.inHours > 0) return l10n.timeAgoHours('${diff.inHours}');
+    if (diff.inMinutes > 0) return l10n.timeAgoMinutes('${diff.inMinutes}');
+    return l10n.timeAgoJustNow;
   }
 
   String get shortDate {

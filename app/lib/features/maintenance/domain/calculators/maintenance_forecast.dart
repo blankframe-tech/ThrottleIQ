@@ -154,14 +154,22 @@ int _dayDiff(DateTime a, DateTime b) {
   return (db.difference(da).inHours / 24).round();
 }
 
-/// The latest log for [key]: highest odometer, then latest date.
+/// Whether [log] is a later service than one on [date] at [odometerKm]: by
+/// calendar day, then odometer. Date first, so a replaced or mistyped
+/// odometer can't pin an old log as "the latest" for good.
+bool isLaterService(MaintenanceEntity log,
+    {required DateTime date, required double odometerKm}) {
+  final days = _dayDiff(date, log.date);
+  return days > 0 || (days == 0 && log.odometerKm > odometerKm);
+}
+
+/// The latest log for [key]: latest day, then highest odometer.
 MaintenanceEntity? latestLogFor(String key, List<MaintenanceEntity> logs) {
   MaintenanceEntity? best;
   for (final l in logs) {
     if (l.key != key) continue;
     if (best == null ||
-        l.odometerKm > best.odometerKm ||
-        (l.odometerKm == best.odometerKm && l.date.isAfter(best.date))) {
+        isLaterService(l, date: best.date, odometerKm: best.odometerKm)) {
       best = l;
     }
   }
