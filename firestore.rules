@@ -360,7 +360,14 @@ service cloud.firestore {
     function voteBumpValid(voteDocPath, upvotesBefore, upvotesAfter, downvotesBefore, downvotesAfter) {
       let before = exists(voteDocPath) ? get(voteDocPath).data.value : 0;
       let after = existsAfter(voteDocPath) ? getAfter(voteDocPath).data.value : 0;
+      // S1-8: no vote write takes a tally below zero. Builds 49/50 unshare
+      // without deleting votes, so a re-shared ride (same id, zeroed tallies)
+      // can carry stale vote docs that would "toggle off" into negatives.
+      // shortcut: that voter is refused until others vote; rules alone can't
+      // tell a stale vote from a live one once the tally is above zero.
       return before != after &&
+        (upvotesAfter >= 0 || upvotesAfter >= upvotesBefore) &&
+        (downvotesAfter >= 0 || downvotesAfter >= downvotesBefore) &&
         (upvotesAfter - upvotesBefore) == (after == 1 ? 1 : 0) - (before == 1 ? 1 : 0) &&
         (downvotesAfter - downvotesBefore) == (after == -1 ? 1 : 0) - (before == -1 ? 1 : 0);
     }
@@ -1383,9 +1390,14 @@ service cloud.firestore {
           voteDocValid(request.resource.data, userId) &&
           voteTallied(/databases/$(database)/documents/rides/$(rideId),
             /databases/$(database)/documents/rides/$(rideId)/votes/$(userId));
-        allow delete: if request.auth != null && request.auth.uid == userId &&
-          voteTallied(/databases/$(database)/documents/rides/$(rideId),
-            /databases/$(database)/documents/rides/$(rideId)/votes/$(userId));
+        // S1-8: once the ride is gone anyone may clear its votes, like its
+        // comments, so deleteSharedRide leaves nothing for a re-share to
+        // inherit.
+        allow delete: if request.auth != null &&
+          (!existsAfter(/databases/$(database)/documents/rides/$(rideId)) ||
+           (request.auth.uid == userId &&
+            voteTallied(/databases/$(database)/documents/rides/$(rideId),
+              /databases/$(database)/documents/rides/$(rideId)/votes/$(userId))));
       }
       // §90.D1: comments used to be create + read only, so the first comment
       // on a share made it undeletable (deleteSharedRide removes comments

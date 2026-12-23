@@ -24,6 +24,19 @@ void main() {
     });
   });
 
+  test('unsharing a ride deletes its votes and comments (S1-8)', () async {
+    final fs = FakeFirebaseFirestore();
+    await fs.doc('rides/r1').set({'upvotes': 1, 'downvotes': 0});
+    await fs.doc('rides/r1/votes/u2').set({'value': 1, 'uid': 'u2'});
+    await fs.doc('rides/r1/comments/c1').set({'userId': 'u2'});
+
+    await RideShareRepository.withFirestore(fs).deleteSharedRide('r1');
+
+    expect((await fs.doc('rides/r1').get()).exists, isFalse);
+    expect((await fs.collection('rides/r1/votes').get()).docs, isEmpty);
+    expect((await fs.collection('rides/r1/comments').get()).docs, isEmpty);
+  });
+
   final repos = {
     'ride': (
       path: 'rides/r1',

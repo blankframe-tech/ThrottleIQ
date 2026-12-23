@@ -252,6 +252,8 @@ test('S3 votes: a follower can flip an existing ride vote (-1 to 1, an update)',
   // and move both tallies in the same transaction.
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(ctx.firestore(), 'rides', 'r-followers', 'votes', BOB), { value: -1 });
+    // The tally that vote left behind (a flip may not take it below zero).
+    await updateDoc(doc(ctx.firestore(), 'rides', 'r-followers'), { downvotes: 1 });
   });
   const db = dbFor(BOB);
   const rideRef = doc(db, 'rides', 'r-followers');
