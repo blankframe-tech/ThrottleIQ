@@ -35,6 +35,8 @@ const {
   getDocs,
   setDoc,
   deleteDoc,
+  updateDoc,
+  arrayRemove,
   collection,
   query,
   where,
@@ -284,4 +286,14 @@ test('the author can still list their own rides of every audience', async () => 
     )
   );
   if (snap.size !== 4) throw new Error(`expected 4 rides, got ${snap.size}`);
+});
+
+// RU-2 / S1-5: the allowlist branch has no block check, so revoking means the
+// owner removing the uid. This pins that the owner's write is allowed.
+test('the owner can remove a rider from allowedUserIds, which ends their access', async () => {
+  await assertSucceeds(getDoc(doc(dbFor(CAROL), 'rides', 'r-legacy')));
+  await assertSucceeds(
+    updateDoc(doc(dbFor(ALICE), 'rides', 'r-legacy'), { allowedUserIds: arrayRemove(CAROL) })
+  );
+  await assertFails(getDoc(doc(dbFor(CAROL), 'rides', 'r-legacy')));
 });

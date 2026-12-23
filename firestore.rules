@@ -1034,6 +1034,27 @@ service cloud.firestore {
          data.expiresAt <= request.time + duration.value(48, 'h'));
     }
 
+    // RU-5: these docs are readable signed out, so a write carries only
+    // LiveSessionEntity.toFirestore's keys with scalar, capped values.
+    // Otherwise any account could park ~1 MiB documents here.
+    function liveSessionKeys() {
+      return ['token', 'uid', 'rideId', 'active', 'lastLat', 'lastLng',
+        'speedMs', 'batteryPct', 'status', 'shareable', 'updatedAt', 'expiresAt'];
+    }
+
+    function liveSessionFieldsValid(before, after, token) {
+      return (keeps(before, after, 'token') || after.get('token', null) == token) &&
+        (keeps(before, after, 'rideId') || optionalText(after, 'rideId', 200)) &&
+        (keeps(before, after, 'status') || optionalText(after, 'status', 20)) &&
+        (keeps(before, after, 'active') || after.get('active', null) is bool) &&
+        (keeps(before, after, 'shareable') || after.get('shareable', null) is bool) &&
+        (keeps(before, after, 'lastLat') || after.get('lastLat', null) == null || after.lastLat is number) &&
+        (keeps(before, after, 'lastLng') || after.get('lastLng', null) == null || after.lastLng is number) &&
+        (keeps(before, after, 'speedMs') || after.get('speedMs', null) is number) &&
+        (keeps(before, after, 'batteryPct') || after.get('batteryPct', null) is number) &&
+        (keeps(before, after, 'updatedAt') || after.get('updatedAt', null) is timestamp);
+    }
+
     // Live sessions - readable by anyone with token (capability-based access)
     // Writable only by ride owner
     match /liveSessions/{token} {
@@ -1090,13 +1111,21 @@ service cloud.firestore {
       // The status/teardown updates (live_session_coordinator.dart,
       // outbox_service.dart) never touch either field, so the stored values
       // carry through request.resource and pass unchanged.
+      // RU-5: a new doc is named by a 32-character token (createLiveSessionToken)
+      // and always expires.
       allow create: if request.auth != null &&
         request.auth.uid == request.resource.data.uid &&
-        liveSessionExpiryValid(request.resource.data);
+        token.matches('^[A-Za-z0-9]{32}$') &&
+        request.resource.data.keys().hasOnly(liveSessionKeys()) &&
+        request.resource.data.get('expiresAt', null) is timestamp &&
+        liveSessionExpiryValid(request.resource.data) &&
+        liveSessionFieldsValid({}, request.resource.data, token);
       allow update: if request.auth != null &&
         request.auth.uid == resource.data.uid &&
         request.resource.data.uid == resource.data.uid &&
-        liveSessionExpiryValid(request.resource.data);
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(liveSessionKeys()) &&
+        liveSessionExpiryValid(request.resource.data) &&
+        liveSessionFieldsValid(resource.data, request.resource.data, token);
       // The rider's "Stop sharing now" (live_session_coordinator.dart
       // `stopSharingNow`) deletes the session outright rather than waiting
       // for ride end or the 24h `expiresAt` — §78.7. Owner only; a viewer
@@ -1477,9 +1506,14 @@ service cloud.firestore {
       // type 'custom', createCustomForum), and every other forum carries
       // neither (getOrCreateForum / getOrCreateGeneralForum). Keys are the
       // union of those three writers.
+      // RU-4: every rider's forum lists parse these docs, so a wrong-typed
+      // createdAt or counter would break the list for everyone.
       allow create: if request.auth != null &&
+        request.resource.data.followerCount is int &&
         request.resource.data.followerCount == 0 &&
+        request.resource.data.postCount is int &&
         request.resource.data.postCount == 0 &&
+        request.resource.data.createdAt is timestamp &&
         request.resource.data.keys().hasOnly(['type', 'brand', 'model', 'topic',
           'displayName', 'description', 'createdBy', 'maintainerIds',
           'followerCount', 'postCount', 'createdAt']) &&
@@ -1509,6 +1543,7 @@ service cloud.firestore {
         // (followForum/unfollowForum transactions). The follow id is
         // deterministic, so no marker field is needed.
         ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followerCount']) &&
+          request.resource.data.followerCount is int &&
           ((request.resource.data.followerCount == resource.data.get('followerCount', 0) + 1 &&
             !exists(/databases/$(database)/documents/forum_follows/$(request.auth.uid + '_' + forumId)) &&
             existsAfter(/databases/$(database)/documents/forum_follows/$(request.auth.uid + '_' + forumId))) ||
@@ -1522,6 +1557,7 @@ service cloud.firestore {
          // rider deleting their own post now gets the decrement too (§90.D5),
          // and nobody gets one without a post actually going away.
          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['postCount', 'lastPostId']) &&
+          request.resource.data.postCount is int &&
           request.resource.data.get('lastPostId', '') is string &&
           request.resource.data.get('lastPostId', '') != '' &&
           ((request.resource.data.postCount == resource.data.get('postCount', 0) + 1 &&
@@ -1916,6 +1952,8 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['placeId', 'userId', 'stars',
           'text', 'imageUrls', 'createdAt', 'flagged']) &&
         request.resource.data.stars is int &&
+        // RU-4: one non-timestamp createdAt would break the place's review list.
+        request.resource.data.createdAt is timestamp &&
         optionalText(request.resource.data, 'text', 5000) &&
         reviewImagesValid(request.resource.data.get('imageUrls', null), request.auth.uid);
 
@@ -2273,6 +2311,8 @@ service cloud.firestore {
         (resource.data.status == 'active' &&
          !(request.auth.uid in resource.data.get('memberIds', [])) &&
          !(request.auth.uid in resource.data.get('bannedIds', [])) &&
+         // S1-15: a rider the creator has blocked can't join by code either.
+         !exists(/databases/$(database)/documents/users/$(resource.data.creatorId)/blocks/$(request.auth.uid)) &&
          request.resource.data.diff(resource.data).affectedKeys()
            .hasOnly(['memberIds']) &&
          request.auth.uid in request.resource.data.get('memberIds', []) &&
@@ -2363,7 +2403,8 @@ service cloud.firestore {
             // (locations, voice notes) is gated on memberIds/invitedIds on
             // the parent, never on this subcollection's mere existence.
             (writeRide().status == 'active' &&
-             !(request.auth.uid in writeRide().get('bannedIds', []))))));
+             !(request.auth.uid in writeRide().get('bannedIds', [])) &&
+             !exists(/databases/$(database)/documents/users/$(writeRide().creatorId)/blocks/$(request.auth.uid))))));
         }
       }
 
@@ -2695,7 +2736,8 @@ service cloud.firestore {
       // §78.14: new chats must live at the deterministic DM id with
       // `participants` stored sorted, so the doc id alone names the pair and
       // two concurrent "Message" taps can't create two rooms. Only
-      // `participants`/`updatedAt` may be set at create (lastMessage arrives
+      // `participants`/`updatedAt` may be set at create, the latter
+      // server-stamped (RU-3: the inbox parses it) (lastMessage arrives
       // via the update path above). Legacy random-id chats already exist and
       // keep working through read/update; only creating new ones that way is
       // closed. Messages' block check below indexes participants[0]/[1]
@@ -2707,6 +2749,7 @@ service cloud.firestore {
         request.auth.uid in request.resource.data.participants &&
         request.resource.data.participants[0] < request.resource.data.participants[1] &&
         chatId == request.resource.data.participants[0] + '_' + request.resource.data.participants[1] &&
+        request.resource.data.updatedAt == request.time &&
         notBlockedBy(request.resource.data.participants);
 
       match /messages/{messageId} {

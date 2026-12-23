@@ -1,4 +1,5 @@
 import * as logger from 'firebase-functions/logger';
+import { FieldValue } from 'firebase-admin/firestore';
 import { admitAlert, shouldClaim, shouldClaimEscalation } from './crash-claim';
 
 /**
@@ -170,9 +171,13 @@ export async function handleCrashNotification(
     });
     return true;
   } catch (error) {
-    // The doc stays `processing`; once the lease runs out a redelivery can
-    // claim it again.
+    // The doc stays `processing`, with the claim released: the retry comes
+    // within seconds, and under a live lease it would return without sending.
+    // A run that dies without reaching here still holds its lease.
     console.error(`Error processing crash notification: ${error}`);
+    await ref
+      .update({ claimedAt: FieldValue.delete() })
+      .catch((e) => logger.error(`onCrashNotification: could not release ${ref.id}`, e));
     throw error;
   }
 }

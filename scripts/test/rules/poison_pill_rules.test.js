@@ -255,3 +255,25 @@ test('the app\'s post passes; a post whose forumId field is wrong is denied', as
   await assertFails(createPost(MALLORY, 'p3', { forumId: 'maintenance' }));
   await assertFails(createPost(MALLORY, 'p4', { forumId: undefined }));
 });
+
+// ── RU-3 / RU-4: timestamps every rider's lists parse ───────────────────────
+
+test('RU-3: a chat is created with a server updatedAt only', async () => {
+  const ref = doc(db(ALICE), 'chats', `${ALICE}_${BOB}`);
+  const chat = (updatedAt) => ({ participants: [ALICE, BOB], updatedAt });
+  await assertFails(setDoc(ref, chat('x')));
+  await assertFails(setDoc(ref, chat(FAR_FUTURE)));
+  await assertFails(setDoc(ref, { participants: [ALICE, BOB] }));
+  await assertSucceeds(setDoc(ref, chat(serverTimestamp())));
+});
+
+test('RU-4: a forum needs a timestamp createdAt and integer counters', async () => {
+  const ref = doc(db(MALLORY), 'forums', 'honda');
+  const forum = (overrides = {}) => ({
+    type: 'brand', brand: 'Honda', model: null, displayName: 'Honda',
+    followerCount: 0, postCount: 0, createdAt: serverTimestamp(), ...overrides,
+  });
+  await assertFails(setDoc(ref, forum({ createdAt: 'x' })));
+  await assertFails(setDoc(ref, forum({ followerCount: '0' })));
+  await assertSucceeds(setDoc(ref, forum()));
+});

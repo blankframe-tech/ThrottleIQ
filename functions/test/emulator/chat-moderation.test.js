@@ -63,6 +63,17 @@ test('a message without text is ignored, not crashed on', async () => {
   assert.equal((await ref.get()).get('isToxic'), undefined);
 });
 
+test('the chat-list preview is hidden too, unless a newer message replaced it', async () => {
+  const chat = db.doc(`chats/${CHAT}`);
+  await chat.set({ lastMessage: { senderId: 'aliceUid', text: 'you jerk' } });
+  await deliver('m6', { senderId: 'aliceUid', text: 'you jerk', isRead: false });
+  assert.match((await chat.get()).get('lastMessage.text'), /hidden/);
+
+  await chat.set({ lastMessage: { senderId: 'bobUid', text: 'see you' } });
+  await deliver('m7', { senderId: 'aliceUid', text: 'so ugly', isRead: false });
+  assert.equal((await chat.get()).get('lastMessage.text'), 'see you');
+});
+
 test.after(async () => {
   await rtdb.app.delete();
 });

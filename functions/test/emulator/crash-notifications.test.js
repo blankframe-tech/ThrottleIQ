@@ -149,6 +149,17 @@ test('alerts past the per-rider limit are held back, not sent', async () => {
   assert.equal(rows.size, 5 * ALERT_LIMIT, 'nothing logged for the held-back alert');
 });
 
+test('a failed send releases the claim, so the immediate retry sends', async () => {
+  const ref = db.doc('crashNotifications/ride-retry');
+  // No rideId: the notificationLog write throws, standing in for a send error.
+  await ref.set({ uid: UID, status: 'pending' });
+  await assert.rejects(handleCrashNotification(db, ref));
+  assert.equal((await ref.get()).get('claimedAt'), undefined);
+  await ref.update({ rideId: 'ride-retry' });
+  assert.equal(await handleCrashNotification(db, ref), true);
+  assert.equal((await ref.get()).get('status'), 'mock_not_sent');
+});
+
 test.after(async () => {
   await rtdb.app.delete();
 });

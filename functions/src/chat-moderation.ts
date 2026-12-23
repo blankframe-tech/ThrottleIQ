@@ -21,6 +21,8 @@ const TOXIC_KEYWORD_PATTERNS = TOXIC_KEYWORDS.map(
   (word) => new RegExp(`\\b${word}\\b`)
 );
 
+const HIDDEN_TEXT = "*** This message was hidden by automated moderation ***";
+
 export const onMessageCreate = onDocumentCreated(
   "chats/{chatId}/messages/{messageId}",
   async (event) => {
@@ -74,7 +76,18 @@ export const onMessageCreate = onDocumentCreated(
       // overwrote the only copy, so a failed report write lost the evidence.
       await snapshot.ref.update({
         isToxic: true,
-        text: "*** This message was hidden by automated moderation ***",
+        text: HIDDEN_TEXT,
+      });
+
+      // The chat list shows its own copy of the last message. Left alone if a
+      // newer message has replaced it.
+      const db = getFirestore();
+      const chatRef = db.collection("chats").doc(event.params.chatId);
+      await db.runTransaction(async (txn) => {
+        const last = (await txn.get(chatRef)).get("lastMessage");
+        if (last?.senderId === messageData.senderId && last?.text === originalText) {
+          txn.update(chatRef, { "lastMessage.text": HIDDEN_TEXT });
+        }
       });
     }
   }
