@@ -61,7 +61,8 @@ void main() {
       overrides: [
         currentUserProvider.overrideWithValue(_FakeUser()),
         followingUidsProvider.overrideWith((ref) => Stream.value(const {})),
-        profileRepositoryProvider.overrideWithValue(_FakeProfiles(error: error)),
+        profileRepositoryProvider
+            .overrideWithValue(_FakeProfiles(error: error)),
         followControllerProvider.overrideWithValue(follow),
       ],
       child: MaterialApp(

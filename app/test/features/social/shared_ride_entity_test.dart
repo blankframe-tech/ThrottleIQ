@@ -137,7 +137,8 @@ void main() {
       expect(withCounts.ridingScore, 97);
     });
 
-    test('ridingScore stays null if any one of the three counts is missing', () {
+    test('ridingScore stays null if any one of the three counts is missing',
+        () {
       final partial = SharedRideEntity(
         id: testRide.id,
         userId: testRide.userId,
@@ -233,7 +234,8 @@ void main() {
 
   group('normalizeRidePhotoUrls', () {
     test('keeps order and passes through a clean list', () {
-      expect(normalizeRidePhotoUrls(const ['a.jpg', 'b.jpg']), ['a.jpg', 'b.jpg']);
+      expect(
+          normalizeRidePhotoUrls(const ['a.jpg', 'b.jpg']), ['a.jpg', 'b.jpg']);
     });
 
     test('caps at three photos', () {
@@ -246,7 +248,8 @@ void main() {
 
     test('drops nulls, blanks and duplicates, and trims', () {
       expect(
-        normalizeRidePhotoUrls(const [' a.jpg ', '', null, 'a.jpg', '   ', 'b.jpg']),
+        normalizeRidePhotoUrls(
+            const [' a.jpg ', '', null, 'a.jpg', '   ', 'b.jpg']),
         ['a.jpg', 'b.jpg'],
       );
     });
@@ -268,7 +271,8 @@ void main() {
         ['new.jpg'],
       );
       expect(
-        normalizeRidePhotoUrls(const ['a.jpg', 'b.jpg'], legacyPhotoUrl: 'a.jpg'),
+        normalizeRidePhotoUrls(const ['a.jpg', 'b.jpg'],
+            legacyPhotoUrl: 'a.jpg'),
         ['a.jpg', 'b.jpg'],
       );
     });
