@@ -271,6 +271,11 @@ class _SpeedByHourChart extends RideChart {
   @override
   Aggregation get aggregation => Aggregation.mean;
 
+  /// Hours never ridden are zero on the chart, not a speed of zero.
+  @override
+  Iterable<double> summaryValues(List<AnalyticsPoint> series) =>
+      series.map((p) => p.value).where((v) => v > 0);
+
   @override
   List<AnalyticsPoint> series(
     List<RideEntity> rides, {

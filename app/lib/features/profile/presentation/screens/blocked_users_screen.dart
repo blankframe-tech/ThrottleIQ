@@ -40,27 +40,46 @@ class BlockedUsersScreen extends ConsumerWidget {
               final uid = blockedUids.elementAt(index);
               final profileAsync = ref.watch(profileProvider(uid));
 
+              // Every row can be unblocked: a mutual/private profile can't be
+              // read any more once blocked, and a deleted one is gone.
+              final unblock = TextButton(
+                onPressed: () async {
+                  if (myUid == null) return;
+                  await ref
+                      .read(profileRepositoryProvider)
+                      .unblockUser(myUid, uid);
+                  ref.invalidate(blockedUsersProvider);
+                  ref.invalidate(profileProvider(uid));
+                },
+                child: Text(context.l10n.unblock,
+                    style: TextStyle(color: context.palette.primary)),
+              );
+
               return profileAsync.when(
                 loading: () => ListTile(title: Text(context.l10n.loading)),
-                error: (e, _) => ListTile(title: Text(context.l10n.errorLoadingUser)),
+                error: (e, _) => ListTile(
+                    title: Text(context.l10n.errorLoadingUser),
+                    trailing: unblock),
                 data: (profile) {
                   if (profile == null) {
-                    return ListTile(title: Text(context.l10n.unknownUser));
+                    return ListTile(
+                        title: Text(context.l10n.unknownUser),
+                        trailing: unblock);
                   }
 
                   return ListTile(
-                    leading: UserAvatar(photoUrl: profile.photoUrl, name: profile.bestName, radius: 20),
-                    title: Text(profile.bestName, style: TextStyle(color: context.palette.textPrimary)),
-                    subtitle: profile.username != null ? Text('@${profile.username}', style: TextStyle(color: context.palette.textSecondary)) : null,
-                    trailing: TextButton(
-                      onPressed: () async {
-                        if (myUid == null) return;
-                        await ref.read(profileRepositoryProvider).unblockUser(myUid, uid);
-                        ref.invalidate(blockedUsersProvider);
-                        ref.invalidate(profileProvider(uid));
-                      },
-                      child: Text(context.l10n.unblock, style: TextStyle(color: context.palette.primary)),
-                    ),
+                    leading: UserAvatar(
+                        photoUrl: profile.photoUrl,
+                        name: profile.bestName,
+                        radius: 20),
+                    title: Text(profile.bestName,
+                        style: TextStyle(color: context.palette.textPrimary)),
+                    subtitle: profile.username != null
+                        ? Text('@${profile.username}',
+                            style:
+                                TextStyle(color: context.palette.textSecondary))
+                        : null,
+                    trailing: unblock,
                   );
                 },
               );

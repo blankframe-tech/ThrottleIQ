@@ -411,6 +411,28 @@ void main() {
     });
   });
 
+  group('detail view', () {
+    test('"All" has no previous period, so no trend', () {
+      final detail = TimeCharts.all.whereType<RideChart>().first.detail(
+            ChartInput(rides: [_ride('a', DateTime(2026, 10, 1))]),
+            AnalyticsRange.all,
+            now: now,
+          );
+      expect(detail.trend, isNull);
+    });
+
+    test('speed by hour summarises ridden hours only', () {
+      const chart = ActivityPatternCharts.speedByHour;
+      final series = speedByStartHour([
+        _ride('a', DateTime(2026, 10, 1, 8), km: 7.5), // 30 km/h
+        _ride('b', DateTime(2026, 10, 1, 18), km: 6), // 24 km/h
+      ]);
+      final summary = MetricSummary.of(chart.summaryValues(series));
+      expect(summary.min, closeTo(24, 0.01));
+      expect(summary.avg, closeTo(27, 0.01));
+    });
+  });
+
   group('toCsv', () {
     test('escapes commas, quotes and newlines', () {
       final csv = toCsv(

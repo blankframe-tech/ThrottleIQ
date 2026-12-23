@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../../core/utils/parse_localized_number.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,18 +85,23 @@ class _MaintenanceSetupScreenState
     final template = _template;
     if (template == null) return;
     setState(() => _saving = true);
-    final km =
-        _oilUnknown ? null : parseLocalizedNumber(_oilKmCtrl.text.trim());
+    final bike = ref
+        .read(garageProvider)
+        .valueOrNull
+        ?.where((b) => b.id == widget.bikeId)
+        .firstOrNull;
+    final odo = bike?.currentOdometerKm ?? 0;
+    var km = _oilUnknown
+        ? null
+        : parseLocalizedNumber(_oilKmCtrl.text.trim(), min: 0);
+    // An extra zero must not put the last change ahead of the bike. A bike
+    // with no reading yet has nothing to compare with.
+    if (km != null && bike?.odometerKm != null) {
+      km = math.min(km, odo);
+    }
     final date = _oilUnknown ? null : _oilDate;
     final othersSame = _othersSame && (km != null || date != null);
     final asked = _historyItems(template);
-    final odo = ref
-            .read(garageProvider)
-            .valueOrNull
-            ?.where((b) => b.id == widget.bikeId)
-            .firstOrNull
-            ?.currentOdometerKm ??
-        0;
     final history = <ServiceType, ({double? km, DateTime? date})>{};
     for (final type in asked) {
       final answer = _done[type];
@@ -102,8 +109,11 @@ class _MaintenanceSetupScreenState
       final at = parseLocalizedNumber(answer.km.text.trim());
       // Nothing filled in means "just done": today, at this reading.
       final blank = at == null && answer.date == null;
+      // A date alone can't place a check that has no time limit, so it counts
+      // from today's reading.
+      final dateOnly = at == null && template.scheduleFor(type).days == null;
       history[type] = (
-        km: blank ? odo : at?.clamp(0, odo).toDouble(),
+        km: blank || dateOnly ? odo : at?.clamp(0, odo).toDouble(),
         date: blank ? DateTime.now() : answer.date,
       );
     }
@@ -129,7 +139,13 @@ class _MaintenanceSetupScreenState
           reason: 'Maintenance setup: notification permission');
     }
     if (!mounted) return;
-    context.go('/home/maintenance?bikeId=${widget.bikeId}');
+    // Pop back to where setup was opened from, so Back keeps working; go()
+    // is only for a deep link with nothing beneath.
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home/maintenance?bikeId=${widget.bikeId}');
+    }
   }
 
   /// Wear items worth asking about: tracked, never logged, on a used bike.
@@ -148,7 +164,8 @@ class _MaintenanceSetupScreenState
     final configs =
         ref.read(maintenanceConfigProvider(widget.bikeId)).valueOrNull ??
             const [];
-    final tracked = customized && !_resetIntervals
+    // A reset forgets hand-edited intervals only: on/off choices stay.
+    final tracked = customized
         ? {
             for (final c in configs)
               if (c.isEnabled && !c.isCustom) c.serviceType,

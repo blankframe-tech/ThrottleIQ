@@ -97,10 +97,7 @@ class _MaintenanceConfigScreenState
       builder: (_) => const _CustomCheckDialog(),
     );
     if (result == null || !mounted) return;
-    final name = result.name;
-    final km = result.km;
-    final days = result.days;
-    if (name.isEmpty || (km <= 0 && (days ?? 0) <= 0)) return;
+    final (:name, :km, :days) = result;
     setState(() {
       _items = [
         ..._items!,
@@ -575,6 +572,23 @@ class _CustomCheckDialogState extends State<_CustomCheckDialog> {
   final _nameCtrl = TextEditingController();
   final _kmCtrl = TextEditingController();
   final _daysCtrl = TextEditingController();
+  String? _nameError;
+  String? _intervalError;
+
+  /// Stays open, saying what's missing, until there is a name and an interval.
+  void _submit() {
+    final l10n = context.l10n;
+    final name = _nameCtrl.text.trim();
+    final km = parseLocalizedNumber(_kmCtrl.text.trim(), min: 0) ?? 0;
+    final days = parseLocalizedInt(_daysCtrl.text.trim(), min: 0);
+    setState(() {
+      _nameError = name.isEmpty ? l10n.requiredField : null;
+      _intervalError =
+          km <= 0 && (days ?? 0) <= 0 ? l10n.intervalNeedKmOrDays : null;
+    });
+    if (_nameError != null || _intervalError != null) return;
+    Navigator.of(context).pop((name: name, km: km, days: days));
+  }
 
   @override
   void dispose() {
@@ -599,14 +613,17 @@ class _CustomCheckDialogState extends State<_CustomCheckDialog> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
                 labelText: l10n.customCheckName,
-                hintText: l10n.eGRadiatorFlush),
+                hintText: l10n.eGRadiatorFlush,
+                errorText: _nameError),
           ),
           TextField(
             controller: _kmCtrl,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
                 labelText: l10n.intervalDistanceKm,
-                suffixText: l10n.distanceStatLabel),
+                suffixText: l10n.distanceStatLabel,
+                errorText: _intervalError,
+                errorMaxLines: 2),
           ),
           TextField(
             controller: _daysCtrl,
@@ -620,13 +637,7 @@ class _CustomCheckDialogState extends State<_CustomCheckDialog> {
         TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.cancelAction)),
-        ElevatedButton(
-            onPressed: () => Navigator.of(context).pop((
-                  name: _nameCtrl.text.trim(),
-                  km: parseLocalizedNumber(_kmCtrl.text.trim(), min: 0) ?? 0,
-                  days: parseLocalizedInt(_daysCtrl.text.trim(), min: 0),
-                )),
-            child: Text(l10n.addAction)),
+        ElevatedButton(onPressed: _submit, child: Text(l10n.addAction)),
       ],
     );
   }

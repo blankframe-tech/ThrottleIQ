@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/core/cloud/outbox_service.dart';
 import 'package:throttleiq/core/realtime/realtime_connection_manager.dart';
 import 'package:throttleiq/core/realtime/realtime_health.dart';
@@ -10,6 +11,7 @@ import 'package:throttleiq/core/realtime/realtime_location_publisher.dart';
 import 'package:throttleiq/core/realtime/realtime_providers.dart';
 import 'package:throttleiq/core/services/battery_service.dart';
 import 'package:throttleiq/core/services/public_live_link_setting.dart';
+import 'package:throttleiq/core/utils/error_reporter.dart';
 import 'package:throttleiq/core/utils/geo_math.dart';
 import 'package:throttleiq/features/ride/domain/entities/live_session_entity.dart';
 import 'package:throttleiq/features/ride/presentation/providers/ride_recording_provider.dart';
@@ -19,41 +21,47 @@ import 'package:throttleiq/features/ride/presentation/providers/ride_recording_p
 /// after the last one isn't skipped, which would halve the rate.
 const Duration kLiveRelayInterval = Duration(milliseconds: 900);
 
-/// While the RTDB relay is carrying position, only every Nth 10 s Firestore
-/// tick is written (so every 20 s). The Firestore doc still carries status,
-/// battery and expiry, and is the viewer's fallback; the viewer's 30 s
-/// "updates delayed" warning stays clear of a 20 s cadence.
+/// While the RTDB relay is carrying position, only every Nth tick is offered
+/// to Firestore (so it is still written every 20 s). The Firestore doc still
+/// carries status, battery and expiry, and is the viewer's fallback; the
+/// viewer's 30 s "updates delayed" warning stays clear of a 20 s cadence.
 const int kFirestoreTickDivisorWhenRealtime = 2;
 
-/// Spark allows 20k Firestore writes a day and a flat 10 s tick costs 360
-/// per rider-hour, so a tick is skipped while the rider has moved less than
-/// this since the last written position (stopped, or crawling in traffic).
-const double kLiveSessionMinMoveMeters = 100;
+/// How often the share is looked at; [shouldWriteLiveSession] decides which
+/// ticks cost a write. Spark allows 20k Firestore writes a day: a moving rider
+/// costs 240 per rider-hour (every 15 s), a stopped or crawling one 180.
+const Duration kLiveSessionTick = Duration(seconds: 5);
 
-/// A skipped tick still writes once this has passed, so the viewer's 30 s
-/// "updates delayed" warning (live-viewer.html) stays quiet for a stopped
-/// rider: every 2nd 10 s tick. 15 s, not 20 s, so timer jitter can't push
-/// it to the 3rd.
-const Duration kLiveSessionMaxSilence = Duration(seconds: 15);
+/// Moving means this far from the last written position (36 km/h over 15 s).
+const double kLiveSessionMinMoveMeters = 150;
+
+/// A moving rider is written again after this: the 3rd tick. A second under
+/// 15 s so timer jitter can't push it to the 4th.
+const Duration kLiveSessionMoveInterval = Duration(seconds: 14);
+
+/// A stopped rider is still written once this has passed, so the viewer's 30 s
+/// "updates delayed" warning (live-viewer.html) stays quiet: the 4th tick
+/// (20 s), with the same second of slack.
+const Duration kLiveSessionMaxSilence = Duration(seconds: 19);
 
 /// Whether [next] is worth a Firestore write after [last], the session last
-/// written: always for a new token or a status change (paused, crash);
-/// otherwise once the rider moved [kLiveSessionMinMoveMeters] or
-/// [kLiveSessionMaxSilence] passed.
+/// written: always for a new token, a status change (paused, crash) or a first
+/// GPS fix; otherwise once the rider moved [kLiveSessionMinMoveMeters] and
+/// [kLiveSessionMoveInterval] passed, or [kLiveSessionMaxSilence] passed.
 @visibleForTesting
 bool shouldWriteLiveSession(LiveSessionEntity? last, LiveSessionEntity next) {
   if (last == null || last.token != next.token || last.status != next.status) {
     return true;
   }
-  if (next.updatedAt.difference(last.updatedAt) >= kLiveSessionMaxSilence) {
-    return true;
-  }
+  final silence = next.updatedAt.difference(last.updatedAt);
+  if (silence >= kLiveSessionMaxSilence) return true;
   final (lat0, lng0, lat1, lng1) =
       (last.lastLat, last.lastLng, next.lastLat, next.lastLng);
   if (lat0 == null || lng0 == null || lat1 == null || lng1 == null) {
     return lat0 != lat1 || lng0 != lng1;
   }
-  return haversineMeters(lat0, lng0, lat1, lng1) >= kLiveSessionMinMoveMeters;
+  return silence >= kLiveSessionMoveInterval &&
+      haversineMeters(lat0, lng0, lat1, lng1) >= kLiveSessionMinMoveMeters;
 }
 
 /// Coordinates live-sharing sessions: token creation, periodic position updates,
@@ -96,7 +104,9 @@ class LiveSessionCoordinator {
   Timer? _liveSessionTimer;
   bool _liveShareEnabled = false;
 
-  static const Duration _liveSessionUpdateInterval = Duration(seconds: 10);
+  /// "uid|token" of the open share. Outlives an app kill, so the restored
+  /// ride can still close the link family already has.
+  static const _prefsToken = 'live_session_token';
 
   bool get isLiveShareEnabled => _liveShareEnabled;
 
@@ -181,14 +191,14 @@ class LiveSessionCoordinator {
   /// [onTick] must read fresh state on every call rather than closing over
   /// values captured once — this used to be the caller's job done wrong: the
   /// old `enableLiveSharing` built this closure from its own parameters, so
-  /// every 10s tick republished the exact position/speed/status the rider had
+  /// every tick republished the exact position/speed/status the rider had
   /// at the moment they tapped "share", forever. A live viewer's map simply
   /// never moved. Both call sites (`RideRecordingNotifier.enableLiveSharing`
   /// and its `resumeRide` cold-start path) now pass a closure that re-reads
   /// `state`/`_lastPoint` at call time instead.
   void startPeriodicPublishing({required VoidCallback onTick}) {
     _liveSessionTimer?.cancel();
-    _liveSessionTimer = _periodicTimer(_liveSessionUpdateInterval, (_) {
+    _liveSessionTimer = _periodicTimer(kLiveSessionTick, (_) {
       _ticks++;
       if (_relayCarriesPosition &&
           _ticks % kFirestoreTickDivisorWhenRealtime != 0) {
@@ -200,7 +210,7 @@ class LiveSessionCoordinator {
 
   /// Suspends periodic publishing without clearing the session/token —
   /// used while a ride is paused so a stale position isn't republished every
-  /// 10s. [startPeriodicPublishing] resumes it.
+  /// tick. [startPeriodicPublishing] resumes it.
   void pausePeriodicPublishing() {
     _liveSessionTimer?.cancel();
     _liveSessionTimer = null;
@@ -222,6 +232,7 @@ class LiveSessionCoordinator {
       final existingToken = _currentLiveSessionToken;
       final token = existingToken ?? createLiveSessionToken();
       _currentLiveSessionToken = token;
+      if (existingToken == null) await _rememberToken(uid, token);
 
       final batteryLevel = await BatteryService.getBatteryLevel();
 
@@ -350,6 +361,7 @@ class LiveSessionCoordinator {
     _liveSessionTimer = null;
 
     await Future.wait([
+      _forgetToken(),
       if (token != null) _revokeSession(token),
       // `update`, not `set`: if Settings already deleted the link, this
       // must not bring the doc back.
@@ -415,7 +427,7 @@ class LiveSessionCoordinator {
     double? lastLng,
   }) async {
     _stopRelay();
-    final token = _currentLiveSessionToken;
+    var token = _currentLiveSessionToken;
     final shareKey = _linkKey;
     _linkKey = null;
     _currentLiveSessionToken = null;
@@ -427,6 +439,7 @@ class LiveSessionCoordinator {
     // A ride not shared in this process (restored after a kill) still parks
     // the link the earlier process pointed at it.
     final key = shareKey ?? await _publicLinkKey();
+    token ??= await _rememberedToken(uid);
 
     await outbox.enqueueLiveSessionTeardown(
       uid: uid,
@@ -436,6 +449,39 @@ class LiveSessionCoordinator {
       lastLng: lastLng,
       attemptNow: false,
     );
+    // Only once the teardown is durably queued.
+    await _forgetToken();
+  }
+
+  Future<void> _rememberToken(String uid, String token) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      // "Stop sharing now" may have landed meanwhile.
+      if (_currentLiveSessionToken != token) return;
+      await prefs.setString(_prefsToken, '$uid|$token');
+    } catch (e, st) {
+      reportSilently(e, st, where: 'live.rememberToken');
+    }
+  }
+
+  Future<String?> _rememberedToken(String uid) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final parts = prefs.getString(_prefsToken)?.split('|');
+      return parts != null && parts.first == uid ? parts.last : null;
+    } catch (e, st) {
+      reportSilently(e, st, where: 'live.readToken');
+      return null;
+    }
+  }
+
+  Future<void> _forgetToken() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_prefsToken);
+    } catch (e, st) {
+      reportSilently(e, st, where: 'live.forgetToken');
+    }
   }
 
   Future<void> _bestEffortWrite(

@@ -105,6 +105,17 @@ void main() {
     expect(day.detectedRideCount, 0);
   });
 
+  test('a gap the bike covered unseen cannot push average above max', () async {
+    await seedTrip('d1', t0);
+    // Picks up 8 km further on: distance counts it, moving time does not.
+    await seedTrip('d2', t0.add(const Duration(minutes: 15)), lat0: 23.9);
+    await AutoRidePromoter().promoteFinished('u1', now: later);
+
+    final ride = (await db.query('rides')).single;
+    expect(ride['avg_speed_ms'] as num,
+        lessThanOrEqualTo(ride['max_speed_ms'] as num));
+  });
+
   test('a ride that may still continue is left alone', () async {
     await seedTrip('d1', t0);
     final soon = t0.add(const Duration(minutes: 15));

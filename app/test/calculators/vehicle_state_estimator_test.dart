@@ -59,7 +59,8 @@ void main() {
       expect(estimator.currentState!.headingDeg, closeTo(97.0, 0.01));
     });
 
-    test('poor GPS accuracy leans the heading blend away from the new course', () {
+    test('poor GPS accuracy leans the heading blend away from the new course',
+        () {
       estimator.addGpsSample(
         timestamp: t0,
         lat: 1.0,
@@ -80,7 +81,8 @@ void main() {
       expect(estimator.currentState!.headingDeg, closeTo(120.0, 0.01));
     });
 
-    test('heading blend wraps around the 0/360 boundary via the shortest path', () {
+    test('heading blend wraps around the 0/360 boundary via the shortest path',
+        () {
       estimator.addGpsSample(
         timestamp: t0,
         lat: 1.0,
@@ -137,12 +139,13 @@ void main() {
         accuracyM: 3.0,
       );
 
-      // 90 + (0.2 rad/s * 0.5s * 180/pi) = 90 + 5.729... = 95.729...
-      expect(estimator.currentState!.headingDeg, closeTo(95.73, 0.01));
+      // Positive gz turns left: 90 - (0.2 rad/s * 0.5s * 180/pi) = 84.270...
+      expect(estimator.currentState!.headingDeg, closeTo(84.27, 0.01));
       expect(estimator.currentState!.angularVelocityRadS, 0.2);
     });
 
-    test('isCornering is true only while moving with sustained high yaw rate', () {
+    test('isCornering is true only while moving with sustained high yaw rate',
+        () {
       estimator.addGpsSample(
         timestamp: t0,
         lat: 1.0,
@@ -151,7 +154,11 @@ void main() {
         accuracyM: 3.0,
         headingDeg: 90.0,
       );
-      estimator.addGyroSample(timestamp: t0.add(const Duration(milliseconds: 100)), gx: 0, gy: 0, gz: 0.5);
+      estimator.addGyroSample(
+          timestamp: t0.add(const Duration(milliseconds: 100)),
+          gx: 0,
+          gy: 0,
+          gz: 0.5);
       estimator.addGpsSample(
         timestamp: t0.add(const Duration(milliseconds: 200)),
         lat: 1.0001,
@@ -163,7 +170,8 @@ void main() {
       expect(estimator.currentState!.isCornering, isTrue);
     });
 
-    test('isCornering is false below the yaw-rate threshold even while moving', () {
+    test('isCornering is false below the yaw-rate threshold even while moving',
+        () {
       estimator.addGpsSample(
         timestamp: t0,
         lat: 1.0,
@@ -172,7 +180,11 @@ void main() {
         accuracyM: 3.0,
         headingDeg: 90.0,
       );
-      estimator.addGyroSample(timestamp: t0.add(const Duration(milliseconds: 100)), gx: 0, gy: 0, gz: 0.1);
+      estimator.addGyroSample(
+          timestamp: t0.add(const Duration(milliseconds: 100)),
+          gx: 0,
+          gy: 0,
+          gz: 0.1);
       estimator.addGpsSample(
         timestamp: t0.add(const Duration(milliseconds: 200)),
         lat: 1.0001,
@@ -193,7 +205,11 @@ void main() {
         accuracyM: 3.0,
         headingDeg: 90.0,
       );
-      estimator.addGyroSample(timestamp: t0.add(const Duration(milliseconds: 100)), gx: 0, gy: 0, gz: 0.9);
+      estimator.addGyroSample(
+          timestamp: t0.add(const Duration(milliseconds: 100)),
+          gx: 0,
+          gy: 0,
+          gz: 0.9);
       estimator.addGpsSample(
         timestamp: t0.add(const Duration(milliseconds: 200)),
         lat: 1.0001,
@@ -207,7 +223,9 @@ void main() {
       expect(estimator.currentState!.isStopped, isTrue);
     });
 
-    test('isBraking/isAccelerating reuse the existing hard-brake/rapid-accel thresholds', () {
+    test(
+        'isBraking/isAccelerating reuse the existing hard-brake/rapid-accel thresholds',
+        () {
       estimator.addGpsSample(
         timestamp: t0,
         lat: 1.0,
@@ -231,7 +249,8 @@ void main() {
       expect(estimator.currentState!.isAccelerating, isTrue);
     });
 
-    test('confidence is 100 with an accurate fix and healthy, recent IMU data', () {
+    test('confidence is 100 with an accurate fix and healthy, recent IMU data',
+        () {
       for (var i = 0; i < 6; i++) {
         estimator.addAccelSample(
           timestamp: t0.add(Duration(milliseconds: i * 50)),
@@ -250,7 +269,8 @@ void main() {
       expect(estimator.currentState!.confidence, 100);
     });
 
-    test('confidence drops with a poor-accuracy fix even with healthy IMU data', () {
+    test('confidence drops with a poor-accuracy fix even with healthy IMU data',
+        () {
       for (var i = 0; i < 6; i++) {
         estimator.addAccelSample(
           timestamp: t0.add(Duration(milliseconds: i * 50)),
@@ -282,7 +302,8 @@ void main() {
       expect(estimator.currentState!.confidence, 88);
     });
 
-    test('tick() recomputes confidence against a later time without a new fix', () {
+    test('tick() recomputes confidence against a later time without a new fix',
+        () {
       estimator.addGpsSample(
         timestamp: t0,
         lat: 1.0,
@@ -330,7 +351,9 @@ void main() {
       expect(estimator.currentState!.headingDeg, 200.0);
     });
 
-    test('rejects a physically-implausible accel spike as a validator glitch, not a real event', () {
+    test(
+        'rejects a physically-implausible accel spike as a validator glitch, not a real event',
+        () {
       estimator.addGpsSample(
         timestamp: t0,
         lat: 1.0,
@@ -338,7 +361,11 @@ void main() {
         speedMs: 10,
         accuracyM: 3.0,
       );
-      estimator.addAccelSample(timestamp: t0, ax: 1000, ay: 0, az: 0); // way past the plausibility ceiling
+      estimator.addAccelSample(
+          timestamp: t0,
+          ax: 1000,
+          ay: 0,
+          az: 0); // way past the plausibility ceiling
       estimator.addGpsSample(
         timestamp: t0.add(const Duration(milliseconds: 100)),
         lat: 1.0001,

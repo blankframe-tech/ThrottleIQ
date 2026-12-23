@@ -41,7 +41,7 @@ import '../../../../core/utils/parse_localized_number.dart';
 /// The router redirects any authenticated user with `displayName == null`
 /// to `/auth/onboarding` (covering Steps 0–1). After Step 1 the display name
 /// is set, so the redirect no longer fires; the screen self-manages Steps 2+
-/// using [onboardingTourCompleteProvider] / [markOnboardingTourComplete].
+/// and calls [markOnboardingTourComplete] when the tour ends.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({
     super.key,
@@ -92,7 +92,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _step = widget.initialStep ?? (widget.demoMode ? 3 : 0);
     _tourSlide = widget.initialSlide.clamp(0, kOnboardingSlideCount - 1);
     _pageCtrl = PageController(initialPage: _tourSlide);
-    if (ref.read(currentUserProvider) != null) {
+    final user = ref.read(currentUserProvider);
+    if (user != null) {
+      // Google and Apple sign-in already know the name.
+      _nameCtrl.text = user.displayName ?? '';
       _usernameCtrl.text = defaultUsername();
     }
   }
@@ -207,7 +210,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (widget.demoMode && Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
     } else if (widget.demoMode) {
-      context.go('/settings');
+      context.go('/home/record');
     } else {
       context.go('/home/record');
     }
@@ -258,6 +261,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       showMeRoute: route,
     );
 
+    // The replayed tour sits on top of the tab shell; pushing a tab route
+    // would build a second shell with the same keys. The banner brings the
+    // rider back.
+    if (widget.demoMode && route.startsWith('/home/')) {
+      context.go(route);
+      return;
+    }
+
     final result = await context.push<Object?>(route);
 
     if (!mounted) return;
@@ -280,7 +291,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       } else {
-        context.go('/settings');
+        context.go('/home/record');
       }
       return;
     }
@@ -293,8 +304,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     // Small delay so the destination screen finishes mounting before the
     // bottom sheet opens on top of it.
     await Future.delayed(const Duration(milliseconds: 400));
-    if (!mounted) return;
-    EditProfileScreen.showBioPromptSheet(context);
+    // This screen is gone by now: open the sheet from the root navigator.
+    final rootContext = router.routerDelegate.navigatorKey.currentContext;
+    if (rootContext == null || !rootContext.mounted) return;
+    EditProfileScreen.showBioPromptSheet(rootContext);
   }
 
   // ─── Build ──────────────────────────────────────────────────────────────────

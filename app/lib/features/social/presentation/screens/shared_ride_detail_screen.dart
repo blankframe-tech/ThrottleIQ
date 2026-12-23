@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,9 +25,11 @@ import '../../data/repositories/ride_share_repository.dart';
 import '../../domain/entities/ride_comment_entity.dart';
 import '../../domain/entities/shared_ride_entity.dart';
 import '../providers/ride_feed_provider.dart';
+import '../widgets/comment_menu.dart';
 import '../widgets/edit_shared_ride_sheet.dart';
 import '../widgets/ride_media_collage.dart';
 import '../widgets/rider_handle.dart';
+import '../widgets/shared_ride_list_card.dart';
 import '../../../../shared/widgets/app_tile_layer.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/i18n/numeric_locale.dart';
@@ -52,6 +56,8 @@ class _SharedRideDetailScreenState
   final TextEditingController _commentController = TextEditingController();
   List<RideCommentEntity>? _comments;
   bool _loadingComments = false;
+  Object? _commentsError;
+  bool _voted = false;
   int? _localVote;
   int _localUpvotes = 0;
   int _localDownvotes = 0;
@@ -59,11 +65,6 @@ class _SharedRideDetailScreenState
   @override
   void initState() {
     super.initState();
-    if (widget.initialRide != null) {
-      _localVote = widget.initialRide!.myVote;
-      _localUpvotes = widget.initialRide!.upvotes;
-      _localDownvotes = widget.initialRide!.downvotes;
-    }
     _loadComments();
   }
 
@@ -115,12 +116,16 @@ class _SharedRideDetailScreenState
       if (!mounted) return;
       setState(() {
         _comments = comments;
+        _commentsError = null;
         _loadingComments = false;
       });
     } catch (e, st) {
       reportSilently(e, st, where: 'social.rideDetail.loadComments');
       if (!mounted) return;
-      setState(() => _loadingComments = false);
+      setState(() {
+        _commentsError = e;
+        _loadingComments = false;
+      });
     }
   }
 
@@ -143,6 +148,7 @@ class _SharedRideDetailScreenState
       ref
           .read(rideFeedNotifierProvider.notifier)
           .incrementCommentCount(widget.rideId);
+      ref.invalidate(sharedRideProvider(widget.rideId)); // the new count
       await _loadComments();
     } catch (e) {
       if (!mounted) return;
@@ -166,6 +172,7 @@ class _SharedRideDetailScreenState
     final prevDown = _localDownvotes;
 
     setState(() {
+      _voted = true;
       if (_localVote == value) {
         // Toggle off
         _localVote = null;
@@ -186,20 +193,17 @@ class _SharedRideDetailScreenState
       }
     });
 
-    try {
-      await ref
-          .read(rideFeedNotifierProvider.notifier)
-          .vote(widget.rideId, value);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _localVote = prevVote;
-        _localUpvotes = prevUp;
-        _localDownvotes = prevDown;
-      });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.voteFailed(e))));
-    }
+    final error = await ref
+        .read(rideFeedNotifierProvider.notifier)
+        .vote(widget.rideId, value);
+    if (error == null || !mounted) return;
+    setState(() {
+      _localVote = prevVote;
+      _localUpvotes = prevUp;
+      _localDownvotes = prevDown;
+    });
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.voteFailed(error))));
   }
 
   Future<void> _onMenu(String val, SharedRideEntity ride) async {
@@ -305,8 +309,9 @@ class _SharedRideDetailScreenState
       );
     }
 
-    // Sync initial upvotes if uninitialized
-    if (_localVote == null && ride.myVote != null) {
+    // Follow the fetched ride until the rider votes here; after that it is
+    // stale (it would bring back a vote they just removed).
+    if (!_voted) {
       _localVote = ride.myVote;
       _localUpvotes = ride.upvotes;
       _localDownvotes = ride.downvotes;
@@ -375,7 +380,7 @@ class _SharedRideDetailScreenState
                   ],
 
                   // 6. Upvote / Downvote Bar
-                  _buildVoteBar(netScore),
+                  _buildVoteBar(ride, netScore),
                   const SizedBox(height: 20),
 
                   // 7. Comments Section
@@ -616,7 +621,7 @@ class _SharedRideDetailScreenState
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               EditorialPill(
-                ride.audience.toUpperCase(),
+                audienceLabel(context.l10n, ride.audience).toUpperCase(),
                 tone: PillTone.neutral,
                 filled: false,
               ),
@@ -854,7 +859,7 @@ class _SharedRideDetailScreenState
     );
   }
 
-  Widget _buildVoteBar(int netScore) {
+  Widget _buildVoteBar(SharedRideEntity ride, int netScore) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
@@ -898,7 +903,10 @@ class _SharedRideDetailScreenState
           Icon(Icons.chat_bubble_outline,
               size: 20, color: context.palette.textSecondary),
           const SizedBox(width: 8),
-          Text(context.l10n.commentsCount(_visibleComments.length),
+          // The ride's own count: the loaded list is one page at most.
+          Text(
+              context.l10n.commentsCount(
+                  math.max(ride.comments, _visibleComments.length)),
               style: TextStyle(
                   color: context.palette.textSecondary, fontSize: 14)),
         ],
@@ -927,6 +935,20 @@ class _SharedRideDetailScreenState
               child: Padding(
                   padding: EdgeInsets.all(16),
                   child: CircularProgressIndicator()))
+        else if (comments.isEmpty && _commentsError != null)
+          Center(
+            child: Column(
+              children: [
+                Text(mapFirestoreError(_commentsError!, context.l10n),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        color: context.palette.textSecondary, fontSize: 13)),
+                TextButton(
+                    onPressed: _loadComments,
+                    child: Text(context.l10n.tryAgain)),
+              ],
+            ),
+          )
         else if (comments.isEmpty)
           Center(
             child: Padding(
@@ -948,10 +970,13 @@ class _SharedRideDetailScreenState
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  UserAvatar(
-                      photoUrl: comment.userPhotoUrl,
-                      name: comment.userName,
-                      radius: 16),
+                  GestureDetector(
+                    onTap: () => context.push('/profile/${comment.userId}'),
+                    child: UserAvatar(
+                        photoUrl: comment.userPhotoUrl,
+                        name: comment.userName,
+                        radius: 16),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -959,12 +984,17 @@ class _SharedRideDetailScreenState
                       children: [
                         Row(
                           children: [
-                            Text(comment.userName,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: context.palette.textPrimary,
-                                    fontSize: 13)),
-                            const Spacer(),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () =>
+                                    context.push('/profile/${comment.userId}'),
+                                child: Text(comment.userName,
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: context.palette.textPrimary,
+                                        fontSize: 13)),
+                              ),
+                            ),
                             Text(
                                 DateFormat('d MMM', kNumericLocale).format(
                                     displayTime(
@@ -972,6 +1002,8 @@ class _SharedRideDetailScreenState
                                 style: TextStyle(
                                     color: context.palette.textTertiary,
                                     fontSize: 11)),
+                            CommentMenu(
+                                rideId: widget.rideId, comment: comment),
                           ],
                         ),
                         const SizedBox(height: 4),

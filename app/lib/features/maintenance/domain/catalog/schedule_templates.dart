@@ -19,6 +19,8 @@
 /// then the few hand-written ones not yet replaced, then the generics.
 library;
 
+import 'dart:math' as math;
+
 import '../entities/maintenance_entity.dart';
 
 part 'schedule_templates.g.dart';
@@ -99,7 +101,13 @@ class ScheduleTemplate {
     if (o == null) {
       return ItemSchedule(type.defaultIntervalKm, type.defaultIntervalDays);
     }
-    return o.km > 0 ? o : ItemSchedule(type.defaultIntervalKm, o.days);
+    if (o.km <= 0) return ItemSchedule(type.defaultIntervalKm, o.days);
+    // Oil and chain lube age by time too: a km-only manual figure keeps the
+    // type's time limit.
+    if (type == ServiceType.oilChange || type == ServiceType.chain) {
+      return ItemSchedule(o.km, o.days ?? type.defaultIntervalDays);
+    }
+    return o;
   }
 
   bool get isGeneric => matchAny.isEmpty;
@@ -410,6 +418,16 @@ ScheduleTemplate suggestTemplate({
   return templateById(kDefaultTemplateId);
 }
 
+/// The oil interval when the rider's grade is known, else the template's km
+/// capped at semi-synthetic: manuals assume long-life oil (up to 12,000 km)
+/// that most riders don't use.
+ItemSchedule _oilSchedule(ScheduleTemplate template, OilGrade? grade) {
+  if (grade != null) return grade.schedule;
+  final s = template.scheduleFor(ServiceType.oilChange);
+  return ItemSchedule(
+      math.min(s.km, OilGrade.semiSynthetic.schedule.km), s.days);
+}
+
 /// The configs a fresh setup writes for [bikeId] under [template]: every
 /// built-in type, enabled per the template, intervals from the template (and
 /// the oil grade, when known).
@@ -422,8 +440,8 @@ List<MaintenanceConfigEntity> configsFromTemplate({
     for (final type in ServiceType.values)
       if (type != ServiceType.custom)
         () {
-          final schedule = (type == ServiceType.oilChange && oilGrade != null)
-              ? oilGrade.schedule
+          final schedule = type == ServiceType.oilChange
+              ? _oilSchedule(template, oilGrade)
               : template.scheduleFor(type);
           return MaintenanceConfigEntity(
             bikeId: bikeId,
@@ -452,10 +470,9 @@ List<MaintenanceConfigEntity> retuneToTemplate({
         c
       else
         () {
-          final schedule =
-              (c.serviceType == ServiceType.oilChange && oilGrade != null)
-                  ? oilGrade.schedule
-                  : template.scheduleFor(c.serviceType);
+          final schedule = c.serviceType == ServiceType.oilChange
+              ? _oilSchedule(template, oilGrade)
+              : template.scheduleFor(c.serviceType);
           return c.copyWith(
             intervalKm: schedule.km,
             intervalDays: schedule.days,

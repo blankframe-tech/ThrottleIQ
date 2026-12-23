@@ -87,6 +87,27 @@ void main() {
     expect(deltaSince.last, watermark, reason: 'server time, not the clock');
   });
 
+  test('a long absence never pulls more than cellMaxAge of changes', () async {
+    final c = cache();
+    delta = (const [], DateTime.utc(2026, 10, 22, 10));
+    await c.refresh(lat, lng, 10);
+    now = now.add(const Duration(days: 90));
+    await c.refresh(lat, lng, 10);
+    expect(deltaSince.last,
+        now.subtract(RidePlacesCache.cellMaxAge + const Duration(days: 1)));
+  });
+
+  test("this rider's review shows on the cached place without a read",
+      () async {
+    final c = cache();
+    await c.refresh(lat, lng, 10);
+    cellReads.clear();
+    RidePlacesCache.noteRating('a', 9, 2);
+    final shown = (await c.nearby(lat, lng, 10)).single;
+    expect((shown.ratingSum, shown.ratingCount), (9, 2));
+    expect(cellReads, isEmpty);
+  });
+
   test('survives a restart without touching the network', () async {
     await cache().refresh(lat, lng, 10);
     cellReads.clear();

@@ -15,9 +15,14 @@ import '../constants/ride_prefs_keys.dart';
 import '../constants/sensor_constants.dart';
 import '../database/daos/auto_detection_dao.dart';
 import '../database/daos/ride_point_dao.dart';
+import '../i18n/l10n_lookup.dart';
 import 'notification_service.dart';
 
 const _serviceId = 1000;
+// The drawable is named in AndroidManifest.xml; without it the plugin shows
+// the launcher icon, which the status bar draws as a blank square.
+const _notificationIcon =
+    NotificationIcon(metaDataName: 'com.bft.throttleiq.notification_icon');
 const _channelId = 'auto_tracking';
 
 /// Entry point for the foreground-service isolate.
@@ -540,6 +545,7 @@ class AutoTrackingService {
   Future<void> configure() async {
     if (_configured) return;
     _configured = true;
+    final l10n = await savedL10n();
 
     // initCommunicationPort() is called once, at process start, in main.dart
     // — not here. It has to run before the isolate that receives a restored
@@ -550,9 +556,8 @@ class AutoTrackingService {
         channelId: _channelId,
         // Also carries a manual ride's notification (B5); the id stays so
         // existing installs keep the rider's channel settings.
-        channelName: 'Ride recording',
-        channelDescription:
-            'Shown while ThrottleIQ records a ride or watches for one.',
+        channelName: l10n.autoTrackingChannelName,
+        channelDescription: l10n.autoTrackingChannelDesc,
         priority: NotificationPriority.MIN,
         onlyAlertOnce: true,
       ),
@@ -610,11 +615,13 @@ class AutoTrackingService {
     }
 
     if (await FlutterForegroundTask.isRunningService) return true;
+    final l10n = await savedL10n();
     final result = await FlutterForegroundTask.startService(
       serviceId: _serviceId,
       serviceTypes: const [ForegroundServiceTypes.location],
       notificationTitle: 'ThrottleIQ',
-      notificationText: 'Watching for rides',
+      notificationText: l10n.autoTrackingWatchingNotification,
+      notificationIcon: _notificationIcon,
       callback: autoTrackingTaskCallback,
     );
     return result is ServiceRequestSuccess;
@@ -660,12 +667,15 @@ class AutoTrackingService {
       await FlutterForegroundTask.saveData(key: manualRideKey, value: rideId);
       final result = await FlutterForegroundTask.isRunningService
           ? await FlutterForegroundTask.updateService(
-              notificationTitle: title, notificationText: text)
+              notificationTitle: title,
+              notificationText: text,
+              notificationIcon: _notificationIcon)
           : await FlutterForegroundTask.startService(
               serviceId: _serviceId,
               serviceTypes: const [ForegroundServiceTypes.location],
               notificationTitle: title,
               notificationText: text,
+              notificationIcon: _notificationIcon,
               callback: autoTrackingTaskCallback,
             );
       _hostingManualRide = result is ServiceRequestSuccess;
@@ -847,8 +857,17 @@ class AutoTrackingService {
     if (await isManualRecordingActive()) return false;
     final prefs = await SharedPreferences.getInstance();
 
-    final existing = await dao.currentRecording();
-    if (existing != null) return true;
+    // A detection left open by a killed service must not swallow this trip:
+    // one quiet for longer than a live service would allow is closed here.
+    var open = false;
+    for (final r in await dao.recordingDetectionsWithLastActivity()) {
+      if (DateTime.now().difference(r.lastActivity) < stillnessTimeout * 2) {
+        open = true;
+      } else {
+        await dao.closeRecordingDetection(r.id);
+      }
+    }
+    if (open) return true;
 
     final id = _uuid.v4();
     await dao.insertDetection(

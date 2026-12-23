@@ -37,8 +37,10 @@ void main() {
       expect(canMarkSolution(post(), 'author'), isTrue);
       expect(canMarkSolution(post(), 'someone-else'), isFalse);
       expect(canMarkSolution(post(), null), isFalse);
-      expect(canMarkSolution(post(type: ForumPostType.diyGuide), 'author'), isFalse);
-      expect(canMarkSolution(post(type: ForumPostType.general), 'author'), isFalse);
+      expect(canMarkSolution(post(type: ForumPostType.diyGuide), 'author'),
+          isFalse);
+      expect(canMarkSolution(post(type: ForumPostType.general), 'author'),
+          isFalse);
     });
   });
 
@@ -50,13 +52,15 @@ void main() {
     });
 
     test('accepting a different reply moves the solution', () {
-      final next = toggleAcceptedReply(post(solved: true, solution: 'r1'), 'r2');
+      final next =
+          toggleAcceptedReply(post(solved: true, solution: 'r1'), 'r2');
       expect(next.isSolved, isTrue);
       expect(next.solutionReplyId, 'r2');
     });
 
     test('accepting the accepted reply again un-accepts and reopens', () {
-      final next = toggleAcceptedReply(post(solved: true, solution: 'r1'), 'r1');
+      final next =
+          toggleAcceptedReply(post(solved: true, solution: 'r1'), 'r1');
       expect(next.isSolved, isFalse);
       expect(next.solutionReplyId, isNull);
     });
@@ -80,12 +84,25 @@ void main() {
     final replies = [reply('a'), reply('b'), reply('c')];
 
     test('pins the accepted reply first, rest in order', () {
-      expect(orderRepliesWithSolutionFirst(replies, 'b').map((r) => r.id), ['b', 'a', 'c']);
+      expect(orderRepliesWithSolutionFirst(replies, 'b').map((r) => r.id),
+          ['b', 'a', 'c']);
     });
 
     test('no solution, or a deleted one, leaves the order alone', () {
-      expect(orderRepliesWithSolutionFirst(replies, null).map((r) => r.id), ['a', 'b', 'c']);
-      expect(orderRepliesWithSolutionFirst(replies, 'gone').map((r) => r.id), ['a', 'b', 'c']);
+      expect(orderRepliesWithSolutionFirst(replies, null).map((r) => r.id),
+          ['a', 'b', 'c']);
+      expect(orderRepliesWithSolutionFirst(replies, 'gone').map((r) => r.id),
+          ['a', 'b', 'c']);
     });
+  });
+
+  test('a deleted accepted reply leaves the post unsolved', () {
+    final solved = post(solved: true, solution: 'r1');
+    expect(dropMissingSolution(solved, [reply('r1')]), solved);
+    final dropped = dropMissingSolution(solved, [reply('r2')]);
+    expect(dropped.isSolved, isFalse);
+    expect(dropped.solutionReplyId, isNull);
+    // Solved by the author with no accepted reply stays solved.
+    expect(dropMissingSolution(post(solved: true), []).isSolved, isTrue);
   });
 }

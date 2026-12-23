@@ -159,7 +159,9 @@ class ExportService {
     }
     for (final s in segments) {
       b.writeln('<Placemark><styleUrl>#${s.band.name}</styleUrl><LineString>'
-          '<extrude>1</extrude><altitudeMode>absolute</altitudeMode>'
+          // Android altitude is above the ellipsoid, about 50 m below sea
+          // level in Bangladesh: drawn at that height the line is underground.
+          '<altitudeMode>clampToGround</altitudeMode>'
           '<coordinates>${s.points.join(' ')}</coordinates>'
           '</LineString></Placemark>');
     }
@@ -171,11 +173,17 @@ class ExportService {
   /// oldest first, through [exportRideToGPX]. The "Update required" screen's way for a rider on a
   /// blocked build to take their rides with them (GitHub #38); the files
   /// import back with "Import GPX" on a bike.
-  Future<List<File>> exportAllRidesToGPX() async {
+  ///
+  /// Only [userId]'s (default: the signed-in rider's), since other accounts'
+  /// rides stay on a shared phone. Signed out exports nothing.
+  Future<List<File>> exportAllRidesToGPX({String? userId}) async {
+    final uid = userId ?? RideTrackLoader.signedInUid;
+    if (uid == null) return [];
     final db = await DatabaseHelper.instance.database;
     final rides = await db.query('rides',
         columns: ['id', 'start_time', 'distance_m'],
-        where: "status IN ('completed', 'crash')",
+        where: "user_id = ? AND status IN ('completed', 'crash')",
+        whereArgs: [uid],
         orderBy: 'start_time');
     final files = <File>[];
     for (final r in rides) {

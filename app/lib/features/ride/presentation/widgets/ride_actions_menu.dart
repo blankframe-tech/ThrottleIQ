@@ -102,8 +102,10 @@ class RideActionsMenu extends ConsumerWidget {
     // locally, so confirm now and only speak up again if it's rejected. The
     // rider may have minimized by then, hence the root messenger.
     final failedText = context.l10n.checkpointSaveFailed;
+    // `ref` dies with the cockpit; the ack can arrive after it has closed.
+    final container = ProviderScope.containerOf(context, listen: false);
     unawaited(_repo.addPlace(place, untilAcked: true).then((_) {
-      ref.invalidate(nearbyPlacesProvider);
+      container.invalidate(nearbyPlacesProvider);
     }).catchError((Object _) {
       rootScaffoldMessengerKey.currentState
           ?.showSnackBar(SnackBar(content: Text(failedText)));

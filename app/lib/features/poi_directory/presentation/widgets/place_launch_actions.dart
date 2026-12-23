@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +8,7 @@ import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/app_modules.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../ride/presentation/providers/ride_recording_provider.dart';
+import '../../../ride/presentation/widgets/recording_gate.dart';
 import '../../domain/entities/place_entity.dart';
 import '../../domain/place_directions.dart';
 
@@ -76,12 +75,21 @@ abstract final class PlaceLaunchActions {
 
     // Started *before* handing off to the external app, not after: once
     // launchUrl backgrounds ThrottleIQ, there is no foreground window left for
-    // a location-permission prompt to appear in. Silently no-ops (see
-    // RideRecordingNotifier.startRide) if there's no bike or permission is
-    // missing — a rider who only wanted directions should never see an error
-    // from the ride the tap also started.
-    if (record) {
-      unawaited(ref.read(rideRecordingProvider.notifier).startRide());
+    // a location-permission prompt (or the recording service) to start in.
+    // Bounded so a slow start never holds the directions back for good.
+    if (record && context.mounted) {
+      await ref
+          .read(rideRecordingProvider.notifier)
+          .startRide()
+          .timeout(const Duration(seconds: 15), onTimeout: () {});
+      if (!context.mounted) return;
+      final result = ref.read(rideRecordingProvider);
+      if (result.status == RecordingStatus.idle && result.error != null) {
+        showRecordingBlockedSnackBar(context, result);
+        // A remembered "record" must not keep failing with no way back.
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(directionsChoiceKey);
+      }
     }
 
     if (!context.mounted) return;
@@ -135,8 +143,10 @@ abstract final class PlaceLaunchActions {
     }
   }
 
-  /// Opens the dialler at [uri] (from [telUri]).
-  static Future<void> call(BuildContext context, Uri uri) async {
+  /// Opens the dialler at [uri] (from [telUri]). [onFailed] replaces the
+  /// snackbar where one would be hidden (under a modal sheet).
+  static Future<void> call(BuildContext context, Uri uri,
+      {VoidCallback? onFailed}) async {
     var launched = false;
     try {
       launched = await launchUrl(uri);
@@ -144,6 +154,7 @@ abstract final class PlaceLaunchActions {
       launched = false;
     }
     if (!launched && context.mounted) {
+      if (onFailed != null) return onFailed();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.couldntOpenDialler)),
       );

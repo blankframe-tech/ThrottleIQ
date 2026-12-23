@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -73,6 +74,13 @@ void main() {
       expect(after.get('zoneSalt'), salt);
     });
 
+    test('offline: sharing still clips; storedSeedsFor throws', () async {
+      final svc = PrivacyZoneSalt(firestore: _Offline());
+      await expectLater(
+          svc.storedSeedsFor('u1', ride), throwsA(isA<FirebaseException>()));
+      expect(await svc.seedsFor('u1', ride), isNot((0, 0)));
+    });
+
     test('a short polyline touches nothing', () async {
       final fs = FakeFirebaseFirestore();
       expect(await PrivacyZoneSalt(firestore: fs).seedsFor('u1', [home, work]),
@@ -80,4 +88,10 @@ void main() {
       expect((await fs.doc('users/u1/private/privacy').get()).exists, isFalse);
     });
   });
+}
+
+class _Offline extends Fake implements FirebaseFirestore {
+  @override
+  CollectionReference<Map<String, dynamic>> collection(String path) =>
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -105,6 +106,8 @@ class MaintenanceNotifier
       now: DateTime.now(),
     );
     await _persist(rows);
+    await advanceOdometer(ref, arg,
+        odometerKm: draft.odometerKm, date: draft.date);
     return visitId;
   }
 
@@ -130,8 +133,12 @@ class MaintenanceNotifier
         .map((e) => e.id)
         .toList();
     final uid = ref.read(currentUserProvider)?.uid;
-    await _dao.deleteWithTombstone(removed, userId: uid);
+    // New rows first: deleting first would orphan, and so destroy, a receipt
+    // that only the removed rows pointed at yet.
     await _persist(rows, existingReceiptIds: existingReceiptIds);
+    await _dao.deleteWithTombstone(removed, userId: uid);
+    ref.invalidateSelf();
+    _afterMaintenanceChange();
 
     final nextReceiptIds =
         rows.map((r) => r.receiptId).whereType<String>().toSet();
@@ -148,6 +155,13 @@ class MaintenanceNotifier
           return '';
         }));
       }
+    }
+    // Only a changed reading: saving an old typo again must not undo a
+    // manual odometer correction.
+    if (existing.isNotEmpty &&
+        (draft.odometerKm - existing.first.odometerKm).abs() > 1) {
+      await advanceOdometer(ref, arg,
+          odometerKm: draft.odometerKm, date: draft.date);
     }
   }
 
@@ -376,6 +390,37 @@ class MaintenanceConfigNotifier
   }
 }
 
+/// A bigger jump over a known reading is taken for a typo (125000 for 12500):
+/// the odometer only advances here, so it could not be walked back by a log.
+/// shortcut: fixed cap; the rider can still set the odometer by hand in garage.
+const double kMaxOdometerJumpKm = 20000;
+
+/// A reading logged today that is above the bike's odometer moves it on, so
+/// km reminders keep counting for riders who don't record rides. The 1 km
+/// slack ignores the rounding of a prefilled (km or mi) field.
+Future<void> advanceOdometer(Ref ref, String bikeId,
+    {required double odometerKm, required DateTime date}) async {
+  if (!DateUtils.isSameDay(date, DateTime.now())) return;
+  // The log itself is already saved: a failure here must not read as a failed
+  // save.
+  try {
+    final bike = await _bikeById(bikeId);
+    if (bike == null || odometerKm <= bike.currentOdometerKm + 1) return;
+    // Without an entered odometer the bike only holds the tracked km, so the
+    // first real reading is allowed to be far above it.
+    if (bike.odometerKm != null &&
+        bike.currentOdometerKm > 0 &&
+        odometerKm - bike.currentOdometerKm > kMaxOdometerJumpKm) {
+      return;
+    }
+    await ref
+        .read(garageProvider.notifier)
+        .syncOdometer(bikeId: bikeId, newOdometerKm: odometerKm);
+  } catch (e, st) {
+    reportNonFatal(e, st, reason: 'Maintenance: odometer advance failed');
+  }
+}
+
 /// Backs a bike's maintenance settings up to the cloud after a local save
 /// (issues §88.2). Fire-and-forget: the outbox has it on disk before this
 /// returns, and delivery never blocks the settings UI.
@@ -472,15 +517,22 @@ class MaintenanceProfileNotifier
     final customized = await _configDao.hasCustomized(arg);
     final current = await ref.read(maintenanceConfigProvider(arg).future);
 
-    var configs = (!customized || d.resetIntervals)
-        ? [
-            ...configsFromTemplate(
-                bikeId: arg, template: d.template, oilGrade: d.oilGrade),
-            // Custom checks survive a reset — they aren't the template's.
-            ...current.where((c) => c.isCustom),
-          ]
+    var configs = !customized
+        ? configsFromTemplate(
+            bikeId: arg, template: d.template, oilGrade: d.oilGrade)
         : retuneToTemplate(
-            current: current, template: d.template, oilGrade: d.oilGrade);
+            // A reset only forgets which intervals were hand-edited: last
+            // done, notes, costs, on/off and custom checks all stay.
+            current: d.resetIntervals
+                ? [
+                    for (final c in current)
+                      c.isCustom
+                          ? c
+                          : c.copyWith(source: IntervalSource.template),
+                  ]
+                : current,
+            template: d.template,
+            oilGrade: d.oilGrade);
 
     if (d.lastOilKm != null || d.lastOilDate != null) {
       configs = [

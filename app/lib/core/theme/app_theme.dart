@@ -13,9 +13,13 @@ class AppTheme {
   /// palette against exactly what the button renders.
   /// White (light themes) or the surface color (dark themes), unless that
   /// misses WCAG AA on the accent: Retro's mustard takes dark ink instead.
-  static Color primaryButtonForeground(AppColorPalette palette) {
+  static Color primaryButtonForeground(AppColorPalette palette) =>
+      foregroundOn(palette, palette.primary);
+
+  /// The same rule for any accent fill (pills, badges).
+  static Color foregroundOn(AppColorPalette palette, Color fill) {
     final preferred = palette.isDark ? palette.surface : Colors.white;
-    return _contrast(preferred, palette.primary) >= 4.5
+    return _contrast(preferred, fill) >= 4.5
         ? preferred
         : (palette.isDark ? Colors.white : palette.ink);
   }
@@ -89,6 +93,9 @@ class AppTheme {
             fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 0.2));
 
     return base.copyWith(
+      // Without this the unfilled half of a slider is the sheet's own colour.
+      sliderTheme:
+          base.sliderTheme.copyWith(inactiveTrackColor: palette.border),
       extensions: <ThemeExtension<dynamic>>[palette, shape, type],
       scaffoldBackgroundColor: palette.background,
       colorScheme: isDark

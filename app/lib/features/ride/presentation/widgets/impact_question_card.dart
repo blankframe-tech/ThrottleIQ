@@ -210,6 +210,9 @@ class _ImpactQuestionCardState extends ConsumerState<ImpactQuestionCard> {
           const Spacer(),
           ElevatedButton(
             key: const Key('impact_follow_up_save'),
+            // The theme's buttons are full width, which a Row can't lay out.
+            style: ElevatedButton.styleFrom(
+                minimumSize: Size(0, context.shape.controlHeight)),
             onPressed: () => _answer(row, _yesLabel(row), detail: detail()),
             child: Text(l10n.impactSaveAnswer),
           ),
@@ -435,6 +438,9 @@ class _ReportCrashSheetState extends ConsumerState<_ReportCrashSheet> {
                 const Spacer(),
                 ElevatedButton(
                   key: const Key('report_crash_save'),
+                  // The theme's buttons are full width, which a Row can't lay out.
+                  style: ElevatedButton.styleFrom(
+                      minimumSize: Size(0, context.shape.controlHeight)),
                   onPressed: _saving ? null : _save,
                   child: Text(l10n.impactSaveAnswer),
                 ),

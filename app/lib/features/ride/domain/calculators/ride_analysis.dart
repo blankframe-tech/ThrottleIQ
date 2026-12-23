@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import '../../../../core/constants/sensor_constants.dart';
 import '../../../../core/utils/geo_math.dart';
 import 'cornering_estimator.dart';
+import 'elevation_profile.dart';
 import 'speed_segments.dart';
 
 /// One stored point, reduced to what the analysis reads.
@@ -20,7 +21,9 @@ class TrackSample {
   final double speedMs;
   final double? headingDeg;
   final double? altitudeM;
-  final bool isCornering;
+
+  /// First point after a resume: the gap before it was a pause.
+  final bool segmentStart;
 
   const TrackSample({
     required this.time,
@@ -29,7 +32,7 @@ class TrackSample {
     required this.speedMs,
     this.headingDeg,
     this.altitudeM,
-    this.isCornering = false,
+    this.segmentStart = false,
   });
 
   /// From a `ride_points` row; null when the row has no usable time or fix.
@@ -45,7 +48,7 @@ class TrackSample {
       speedMs: (p['speed_ms'] as num?)?.toDouble() ?? 0,
       headingDeg: (p['heading_deg'] as num?)?.toDouble(),
       altitudeM: (p['altitude_m'] as num?)?.toDouble(),
-      isCornering: p['is_cornering'] == 1 || p['is_cornering'] == true,
+      segmentStart: p['segment_start'] == 1,
     );
   }
 }
@@ -103,7 +106,10 @@ class RideAnalysis {
 
   static const double trailBrakeG = -0.35;
   static const double trailBrakeLeanDeg = 20;
-  static const double gradeWindowM = 50;
+  static const double gradeWindowM = 200;
+
+  /// Heading change that reads as a corner, not GPS course jitter.
+  static const double minCornerRateDegPerS = 6;
 
   /// A longer gap between points is a pause, not riding.
   static const double maxGapSeconds = 30;
@@ -152,8 +158,16 @@ class RideAnalysis {
     var climbM = 0.0, climbSeconds = 0.0;
     var windowSeconds = 0.0;
 
+    // Grade reads the same smoothed altitude as the elevation figures, and
+    // nothing at all on a ride they call flat: raw GPS noise reads as hills.
+    final rawAltitudes = [for (final s in samples) s.altitudeM];
+    final hasClimb = (rideElevationGainLoss(rawAltitudes)?.gainM ?? 0) > 0;
+    final smoothed = smoothAltitudes(rawAltitudes.whereType<double>().toList());
+    var nextAltitude = 0;
+
     TrackSample? prev;
     for (final s in samples) {
+      final alt = s.altitudeM == null ? null : smoothed[nextAltitude++];
       final reading = estimator.addFix(
           time: s.time, speedMs: s.speedMs, headingDeg: s.headingDeg);
       readings.add(reading);
@@ -172,28 +186,41 @@ class RideAnalysis {
       prev = s;
       final dt =
           p == null ? 0.0 : s.time.difference(p.time).inMicroseconds / 1e6;
+      final dist =
+          p == null ? 0.0 : haversineMeters(p.lat, p.lng, s.lat, s.lng);
+      // No fixes arrive while the bike is stopped, so a wait shows up as a
+      // long interval that covered next to nothing.
+      final stopped = !s.segmentStart &&
+          dt > 3 &&
+          dist / dt < SensorConstants.movingSpeedThresholdMs;
       if (p == null || dt <= 0 || dt > maxGapSeconds) {
+        if (stopped) {
+          seconds[SpeedBand.idle] = seconds[SpeedBand.idle]! + dt;
+          metres[SpeedBand.idle] = metres[SpeedBand.idle]! + dist;
+        }
         endRun();
-        gradeStartAlt = s.altitudeM;
+        gradeStartAlt = alt;
         gradeRun = 0;
         windowSeconds = 0;
         continue;
       }
-      final dist = haversineMeters(p.lat, p.lng, s.lat, s.lng);
-      final band = speedBandForKmh(s.speedMs * 3.6);
+      final band = stopped ? SpeedBand.idle : speedBandForKmh(s.speedMs * 3.6);
       seconds[band] = seconds[band]! + dt;
       metres[band] = metres[band]! + dist;
       if (band != SpeedBand.idle) movingSeconds += dt;
 
-      if (s.isCornering) {
+      // From the track's own heading rate: a gyro axis only means yaw for
+      // one way of mounting the phone.
+      final a = p.headingDeg, b = s.headingDeg;
+      final turn = a == null || b == null ? 0.0 : (b - a + 540) % 360 - 180;
+      if (turn.abs() / dt >= minCornerRateDegPerS &&
+          math.min(p.speedMs, s.speedMs) >= CorneringEstimator.minSpeedMs) {
         runSeconds += dt;
-        final a = p.headingDeg, b = s.headingDeg;
-        if (a != null && b != null) runTurnDeg += (b - a + 540) % 360 - 180;
+        runTurnDeg += turn;
       } else {
         endRun();
       }
 
-      final alt = s.altitudeM;
       gradeStartAlt ??= alt;
       gradeRun += dist;
       windowSeconds += dt;
@@ -235,8 +262,9 @@ class RideAnalysis {
             movingSeconds > 0 ? (leaning / movingSeconds).clamp(0.0, 1.0) : 0,
       ),
       trailBrakeCount: trail,
-      maxGradePercent: maxGrade,
-      climbRateMPerMin: climbSeconds > 0 ? climbM / (climbSeconds / 60) : null,
+      maxGradePercent: hasClimb ? maxGrade : null,
+      climbRateMPerMin:
+          hasClimb && climbSeconds > 0 ? climbM / (climbSeconds / 60) : null,
       speedVariation: variation,
     );
   }
@@ -270,7 +298,10 @@ class SkillScores {
     int score(double penalty) => (100 - penalty).round().clamp(0, 100);
     int? rate(int? count, double weight) {
       if (count == null) return null;
-      final r = per100Km(count, distanceM);
+      // Scored over at least 5 km: one quick start on a 1.5 km ride must not
+      // read as "Throttle 0".
+      final r = per100Km(
+          count, distanceM >= 1000 ? math.max(distanceM, 5000) : distanceM);
       return r == null ? null : score(r * weight);
     }
 

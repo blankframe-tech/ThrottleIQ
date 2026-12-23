@@ -53,7 +53,9 @@ class GarageNotifier extends AsyncNotifier<List<BikeEntity>> {
       cc: cc,
       imagePath: imagePath,
       odometerKm: odometerKm,
-      odometerAtAddKm: odometerKm ?? 0.0,
+      // Null when blank: a later large reading then makes unlogged checks
+      // "unknown" instead of overdue since 0 km.
+      odometerAtAddKm: odometerKm,
       colorValue: colorValue,
       isEbike: isEbike,
       createdAt: DateTime.now(),

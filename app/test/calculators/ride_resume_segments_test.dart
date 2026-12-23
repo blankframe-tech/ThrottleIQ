@@ -43,7 +43,8 @@ void main() {
     final marked = rebuildRideAggregates(fixes, segmentStartIndices: {2});
     final unmarked = rebuildRideAggregates(fixes);
     expect(marked.movingSeconds, 20);
-    expect(unmarked.movingSeconds, 50);
+    // Unmarked, only the 55.6 m covered in the 30 s counts (5.6 s at 10 m/s).
+    expect(unmarked.movingSeconds, 26);
   });
 
   test('stationary jitter between two idle fixes adds nothing', () {

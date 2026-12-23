@@ -15,6 +15,7 @@ enum AnalyticsEvent {
   rideStarted('ride_started'),
   rideEnded('ride_ended'),
   rideShared('ride_shared'),
+  rideImageShared('ride_image_shared'),
   bikeAdded('bike_added'),
   routeSaved('route_saved'),
   yearInReviewShared('year_in_review_shared');

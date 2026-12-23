@@ -94,12 +94,22 @@ class GroupRideRepository {
   CollectionReference<Map<String, dynamic>> _membersRef(String groupRideId) =>
       _rideRef(groupRideId).collection('members');
 
-  /// Creates a new group ride.
+  /// A listener sees this device's own heartbeat before the server does, with
+  /// the server timestamp still null. That means "just now"; read as "never",
+  /// the creator's device ends every ride older than the liveness cutoff.
+  GroupRideEntity _rideFrom(Map<String, dynamic> data, String id) =>
+      GroupRideModel.fromFirestore({
+        ...data,
+        if (data.containsKey('lastActiveAt') && data['lastActiveAt'] == null)
+          'lastActiveAt': DateTime.now(),
+      }, id)
+          .toEntity();
+
+  /// Creates a new group ride with only its creator on it.
   ///
-  /// The creator's member document and one `pending` document per invitee are
-  /// written in the same batch as the ride, so the shared map can list who's
-  /// been asked but hasn't shown up yet. Invitees still need [inviteUsers] to
-  /// get their own invitation document — this only seeds the roster.
+  /// Friends are added by [inviteUsers] afterwards: the rules look up two block
+  /// documents per invitee and allow 20 lookups per batch, so ride and invites
+  /// in one batch was refused at 10 friends.
   Future<String> createGroupRide({
     required String creatorId,
     required String creatorName,
@@ -109,7 +119,6 @@ class GroupRideRepository {
     required DateTime startTime,
     String? routeId,
     List<LatLng>? routePolyline,
-    List<GroupRideInvitee> invitees = const [],
     String status = 'planned',
     int maxParticipants = 20,
   }) async {
@@ -128,38 +137,25 @@ class GroupRideRepository {
       routePolyline: routePolyline,
       status: status,
       memberIds: [creatorId],
-      invitedIds: invitees.map((i) => i.userId).toList(),
       createdAt: now,
       maxParticipants: maxParticipants,
       joinCode: joinCode,
     );
 
-    final roster = <GroupRideMemberModel>[
+    // One batch: a ride must never exist without its creator on the roster,
+    // and a roster must never exist without its ride.
+    final batch = _firestore.batch();
+    batch.set(groupRideRef, groupRide.toFirestore());
+    batch.set(
+      groupRideRef.collection('members').doc(creatorId),
       GroupRideMemberModel(
         userId: creatorId,
         userName: creatorName,
         userPhotoUrl: creatorPhotoUrl,
         joinedAt: now,
         status: 'joined',
-      ),
-      for (final invitee in invitees)
-        GroupRideMemberModel(
-          userId: invitee.userId,
-          userName: invitee.userName,
-          userPhotoUrl: invitee.userPhotoUrl,
-          joinedAt: now,
-          status: 'pending',
-        ),
-    ];
-
-    // One batch: a ride must never exist without its creator on the roster,
-    // and a roster must never exist without its ride.
-    final batch = _firestore.batch();
-    batch.set(groupRideRef, groupRide.toFirestore());
-    final members = groupRideRef.collection('members');
-    for (final member in roster) {
-      batch.set(members.doc(member.userId), member.toDocument());
-    }
+      ).toDocument(),
+    );
     // The code→id lookup lives in its own top-level collection, keyed by the
     // code itself, so `joinByCode` can resolve it with a single `get` on a
     // document id the rider already typed in — see firestore.rules'
@@ -210,7 +206,7 @@ class GroupRideRepository {
         .map((doc) {
       final data = doc.data();
       if (!doc.exists || data == null) return null;
-      return GroupRideModel.fromFirestore(data, doc.id).toEntity();
+      return _rideFrom(data, doc.id);
     });
   }
 
@@ -228,10 +224,8 @@ class GroupRideRepository {
         .where('memberIds', arrayContains: uid)
         .where('status', isEqualTo: 'active')
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) =>
-                GroupRideModel.fromFirestore(doc.data(), doc.id).toEntity())
-            .toList());
+        .map((snapshot) =>
+            snapshot.docs.map((doc) => _rideFrom(doc.data(), doc.id)).toList());
   }
 
   /// Gets a group ride by ID, roster included.
@@ -269,7 +263,15 @@ class GroupRideRepository {
         await _firestore.collection('groupRideJoinCodes').doc(normalized).get();
     final groupRideId = lookup.data()?['groupRideId'] as String?;
     if (groupRideId == null) return null;
-    return getGroupRidePreview(groupRideId);
+    try {
+      return await getGroupRidePreview(groupRideId);
+    } on FirebaseException catch (e) {
+      // Only an active ride is readable by a non-member (firestore.rules), so
+      // a refusal here means the code's ride is over.
+      if (e.code != 'permission-denied') rethrow;
+      throw const GroupRideJoinException(
+          GroupRideJoinFailure.alreadyEnded, 'This ride has already ended.');
+    }
   }
 
   /// Joins an active ride by its shareable code (see
@@ -384,7 +386,7 @@ class GroupRideRepository {
 
   /// Invites riders to a group ride.
   ///
-  /// Writes three things per invitee, in one batch: the invitation marker at
+  /// Writes three things per invitee, in batches of 8: the invitation marker at
   /// `invitations/{uid}` (the to-do the notification acts on), a `pending`
   /// member document so the roster can name them before they accept, and their
   /// uid on the parent's `invitedIds` — which is what firestore.rules read to
@@ -394,15 +396,39 @@ class GroupRideRepository {
   /// needs a name; a uid alone would put "Rider" on the map. Only the ride's
   /// creator may call this — the rules refuse anyone else on all three writes.
   ///
-  /// The member documents overlap with what [createGroupRide] already seeded
-  /// for the same riders; they're written with `merge` so re-inviting somebody
+  /// The member documents are written with `merge` so re-inviting somebody
   /// tops up their name rather than resetting fields it doesn't know about.
+  ///
+  /// A rider the rules refuse (a block either way) is left out; the rest of
+  /// the group is still invited.
   Future<void> inviteUsers({
     required String groupRideId,
     required List<GroupRideInvitee> invitees,
   }) async {
-    if (invitees.isEmpty) return;
+    // 1 ride lookup + 2 block lookups per rider, against a limit of 20.
+    const perBatch = 8;
+    for (var i = 0; i < invitees.length; i += perBatch) {
+      final chunk = invitees.skip(i).take(perBatch).toList();
+      try {
+        await _inviteBatch(groupRideId, chunk);
+      } on FirebaseException catch (e) {
+        if (e.code != 'permission-denied') rethrow;
+        for (final invitee in chunk) {
+          try {
+            await _inviteBatch(groupRideId, [invitee]);
+          } on FirebaseException catch (e, st) {
+            if (e.code != 'permission-denied') rethrow;
+            reportSilently(e, st, where: 'groupRide.inviteRefused');
+          }
+        }
+      }
+    }
+  }
 
+  Future<void> _inviteBatch(
+    String groupRideId,
+    List<GroupRideInvitee> invitees,
+  ) async {
     final rideRef = _rideRef(groupRideId);
     final batch = _firestore.batch();
 
@@ -460,8 +486,25 @@ class GroupRideRepository {
 
     await _firestore.runTransaction((txn) async {
       // Every read has to precede every write in a Firestore transaction.
-      final rideSnap = await txn.get(rideRef);
+      final DocumentSnapshot<Map<String, dynamic>> rideSnap;
+      try {
+        rideSnap = await txn.get(rideRef);
+      } on FirebaseException catch (e) {
+        // An invitee can read any ride that isn't over (firestore.rules).
+        if (e.code != 'permission-denied') rethrow;
+        throw const GroupRideJoinException(
+            GroupRideJoinFailure.alreadyEnded, 'This ride has already ended.');
+      }
       if (!rideSnap.exists) return;
+      // Already on the ride (the notification tapped again): no update clause
+      // in the rules lets an uninvited member re-write the arrays.
+      final joined = rideSnap.data()?['memberIds'];
+      if (joined is List && joined.contains(userId)) return;
+      final banned = rideSnap.data()?['bannedIds'];
+      if (banned is List && banned.contains(userId)) {
+        throw const GroupRideJoinException(GroupRideJoinFailure.removed,
+            'The ride creator removed you from this ride.');
+      }
       final existing = (await txn.get(memberRef)).data();
 
       final entry = GroupRideMemberModel(
@@ -695,10 +738,7 @@ class GroupRideRepository {
         .where('memberIds', arrayContains: uid)
         .where('status', isEqualTo: 'active')
         .get();
-    return snapshot.docs
-        .map((doc) =>
-            GroupRideModel.fromFirestore(doc.data(), doc.id).toEntity())
-        .toList();
+    return snapshot.docs.map((doc) => _rideFrom(doc.data(), doc.id)).toList();
   }
 
   /// Marks the ride as still under way (`lastActiveAt` → now).
@@ -806,31 +846,30 @@ class GroupRideRepository {
   }) async {
     final rideRef = _rideRef(groupRideId);
 
-    var ended = false;
-    await _firestore.runTransaction((txn) async {
-      final snap = await txn.get(rideRef);
-      if (!snap.exists) return;
-      final data = snap.data() ?? <String, dynamic>{};
+    // A batch, not a transaction: it queues with no signal, where a
+    // transaction fails and the rider stayed on the ride.
+    final data = (await rideRef.get()).data();
+    if (data == null) return;
+    final ended = data['creatorId'] == userId;
 
-      if (data['creatorId'] == userId) {
-        txn.update(rideRef, _endedFields());
-        ended = true;
-        return;
-      }
-
+    final batch = _firestore.batch();
+    if (ended) {
+      batch.update(rideRef, _endedFields());
+    } else {
       // Their own member and location documents and their own uid. The
-      // location delete is in the transaction because rules check it against
+      // location delete is in the same batch because rules check it against
       // the ride as it was, while the rider is still a member — afterwards
       // rules older than this build refuse it.
-      txn.delete(_membersRef(groupRideId).doc(userId));
-      txn.delete(rideRef.collection('memberLocations').doc(userId));
-      txn.update(rideRef, {
+      batch.delete(_membersRef(groupRideId).doc(userId));
+      batch.delete(rideRef.collection('memberLocations').doc(userId));
+      batch.update(rideRef, {
         'memberIds': FieldValue.arrayRemove([userId]),
       });
-    });
+    }
+    await ackOrQueued(batch.commit());
 
     if (ended) return _erasePositions(groupRideId);
-    // Not in the transaction: rules older than this build refuse removing a
+    // Not in the batch: rules older than this build refuse removing a
     // key from the shared doc, and that must not block leaving.
     try {
       await ackOrQueued(

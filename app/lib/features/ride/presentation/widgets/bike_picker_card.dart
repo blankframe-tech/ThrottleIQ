@@ -56,6 +56,9 @@ class BikePickerCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final picked = await showModalBottomSheet<String>(
       context: context,
+      // Room for a long bike list, which scrolls.
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: context.palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius:
@@ -77,22 +80,29 @@ class BikePickerCard extends ConsumerWidget {
                 ],
               ),
             ),
-            for (final bike in bikes)
-              ListTile(
-                onTap: () => Navigator.pop(sheetContext, bike.id),
-                // Ride count rather than "Ready to ride": every row would say
-                // the same thing, which distinguishes nothing. How much
-                // you've ridden each bike is what tells them apart when the
-                // names are similar.
-                title: BikeRow(
-                  bike: bike,
-                  subtitle: l10n.rideCountLabel(bike.rideCount),
-                  trailing: bike.id == activeBike.id
-                      ? Icon(Icons.check,
-                          size: 18, color: sheetContext.palette.primary)
-                      : null,
-                ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final bike in bikes)
+                    ListTile(
+                      onTap: () => Navigator.pop(sheetContext, bike.id),
+                      // Ride count rather than "Ready to ride": every row would say
+                      // the same thing, which distinguishes nothing. How much
+                      // you've ridden each bike is what tells them apart when the
+                      // names are similar.
+                      title: BikeRow(
+                        bike: bike,
+                        subtitle: l10n.rideCountLabel(bike.rideCount),
+                        trailing: bike.id == activeBike.id
+                            ? Icon(Icons.check,
+                                size: 18, color: sheetContext.palette.primary)
+                            : null,
+                      ),
+                    ),
+                ],
               ),
+            ),
             const SizedBox(height: 8),
           ],
         ),

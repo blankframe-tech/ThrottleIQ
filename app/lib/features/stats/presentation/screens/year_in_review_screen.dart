@@ -14,7 +14,10 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/analytics/analytics_service.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/app_update_gate.dart'
+    show kYearInReviewInstallUrl;
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../shared/widgets/android_nav_bar_inset.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../../ride/domain/entities/ride_entity.dart';
@@ -81,7 +84,10 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _clock.dispose();
-    _player?.dispose();
+    final player = _player;
+    if (player != null) {
+      unawaited(player.dispose().whenComplete(_releaseAudioFocus));
+    }
     super.dispose();
   }
 
@@ -122,8 +128,24 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
     if (p == null) return;
     if (!_muted && !_background) {
       if (!p.playing) unawaited(p.play().catchError((Object _) {}));
-    } else {
-      unawaited(p.pause().catchError((Object _) {}));
+    } else if (p.playing) {
+      unawaited(
+          p.pause().catchError((Object _) {}).whenComplete(_releaseAudioFocus));
+    }
+  }
+
+  /// just_audio takes the focus on play but never gives it back, which leaves
+  /// the rider's own music ducked.
+  static Future<void> _releaseAudioFocus() async {
+    try {
+      final session = await AudioSession.instance;
+      await session.setActive(
+        false,
+        avAudioSessionSetActiveOptions:
+            AVAudioSessionSetActiveOptions.notifyOthersOnDeactivation,
+      );
+    } catch (e, st) {
+      reportSilently(e, st, where: 'yearInReview.releaseAudioFocus');
     }
   }
 
@@ -192,6 +214,7 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
       final result = await Share.shareXFiles(
         [XFile(file.path, mimeType: 'image/png')],
         subject: l10n.yearInReviewHeading('$year'),
+        text: l10n.statsShareGetApp(kYearInReviewInstallUrl),
         sharePositionOrigin: origin,
       );
       if (result.status != ShareResultStatus.dismissed) {
@@ -288,182 +311,186 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
         _sharing || _manual || MediaQuery.of(context).disableAnimations;
     const fg = Colors.white;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Column(
-            children: [
-              // Chrome fades while held, so the page can be seen whole.
-              AnimatedOpacity(
-                opacity: _holding ? 0 : 1,
-                duration: const Duration(milliseconds: 150),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
-                  child: Column(
-                    children: [
-                      ExcludeSemantics(
-                        child: AnimatedBuilder(
-                          animation: _clock,
-                          builder: (context, _) => Row(
-                            children: [
-                              for (var i = 0; i < _count; i++)
-                                Expanded(
-                                  child: Container(
-                                    height: 3,
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 2),
-                                    decoration: BoxDecoration(
-                                      color: fg.withValues(alpha: 0.3),
-                                      borderRadius: BorderRadius.circular(2),
-                                    ),
-                                    alignment: Alignment.centerLeft,
-                                    child: FractionallySizedBox(
-                                      widthFactor: i < _index
-                                          ? 1
-                                          : i == _index
-                                              ? (_manual ? 1 : _clock.value)
-                                              : 0,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: fg,
-                                          borderRadius:
-                                              BorderRadius.circular(2),
+    return DarkNavBarStrip(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          body: SafeArea(
+            child: Column(
+              children: [
+                // Chrome fades while held, so the page can be seen whole.
+                AnimatedOpacity(
+                  opacity: _holding ? 0 : 1,
+                  duration: const Duration(milliseconds: 150),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
+                    child: Column(
+                      children: [
+                        ExcludeSemantics(
+                          child: AnimatedBuilder(
+                            animation: _clock,
+                            builder: (context, _) => Row(
+                              children: [
+                                for (var i = 0; i < _count; i++)
+                                  Expanded(
+                                    child: Container(
+                                      height: 3,
+                                      margin: const EdgeInsets.symmetric(
+                                          horizontal: 2),
+                                      decoration: BoxDecoration(
+                                        color: fg.withValues(alpha: 0.3),
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                      alignment: Alignment.centerLeft,
+                                      child: FractionallySizedBox(
+                                        widthFactor: i < _index
+                                            ? 1
+                                            : i == _index
+                                                ? (_manual ? 1 : _clock.value)
+                                                : 0,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: fg,
+                                            borderRadius:
+                                                BorderRadius.circular(2),
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${l10n.yearInReviewTitle} · $year',
-                              style: const TextStyle(
-                                  color: fg, fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                          if (years.length > 1)
-                            PopupMenuButton<int>(
-                              key: const Key('year_in_review_year'),
-                              enabled: !_videoBusy,
-                              tooltip: l10n.yearStoryChooseYear,
-                              icon: const Icon(Icons.calendar_month_outlined,
-                                  color: fg),
-                              initialValue: year,
-                              onOpened: () => _hold(true),
-                              onCanceled: () => _hold(false),
-                              onSelected: (y) {
-                                setState(() {
-                                  _year = y;
-                                  _holding = false;
-                                });
-                                _goTo(0);
-                              },
-                              itemBuilder: (_) => [
-                                for (final y in years)
-                                  PopupMenuItem(
-                                    key: Key('year_in_review_year_$y'),
-                                    value: y,
-                                    child: Text('$y'),
-                                  ),
                               ],
                             ),
-                          if (widget.music)
-                            IconButton(
-                              tooltip: _muted
-                                  ? l10n.yearStoryUnmute
-                                  : l10n.yearStoryMute,
-                              icon: Icon(
-                                  _muted
-                                      ? Icons.volume_off_rounded
-                                      : Icons.volume_up_rounded,
-                                  color: fg),
-                              onPressed: () {
-                                setState(() => _muted = !_muted);
-                                _syncMusic();
-                              },
-                            ),
-                          IconButton(
-                            tooltip: l10n.close,
-                            icon: const Icon(Icons.close_rounded, color: fg),
-                            onPressed: () => Navigator.of(context).maybePop(),
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${l10n.yearInReviewTitle} · $year',
+                                style: const TextStyle(
+                                    color: fg, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            if (years.length > 1)
+                              PopupMenuButton<int>(
+                                key: const Key('year_in_review_year'),
+                                enabled: !_videoBusy,
+                                tooltip: l10n.yearStoryChooseYear,
+                                icon: const Icon(Icons.calendar_month_outlined,
+                                    color: fg),
+                                initialValue: year,
+                                onOpened: () => _hold(true),
+                                onCanceled: () => _hold(false),
+                                onSelected: (y) {
+                                  setState(() {
+                                    _year = y;
+                                    _holding = false;
+                                  });
+                                  _goTo(0);
+                                },
+                                itemBuilder: (_) => [
+                                  for (final y in years)
+                                    PopupMenuItem(
+                                      key: Key('year_in_review_year_$y'),
+                                      value: y,
+                                      child: Text('$y'),
+                                    ),
+                                ],
+                              ),
+                            if (widget.music)
+                              IconButton(
+                                tooltip: _muted
+                                    ? l10n.yearStoryUnmute
+                                    : l10n.yearStoryMute,
+                                icon: Icon(
+                                    _muted
+                                        ? Icons.volume_off_rounded
+                                        : Icons.volume_up_rounded,
+                                    color: fg),
+                                onPressed: () {
+                                  setState(() => _muted = !_muted);
+                                  _syncMusic();
+                                },
+                              ),
+                            IconButton(
+                              tooltip: l10n.close,
+                              icon: const Icon(Icons.close_rounded, color: fg),
+                              onPressed: () => Navigator.of(context).maybePop(),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) => GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    // Back is the page's own left third (plus the margin
-                    // beside it), however wide the screen is.
-                    onTapUp: (d) {
-                      if (_videoBusy) return;
-                      final w = (box.maxWidth - 16).clamp(0.0,
-                          (box.maxHeight - 16) * YearCard.size.aspectRatio);
-                      d.localPosition.dx < (box.maxWidth - w) / 2 + w / 3
-                          ? _previous()
-                          : _next();
-                    },
-                    onLongPressStart: (_) => _videoBusy ? null : _hold(true),
-                    onLongPressEnd: (_) => _videoBusy ? null : _hold(false),
-                    onVerticalDragEnd: (d) {
-                      if (!_videoBusy && (d.primaryVelocity ?? 0) > 400) {
-                        Navigator.of(context).maybePop();
-                      }
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 8),
-                      child: Center(
-                        // Preview scaled to fit; the boundary is always
-                        // 360x640, so the PNG is 1080x1920 (9:16).
-                        child: AspectRatio(
-                          aspectRatio: YearCard.size.aspectRatio,
-                          child: ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(context.shape.radiusXl),
-                            child: FittedBox(
-                              child: RepaintBoundary(
-                                key: _slideKey,
-                                child: AnimatedBuilder(
-                                  animation: _clock,
-                                  builder: (context, _) => slide ==
-                                          StorySlide.video
-                                      ? YearStoryVideoPage(
-                                          key: ValueKey('$year/video'),
-                                          review: review,
-                                          bikeName: bikeName,
-                                          pages: slides
-                                              .where(
-                                                  (s) => s != StorySlide.video)
-                                              .toList(),
-                                          onBusy: (busy) {
-                                            if (mounted) {
-                                              setState(() => _videoBusy = busy);
-                                            }
-                                          },
-                                        )
-                                      : YearStorySlide(
-                                          key: ValueKey('$year/${slide.name}'),
-                                          slide: slide,
-                                          review: review,
-                                          bikeName: bikeName,
-                                          // The entrance plays in the first 40%.
-                                          t: still
-                                              ? 1
-                                              : (_clock.value / 0.4)
-                                                  .clamp(0, 1),
-                                        ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      // Back is the page's own left third (plus the margin
+                      // beside it), however wide the screen is.
+                      onTapUp: (d) {
+                        if (_videoBusy) return;
+                        final w = (box.maxWidth - 16).clamp(0.0,
+                            (box.maxHeight - 16) * YearCard.size.aspectRatio);
+                        d.localPosition.dx < (box.maxWidth - w) / 2 + w / 3
+                            ? _previous()
+                            : _next();
+                      },
+                      onLongPressStart: (_) => _videoBusy ? null : _hold(true),
+                      onLongPressEnd: (_) => _videoBusy ? null : _hold(false),
+                      onVerticalDragEnd: (d) {
+                        if (!_videoBusy && (d.primaryVelocity ?? 0) > 400) {
+                          Navigator.of(context).maybePop();
+                        }
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 8),
+                        child: Center(
+                          // Preview scaled to fit; the boundary is always
+                          // 360x640, so the PNG is 1080x1920 (9:16).
+                          child: AspectRatio(
+                            aspectRatio: YearCard.size.aspectRatio,
+                            child: ClipRRect(
+                              borderRadius:
+                                  BorderRadius.circular(context.shape.radiusXl),
+                              child: FittedBox(
+                                child: RepaintBoundary(
+                                  key: _slideKey,
+                                  child: AnimatedBuilder(
+                                    animation: _clock,
+                                    builder: (context, _) => slide ==
+                                            StorySlide.video
+                                        ? YearStoryVideoPage(
+                                            key: ValueKey('$year/video'),
+                                            review: review,
+                                            bikeName: bikeName,
+                                            pages: slides
+                                                .where((s) =>
+                                                    s != StorySlide.video)
+                                                .toList(),
+                                            onBusy: (busy) {
+                                              if (mounted) {
+                                                setState(
+                                                    () => _videoBusy = busy);
+                                              }
+                                            },
+                                          )
+                                        : YearStorySlide(
+                                            key:
+                                                ValueKey('$year/${slide.name}'),
+                                            slide: slide,
+                                            review: review,
+                                            bikeName: bikeName,
+                                            // The entrance plays in the first 40%.
+                                            t: still
+                                                ? 1
+                                                : (_clock.value / 0.4)
+                                                    .clamp(0, 1),
+                                          ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -473,71 +500,72 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
                     ),
                   ),
                 ),
-              ),
-              AnimatedOpacity(
-                opacity: _holding ? 0 : 1,
-                duration: const Duration(milliseconds: 150),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: l10n.yearStoryPrevious,
-                        onPressed: _index == 0 || _videoBusy ? null : _previous,
-                        icon: const Icon(Icons.chevron_left_rounded),
-                        color: fg,
-                        disabledColor: fg.withValues(alpha: 0.3),
-                      ),
-                      if (last)
-                        Flexible(
-                            child: TextButton.icon(
-                          key: const Key('year_story_replay'),
-                          onPressed: _videoBusy ? null : () => _goTo(0),
-                          icon: const Icon(Icons.replay_rounded),
-                          label: Text(l10n.yearStoryReplay),
-                          style: TextButton.styleFrom(foregroundColor: fg),
-                        ))
-                      else
+                AnimatedOpacity(
+                  opacity: _holding ? 0 : 1,
+                  duration: const Duration(milliseconds: 150),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                    child: Row(
+                      children: [
                         IconButton(
-                          tooltip: l10n.yearStoryNext,
-                          onPressed: _next,
-                          icon: const Icon(Icons.chevron_right_rounded),
+                          tooltip: l10n.yearStoryPrevious,
+                          onPressed:
+                              _index == 0 || _videoBusy ? null : _previous,
+                          icon: const Icon(Icons.chevron_left_rounded),
                           color: fg,
+                          disabledColor: fg.withValues(alpha: 0.3),
                         ),
-                      const SizedBox(width: 8),
-                      // The video page has its own buttons.
-                      if (slide != StorySlide.video)
-                        Expanded(
-                            child: Align(
-                          alignment: Alignment.centerRight,
-                          child: FilledButton.icon(
-                            key: _shareButtonKey,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFFC8FF3D),
-                              foregroundColor: Colors.black,
-                              disabledBackgroundColor: const Color(0xFFC8FF3D)
-                                  .withValues(alpha: 0.5),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 14),
-                            ),
-                            onPressed:
-                                _sharing ? null : () => _share(year, slide),
-                            icon: _sharing
-                                ? const SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2, color: Colors.black),
-                                  )
-                                : const Icon(Icons.ios_share),
-                            label: Text(l10n.yearStoryShareSlide,
-                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                        if (last)
+                          Flexible(
+                              child: TextButton.icon(
+                            key: const Key('year_story_replay'),
+                            onPressed: _videoBusy ? null : () => _goTo(0),
+                            icon: const Icon(Icons.replay_rounded),
+                            label: Text(l10n.yearStoryReplay),
+                            style: TextButton.styleFrom(foregroundColor: fg),
+                          ))
+                        else
+                          IconButton(
+                            tooltip: l10n.yearStoryNext,
+                            onPressed: _next,
+                            icon: const Icon(Icons.chevron_right_rounded),
+                            color: fg,
                           ),
-                        )),
-                    ],
+                        const SizedBox(width: 8),
+                        // The video page has its own buttons.
+                        if (slide != StorySlide.video)
+                          Expanded(
+                              child: Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton.icon(
+                              key: _shareButtonKey,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFFC8FF3D),
+                                foregroundColor: Colors.black,
+                                disabledBackgroundColor: const Color(0xFFC8FF3D)
+                                    .withValues(alpha: 0.5),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 14),
+                              ),
+                              onPressed:
+                                  _sharing ? null : () => _share(year, slide),
+                              icon: _sharing
+                                  ? const SizedBox.square(
+                                      dimension: 18,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: Colors.black),
+                                    )
+                                  : const Icon(Icons.ios_share),
+                              label: Text(l10n.yearStoryShareSlide,
+                                  maxLines: 1, overflow: TextOverflow.ellipsis),
+                            ),
+                          )),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

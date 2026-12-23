@@ -593,7 +593,7 @@ class OutboxService {
           permanent: false,
         );
       } else {
-        await _dao.delete(entry.id);
+        await _dao.delete(entry.id, createdAt: entry.createdAtRaw);
       }
       _changes.add(null);
       return handled;
@@ -633,6 +633,7 @@ class OutboxService {
     }
     await _dao.recordFailure(
       id: entry.id,
+      createdAt: entry.createdAtRaw,
       error: error,
       nextAttemptAt: DateTime.now().add(outboxBackoff(entry.attempts)),
       permanent: permanent,
@@ -678,6 +679,7 @@ class OutboxService {
       }
       await _dao.updatePayload(
         id: entry.id,
+        createdAt: entry.createdAtRaw,
         payload: {...p, 'uploadedPhotoUrls': uploaded, 'nextPhotoIndex': i + 1},
       );
     }

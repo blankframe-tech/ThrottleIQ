@@ -52,4 +52,12 @@ void main() {
     await coordinator.restoreEventCounts(fresh);
     expect(counts(fresh), [0, 0, 0, 0]);
   });
+
+  test('"Stop sharing now" survives a kill and ends with the ride', () async {
+    await RidePersistenceCoordinator().setSharingStopped(true);
+    final next = RidePersistenceCoordinator();
+    expect(await next.isSharingStopped(), isTrue);
+    await next.clearRecordingState();
+    expect(await next.isSharingStopped(), isFalse);
+  });
 }

@@ -84,6 +84,11 @@ const kNoBikeRecordingError = 'Please add a bike before recording a ride.';
 const kStartFailedRecordingError =
     'Could not start the ride. Please try again.';
 
+/// [RideRecordingState.error] for an "Approximate" location grant. Its
+/// [RecordingBlockKind] is `permissionDenied`, so the Settings button shows.
+const kPreciseLocationRecordingError =
+    'Precise location is off. Turn it on in Settings to record a ride.';
+
 /// While-in-use location for a ride, asked at most once per start (B4).
 ///
 /// A ride runs under a location foreground service, so it never needs "Allow
@@ -100,6 +105,47 @@ Future<bool> ensureRideLocationPermission() async {
   return perm == LocationPermission.always ||
       perm == LocationPermission.whileInUse;
 }
+
+/// Whether fixes will be accurate enough to record. An "Approximate" grant
+/// passes the permission check, but every fix then fails the accuracy gate and
+/// the ride saves empty. Asks once for the upgrade before saying no.
+@visibleForTesting
+Future<bool> ensurePreciseLocation(
+    {Future<void> Function()? requestUpgrade}) async {
+  Future<bool> reduced() async {
+    try {
+      return await Geolocator.getLocationAccuracy() ==
+          LocationAccuracyStatus.reduced;
+    } catch (e, st) {
+      // Unknown counts as precise: never block a ride on a platform quirk.
+      reportSilently(e, st, where: 'ride.locationAccuracy');
+      return false;
+    }
+  }
+
+  if (!await reduced()) return true;
+  try {
+    // Not Geolocator.requestPermission(): with "while in use" already granted
+    // it adds background location, and Android then drops the whole request.
+    await (requestUpgrade ?? Permission.location.request)();
+  } catch (e, st) {
+    reportSilently(e, st, where: 'ride.preciseLocationRequest');
+  }
+  return !await reduced();
+}
+
+/// The GPS request for a recording stream. Never below `high`: `medium` is
+/// Wi-Fi/cell (about 100 m), which the accuracy gate drops entirely, so the
+/// battery saver saves on distance and interval only.
+@visibleForTesting
+({LocationAccuracy accuracy, int distanceFilter, int intervalMs})
+    rideLocationProfile({required bool saver, required bool userInitiated}) => (
+          accuracy: !saver && userInitiated
+              ? LocationAccuracy.bestForNavigation
+              : LocationAccuracy.high,
+          distanceFilter: saver ? 25 : (userInitiated ? 3 : 10),
+          intervalMs: saver ? 3000 : (userInitiated ? 500 : 2000),
+        );
 
 class RideRecordingState {
   final RecordingStatus status;
@@ -402,6 +448,9 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
   int _movingMilliseconds = 0;
   DateTime? _lastFixTime;
 
+  /// When the last fix arrived, by the phone's clock (GPS time can skew).
+  DateTime? _lastFixSeen;
+
   /// The last fix's speed was cut back by the acceleration limit, so the
   /// next fix's acceleration/jerk is a rebound, not a real event (§101.R5).
   bool _lastFixClamped = false;
@@ -453,9 +502,25 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
   }
 
   static const _prefsBatteryOptPrompted = 'battery_optimization_prompted';
+  static const _prefsNotificationPrompted = 'notification_permission_prompted';
 
   Future<bool> _requestPermissions() async {
     if (!await ensureRideLocationPermission()) return false;
+
+    // Without this the ride, "Still riding?" and maintenance notifications are
+    // never shown on Android 13+ / iOS. Asked once; the answer never blocks
+    // the ride.
+    if (_userInitiated) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        if (!(prefs.getBool(_prefsNotificationPrompted) ?? false)) {
+          await prefs.setBool(_prefsNotificationPrompted, true);
+          await NotificationService.instance.requestPermissions();
+        }
+      } catch (e, st) {
+        reportSilently(e, st, where: 'ride.notificationPrompt');
+      }
+    }
 
     if (Platform.isAndroid) {
       // Asked once, ever (§90.C11). It used to be re-asked on every start
@@ -490,6 +555,12 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       return (
         message: 'ThrottleIQ needs location permission to track your ride. '
             'Grant it in Settings.',
+        kind: RecordingBlockKind.permissionDenied,
+      );
+    }
+    if (!await ensurePreciseLocation()) {
+      return (
+        message: kPreciseLocationRecordingError,
         kind: RecordingBlockKind.permissionDenied,
       );
     }
@@ -780,12 +851,8 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
     // rider's language is right here — there is no widget to rebuild.
     final l10n = resolveL10n(_ref.read(appLocaleProvider));
     final saver = _batterySaver;
-    final accuracy = saver
-        ? LocationAccuracy.medium
-        : _userInitiated
-            ? LocationAccuracy.bestForNavigation
-            : LocationAccuracy.high;
-    final distanceFilter = saver ? 25 : (_userInitiated ? 3 : 10);
+    final (:accuracy, :distanceFilter, :intervalMs) =
+        rideLocationProfile(saver: saver, userInitiated: _userInitiated);
 
     final settings = Platform.isIOS
         ? AppleSettings(
@@ -800,8 +867,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
             accuracy: accuracy,
             distanceFilter: distanceFilter,
             forceLocationManager: false,
-            intervalDuration: Duration(
-                milliseconds: saver ? 3000 : (_userInitiated ? 500 : 2000)),
+            intervalDuration: Duration(milliseconds: intervalMs),
             // Hosted in the foreground-task service (B5), that service is
             // the location foreground service; a second one would only
             // duplicate its notification.
@@ -1021,6 +1087,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       }
     }
     _lastFixTime = timestamp;
+    _lastFixSeen = DateTime.now();
     _idleWatch.addFix(timestamp, speedMs);
 
     _sensorCoordinator.pairGpsAccel(accel);
@@ -1172,6 +1239,12 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
           elapsed:
               _accumulatedDuration + DateTime.now().difference(_activeStart!),
           activeAlert: _alertAfterTtl(DateTime.now()),
+          // No fix for 5 s means stopped (or no signal): the cockpit must not
+          // keep showing the last riding speed.
+          currentSpeedMs: _lastFixSeen != null &&
+                  DateTime.now().difference(_lastFixSeen!).inSeconds >= 5
+              ? 0
+              : null,
           // A once-a-second tick is not the thing that resolved an error.
           keepError: true,
         );
@@ -1224,8 +1297,15 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       ? null
       : _idleWatch.cutoff(DateTime.now());
 
+  /// Ride time right now (pauses excluded), finer than
+  /// [RideRecordingState.elapsed], which only moves on the 1 Hz timer.
+  Duration get activeRideTime => _activeStart == null
+      ? state.elapsed
+      : _accumulatedDuration + DateTime.now().difference(_activeStart!);
+
   Future<void> enableLiveSharing() async {
     final wasEnabled = _liveCoordinator.isLiveShareEnabled;
+    unawaited(_persistenceCoordinator.setSharingStopped(false));
     final token = await _liveCoordinator.enableLiveSharing(
       uid: _ref.read(currentUserProvider)?.uid,
       rideId: state.ride?.id,
@@ -1255,6 +1335,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       return;
     }
     state = state.copyWith(clearLiveSessionToken: true);
+    unawaited(_persistenceCoordinator.setSharingStopped(true));
     await _liveCoordinator.stopSharingNow(
       uid: _ref.read(currentUserProvider)?.uid,
     );
@@ -1299,7 +1380,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       await _subs.cancel();
       await _endHosting();
       await _persistenceCoordinator.flushPointBuffer();
-      // Stop the 10s live-share tick — otherwise it keeps republishing a stale
+      // Stop the live-share tick — otherwise it keeps republishing a stale
       // fix (and burning battery/network) for as long as the ride sits paused.
       // One best-effort publish lets a live viewer see "paused" instead of
       // just going quiet; not awaited since pausing must never wait on the
@@ -1373,6 +1454,12 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       // with sharing on), so restart it.
       if (_liveCoordinator.isLiveShareEnabled) {
         _startLiveSessionTimer();
+      } else if (coldStart &&
+          await _liveCoordinator.publicLinkOn() &&
+          !await _persistenceCoordinator.isSharingStopped()) {
+        // A kill tore sharing down; the password link shares every ride,
+        // unless the rider stopped sharing this one.
+        unawaited(enableLiveSharing());
       }
     } finally {
       _latch.exit();
@@ -1522,6 +1609,8 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       _ref.invalidate(garageProvider);
       // Simple Home's km tile and Rides tab read this; it isn't autoDispose.
       _ref.invalidate(rideHistoryProvider(ride.bikeId));
+      // Cached from before this ride; "Change bike" compares against it.
+      _ref.invalidate(latestCompletedRideIdProvider);
       unawaited(_persistenceCoordinator.updatePublicStats(ride.userId));
       unawaited(GpsDropLog.record(ride.id, kept: _gpsKept, dropped: _gpsDropped)
           .catchError((Object e) => debugPrint('[RideRecording] gps log: $e')));

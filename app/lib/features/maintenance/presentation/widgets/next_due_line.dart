@@ -22,7 +22,8 @@ class NextDueLine extends ConsumerWidget {
     final f = ref.watch(maintenanceUpNextProvider(bikeId));
     if (f == null) {
       return Text(l10n.usingDefaultServiceIntervals,
-          style: TextStyle(fontSize: fontSize, color: context.palette.textTertiary));
+          style: TextStyle(
+              fontSize: fontSize, color: context.palette.textTertiary));
     }
     final imperial = ref.watch(maintenanceImperialProvider);
     final when = dueWhenText(f, l10n, DateTime.now());
@@ -36,7 +37,8 @@ class NextDueLine extends ConsumerWidget {
             ? when
             : rowRemainingText(f, l10n, imperial),
       ),
-      maxLines: 1,
+      // Two lines: the due date or overdue amount is at the end.
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
           fontSize: fontSize,

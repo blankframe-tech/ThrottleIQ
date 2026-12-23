@@ -176,10 +176,10 @@ abstract class AppLocalizations {
   /// **'Emergency Contacts'**
   String get emergencyContactsSection;
 
-  /// Explains when emergency contacts get alerted, and is honest that delivery isn't implemented yet — issues §24.8: the crash-alert Cloud Function (crash-notifications.ts) only ever logs a mock send, it never actually contacts anyone, and this copy previously claimed contacts ARE notified. The 60 stays a Western numeral in every language — see core/i18n/numeric_locale.dart.
+  /// Explains where emergency contacts are used, and that crash alerts are not live.
   ///
   /// In en, this message translates to:
-  /// **'Logged if a crash is detected and you don\'t respond within 60 seconds. Automatic SMS/email alerts aren\'t live yet.'**
+  /// **'Used on your SafeQR card and the Emergency button in Simple mode. ThrottleIQ does not detect crashes or alert anyone yet.'**
   String get emergencyContactsDescription;
 
   /// Warning-colored banner above the emergency contact list. Must stay unmissable until crash alerts actually send (grill §3.6.3) — adding a contact must not read as being protected.
@@ -2375,8 +2375,8 @@ abstract class AppLocalizations {
   /// Text in shared_ride_detail_screen.
   ///
   /// In en, this message translates to:
-  /// **'{polylineCount} track points'**
-  String trackPoints(Object polylineCount);
+  /// **'{polylineCount, plural, =1{1 track point} other{{polylineCount} track points}}'**
+  String trackPoints(int polylineCount);
 
   /// Text in shared_ride_detail_screen.
   ///
@@ -2411,8 +2411,8 @@ abstract class AppLocalizations {
   /// Text in shared_ride_detail_screen.
   ///
   /// In en, this message translates to:
-  /// **'{comments} comments'**
-  String commentsCount(Object comments);
+  /// **'{comments, plural, =1{1 comment} other{{comments} comments}}'**
+  String commentsCount(int comments);
 
   /// Text in shared_ride_detail_screen.
   ///
@@ -2513,8 +2513,8 @@ abstract class AppLocalizations {
   /// Text in social_screen.
   ///
   /// In en, this message translates to:
-  /// **'{followerCount} followers · {postCount} posts'**
-  String followersPosts(Object followerCount, Object postCount);
+  /// **'{followerCount, plural, =1{1 follower} other{{followerCount} followers}} · {postCount, plural, =1{1 post} other{{postCount} posts}}'**
+  String followersPosts(int followerCount, int postCount);
 
   /// Text in social_screen.
   ///
@@ -2916,8 +2916,8 @@ abstract class AppLocalizations {
   /// Text in forums_home_screen.
   ///
   /// In en, this message translates to:
-  /// **'{postCount} posts · {followerCount} followers'**
-  String postsFollowers(Object postCount, Object followerCount);
+  /// **'{postCount, plural, =1{1 post} other{{postCount} posts}} · {followerCount, plural, =1{1 follower} other{{followerCount} followers}}'**
+  String postsFollowers(int postCount, int followerCount);
 
   /// Tooltip in forums_home_screen.
   ///
@@ -6036,9 +6036,9 @@ abstract class AppLocalizations {
   /// Text in all_rides_screen.
   ///
   /// In en, this message translates to:
-  /// **'{hardBrakeCount} hard brakes · {rapidAccelCount} rapid accel · {highJerkCount} jerks'**
+  /// **'{hardBrakeCount, plural, =1{1 hard brake} other{{hardBrakeCount} hard brakes}} · {rapidAccelCount} rapid accel · {highJerkCount, plural, =1{1 jerk} other{{highJerkCount} jerks}}'**
   String hardBrakesRapidAccel(
-      Object hardBrakeCount, Object rapidAccelCount, Object highJerkCount);
+      int hardBrakeCount, Object rapidAccelCount, int highJerkCount);
 
   /// Text in stats_screen.
   ///
@@ -9807,7 +9807,7 @@ abstract class AppLocalizations {
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
-  /// **'{count} visits · ৳{total} in total'**
+  /// **'{count, plural, =1{1 visit} other{{count} visits}} · ৳{total} in total'**
   String serviceRecordTotal(int count, String total);
 
   /// Maintenance redesign (issues §95).
@@ -10914,16 +10914,16 @@ abstract class AppLocalizations {
   /// **'Send family a live link so they can follow your ride. It stops when the ride ends.'**
   String get tourCockpitShareBody;
 
-  /// Feature tour, live ride step: callout about alerts and crash detection.
+  /// Feature tour, live ride step: callout about ride alerts. Must not promise crash detection while it is off.
   ///
   /// In en, this message translates to:
-  /// **'Ride alerts and crash check'**
+  /// **'Ride alerts'**
   String get tourCockpitSafetyTitle;
 
-  /// Feature tour, live ride step: explains ride alerts and crash detection.
+  /// Feature tour, live ride step: explains ride alerts and that crashes are not detected.
   ///
   /// In en, this message translates to:
-  /// **'Get warned about overspeed, hard braking and fatigue. After a suspected crash, tap \"I\'m OK\" or your emergency contacts are notified.'**
+  /// **'Get warned about overspeed, hard braking and fatigue. ThrottleIQ does not detect crashes or contact anyone for you yet.'**
   String get tourCockpitSafetyBody;
 
   /// Feature tour, live ride step: callout about the beta jam-labelling buttons (only shown to beta testers).
@@ -10965,19 +10965,19 @@ abstract class AppLocalizations {
   /// Feature tour, auto tracking step: explains enabling it.
   ///
   /// In en, this message translates to:
-  /// **'Enable Auto Tracking in Settings and recording starts by itself when you ride off.'**
+  /// **'Turn on \"Detect rides automatically\" in Settings and recording starts by itself when you ride off.'**
   String get tourAutoDetectBody;
 
   /// Feature tour, auto tracking step: callout about the non-ride filter.
   ///
   /// In en, this message translates to:
-  /// **'Skips what isn\'t a ride'**
+  /// **'Skips short trips'**
   String get tourAutoFilterTitle;
 
   /// Feature tour, auto tracking step: explains the non-ride filter.
   ///
   /// In en, this message translates to:
-  /// **'Walks, buses and car trips are filtered out, so only motorcycle rides are kept.'**
+  /// **'Walks and very short trips are skipped. A bus or car trip can still be recorded: delete it and its distance comes off your bike.'**
   String get tourAutoFilterBody;
 
   /// Feature tour, auto tracking step: callout about the detection history.
@@ -10989,7 +10989,7 @@ abstract class AppLocalizations {
   /// Feature tour, auto tracking step: explains the detection history.
   ///
   /// In en, this message translates to:
-  /// **'Open the detection history from the Auto Tracking tile to see what was recorded and why.'**
+  /// **'Detected rides appear in your Rides list. Open one to check it or delete it.'**
   String get tourAutoHistoryBody;
 
   /// Feature tour, Rides tab step: title.
@@ -11925,7 +11925,7 @@ abstract class AppLocalizations {
   /// Settings → Your ThrottleIQ (app modules).
   ///
   /// In en, this message translates to:
-  /// **'Recording, ride analytics, automatic odometer and crash detection. Uses your location.'**
+  /// **'Recording, ride analytics and automatic odometer. Uses your location.'**
   String get rideTrackingModuleSubtitle;
 
   /// Settings → Your ThrottleIQ (app modules).
@@ -11973,7 +11973,7 @@ abstract class AppLocalizations {
   /// Settings → Your ThrottleIQ (app modules).
   ///
   /// In en, this message translates to:
-  /// **'You won\'t see fuel stations, mechanics, police checkposts, speed cameras or your saved routes, all checked by riders near you.'**
+  /// **'You won\'t see places added by riders or from OpenStreetMap (fuel stations, mechanics, police checkposts, speed cameras) or your saved routes.'**
   String get placesOffWarningBody;
 
   /// Settings → Your ThrottleIQ (app modules).
@@ -11985,7 +11985,7 @@ abstract class AppLocalizations {
   /// Settings → Your ThrottleIQ (app modules).
   ///
   /// In en, this message translates to:
-  /// **'ThrottleIQ will stop using your location. Ride recording, analytics, trip detection and crash detection turn off, and service reminders can only use the odometer readings you enter. Your past rides are kept.'**
+  /// **'ThrottleIQ will stop using your location. Ride recording, analytics and trip detection turn off, and service reminders can only use the odometer readings you enter. Your past rides are kept.'**
   String get rideTrackingOffWarningBody;
 
   /// Settings → Your ThrottleIQ (app modules).
@@ -12243,7 +12243,7 @@ abstract class AppLocalizations {
   /// Confirm dialog body when turning Simple mode on.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll see just the basics. Forums, chat, the ride feed, Places, routes and detailed stats are hidden, not deleted. Turn it off any time in Settings → Advanced to get them back.'**
+  /// **'You\'ll see just the basics. Forums, chat, the ride feed, Places, routes and detailed stats are hidden, not deleted. Turn it off any time in Settings to get them back.'**
   String get simpleModeOnBody;
 
   /// Confirm button that turns Simple mode on.
@@ -12891,7 +12891,7 @@ abstract class AppLocalizations {
   /// Settings → Advanced → Indriyo: what pairing the camera gives the rider.
   ///
   /// In en, this message translates to:
-  /// **'Pair the Indriyo rear camera to see a rear-view mirror with blind-spot alerts while you ride.'**
+  /// **'Pair the Indriyo rear camera to see a rear-view mirror while you ride. It gives no alerts.'**
   String get indriyoDescription;
 
   /// Switch that turns the Indriyo mirror on for this phone.
@@ -13895,6 +13895,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ThrottleIQ ride report'**
   String get rideReportTitle;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Precise location is off. Turn it on in Settings to record a ride.'**
+  String get recordingPreciseLocationOff;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Ride recording'**
+  String get autoTrackingChannelName;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Shown while ThrottleIQ records a ride or watches for one.'**
+  String get autoTrackingChannelDesc;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Watching for rides'**
+  String get autoTrackingWatchingNotification;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'NO CAMERA SIGNAL'**
+  String get indriyoNoSignal;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'MIRROR ONLY - NO ALERTS'**
+  String get indriyoMirrorOnly;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Get ThrottleIQ: {link}'**
+  String statsShareGetApp(String link);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this ride?'**
+  String groupRideRemoveRiderTitle(String name);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'They stop seeing where the group is, and can\'t rejoin this ride with the code.'**
+  String get groupRideRemoveRiderBody;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'End group ride for everyone?'**
+  String get groupRideEndForAllTitle;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'You started this ride, so leaving ends it for the whole group and the ride code stops working. Your own ride recording keeps running.'**
+  String get groupRideEndForAllBody;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'{name} started following you'**
+  String notifFollowedYou(String name);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to ride together'**
+  String notifInvitedToRide(String name);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined your ride'**
+  String notifJoinedYourRide(String name);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get feedLiveBadge;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'{count} riding'**
+  String feedRidingCount(int count);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reply?'**
+  String get deleteReplyQuestion;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reply} other{{count} replies}}'**
+  String forumReplyCount(int count);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Place added'**
+  String get placeAdded;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Call 999 (emergency)'**
+  String get simpleHomeCall999;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'I need help. My last known location, {minutes} min old: {link}'**
+  String simpleHomeLocationSmsStale(String minutes, String link);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'What we store, who sees it, and how to delete it'**
+  String get privacyPolicySubtitle;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing you agree to the community rules and the privacy policy.'**
+  String get byContinuingYouAgree;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account, a password reset link is on its way. Check your inbox and spam folder.'**
+  String passwordResetSent(String email);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone. You may be asked to sign in again.\n\nDeleted now: your sign-in, everything on this phone, and your cloud rides and GPS tracks, shared rides, bikes, maintenance and fuel logs, saved routes, emergency contacts, medical card, follows, notifications and live links. Your profile is hidden.\n\nNot deleted now: forum posts and replies, comments, reviews, places, messages, group rides, uploaded photos, crash records, badges, and your profile and username records. These, and anything that could not be removed just now, are deleted by hand within 30 days when you email hello@blankframe.tech from the address you signed up with.'**
+  String get deleteAccountExplain;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Send the report to {email}.'**
+  String bugReportSendTo(String email);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get timeAgoJustNow;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m ago'**
+  String timeAgoMinutes(String count);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String timeAgoHours(String count);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d ago'**
+  String timeAgoDays(String count);
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'This is an E-Bike'**
+  String get thisIsEbike;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Octane 95, Shell V-Power, 14L tank capacity'**
+  String get checkHintFuel;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Motul 7100 10W-40 Synthetic (1.2L)'**
+  String get checkHintOilChange;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. K&N KN-204-1, OEM 16097-0008'**
+  String get checkHintOilFilter;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Front: 110/70 R17 (DOT 2423), Rear: 140/70 R17 (DOT 3023)'**
+  String get checkHintTire;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. DID 520 X-Ring (114 links), Motul chain paste'**
+  String get checkHintChain;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 25-30 mm slack on side stand'**
+  String get checkHintChainTension;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Motul DOT 5.1 / DOT 4 hydraulic fluid'**
+  String get checkHintBrakeFluid;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Brembo Sintered 07BB38SA'**
+  String get checkHintFrontPads;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Nissin OEM Rear Pads / Shoes'**
+  String get checkHintRearPads;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. NGK CPR8EA-9, 0.8-0.9mm gap'**
+  String get checkHintSparkPlug;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Yuasa YTX9-BS 12V 8Ah AGM'**
+  String get checkHintBattery;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Motul Motocool Expert 50:50 Premix'**
+  String get checkHintCoolant;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. BMC / K&N washable air filter element'**
+  String get checkHintAirFilter;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Brand, specs, part numbers, manufacture dates, notes...'**
+  String get checkHintOther;
+
+  /// pre-launch audit 2026-12-22
+  ///
+  /// In en, this message translates to:
+  /// **'Speed camera added. It shows on the ride map.'**
+  String get placeAddedOnRideMap;
 }
 
 class _AppLocalizationsDelegate

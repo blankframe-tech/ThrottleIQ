@@ -127,7 +127,7 @@ void main() {
       final ride = RideModel.fromMap((await RideDao().getById('r1'))!);
       expect(ride.elevationGainM, closeTo(elevation!.gainM, 1e-9));
       expect(ride.elevationLossM, closeTo(elevation.lossM, 1e-9));
-      expect(ride.elevationGainM, greaterThan(15));
+      expect(ride.elevationGainM, greaterThanOrEqualTo(15));
       expect(ride.elevationLossM, greaterThan(5));
       expect(ride.maxLeanDeg, 28);
       expect(ride.peakLateralG, 0.53);

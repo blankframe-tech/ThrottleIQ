@@ -157,4 +157,13 @@ void main() {
       expect((await row())['odometer_km'], isNull);
     });
   });
+
+  test('a blank odometer is stored as unknown, not 0 km when added', () async {
+    final c = container();
+    final id =
+        await c.read(garageProvider.notifier).addBike(brand: 'TVS', model: 'X');
+    final r =
+        (await db.query('bikes', where: 'id = ?', whereArgs: [id])).single;
+    expect(r['odometer_at_add_km'], isNull);
+  });
 }

@@ -11,6 +11,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../ride/domain/entities/ride_entity.dart';
 import '../../domain/ride_sort.dart';
+import '../../domain/year_in_review.dart' show reviewSeasonYear;
 import '../providers/badge_sync_provider.dart';
 import '../providers/rider_stats_provider.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -18,6 +19,7 @@ import '../../../maintenance/presentation/providers/fuel_provider.dart';
 import '../../../maintenance/presentation/providers/maintenance_provider.dart';
 import '../../domain/analytics_chart_registry.dart';
 import '../../domain/ride_analytics.dart';
+import '../analytics_chart_l10n.dart';
 import '../analytics_chart_registry.dart';
 import '../widgets/analytics_chart_card.dart';
 import 'all_rides_screen.dart'; // For RideSortChips and AllRidesRow
@@ -226,7 +228,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
     // banner was dropped (the header button covers it), so History's recent
     // rides show right away.
     void openReview() => Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute<void>(builder: (_) => const YearInReviewScreen()),
+          MaterialPageRoute<void>(
+            // In January this is last year, not the few rides of the new one.
+            builder: (_) => YearInReviewScreen(
+                initialYear: reviewSeasonYear(DateTime.now())),
+          ),
         );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -337,6 +343,10 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
     String bikeName(String id) => bikeNames[id] ?? l10n.analyticsUnknownBike;
     final now = DateTime.now();
     final fuelLogs = ref.watch(userFuelLogsProvider).valueOrNull ?? const [];
+    String speed(double kmh) =>
+        chartDisplayValue(ChartUnitKind.speed, kmh, imperial: imperial)
+            .toStringAsFixed(0);
+    final speedUnit = imperial ? l10n.unitMph : 'km/h';
 
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(
@@ -367,14 +377,14 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
                   ),
                   const _QuickStatDivider(),
                   _QuickStatCard(
-                    value: stats.allTimeTopSpeedKmh.toStringAsFixed(0),
-                    unit: 'km/h',
+                    value: speed(stats.allTimeTopSpeedKmh),
+                    unit: speedUnit,
                     label: context.l10n.topSpeedLower,
                   ),
                   const _QuickStatDivider(),
                   _QuickStatCard(
-                    value: stats.allTimeAvgSpeedKmh.toStringAsFixed(0),
-                    unit: 'km/h',
+                    value: speed(stats.allTimeAvgSpeedKmh),
+                    unit: speedUnit,
                     label: context.l10n.avgSpeedLower,
                   ),
                 ],
@@ -475,7 +485,10 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
                     }
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: AllRidesRow(ride: visibleRides[i], sort: sort),
+                      child: AllRidesRow(
+                          ride: visibleRides[i],
+                          sort: sort,
+                          imperial: ref.watch(maintenanceImperialProvider)),
                     );
                   }, childCount: visibleRides.length + 1),
                 ),
@@ -487,7 +500,12 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
 
 String _daysSinceLastRide(List<RideEntity> rides) {
   if (rides.isEmpty) return '—';
-  final days = DateTime.now().difference(rides.first.startTime).inDays;
+  // Calendar days, so last night's ride reads 1d the next morning.
+  final now = DateTime.now();
+  final last = rides.first.startTime;
+  final days = DateTime.utc(now.year, now.month, now.day)
+      .difference(DateTime.utc(last.year, last.month, last.day))
+      .inDays;
   return '${days < 0 ? 0 : days}d';
 }
 

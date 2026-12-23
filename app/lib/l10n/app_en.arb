@@ -52,9 +52,9 @@
   "@emergencyContactsSection": {
     "description": "Section header for the emergency contact list."
   },
-  "emergencyContactsDescription": "Logged if a crash is detected and you don't respond within 60 seconds. Automatic SMS/email alerts aren't live yet.",
+  "emergencyContactsDescription": "Used on your SafeQR card and the Emergency button in Simple mode. ThrottleIQ does not detect crashes or alert anyone yet.",
   "@emergencyContactsDescription": {
-    "description": "Explains when emergency contacts get alerted, and is honest that delivery isn't implemented yet \u2014 issues \u00a724.8: the crash-alert Cloud Function (crash-notifications.ts) only ever logs a mock send, it never actually contacts anyone, and this copy previously claimed contacts ARE notified. The 60 stays a Western numeral in every language \u2014 see core/i18n/numeric_locale.dart."
+    "description": "Explains where emergency contacts are used, and that crash alerts are not live."
   },
   "emergencyContactsNotAlertedBanner": "ThrottleIQ does not yet alert these contacts automatically.",
   "@emergencyContactsNotAlertedBanner": {
@@ -1715,12 +1715,12 @@
   "@duration": {
     "description": "Title in shared_ride_detail_screen."
   },
-  "trackPoints": "{polylineCount} track points",
+  "trackPoints": "{polylineCount, plural, =1{1 track point} other{{polylineCount} track points}}",
   "@trackPoints": {
     "description": "Text in shared_ride_detail_screen.",
     "placeholders": {
       "polylineCount": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -1744,12 +1744,12 @@
   "@downvote": {
     "description": "Tooltip in forum_thread_screen (+2 more)."
   },
-  "commentsCount": "{comments} comments",
+  "commentsCount": "{comments, plural, =1{1 comment} other{{comments} comments}}",
   "@commentsCount": {
     "description": "Text in shared_ride_detail_screen.",
     "placeholders": {
       "comments": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -1832,15 +1832,15 @@
   "@noForumsMatchThat": {
     "description": "_SectionMessage in social_screen."
   },
-  "followersPosts": "{followerCount} followers \u00b7 {postCount} posts",
+  "followersPosts": "{followerCount, plural, =1{1 follower} other{{followerCount} followers}} · {postCount, plural, =1{1 post} other{{postCount} posts}}",
   "@followersPosts": {
     "description": "Text in social_screen.",
     "placeholders": {
       "followerCount": {
-        "type": "Object"
+        "type": "int"
       },
       "postCount": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -2169,15 +2169,15 @@
   "@topics": {
     "description": "Label in forums_home_screen."
   },
-  "postsFollowers": "{postCount} posts \u00b7 {followerCount} followers",
+  "postsFollowers": "{postCount, plural, =1{1 post} other{{postCount} posts}} · {followerCount, plural, =1{1 follower} other{{followerCount} followers}}",
   "@postsFollowers": {
     "description": "Text in forums_home_screen.",
     "placeholders": {
       "postCount": {
-        "type": "Object"
+        "type": "int"
       },
       "followerCount": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -4674,18 +4674,18 @@
   "@topLower": {
     "description": "Label in all_rides_screen."
   },
-  "hardBrakesRapidAccel": "{hardBrakeCount} hard brakes \u00b7 {rapidAccelCount} rapid accel \u00b7 {highJerkCount} jerks",
+  "hardBrakesRapidAccel": "{hardBrakeCount, plural, =1{1 hard brake} other{{hardBrakeCount} hard brakes}} \u00b7 {rapidAccelCount} rapid accel \u00b7 {highJerkCount, plural, =1{1 jerk} other{{highJerkCount} jerks}}",
   "@hardBrakesRapidAccel": {
     "description": "Text in all_rides_screen.",
     "placeholders": {
       "hardBrakeCount": {
-        "type": "Object"
+        "type": "int"
       },
       "rapidAccelCount": {
         "type": "Object"
       },
       "highJerkCount": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -8076,7 +8076,7 @@
   "@serviceRecordTitle": {
     "description": "Maintenance redesign (issues \u00a795)."
   },
-  "serviceRecordTotal": "{count} visits \u00b7 \u09f3{total} in total",
+  "serviceRecordTotal": "{count, plural, =1{1 visit} other{{count} visits}} · ৳{total} in total",
   "@serviceRecordTotal": {
     "description": "Maintenance redesign (issues \u00a795).",
     "placeholders": {
@@ -8947,13 +8947,13 @@
   "@tourCockpitShareBody": {
     "description": "Feature tour, live ride step: explains live sharing."
   },
-  "tourCockpitSafetyTitle": "Ride alerts and crash check",
+  "tourCockpitSafetyTitle": "Ride alerts",
   "@tourCockpitSafetyTitle": {
-    "description": "Feature tour, live ride step: callout about alerts and crash detection."
+    "description": "Feature tour, live ride step: callout about ride alerts. Must not promise crash detection while it is off."
   },
-  "tourCockpitSafetyBody": "Get warned about overspeed, hard braking and fatigue. After a suspected crash, tap \"I'm OK\" or your emergency contacts are notified.",
+  "tourCockpitSafetyBody": "Get warned about overspeed, hard braking and fatigue. ThrottleIQ does not detect crashes or contact anyone for you yet.",
   "@tourCockpitSafetyBody": {
-    "description": "Feature tour, live ride step: explains ride alerts and crash detection."
+    "description": "Feature tour, live ride step: explains ride alerts and that crashes are not detected."
   },
   "tourCockpitJamTitle": "Label traffic jams",
   "@tourCockpitJamTitle": {
@@ -8979,15 +8979,15 @@
   "@tourAutoDetectTitle": {
     "description": "Feature tour, auto tracking step: callout about enabling it."
   },
-  "tourAutoDetectBody": "Enable Auto Tracking in Settings and recording starts by itself when you ride off.",
+  "tourAutoDetectBody": "Turn on \"Detect rides automatically\" in Settings and recording starts by itself when you ride off.",
   "@tourAutoDetectBody": {
     "description": "Feature tour, auto tracking step: explains enabling it."
   },
-  "tourAutoFilterTitle": "Skips what isn't a ride",
+  "tourAutoFilterTitle": "Skips short trips",
   "@tourAutoFilterTitle": {
     "description": "Feature tour, auto tracking step: callout about the non-ride filter."
   },
-  "tourAutoFilterBody": "Walks, buses and car trips are filtered out, so only motorcycle rides are kept.",
+  "tourAutoFilterBody": "Walks and very short trips are skipped. A bus or car trip can still be recorded: delete it and its distance comes off your bike.",
   "@tourAutoFilterBody": {
     "description": "Feature tour, auto tracking step: explains the non-ride filter."
   },
@@ -8995,7 +8995,7 @@
   "@tourAutoHistoryTitle": {
     "description": "Feature tour, auto tracking step: callout about the detection history."
   },
-  "tourAutoHistoryBody": "Open the detection history from the Auto Tracking tile to see what was recorded and why.",
+  "tourAutoHistoryBody": "Detected rides appear in your Rides list. Open one to check it or delete it.",
   "@tourAutoHistoryBody": {
     "description": "Feature tour, auto tracking step: explains the detection history."
   },
@@ -9709,7 +9709,7 @@
   "@rideTrackingModuleTitle": {
     "description": "Settings → Your ThrottleIQ (app modules)."
   },
-  "rideTrackingModuleSubtitle": "Recording, ride analytics, automatic odometer and crash detection. Uses your location.",
+  "rideTrackingModuleSubtitle": "Recording, ride analytics and automatic odometer. Uses your location.",
   "@rideTrackingModuleSubtitle": {
     "description": "Settings → Your ThrottleIQ (app modules)."
   },
@@ -9741,7 +9741,7 @@
   "@placesOffWarningTitle": {
     "description": "Settings → Your ThrottleIQ (app modules)."
   },
-  "placesOffWarningBody": "You won't see fuel stations, mechanics, police checkposts, speed cameras or your saved routes, all checked by riders near you.",
+  "placesOffWarningBody": "You won't see places added by riders or from OpenStreetMap (fuel stations, mechanics, police checkposts, speed cameras) or your saved routes.",
   "@placesOffWarningBody": {
     "description": "Settings → Your ThrottleIQ (app modules)."
   },
@@ -9749,7 +9749,7 @@
   "@rideTrackingOffWarningTitle": {
     "description": "Settings → Your ThrottleIQ (app modules)."
   },
-  "rideTrackingOffWarningBody": "ThrottleIQ will stop using your location. Ride recording, analytics, trip detection and crash detection turn off, and service reminders can only use the odometer readings you enter. Your past rides are kept.",
+  "rideTrackingOffWarningBody": "ThrottleIQ will stop using your location. Ride recording, analytics and trip detection turn off, and service reminders can only use the odometer readings you enter. Your past rides are kept.",
   "@rideTrackingOffWarningBody": {
     "description": "Settings → Your ThrottleIQ (app modules)."
   },
@@ -9960,7 +9960,7 @@
   "@simpleModeOnTitle": {
     "description": "Confirm dialog title when turning Simple mode on."
   },
-  "simpleModeOnBody": "You'll see just the basics. Forums, chat, the ride feed, Places, routes and detailed stats are hidden, not deleted. Turn it off any time in Settings → Advanced to get them back.",
+  "simpleModeOnBody": "You'll see just the basics. Forums, chat, the ride feed, Places, routes and detailed stats are hidden, not deleted. Turn it off any time in Settings to get them back.",
   "@simpleModeOnBody": {
     "description": "Confirm dialog body when turning Simple mode on."
   },
@@ -10480,7 +10480,7 @@
   "@indriyoSection": {
     "description": "Settings → Advanced: section heading for the Indriyo rear-camera mirror."
   },
-  "indriyoDescription": "Pair the Indriyo rear camera to see a rear-view mirror with blind-spot alerts while you ride.",
+  "indriyoDescription": "Pair the Indriyo rear camera to see a rear-view mirror while you ride. It gives no alerts.",
   "@indriyoDescription": {
     "description": "Settings → Advanced → Indriyo: what pairing the camera gives the rider."
   },
@@ -10865,5 +10865,101 @@
   "exportPdfAction": "PDF report",
   "@exportPdfAction": {"description": "ThrottleX benchmark analytics: exportPdfAction"},
   "rideReportTitle": "ThrottleIQ ride report",
-  "@rideReportTitle": {"description": "ThrottleX benchmark analytics: rideReportTitle"}
+  "@rideReportTitle": {"description": "ThrottleX benchmark analytics: rideReportTitle"},
+  "recordingPreciseLocationOff": "Precise location is off. Turn it on in Settings to record a ride.",
+  "@recordingPreciseLocationOff": {"description": "pre-launch audit 2026-12-22"},
+  "autoTrackingChannelName": "Ride recording",
+  "@autoTrackingChannelName": {"description": "pre-launch audit 2026-12-22"},
+  "autoTrackingChannelDesc": "Shown while ThrottleIQ records a ride or watches for one.",
+  "@autoTrackingChannelDesc": {"description": "pre-launch audit 2026-12-22"},
+  "autoTrackingWatchingNotification": "Watching for rides",
+  "@autoTrackingWatchingNotification": {"description": "pre-launch audit 2026-12-22"},
+  "indriyoNoSignal": "NO CAMERA SIGNAL",
+  "@indriyoNoSignal": {"description": "pre-launch audit 2026-12-22"},
+  "indriyoMirrorOnly": "MIRROR ONLY - NO ALERTS",
+  "@indriyoMirrorOnly": {"description": "pre-launch audit 2026-12-22"},
+  "statsShareGetApp": "Get ThrottleIQ: {link}",
+  "@statsShareGetApp": {"description": "pre-launch audit 2026-12-22", "placeholders": {"link": {"type": "String"}}},
+  "groupRideRemoveRiderTitle": "Remove {name} from this ride?",
+  "@groupRideRemoveRiderTitle": {"description": "pre-launch audit 2026-12-22", "placeholders": {"name": {"type": "String"}}},
+  "groupRideRemoveRiderBody": "They stop seeing where the group is, and can't rejoin this ride with the code.",
+  "@groupRideRemoveRiderBody": {"description": "pre-launch audit 2026-12-22"},
+  "groupRideEndForAllTitle": "End group ride for everyone?",
+  "@groupRideEndForAllTitle": {"description": "pre-launch audit 2026-12-22"},
+  "groupRideEndForAllBody": "You started this ride, so leaving ends it for the whole group and the ride code stops working. Your own ride recording keeps running.",
+  "@groupRideEndForAllBody": {"description": "pre-launch audit 2026-12-22"},
+  "notifFollowedYou": "{name} started following you",
+  "@notifFollowedYou": {"description": "pre-launch audit 2026-12-22", "placeholders": {"name": {"type": "String"}}},
+  "notifInvitedToRide": "{name} invited you to ride together",
+  "@notifInvitedToRide": {"description": "pre-launch audit 2026-12-22", "placeholders": {"name": {"type": "String"}}},
+  "notifJoinedYourRide": "{name} joined your ride",
+  "@notifJoinedYourRide": {"description": "pre-launch audit 2026-12-22", "placeholders": {"name": {"type": "String"}}},
+  "feedLiveBadge": "LIVE",
+  "@feedLiveBadge": {"description": "pre-launch audit 2026-12-22"},
+  "feedRidingCount": "{count} riding",
+  "@feedRidingCount": {"description": "pre-launch audit 2026-12-22", "placeholders": {"count": {"type": "int"}}},
+  "deleteReplyQuestion": "Delete reply?",
+  "@deleteReplyQuestion": {"description": "pre-launch audit 2026-12-22"},
+  "forumReplyCount": "{count, plural, =1{1 reply} other{{count} replies}}",
+  "@forumReplyCount": {"description": "pre-launch audit 2026-12-22", "placeholders": {"count": {"type": "int"}}},
+  "placeAdded": "Place added",
+  "@placeAdded": {"description": "pre-launch audit 2026-12-22"},
+  "simpleHomeCall999": "Call 999 (emergency)",
+  "@simpleHomeCall999": {"description": "pre-launch audit 2026-12-22"},
+  "simpleHomeLocationSmsStale": "I need help. My last known location, {minutes} min old: {link}",
+  "@simpleHomeLocationSmsStale": {"description": "pre-launch audit 2026-12-22", "placeholders": {"minutes": {"type": "String"}, "link": {"type": "String"}}},
+  "privacyPolicy": "Privacy policy",
+  "@privacyPolicy": {"description": "pre-launch audit 2026-12-22"},
+  "privacyPolicySubtitle": "What we store, who sees it, and how to delete it",
+  "@privacyPolicySubtitle": {"description": "pre-launch audit 2026-12-22"},
+  "byContinuingYouAgree": "By continuing you agree to the community rules and the privacy policy.",
+  "@byContinuingYouAgree": {"description": "pre-launch audit 2026-12-22"},
+  "forgotPassword": "Forgot password?",
+  "@forgotPassword": {"description": "pre-launch audit 2026-12-22"},
+  "passwordResetSent": "If {email} has an account, a password reset link is on its way. Check your inbox and spam folder.",
+  "@passwordResetSent": {"description": "pre-launch audit 2026-12-22", "placeholders": {"email": {"type": "String"}}},
+  "deleteAccountExplain": "This can't be undone. You may be asked to sign in again.\n\nDeleted now: your sign-in, everything on this phone, and your cloud rides and GPS tracks, shared rides, bikes, maintenance and fuel logs, saved routes, emergency contacts, medical card, follows, notifications and live links. Your profile is hidden.\n\nNot deleted now: forum posts and replies, comments, reviews, places, messages, group rides, uploaded photos, crash records, badges, and your profile and username records. These, and anything that could not be removed just now, are deleted by hand within 30 days when you email hello@blankframe.tech from the address you signed up with.",
+  "@deleteAccountExplain": {"description": "pre-launch audit 2026-12-22"},
+  "bugReportSendTo": "Send the report to {email}.",
+  "@bugReportSendTo": {"description": "pre-launch audit 2026-12-22", "placeholders": {"email": {"type": "String"}}},
+  "timeAgoJustNow": "just now",
+  "@timeAgoJustNow": {"description": "pre-launch audit 2026-12-22"},
+  "timeAgoMinutes": "{count}m ago",
+  "@timeAgoMinutes": {"description": "pre-launch audit 2026-12-22", "placeholders": {"count": {"type": "String"}}},
+  "timeAgoHours": "{count}h ago",
+  "@timeAgoHours": {"description": "pre-launch audit 2026-12-22", "placeholders": {"count": {"type": "String"}}},
+  "timeAgoDays": "{count}d ago",
+  "@timeAgoDays": {"description": "pre-launch audit 2026-12-22", "placeholders": {"count": {"type": "String"}}},
+  "thisIsEbike": "This is an E-Bike",
+  "@thisIsEbike": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintFuel": "e.g. Octane 95, Shell V-Power, 14L tank capacity",
+  "@checkHintFuel": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintOilChange": "e.g. Motul 7100 10W-40 Synthetic (1.2L)",
+  "@checkHintOilChange": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintOilFilter": "e.g. K&N KN-204-1, OEM 16097-0008",
+  "@checkHintOilFilter": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintTire": "e.g. Front: 110/70 R17 (DOT 2423), Rear: 140/70 R17 (DOT 3023)",
+  "@checkHintTire": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintChain": "e.g. DID 520 X-Ring (114 links), Motul chain paste",
+  "@checkHintChain": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintChainTension": "e.g. 25-30 mm slack on side stand",
+  "@checkHintChainTension": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintBrakeFluid": "e.g. Motul DOT 5.1 / DOT 4 hydraulic fluid",
+  "@checkHintBrakeFluid": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintFrontPads": "e.g. Brembo Sintered 07BB38SA",
+  "@checkHintFrontPads": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintRearPads": "e.g. Nissin OEM Rear Pads / Shoes",
+  "@checkHintRearPads": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintSparkPlug": "e.g. NGK CPR8EA-9, 0.8-0.9mm gap",
+  "@checkHintSparkPlug": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintBattery": "e.g. Yuasa YTX9-BS 12V 8Ah AGM",
+  "@checkHintBattery": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintCoolant": "e.g. Motul Motocool Expert 50:50 Premix",
+  "@checkHintCoolant": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintAirFilter": "e.g. BMC / K&N washable air filter element",
+  "@checkHintAirFilter": {"description": "pre-launch audit 2026-12-22"},
+  "checkHintOther": "e.g. Brand, specs, part numbers, manufacture dates, notes...",
+  "@checkHintOther": {"description": "pre-launch audit 2026-12-22"},
+  "placeAddedOnRideMap": "Speed camera added. It shows on the ride map.",
+  "@placeAddedOnRideMap": {"description": "pre-launch audit 2026-12-22"}
 }

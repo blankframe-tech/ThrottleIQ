@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -43,7 +44,8 @@ class PlacesListScreen extends ConsumerStatefulWidget {
   ConsumerState<PlacesListScreen> createState() => _PlacesListScreenState();
 }
 
-class _PlacesListScreenState extends ConsumerState<PlacesListScreen> {
+class _PlacesListScreenState extends ConsumerState<PlacesListScreen>
+    with WidgetsBindingObserver {
   final _searchCtrl = TextEditingController();
   bool _importing = false;
   bool _saved = false;
@@ -60,10 +62,21 @@ class _PlacesListScreenState extends ConsumerState<PlacesListScreen> {
     // The notifier outlives this screen (it isn't autoDispose), so a search
     // typed before switching bottom-nav tabs is still applied — show it.
     _searchCtrl.text = ref.read(placesQueryProvider).text;
+    WidgetsBinding.instance.addObserver(this);
+    // Not during build: the rider may have ridden on since the last fix.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) refreshStalePosition(ref);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refreshStalePosition(ref);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _searchCtrl.dispose();
     super.dispose();
   }
@@ -111,7 +124,9 @@ class _PlacesListScreenState extends ConsumerState<PlacesListScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotImportNearby(e))),
+        SnackBar(
+            content: Text(context.l10n
+                .couldNotImportNearby(mapFirestoreError(e, context.l10n)))),
       );
     } finally {
       if (mounted) setState(() => _importing = false);

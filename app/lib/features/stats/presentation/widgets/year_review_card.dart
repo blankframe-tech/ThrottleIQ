@@ -145,11 +145,11 @@ class YearCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: tiles[t]),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: t + 1 < tiles.length
-                        ? tiles[t + 1]
-                        : const SizedBox.shrink()),
+                // A lone last tile (often the bike's name) gets the whole row.
+                if (t + 1 < tiles.length) ...[
+                  const SizedBox(width: 12),
+                  Expanded(child: tiles[t + 1]),
+                ],
               ],
             ),
           const Spacer(),

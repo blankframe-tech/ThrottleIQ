@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
@@ -51,10 +52,12 @@ class ChatListScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showNewChatModal(context, ref),
-        icon: const Icon(Icons.edit, color: Colors.white, size: 20),
+        icon: Icon(Icons.edit,
+            color: AppTheme.primaryButtonForeground(context.palette), size: 20),
         label: Text(context.l10n.newMessageTitle,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.w600)),
+            style: TextStyle(
+                color: AppTheme.primaryButtonForeground(context.palette),
+                fontWeight: FontWeight.w600)),
         backgroundColor: context.palette.primary,
       ),
       body: chatsAsync.when(
@@ -93,7 +96,8 @@ class ChatListScreen extends ConsumerWidget {
                       label: Text(context.l10n.startConversation),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: context.palette.primary,
-                        foregroundColor: Colors.white,
+                        foregroundColor:
+                            AppTheme.primaryButtonForeground(context.palette),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -186,6 +190,13 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
   bool _searching = false;
   String? _error;
 
+  /// Why a tapped rider's chat didn't open. Inline: a SnackBar would render
+  /// under this sheet.
+  String? _startError;
+
+  /// Drops the answer of a search the rider has since typed past.
+  int _searchSeq = 0;
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -194,14 +205,23 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
 
   Future<void> _performSearch(String query) async {
     final q = query.trim();
+    final seq = ++_searchSeq;
     if (q.isEmpty) {
-      if (mounted) setState(() => _results = []);
+      if (mounted) {
+        setState(() {
+          _results = [];
+          _searching = false;
+          _error = null;
+          _startError = null;
+        });
+      }
       return;
     }
 
     setState(() {
       _searching = true;
       _error = null;
+      _startError = null;
     });
 
     try {
@@ -213,14 +233,14 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
           ? await repo.searchByEmail(q)
           : await repo.searchByUsername(q);
 
-      if (mounted) {
+      if (mounted && seq == _searchSeq) {
         setState(() {
           _results = list.where((u) => u.uid != myUid).toList();
           _searching = false;
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && seq == _searchSeq) {
         setState(() {
           _error = mapFirestoreError(e, context.l10n);
           _searching = false;
@@ -233,6 +253,7 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
     final myUid = ref.read(currentUserProvider)?.uid;
     if (myUid == null) return;
 
+    setState(() => _startError = null);
     try {
       final chatId = await ref
           .read(chatRepositoryProvider)
@@ -243,9 +264,7 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(mapFirestoreError(e, context.l10n))),
-        );
+        setState(() => _startError = mapFirestoreError(e, context.l10n));
       }
     }
   }
@@ -305,6 +324,13 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
               onChanged: (val) => _performSearch(val),
             ),
             const SizedBox(height: 12),
+            if (_startError != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(_startError!,
+                    style:
+                        TextStyle(color: context.palette.danger, fontSize: 13)),
+              ),
             if (_searching)
               const Center(
                   child: Padding(

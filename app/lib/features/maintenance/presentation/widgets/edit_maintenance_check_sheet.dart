@@ -7,6 +7,7 @@ import '../../../../shared/widgets/editorial.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../providers/maintenance_provider.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../maintenance_l10n.dart';
 import '../service_type_l10n.dart';
 
@@ -51,36 +52,36 @@ IconData iconForServiceType(ServiceType type) {
   }
 }
 
-String extraInfoHintForServiceType(ServiceType type) {
+String extraInfoHintForServiceType(ServiceType type, AppLocalizations l10n) {
   switch (type) {
     case ServiceType.fuel:
-      return 'e.g. Octane 95, Shell V-Power, 14L tank capacity';
+      return l10n.checkHintFuel;
     case ServiceType.oilChange:
-      return 'e.g. Motul 7100 10W-40 Synthetic (1.2L)';
+      return l10n.checkHintOilChange;
     case ServiceType.oilFilter:
-      return 'e.g. K&N KN-204-1, OEM 16097-0008';
+      return l10n.checkHintOilFilter;
     case ServiceType.tire:
-      return 'e.g. Front: 110/70 R17 (DOT 2423), Rear: 140/70 R17 (DOT 3023)';
+      return l10n.checkHintTire;
     case ServiceType.chain:
-      return 'e.g. DID 520 X-Ring (114 links), Motul chain paste';
+      return l10n.checkHintChain;
     case ServiceType.chainTension:
-      return 'e.g. 25-30 mm slack on side stand';
+      return l10n.checkHintChainTension;
     case ServiceType.brakeFluid:
-      return 'e.g. Motul DOT 5.1 / DOT 4 hydraulic fluid';
+      return l10n.checkHintBrakeFluid;
     case ServiceType.frontDiscPads:
-      return 'e.g. Brembo Sintered 07BB38SA';
+      return l10n.checkHintFrontPads;
     case ServiceType.rearDrumPads:
-      return 'e.g. Nissin OEM Rear Pads / Shoes';
+      return l10n.checkHintRearPads;
     case ServiceType.sparkPlug:
-      return 'e.g. NGK CPR8EA-9, 0.8-0.9mm gap';
+      return l10n.checkHintSparkPlug;
     case ServiceType.battery:
-      return 'e.g. Yuasa YTX9-BS 12V 8Ah AGM';
+      return l10n.checkHintBattery;
     case ServiceType.radiatorCoolant:
-      return 'e.g. Motul Motocool Expert 50:50 Premix';
+      return l10n.checkHintCoolant;
     case ServiceType.airFilter:
-      return 'e.g. BMC / K&N washable air filter element';
+      return l10n.checkHintAirFilter;
     default:
-      return 'e.g. Brand, specs, part numbers, manufacture dates, notes...';
+      return l10n.checkHintOther;
   }
 }
 
@@ -244,7 +245,7 @@ class _EditMaintenanceCheckSheetState
     final type = widget.config.serviceType;
     final icon = iconForServiceType(type);
     final presets = presetIntervalsForServiceType(type);
-    final hint = extraInfoHintForServiceType(type);
+    final hint = extraInfoHintForServiceType(type, context.l10n);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -381,7 +382,8 @@ class _EditMaintenanceCheckSheetState
               const SizedBox(height: 4),
               Text(
                 context.l10n.intervalWhicheverFirst,
-                style: TextStyle(fontSize: 11, color: context.palette.textTertiary),
+                style: TextStyle(
+                    fontSize: 11, color: context.palette.textTertiary),
               ),
               const SizedBox(height: 8),
               TextFormField(
@@ -403,7 +405,9 @@ class _EditMaintenanceCheckSheetState
                   if ((v == null || v.trim().isEmpty) && !hasDays) {
                     return context.l10n.intervalNeedKmOrDays;
                   }
-                  if (v != null && v.trim().isNotEmpty && (n == null || n < 0)) {
+                  if (v != null &&
+                      v.trim().isNotEmpty &&
+                      (n == null || n < 0)) {
                     return context.l10n.enterPositiveNumber;
                   }
                   if ((n ?? 0) <= 0 && !hasDays) {
@@ -419,8 +423,7 @@ class _EditMaintenanceCheckSheetState
                 spacing: 6,
                 runSpacing: 6,
                 children: presets.map((km) {
-                  final matches =
-                      _intervalCtrl.text.trim() == km.toString();
+                  final matches = _intervalCtrl.text.trim() == km.toString();
                   return ActionChip(
                     label: Text(
                       '$km km',
@@ -442,7 +445,9 @@ class _EditMaintenanceCheckSheetState
                         ? context.palette.primary.withValues(alpha: 0.15)
                         : context.palette.surfaceVariant,
                     side: BorderSide(
-                      color: matches ? context.palette.primary : context.palette.border,
+                      color: matches
+                          ? context.palette.primary
+                          : context.palette.border,
                     ),
                   );
                 }).toList(),
@@ -464,7 +469,9 @@ class _EditMaintenanceCheckSheetState
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
                   final n = parseLocalizedInt(v.trim());
-                  if (n == null || n < 0) return context.l10n.enterPositiveNumber;
+                  if (n == null || n < 0) {
+                    return context.l10n.enterPositiveNumber;
+                  }
                   return null;
                 },
               ),
@@ -504,10 +511,8 @@ class _EditMaintenanceCheckSheetState
                 onTap: () => setState(() => _showAdvance = !_showAdvance),
                 child: Row(
                   children: [
-                    Icon(
-                        _showAdvance ? Icons.expand_less : Icons.expand_more,
-                        size: 18,
-                        color: context.palette.textSecondary),
+                    Icon(_showAdvance ? Icons.expand_less : Icons.expand_more,
+                        size: 18, color: context.palette.textSecondary),
                     const SizedBox(width: 4),
                     Text(context.l10n.advanceWarning,
                         style: TextStyle(
@@ -576,7 +581,8 @@ class _EditMaintenanceCheckSheetState
                 controller: _notesCtrl,
                 maxLines: 2,
                 textCapitalization: TextCapitalization.sentences,
-                style: TextStyle(color: context.palette.textPrimary, fontSize: 13),
+                style:
+                    TextStyle(color: context.palette.textPrimary, fontSize: 13),
                 decoration: InputDecoration(
                   labelText: context.l10n.specsOilGradeTyre,
                   hintText: hint,
@@ -692,7 +698,8 @@ class _EditMaintenanceCheckSheetState
                             )
                           : Text(
                               context.l10n.safeQrSaveAction,
-                              style: const TextStyle(fontWeight: FontWeight.w700),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700),
                             ),
                     ),
                   ),

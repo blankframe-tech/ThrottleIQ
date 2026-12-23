@@ -50,5 +50,21 @@ void main() {
       expect(find.text('1.00g'), findsOneWidget);
       expect(find.text('CORNERING LOAD'), findsOneWidget);
     });
+
+    testWidgets('readout sits below the circle, never over the dot',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const GForceFrictionCircle(
+              size: 140, lateralG: 0, longitudinalG: -1.2),
+        ),
+      );
+
+      final circle = tester.getRect(find.descendant(
+          of: find.byType(GForceFrictionCircle),
+          matching: find.byType(CustomPaint)));
+      expect(tester.getRect(find.text('1.20g')).top,
+          greaterThanOrEqualTo(circle.bottom));
+    });
   });
 }

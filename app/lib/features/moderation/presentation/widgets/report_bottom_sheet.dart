@@ -58,6 +58,7 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
   String? _selectedReason;
   final _detailsController = TextEditingController();
   bool _isSubmitting = false;
+  bool _failed = false;
 
   /// The reason strings are what is stored on the report and read by
   /// moderators, so they stay English whatever the reporter's language; only
@@ -92,7 +93,10 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
     final myUid = ref.read(currentUserProvider)?.uid;
     if (myUid == null) return;
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _failed = false;
+    });
 
     try {
       await ReportRepository().submitReport(
@@ -114,12 +118,11 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(context.l10n.couldNotSendReport),
-              backgroundColor: context.palette.danger),
-        );
+        // Inline: a SnackBar would render under this sheet.
+        setState(() {
+          _isSubmitting = false;
+          _failed = true;
+        });
       }
     }
   }
@@ -199,6 +202,7 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
             controller: _detailsController,
             style: TextStyle(color: context.palette.textPrimary),
             maxLines: 3,
+            maxLength: 2000, // firestore.rules refuses longer details
             decoration: InputDecoration(
               labelText: context.l10n.additionalDetailsOptional,
               labelStyle: TextStyle(color: context.palette.textTertiary),
@@ -213,6 +217,11 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
             ),
           ),
           const SizedBox(height: 24),
+          if (_failed) ...[
+            Text(context.l10n.couldNotSendReport,
+                style: TextStyle(color: context.palette.danger, fontSize: 13)),
+            const SizedBox(height: 8),
+          ],
           ElevatedButton(
             onPressed:
                 _selectedReason == null || _isSubmitting ? null : _submitReport,

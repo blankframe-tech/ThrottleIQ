@@ -333,6 +333,10 @@ abstract class AnalyticsChart {
   /// item count in place of a (meaningless) total.
   Aggregation get aggregation => Aggregation.sum;
 
+  /// The values of [series] that the detail view's min/avg/max cover.
+  Iterable<double> summaryValues(List<AnalyticsPoint> series) =>
+      series.map((p) => p.value);
+
   /// The compact card's series and insights.
   ChartPreview preview(ChartInput input, {required DateTime now});
 
@@ -442,15 +446,15 @@ abstract class RideChart extends AnalyticsChart {
   }) {
     final window = rangeWindow(range, now);
     final current = ridesInWindow(input.rides, window);
-    final previous = ridesInWindow(
-      input.rides,
-      previousRangeWindow(range, now),
-    );
+    final previousWindow = previousRangeWindow(range, now);
     final s = series(current, now: now, window: window);
-    final trend = trendPercent(
-      periodAggregate(current),
-      periodAggregate(previous),
-    );
+    // "All" has no previous period; a null window would match every ride.
+    final trend = previousWindow == null
+        ? null
+        : trendPercent(
+            periodAggregate(current),
+            periodAggregate(ridesInWindow(input.rides, previousWindow)),
+          );
     return ChartDetail(
       series: s,
       trend: trend,

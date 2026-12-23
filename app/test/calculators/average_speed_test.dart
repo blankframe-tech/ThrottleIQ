@@ -2,8 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/ride/domain/calculators/average_speed.dart';
 
 final _t0 = DateTime(2026, 8, 1, 9, 0, 0);
-SpeedSample _s(int atSecond, double speedMs) =>
-    (time: _t0.add(Duration(seconds: atSecond)), speedMs: speedMs);
+SpeedSample _s(int atSecond, double speedMs, [double distanceM = 0]) => (
+      time: _t0.add(Duration(seconds: atSecond)),
+      speedMs: speedMs,
+      distanceM: distanceM,
+    );
 
 void main() {
   group('averageSpeedMs', () {
@@ -59,7 +62,8 @@ void main() {
     // The headline behaviour change: idling at lights used to drag the mean
     // down. Moving-time average should be ~double the naive mean for a ride
     // that was stopped half the time.
-    test('a ride stopped half the time reports roughly double the naive mean', () {
+    test('a ride stopped half the time reports roughly double the naive mean',
+        () {
       final samples = <SpeedSample>[
         for (var i = 0; i < 60; i++) _s(i, 20),
         for (var i = 60; i < 120; i++) _s(i, 0),
@@ -67,8 +71,8 @@ void main() {
       final moving = movingSeconds(samples);
       const distanceM = 20.0 * 59; // 20 m/s across the 59 moving gaps
 
-      final naiveMean =
-          samples.map((s) => s.speedMs).reduce((a, b) => a + b) / samples.length;
+      final naiveMean = samples.map((s) => s.speedMs).reduce((a, b) => a + b) /
+          samples.length;
       final movingAvg =
           averageSpeedMs(distanceM: distanceM, movingSeconds: moving);
 
@@ -84,7 +88,7 @@ void main() {
     });
 
     test('respects a custom max gap', () {
-      final samples = [_s(0, 10), _s(30, 10)];
+      final samples = [_s(0, 10), _s(30, 10, 300)];
       expect(movingSeconds(samples, maxGapSeconds: 60), 30);
       expect(movingSeconds(samples, maxGapSeconds: 10), 0);
     });
@@ -100,17 +104,28 @@ void main() {
       expect(movingSeconds(samples), 0);
     });
 
+    test('a long wait between two moving fixes credits only the travel', () {
+      // 40 s apart but 20 m at 10 m/s: a red light, not 40 s of riding.
+      expect(movingSeconds([_s(0, 10), _s(40, 10, 20)]), 2);
+    });
+
     test('a fully stopped ride has no moving time', () {
       final samples = [for (var i = 0; i < 30; i++) _s(i, 0)];
       expect(movingSeconds(samples), 0);
     });
 
-    test('accumulates sub-second fix intervals accurately (does not truncate to 0)', () {
+    test(
+        'accumulates sub-second fix intervals accurately (does not truncate to 0)',
+        () {
       // 10 fixes arriving every 450ms (typical at 40 km/h with 5m filter) = 4.05s moving
       final t0 = DateTime(2026, 8, 1, 9, 0, 0);
       final samples = [
         for (var i = 0; i < 10; i++)
-          (time: t0.add(Duration(milliseconds: i * 450)), speedMs: 11.0),
+          (
+            time: t0.add(Duration(milliseconds: i * 450)),
+            speedMs: 11.0,
+            distanceM: 4.95,
+          ),
       ];
       // In the old code, every 450ms gap evaluated to inSeconds == 0, resulting in 0s!
       // In the new code, 9 gaps of 450ms = 4050ms -> 4s.

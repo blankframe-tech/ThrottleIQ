@@ -27,7 +27,9 @@ void main() {
         status: status,
       );
 
-  Future<void> pump(WidgetTester tester, RideEntity r) => tester.pumpWidget(
+  Future<void> pump(WidgetTester tester, RideEntity r,
+          {bool imperial = false}) =>
+      tester.pumpWidget(
         ProviderScope(
           overrides: [
             ridePolylineProvider
@@ -42,7 +44,8 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: SingleChildScrollView(
-                child: AllRidesRow(ride: r, sort: RideSort.recent),
+                child: AllRidesRow(
+                    ride: r, sort: RideSort.recent, imperial: imperial),
               ),
             ),
           ),
@@ -53,6 +56,33 @@ void main() {
     await pump(tester, ride(RideStatus.crash));
     await tester.pump();
     expect(find.text('SUSPECTED CRASH'), findsOneWidget);
+  });
+
+  testWidgets('a miles rider sees distance in miles too', (tester) async {
+    await pump(tester, ride(RideStatus.completed), imperial: true);
+    await tester.pump();
+    expect(find.text('7.5 mi'), findsOneWidget);
+  });
+
+  testWidgets('a long followed-route name stays inside the row',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(
+        tester,
+        RideEntity(
+          id: 'r2',
+          userId: 'u',
+          bikeId: 'b',
+          startTime: DateTime(2026, 9, 1, 8),
+          distanceM: 12000,
+          status: RideStatus.crash,
+          routeName: 'Dhaka to Sylhet via Narsingdi and Brahmanbaria highway',
+          hardBrakeCount: 2,
+        ));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('an ordinary completed ride does not', (tester) async {

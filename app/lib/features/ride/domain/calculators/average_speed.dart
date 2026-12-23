@@ -26,42 +26,37 @@ double averageSpeedMs({
 }
 
 /// A single GPS fix reduced to what the moving-time calculation needs.
-typedef SpeedSample = ({DateTime time, double speedMs});
+/// [distanceM] is the distance covered since the previous fix.
+typedef SpeedSample = ({DateTime time, double speedMs, double distanceM});
 
-/// Milliseconds spent actually moving across [samples].
+/// Milliseconds spent actually moving across [samples], by the same per-gap
+/// rule as the live recorder ([movingMsForGap]), so a resumed or replayed
+/// ride reports the moving time it would have recorded live. The exception:
+/// gaps beyond [maxGapSeconds] are never credited here, since between stored
+/// fixes they are usually an app kill, not a tunnel.
 int movingMilliseconds(
   List<SpeedSample> samples, {
   double thresholdMs = SensorConstants.movingSpeedThresholdMs,
   int maxGapSeconds = 60,
 }) {
-  if (samples.length < 2) return 0;
-
   var totalMs = 0;
-  final maxGapMs = maxGapSeconds * 1000;
   for (var i = 1; i < samples.length; i++) {
-    if (samples[i].speedMs < thresholdMs) continue;
-
     final gapMs =
         samples[i].time.difference(samples[i - 1].time).inMilliseconds;
-    if (gapMs <= 0 || gapMs > maxGapMs) continue;
-    totalMs += gapMs;
+    if (gapMs > maxGapSeconds * 1000) continue;
+    totalMs += movingMsForGap(
+      gapMs: gapMs,
+      prevSpeedMs: samples[i - 1].speedMs,
+      speedMs: samples[i].speedMs,
+      distanceM: samples[i].distanceM,
+      thresholdMs: thresholdMs,
+      maxGapSeconds: maxGapSeconds,
+    );
   }
   return totalMs;
 }
 
-/// Seconds spent actually moving across [samples].
-///
-/// Sums the gap between consecutive fixes, counting a gap only when the fix
-/// that *ends* it was above the moving threshold — the same
-/// `speedMs < 1 => 'idle'` cutoff the recorder already stamps onto each
-/// `ride_points` row as `period_type`, so this can never disagree with the
-/// stored classification.
-///
-/// [maxGapSeconds] guards the pathological case: if tracking is suspended
-/// (tunnel, app killed, phone asleep) the next fix can be minutes later, and
-/// counting that whole gap as "moving" would inflate moving time and depress
-/// the average. Gaps longer than this are ignored entirely rather than
-/// guessed at.
+/// [movingMilliseconds], rounded to seconds.
 int movingSeconds(
   List<SpeedSample> samples, {
   double thresholdMs = SensorConstants.movingSpeedThresholdMs,
@@ -76,12 +71,12 @@ int movingSeconds(
 /// fixes, as the recorder sees them.
 ///
 /// Short gaps (a normal fix interval, ≤ 3 s) count whole when the fix that
-/// ends them is moving — the same rule as [movingMilliseconds]. Longer gaps
-/// used to follow that rule too, so a rider parked at a light who pulled
+/// ends them is moving. Longer gaps used to follow that rule too, so a rider parked at a light who pulled
 /// away as the next fix landed was credited the whole wait (up to
-/// [maxGapSeconds]) as moving time (§78.11). Now a longer gap counts whole
-/// only when *both* ends are moving; otherwise only the part the distance
-/// covered at the mean of the two end speeds explains.
+/// [maxGapSeconds]) as moving time (§78.11). Now a longer gap counts only
+/// the part the distance covered at the mean of the two end speeds explains,
+/// even when both ends are moving: a stopped bike sends no fixes, so the last
+/// fix before a light and the first after it can both read above walking pace.
 ///
 /// Gaps beyond [maxGapSeconds] (tunnel, suspended app) keep their original
 /// treatment: credited only if the distance covered implies real travel.
@@ -99,7 +94,6 @@ int movingMsForGap({
   if (gapMs <= 3000) return moving ? gapMs : 0;
 
   if (gapMs <= maxGapSeconds * 1000) {
-    if (moving && prevSpeedMs >= thresholdMs) return gapMs;
     final avg = (prevSpeedMs + speedMs) / 2;
     if (avg <= 0 || distanceM <= 0) return 0;
     return (distanceM / avg * 1000).round().clamp(0, gapMs);

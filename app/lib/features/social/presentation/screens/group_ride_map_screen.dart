@@ -87,6 +87,9 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
   bool _hasLocationPermission = false;
   bool _leaving = false;
 
+  /// The creator took this rider off the ride while the map was open.
+  bool _removed = false;
+
   // -- Voice notes ("Ride with friends" push-to-talk) --------------------
 
   final AudioRecorder _voiceRecorder = AudioRecorder();
@@ -106,6 +109,11 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
   final List<VoiceNoteEntity> _voiceNoteQueue = [];
 
   bool _isRecordingVoiceNote = false;
+
+  /// The finger is on the talk button. Starting the mic takes several awaits,
+  /// and a release during them must not leave it recording.
+  bool _micHeld = false;
+  bool _micStarting = false;
   bool _isSendingVoiceNote = false;
   bool _isPlayingVoiceNote = false;
   bool _voiceNotesMuted = false;
@@ -156,9 +164,11 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
       setState(() => _locationError = context.l10n.groupRideNotSharingLocation);
     }
 
+    if (_removed) return;
+
     // Decides _sharedPositions (§104.2) before the first publish.
     await _pollPositions();
-    if (!mounted) return;
+    if (!mounted || _removed) return;
 
     // Publish once immediately so the rest of the group sees this rider
     // without waiting a full interval, then keep it ticking.
@@ -231,6 +241,25 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
         .read(groupRideLocationConsentProvider.notifier)
         .update((ids) => {...ids, widget.groupRideId});
     return true;
+  }
+
+  /// Seen on the ride, then gone from it without leaving: removed. A change,
+  /// not mere absence, so a cached copy from before joining can't trigger it.
+  void _onRideChanged(GroupRideEntity? before, GroupRideEntity? after) {
+    final uid = ref.read(currentUserProvider)?.uid;
+    if (_removed || _leaving || uid == null || after == null) return;
+    if (before == null || !before.memberIds.contains(uid)) return;
+    if (after.creatorId == uid || after.memberIds.contains(uid)) return;
+    _broadcastTimer?.cancel();
+    _broadcastTimer = null;
+    _staleTicker?.cancel();
+    _heartbeatTimer?.cancel();
+    _locationsSub?.cancel();
+    _shareLocation = false;
+    _voiceNotesMuted = true;
+    _voiceNoteQueue.clear();
+    if (_micHeld) _onMicUp();
+    setState(() => _removed = true);
   }
 
   /// Publish, then (shared mode) poll: the poll then includes this rider's
@@ -355,7 +384,15 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
     if (uid == null || !_shareLocation) return;
 
     final position = await _resolvePosition();
-    if (!mounted || position == null) return;
+    if (!mounted) return;
+    // An ended ride keeps nobody's location; publishing would put it back.
+    if (ref.read(groupRideProvider(widget.groupRideId)).valueOrNull?.status ==
+        GroupRideStatus.completed) {
+      _broadcastTimer?.cancel();
+      _broadcastTimer = null;
+      return;
+    }
+    if (position == null) return;
 
     // Parked or crawling: skip the write unless the heartbeat is due
     // (issues §90.A2) — every publish is billed against every member's
@@ -389,17 +426,65 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
     }
   }
 
+  /// Creator only: takes a rider off the ride for good (they cannot rejoin).
+  Future<void> _removeRider(GroupRideMember member) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title:
+            Text(dialogContext.l10n.groupRideRemoveRiderTitle(member.userName)),
+        content: Text(dialogContext.l10n.groupRideRemoveRiderBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(dialogContext.l10n.cancelAction),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(dialogContext.l10n.remove,
+                style: TextStyle(color: dialogContext.palette.danger)),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+
+    try {
+      await ref.read(groupRideRepositoryProvider).removeMember(
+            groupRideId: widget.groupRideId,
+            userId: member.userId,
+          );
+    } catch (e, st) {
+      reportSilently(e, st, where: 'groupRide.removeRider');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+            SnackBar(content: Text(mapFirestoreError(e, context.l10n))));
+    }
+  }
+
   Future<void> _leave() async {
+    // Nothing left to leave, and the rules refuse the write.
+    if (_removed) return context.go('/home/record');
     final uid = ref.read(currentUserProvider)?.uid;
     if (uid == null || _leaving) return;
+
+    // For the creator, leaving ends the ride for everybody.
+    final ride = ref.read(groupRideProvider(widget.groupRideId)).valueOrNull;
+    final endsForAll = ride != null &&
+        ride.creatorId == uid &&
+        ride.status != GroupRideStatus.completed;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.leaveGroupRide),
-        content: Text(
-          dialogContext.l10n.othersStopSeeingPosition,
-        ),
+        title: Text(endsForAll
+            ? dialogContext.l10n.groupRideEndForAllTitle
+            : dialogContext.l10n.leaveGroupRide),
+        content: Text(endsForAll
+            ? dialogContext.l10n.groupRideEndForAllBody
+            : dialogContext.l10n.othersStopSeeingPosition),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -551,6 +636,22 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
     });
   }
 
+  Future<void> _onMicDown() async {
+    _micHeld = true;
+    if (_micStarting) return;
+    _micStarting = true;
+    try {
+      await _startRecordingVoiceNote();
+    } finally {
+      _micStarting = false;
+    }
+  }
+
+  void _onMicUp() {
+    _micHeld = false;
+    unawaited(_stopRecordingVoiceNoteAndSend());
+  }
+
   /// Starts recording on press-down. Mirrors this screen's other permission
   /// flows (see [_ensureLocationPermission]): a denial degrades to a
   /// non-fatal banner, never a crash. Goes through `permission_handler`
@@ -570,6 +671,8 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
       setState(() => _voiceNoteError = context.l10n.microphoneAccessOffCan);
       return;
     }
+    // Let go while the permission dialog was up.
+    if (!_micHeld) return;
 
     try {
       final session = await AudioSession.instance;
@@ -594,7 +697,16 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
         const RecordConfig(encoder: AudioEncoder.aacLc),
         path: path,
       );
-      if (!mounted) return;
+      if (!mounted || !_micHeld) {
+        try {
+          await _voiceRecorder.stop();
+          await File(path).delete();
+        } catch (e, st) {
+          reportSilently(e, st, where: 'groupRide.discardVoiceNote');
+        }
+        await _deactivateVoiceAudioSession();
+        return;
+      }
       setState(() {
         _isRecordingVoiceNote = true;
         _recordingStartedAt = DateTime.now();
@@ -758,7 +870,7 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
     final rosterAsync = ref.watch(groupRideMembersProvider(widget.groupRideId));
     // Only for the AppBar's share action below — the body still switches on
     // rideAsync directly so loading/error states render as before.
-    final rideForActions = rideAsync.valueOrNull;
+    final rideForActions = _removed ? null : rideAsync.valueOrNull;
     final myUid = ref.watch(currentUserProvider)?.uid;
     final recording = ref.watch(rideRecordingProvider.select((s) =>
         s.status == RecordingStatus.active ||
@@ -775,10 +887,20 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
         if (notes != null) _onVoiceNotesChanged(notes);
       },
     );
+    ref.listen(
+      groupRideProvider(widget.groupRideId),
+      (prev, next) => _onRideChanged(prev?.valueOrNull, next.valueOrNull),
+    );
 
     return Scaffold(
       backgroundColor: context.palette.background,
       appBar: AppBar(
+        // Reached with go() from "Invite friends", so there may be nothing to
+        // pop back to.
+        leading: BackButton(
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/home/record'),
+        ),
         title: Text(context.l10n.groupRide),
         actions: [
           if (recording)
@@ -806,79 +928,90 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
           ),
         ],
       ),
-      body: rideAsync.when(
-        loading: () => Center(
-            child: CircularProgressIndicator(color: context.palette.primary)),
-        error: (e, _) =>
-            _ErrorState(message: mapFirestoreError(e, context.l10n)),
-        data: (ride) {
-          if (ride == null) {
-            return _ErrorState(
-              message: context.l10n.thisGroupRideNo,
-            );
-          }
+      body: _removed
+          ? _ErrorState(message: context.l10n.joinRideRemoved)
+          : rideAsync.when(
+              loading: () => Center(
+                  child: CircularProgressIndicator(
+                      color: context.palette.primary)),
+              error: (e, _) =>
+                  _ErrorState(message: mapFirestoreError(e, context.l10n)),
+              data: (ride) {
+                if (ride == null) {
+                  return _ErrorState(
+                    message: context.l10n.thisGroupRideNo,
+                  );
+                }
 
-          // The roster lives at `groupRides/{id}/members/{uid}`. A ride created
-          // before it moved there carries its members inline on the ride
-          // document instead, so both are read and the subcollection wins.
-          // A roster stream that hasn't arrived (or that errored) leaves the
-          // legacy list showing rather than emptying the map.
-          final members = _buildMembers(
-            mergeGroupRideMembers(
-              legacy: ride.members,
-              fromSubcollection: rosterAsync.valueOrNull ?? const [],
-            ),
-            myUid,
-          );
+                // The roster lives at `groupRides/{id}/members/{uid}`. A ride created
+                // before it moved there carries its members inline on the ride
+                // document instead, so both are read and the subcollection wins.
+                // A roster stream that hasn't arrived (or that errored) leaves the
+                // legacy list showing rather than emptying the map.
+                final members = _buildMembers(
+                  mergeGroupRideMembers(
+                    legacy: ride.members,
+                    fromSubcollection: rosterAsync.valueOrNull ?? const [],
+                  ),
+                  myUid,
+                );
 
-          if (!_didInitialFit && members.any((m) => m.position != null)) {
-            _didInitialFit = true;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) return;
-              _fitToMembers(members);
-            });
-          }
+                if (!_didInitialFit && members.any((m) => m.position != null)) {
+                  _didInitialFit = true;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    _fitToMembers(members);
+                  });
+                }
 
-          return Column(
-            children: [
-              for (final message
-                  in [_locationError, _voiceNoteError].whereType<String>())
-                _Banner(message: message),
-              Expanded(
-                flex: 3,
-                child: Stack(
+                final canRemove = ride.creatorId == myUid &&
+                    ride.status != GroupRideStatus.completed;
+
+                return Column(
                   children: [
-                    _buildMap(members),
-                    if (members.every((m) => m.position == null))
-                      const Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 12,
-                        child: _NoPositionsHint(),
-                      ),
-                    Positioned(
-                      right: 12,
-                      bottom: 12,
-                      child: FloatingActionButton.small(
-                        heroTag: 'group-ride-fit',
-                        onPressed: () => _fitToMembers(members),
-                        backgroundColor: context.palette.surface,
-                        child: Icon(Icons.center_focus_strong,
-                            color: context.palette.textPrimary),
+                    if (ride.status == GroupRideStatus.completed)
+                      _Banner(message: context.l10n.joinRideAlreadyEnded),
+                    for (final message in [_locationError, _voiceNoteError]
+                        .whereType<String>())
+                      _Banner(message: message),
+                    Expanded(
+                      flex: 3,
+                      child: Stack(
+                        children: [
+                          _buildMap(members),
+                          if (members.every((m) => m.position == null))
+                            const Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 12,
+                              child: _NoPositionsHint(),
+                            ),
+                          Positioned(
+                            right: 12,
+                            bottom: 12,
+                            child: FloatingActionButton.small(
+                              heroTag: 'group-ride-fit',
+                              onPressed: () => _fitToMembers(members),
+                              backgroundColor: context.palette.surface,
+                              child: Icon(Icons.center_focus_strong,
+                                  color: context.palette.textPrimary),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                    Expanded(
+                      flex: 2,
+                      child: _MemberList(
+                        members: members,
+                        onRemove: canRemove ? _removeRider : null,
+                      ),
+                    ),
+                    _buildVoiceNoteBar(),
                   ],
-                ),
-              ),
-              Expanded(
-                flex: 2,
-                child: _MemberList(members: members),
-              ),
-              _buildVoiceNoteBar(),
-            ],
-          );
-        },
-      ),
+                );
+              },
+            ),
     );
   }
 
@@ -907,9 +1040,9 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
           children: [
             Expanded(
               child: GestureDetector(
-                onTapDown: (_) => unawaited(_startRecordingVoiceNote()),
-                onTapUp: (_) => unawaited(_stopRecordingVoiceNoteAndSend()),
-                onTapCancel: () => unawaited(_stopRecordingVoiceNoteAndSend()),
+                onTapDown: (_) => unawaited(_onMicDown()),
+                onTapUp: (_) => _onMicUp(),
+                onTapCancel: _onMicUp,
                 child: Container(
                   height: 48,
                   alignment: Alignment.center,
@@ -1114,8 +1247,15 @@ class _MemberMarker extends StatelessWidget {
 
 class _MemberList extends StatelessWidget {
   final List<_MemberView> members;
+  final void Function(GroupRideMember member)? onRemove;
 
-  const _MemberList({required this.members});
+  const _MemberList({required this.members, this.onRemove});
+
+  Widget _row(_MemberView m) => _MemberRow(
+        view: m,
+        onLongPress:
+            onRemove == null || m.isMe ? null : () => onRemove!(m.member),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -1154,7 +1294,7 @@ class _MemberList extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          for (final m in joined) _MemberRow(view: m),
+          for (final m in joined) _row(m),
           if (pending.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(
@@ -1167,7 +1307,7 @@ class _MemberList extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            for (final m in pending) _MemberRow(view: m),
+            for (final m in pending) _row(m),
           ],
         ],
       ),
@@ -1177,7 +1317,8 @@ class _MemberList extends StatelessWidget {
 
 class _MemberRow extends StatelessWidget {
   final _MemberView view;
-  const _MemberRow({required this.view});
+  final VoidCallback? onLongPress;
+  const _MemberRow({required this.view, this.onLongPress});
 
   @override
   Widget build(BuildContext context) {
@@ -1187,53 +1328,56 @@ class _MemberRow extends StatelessWidget {
             ? 'Declined'
             : view.lastSeenLabel;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Container(
-            width: 22,
-            height: 22,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: view.isPending
-                  ? view.color.withValues(alpha: 0.25)
-                  : view.color,
-            ),
-            child: Text(
-              view.initial,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: onMemberColor(view.color),
+    return InkWell(
+      onLongPress: onLongPress,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: view.isPending
+                    ? view.color.withValues(alpha: 0.25)
+                    : view.color,
+              ),
+              child: Text(
+                view.initial,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: onMemberColor(view.color),
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              view.isMe
-                  ? context.l10n.you(view.member.userName)
-                  : view.member.userName,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: context.palette.textPrimary,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                view.isMe
+                    ? context.l10n.you(view.member.userName)
+                    : view.member.userName,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: context.palette.textPrimary,
+                ),
               ),
             ),
-          ),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 12,
-              color: (!view.isPending && !view.isDeclined && view.isStale)
-                  ? context.palette.attention
-                  : context.palette.textTertiary,
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 12,
+                color: (!view.isPending && !view.isDeclined && view.isStale)
+                    ? context.palette.attention
+                    : context.palette.textTertiary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

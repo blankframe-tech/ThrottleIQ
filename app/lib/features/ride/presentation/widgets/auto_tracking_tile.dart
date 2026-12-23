@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
@@ -148,6 +149,20 @@ class AutoTrackingTile extends ConsumerWidget {
       SnackBar(
         content: Text(_message(l10n, failure)),
         duration: const Duration(seconds: 5),
+        persist: false,
+        // iOS never prompts a second time (While In Use -> Always), so the
+        // app's settings page is the only way to fix a permission.
+        action: switch (failure) {
+          AutoTrackingEnableFailure.permissionDenied ||
+          AutoTrackingEnableFailure.alwaysPermissionRequired =>
+            SnackBarAction(
+              label: l10n.settingsCaps,
+              onPressed: () => Geolocator.openAppSettings(),
+            ),
+          AutoTrackingEnableFailure.locationServicesOff ||
+          AutoTrackingEnableFailure.startFailed =>
+            null,
+        },
       ),
     );
   }

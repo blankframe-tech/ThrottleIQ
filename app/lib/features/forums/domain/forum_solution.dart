@@ -27,9 +27,21 @@ bool canMarkSolution(ForumPostEntity post, String? uid) =>
 /// The solved state after the author taps "Mark solved" / "Reopen" on the
 /// post itself. Reopening also drops any accepted reply — a reopened post
 /// with a highlighted "solution" would contradict itself.
-({bool isSolved, String? solutionReplyId}) toggleSolvedFlag(ForumPostEntity post) {
+({bool isSolved, String? solutionReplyId}) toggleSolvedFlag(
+    ForumPostEntity post) {
   if (post.isSolved) return (isSolved: false, solutionReplyId: null);
   return (isSolved: true, solutionReplyId: post.solutionReplyId);
+}
+
+/// [post] as unsolved when its accepted reply is not among [replies] (it was
+/// deleted). Solved without an accepted reply stays solved.
+ForumPostEntity dropMissingSolution(
+  ForumPostEntity post,
+  List<ForumReplyEntity> replies,
+) {
+  final id = post.solutionReplyId;
+  if (id == null || replies.any((r) => r.id == id)) return post;
+  return post.copyWith(isSolved: false, solutionReplyId: null);
 }
 
 /// [replies] with the accepted solution (if it still exists) moved to the
@@ -41,5 +53,9 @@ List<ForumReplyEntity> orderRepliesWithSolutionFirst(
   if (solutionReplyId == null) return replies;
   final solution = replies.where((r) => r.id == solutionReplyId).firstOrNull;
   if (solution == null) return replies;
-  return [solution, for (final r in replies) if (r.id != solutionReplyId) r];
+  return [
+    solution,
+    for (final r in replies)
+      if (r.id != solutionReplyId) r
+  ];
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../shared/widgets/android_nav_bar_inset.dart';
 
 /// Space between collage tiles, in logical pixels.
 const double kCollageGap = 3;
@@ -288,75 +289,77 @@ class _FullScreenGalleryDialogState extends State<FullScreenGalleryDialog> {
     final urls = widget.urls;
     final multiple = urls.length > 1;
 
-    return Dialog.fullscreen(
-      backgroundColor: Colors.black,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: PageView.builder(
-              controller: _controller,
-              itemCount: urls.length,
-              physics: multiple
-                  ? const PageScrollPhysics()
-                  : const NeverScrollableScrollPhysics(),
-              onPageChanged: (i) => setState(() => _page = i),
-              itemBuilder: (context, i) {
-                return InteractiveViewer(
-                  child: Center(
-                    child: CachedNetworkImage(
-                      imageUrl: urls[i],
-                      fit: BoxFit.contain,
-                      placeholder: (_, __) => const Center(
-                        child: CircularProgressIndicator(color: Colors.white),
-                      ),
-                      errorWidget: (_, __, ___) => const Icon(
-                        Icons.broken_image,
-                        color: Colors.white54,
-                        size: 48,
+    return DarkNavBarStrip(
+      child: Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: urls.length,
+                physics: multiple
+                    ? const PageScrollPhysics()
+                    : const NeverScrollableScrollPhysics(),
+                onPageChanged: (i) => setState(() => _page = i),
+                itemBuilder: (context, i) {
+                  return InteractiveViewer(
+                    child: Center(
+                      child: CachedNetworkImage(
+                        imageUrl: urls[i],
+                        fit: BoxFit.contain,
+                        placeholder: (_, __) => const Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        ),
+                        errorWidget: (_, __, ___) => const Icon(
+                          Icons.broken_image,
+                          color: Colors.white54,
+                          size: 48,
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: IconButton(
-                tooltip: context.l10n.close,
-                icon: const Icon(Icons.close, color: Colors.white, size: 28),
-                onPressed: () => Navigator.pop(context),
+                  );
+                },
               ),
             ),
-          ),
-          if (multiple)
             SafeArea(
               child: Align(
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius:
-                          BorderRadius.circular(context.shape.radiusFull),
-                    ),
-                    child: Text(
-                      '${_page + 1}/${urls.length}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                alignment: Alignment.topRight,
+                child: IconButton(
+                  tooltip: context.l10n.close,
+                  icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+            ),
+            if (multiple)
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius:
+                            BorderRadius.circular(context.shape.radiusFull),
+                      ),
+                      child: Text(
+                        '${_page + 1}/${urls.length}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

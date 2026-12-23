@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/legal_notice.dart';
 import '../../../../core/i18n/l10n_context.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -182,7 +183,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                const LegalNotice(),
+                const SizedBox(height: 8),
                 // Wraps the link under the prompt at large text sizes (#48).
                 Wrap(
                   alignment: WrapAlignment.center,

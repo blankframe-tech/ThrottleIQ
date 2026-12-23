@@ -95,7 +95,9 @@ class NotificationService {
 
     await _plugin.initialize(
       const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // White-on-transparent: Android keeps only the alpha, so the launcher
+        // icon showed as a blank square. res/raw/keep.xml guards it.
+        android: AndroidInitializationSettings('ic_stat_ride'),
         iOS: DarwinInitializationSettings(
           // Requested explicitly in [requestPermissions] instead, so the
           // prompt appears at a moment the rider understands rather than on
@@ -117,14 +119,20 @@ class NotificationService {
         AndroidFlutterLocalNotificationsPlugin>();
     if (android == null) return;
 
-    await android.createNotificationChannel(AndroidNotificationChannel(
-      crashChannelId,
-      l10n.notifChannelCrash,
-      description: l10n.notifChannelCrashDesc,
-      importance: Importance.max,
-      playSound: true,
-      enableVibration: true,
-    ));
+    // No "Crash alerts, do not disable" channel while detection is compiled
+    // off; delete the one an earlier build created.
+    if (SensorConstants.crashAlertsEnabled) {
+      await android.createNotificationChannel(AndroidNotificationChannel(
+        crashChannelId,
+        l10n.notifChannelCrash,
+        description: l10n.notifChannelCrashDesc,
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+      ));
+    } else {
+      await android.deleteNotificationChannel(crashChannelId);
+    }
 
     await android.createNotificationChannel(AndroidNotificationChannel(
       ridesChannelId,

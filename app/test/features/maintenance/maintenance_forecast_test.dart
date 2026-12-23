@@ -331,4 +331,13 @@ void main() {
       expect(upNext(const []), isNull);
     });
   });
+
+  test('the latest log is the latest day, even on a lower odometer', () {
+    final typo = log(ServiceType.chain, 125000, DateTime(2026, 1, 1));
+    final real = log(ServiceType.chain, 12600, DateTime(2026, 9, 1));
+    expect(latestLogFor(ServiceType.chain.name, [typo, real]), real);
+    // Same day: the higher reading.
+    final later = log(ServiceType.chain, 12700, DateTime(2026, 9, 1, 18));
+    expect(latestLogFor(ServiceType.chain.name, [later, real]), later);
+  });
 }

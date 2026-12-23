@@ -38,7 +38,10 @@ class RunningCostsSheet extends ConsumerStatefulWidget {
 class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
   final _priceCtrl = TextEditingController();
   final _mileageCtrl = TextEditingController();
-  bool _seeded = false;
+
+  /// The unit the fields were filled in; null before the first fill.
+  bool? _seededImperial;
+  bool _edited = false;
   bool _saving = false;
   bool _saved = false;
 
@@ -56,8 +59,10 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
   }
 
   void _seed(BikeRunningCostEntity running, bool imperial) {
-    if (_seeded) return;
-    _seeded = true;
+    // Fill again if the saved unit preference loads after the first fill,
+    // unless the rider has typed.
+    if (_edited || imperial == _seededImperial) return;
+    _seededImperial = imperial;
     final price = running.fuelPricePerLitre;
     final kmpl = running.kmPerLitre;
     _priceCtrl.text = _fmt(price == null
@@ -113,7 +118,8 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
         imperial ? FuelUnits.costPerKmToPerMile(perKm) : perKm;
 
     final numberFormatter = [
-      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+      // Western and Bangla digits; parseLocalizedNumber validates.
+      FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.,]')),
     ];
 
     return Container(
@@ -170,7 +176,10 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: numberFormatter,
-                    onChanged: (_) => setState(() => _saved = false),
+                    onChanged: (_) => setState(() {
+                      _saved = false;
+                      _edited = true;
+                    }),
                     decoration: InputDecoration(
                       labelText: imperial
                           ? l10n.maintFuelPricePerGallon
@@ -189,7 +198,10 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: numberFormatter,
-                    onChanged: (_) => setState(() => _saved = false),
+                    onChanged: (_) => setState(() {
+                      _saved = false;
+                      _edited = true;
+                    }),
                     decoration: InputDecoration(
                       labelText: l10n.maintAverageMileage,
                       suffixText: imperial ? l10n.unitMpg : l10n.unitKmPerLitre,

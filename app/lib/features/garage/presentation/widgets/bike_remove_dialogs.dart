@@ -48,39 +48,52 @@ Future<void> confirmRemoveBike(
   );
   if (cleanup == null || !context.mounted) return;
 
+  // Archiving rebuilds the page under us (bike detail swaps to its archived
+  // view), disposing this context and ref: the rest runs on the app's own.
+  final container = ProviderScope.containerOf(context);
+  final rootContext = Navigator.of(context, rootNavigator: true).context;
+  final router = GoRouter.of(context);
+
   try {
-    await ref.read(garageProvider.notifier).archiveBike(bike, cleanup: cleanup);
+    await container
+        .read(garageProvider.notifier)
+        .archiveBike(bike, cleanup: cleanup);
   } catch (e) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    if (!rootContext.mounted) return;
+    ScaffoldMessenger.of(rootContext).showSnackBar(
       SnackBar(
           content: Text(cleanup.sharedRides
-              ? context.l10n.couldNotArchiveSharedRides
-              : context.l10n.couldNotArchiveThis(e))),
+              ? rootContext.l10n.couldNotArchiveSharedRides
+              : rootContext.l10n.couldNotArchiveThis(e))),
     );
     return;
   }
-  if (!context.mounted) return;
+  if (!rootContext.mounted) return;
 
   final deleteNow = await showDialog<bool>(
-    context: context,
+    context: rootContext,
     builder: (dialogContext) => ArchivedNoticeDialog(
       bike: bike,
       purgeDate: _formatDate(DateTime.now().add(kArchiveRetention)),
-      onExport: () => exportBike(dialogContext, ref, bike),
+      onExport: () => _exportBike(dialogContext, container, bike),
     ),
   );
-  if (!context.mounted) return;
+  if (!rootContext.mounted) return;
   if (deleteNow == true) {
-    await deleteBikeNow(context, ref, bike);
+    await _deleteBikeNow(rootContext, container, router, bike);
     return;
   }
-  context.go('/home/profile');
+  router.go('/home/profile');
 }
 
 /// Permanently deletes an (archived) bike after the type-the-name check.
 Future<void> deleteBikeNow(
-    BuildContext context, WidgetRef ref, BikeEntity bike) async {
+        BuildContext context, WidgetRef ref, BikeEntity bike) =>
+    _deleteBikeNow(context, ProviderScope.containerOf(context),
+        GoRouter.of(context), bike);
+
+Future<void> _deleteBikeNow(BuildContext context, ProviderContainer container,
+    GoRouter router, BikeEntity bike) async {
   final typed = await showDialog<bool>(
     context: context,
     builder: (_) => TypeToDeleteBikeDialog(bike: bike),
@@ -90,8 +103,8 @@ Future<void> deleteBikeNow(
   // Awaited, and errors surfaced: see BikeDao.delete for the deadlock that
   // used to make this fail silently.
   try {
-    await ref.read(garageProvider.notifier).deleteArchivedNow(bike);
-    if (context.mounted) context.go('/home/profile');
+    await container.read(garageProvider.notifier).deleteArchivedNow(bike);
+    router.go('/home/profile');
   } catch (e) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -100,10 +113,13 @@ Future<void> deleteBikeNow(
   }
 }
 
-Future<void> exportBike(
-    BuildContext context, WidgetRef ref, BikeEntity bike) async {
+Future<void> exportBike(BuildContext context, WidgetRef ref, BikeEntity bike) =>
+    _exportBike(context, ProviderScope.containerOf(context), bike);
+
+Future<void> _exportBike(
+    BuildContext context, ProviderContainer container, BikeEntity bike) async {
   try {
-    await ref.read(bikeArchiveServiceProvider).shareExport(bike);
+    await container.read(bikeArchiveServiceProvider).shareExport(bike);
   } catch (e) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

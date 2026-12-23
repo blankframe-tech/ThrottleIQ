@@ -63,39 +63,35 @@ class GForceFrictionCircle extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: borderColor, width: 1),
         ),
-        child: Stack(
-          alignment: Alignment.center,
+        // Readout under the circle, not over it: it hid the dot when braking.
+        child: Column(
           children: [
-            CustomPaint(
-              size: Size(size - 16, size - 16),
-              painter: _GForceFrictionPainter(
-                lateralG: lateralG,
-                longitudinalG: longitudinalG,
-                maxG: maxG > 0 ? maxG : 1.2,
-                borderColor: borderColor,
-                gColor: gColor,
-                textSecondary: textSecondary,
-                trace: trace,
-                traceColor: primaryColor,
+            Expanded(
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _GForceFrictionPainter(
+                  lateralG: lateralG,
+                  longitudinalG: longitudinalG,
+                  maxG: maxG > 0 ? maxG : 1.2,
+                  borderColor: borderColor,
+                  gColor: gColor,
+                  textSecondary: textSecondary,
+                  trace: trace,
+                  traceColor: primaryColor,
+                ),
               ),
             ),
-            Positioned(
-              bottom: 8,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${combinedG.toStringAsFixed(2)}g',
-                    style: display(context, (size * 0.14).clamp(16, 24),
-                        weight: FontWeight.w700, letterSpacing: -0.5),
-                  ),
-                  Text(
-                    subtitle ?? 'TRACTION ENVELOPE',
-                    style: AppTypography.cockpitLabel(context,
-                        color: gColor, letterSpacing: 0.8),
-                  ),
-                ],
-              ),
+            Text(
+              '${combinedG.toStringAsFixed(2)}g',
+              style: display(context, (size * 0.14).clamp(16, 24),
+                  weight: FontWeight.w700, letterSpacing: -0.5),
+            ),
+            Text(
+              subtitle ?? 'TRACTION ENVELOPE',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.cockpitLabel(context,
+                  color: gColor, letterSpacing: 0.8),
             ),
           ],
         ),
@@ -127,8 +123,9 @@ class _GForceFrictionPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height * 0.44);
-    final outerRadius = size.width * 0.38;
+    final center = size.center(Offset.zero);
+    // Room for the crosshair, which runs 4 px past the outer ring.
+    final outerRadius = math.max(0.0, size.shortestSide / 2 - 5);
 
     final ringPaint = Paint()
       ..color = borderColor.withValues(alpha: 0.4)

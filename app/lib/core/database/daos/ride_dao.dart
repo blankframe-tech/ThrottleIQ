@@ -363,6 +363,8 @@ class RideDao {
       }
       await txn.delete('ride_points', where: 'ride_id = ?', whereArgs: [id]);
       await txn.delete('impact_events', where: 'ride_id = ?', whereArgs: [id]);
+      // A share still queued would post the deleted ride publicly.
+      await txn.delete('outbox', where: 'id = ?', whereArgs: ['share:$id']);
       await txn.delete('rides', where: 'id = ?', whereArgs: [id]);
       await txn.insert(
         'deleted_rides',

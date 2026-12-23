@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../cloud/firebase_providers.dart';
 import 'app_check_gate.dart' show kPlayStoreUrl;
 
 /// Forced update: a build older than `config/app.minBuild` shows a blocking
@@ -63,16 +63,33 @@ Stream<bool> watchUpdateRequired({
 String updateUrlFor(TargetPlatform platform) =>
     platform == TargetPlatform.android ? kPlayStoreUrl : kInstallUrl;
 
+/// `config/app.roadSpeedSamples`: the road speed pool is published to and
+/// read only while this is true (about 80 writes per 10 km ride). Kept up to
+/// date by [updateRequiredProvider]'s listener, so it costs no extra read.
+bool roadSpeedSamplesEnabled = false;
+
+/// Off when the doc or field is missing, and for a cached copy (offline).
+bool roadSpeedSamplesOn(Map<String, dynamic>? config,
+        {required bool fromCache}) =>
+    !fromCache && config?['roadSpeedSamples'] == true;
+
 /// Loading and error both count as "no update required" (app.dart reads
 /// `valueOrNull ?? false`), so the app is never held back waiting for it.
 final updateRequiredProvider = StreamProvider<bool>(
   (ref) async* {
     yield* watchUpdateRequired(
       currentBuild: await currentBuildNumber(),
-      config: FirebaseFirestore.instance
+      config: ref
+          .read(firestoreProvider)
           .doc('config/app')
-          .snapshots()
-          .map((snap) => snap.data()),
+          // Metadata changes cost no reads; without them a server copy equal
+          // to the cached one is never reported as coming from the server.
+          .snapshots(includeMetadataChanges: true)
+          .map((snap) {
+        roadSpeedSamplesEnabled = roadSpeedSamplesOn(snap.data(),
+            fromCache: snap.metadata.isFromCache);
+        return snap.data();
+      }),
     );
   },
 );

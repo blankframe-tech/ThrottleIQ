@@ -73,8 +73,6 @@ class _RideModeSelectorState extends ConsumerState<RideModeSelector> {
         // The ride is live the moment it's created — this isn't a scheduled
         // "planned" meet-up, the creator's recording starts immediately.
         status: 'active',
-        invitees: invitees,
-        maxParticipants: picked.length + 1,
       );
 
       await repo.inviteUsers(groupRideId: groupRideId, invitees: invitees);

@@ -171,6 +171,7 @@ dependencies:
   # Official flutter.dev plugin; image_picker can't open arbitrary files.
   file_selector: ^1.1.0
   flutter_tts: ^4.2.5
+  in_app_review: ^2.0.12
 
 dev_dependencies:
   flutter_test:

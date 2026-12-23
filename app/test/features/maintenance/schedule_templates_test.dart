@@ -185,4 +185,15 @@ void main() {
     expect(RidingProfileExt.fromString(null), RidingProfile.normal);
     expect(RidingProfileExt.fromString('???'), RidingProfile.normal);
   });
+
+  test('with no oil grade chosen, every template is conservative and timed',
+      () {
+    for (final t in kScheduleTemplates) {
+      final oil = configsFromTemplate(bikeId: 'b', template: t)
+          .firstWhere((c) => c.serviceType == ServiceType.oilChange);
+      expect(oil.intervalKm, lessThanOrEqualTo(2500), reason: t.id);
+      expect(oil.intervalDays, isNotNull, reason: t.id);
+      expect(t.scheduleFor(ServiceType.chain).days, isNotNull, reason: t.id);
+    }
+  });
 }

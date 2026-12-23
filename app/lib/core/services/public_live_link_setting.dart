@@ -5,6 +5,8 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../cloud/ride_track_loader.dart';
+
 /// Settings → Privacy & Safety → "Password link (/r/@handle)".
 ///
 /// A tapped Share still mints a private, unguessable `/live/{token}` link for
@@ -16,11 +18,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The password is never stored or sent. The link lives at
 /// `handleLinks/{linkKey(uid, password)}`, a doc id nobody can list or derive
 /// without the password; the viewer recomputes the same hash. Only that key
-/// is kept on the phone.
+/// is kept on the phone, tagged with its owner's uid so another account signed
+/// in on the same phone never shares to it.
 class PublicLiveLinkSetting {
   PublicLiveLinkSetting._();
 
-  /// The key of the current link doc, or absent when the link is off.
+  /// "uid|key" of the current link doc, or absent when the link is off.
   static const prefsKey = 'public_live_link_key';
 
   /// The old on/off flag from before the password. Ignored, so a rider who had
@@ -37,19 +40,32 @@ class PublicLiveLinkSetting {
   static String linkKey(String uid, String password) =>
       sha256.convert(utf8.encode('throttleiq-r:$uid:$password')).toString();
 
-  /// The current link key, or null when the link is off. Any read failure
-  /// counts as off: the fail-safe direction for a location link.
-  static Future<String?> currentKey() async {
+  /// The signed-in rider's link key, or null when the link is off. Any read
+  /// failure counts as off: the fail-safe direction for a location link.
+  static Future<String?> currentKey([String? uid]) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(prefsKey);
+      final stored = prefs.getString(prefsKey);
+      if (stored == null) return null;
+      final owner = uid ?? RideTrackLoader.signedInUid;
+      if (owner == null) return null;
+      final sep = stored.indexOf('|');
+      if (sep < 0) {
+        // Saved before the owner was stored: it belongs to whoever is here.
+        await prefs.setString(prefsKey, '$owner|$stored');
+        return stored;
+      }
+      return stored.substring(0, sep) == owner
+          ? stored.substring(sep + 1)
+          : null;
     } catch (e) {
       debugPrint('PublicLiveLinkSetting read failed (treating as off): $e');
       return null;
     }
   }
 
-  static Future<bool> isEnabled() async => await currentKey() != null;
+  static Future<bool> isEnabled([String? uid]) async =>
+      await currentKey(uid) != null;
 
   /// Turns the link on with [password], or changes the password. The doc
   /// under the old password is deleted, so the old password stops working.
@@ -63,9 +79,9 @@ class PublicLiveLinkSetting {
       throw ArgumentError('password shorter than $minPasswordLength');
     }
     final prefs = await SharedPreferences.getInstance();
-    final old = prefs.getString(prefsKey);
+    final old = prefs.getString(prefsKey)?.split('|').last;
     final key = linkKey(uid, password);
-    await prefs.setString(prefsKey, key);
+    await prefs.setString(prefsKey, '$uid|$key');
     await prefs.remove(legacyPrefsKey);
     if (old != null && old != key) await _delete(old, firestore);
   }
@@ -74,7 +90,7 @@ class PublicLiveLinkSetting {
   /// resolving now instead of when the ride ends.
   static Future<void> disable({FirebaseFirestore? firestore}) async {
     final prefs = await SharedPreferences.getInstance();
-    final old = prefs.getString(prefsKey);
+    final old = prefs.getString(prefsKey)?.split('|').last;
     await prefs.remove(prefsKey);
     await prefs.remove(legacyPrefsKey);
     if (old != null) await _delete(old, firestore);

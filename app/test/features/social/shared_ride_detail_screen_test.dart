@@ -9,7 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
+import 'package:throttleiq/features/social/data/repositories/ride_share_repository.dart';
+import 'package:throttleiq/features/social/domain/entities/ride_comment_entity.dart';
 import 'package:throttleiq/features/social/domain/entities/shared_ride_entity.dart';
+import 'package:throttleiq/features/social/presentation/providers/ride_feed_provider.dart';
 import 'package:throttleiq/features/social/presentation/screens/shared_ride_detail_screen.dart';
 import 'package:throttleiq/shared/widgets/full_screen_route_map_screen.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
@@ -304,6 +307,16 @@ class _FakeHttpHeaders implements HttpHeaders {
   int? port;
 }
 
+class _VoteRepo extends Fake implements RideShareRepository {
+  @override
+  Future<List<RideCommentEntity>> getComments(String rideId,
+          {int limit = kRideCommentsPageSize, DateTime? before}) async =>
+      const [];
+
+  @override
+  Future<void> vote(String rideId, String userId, int value) async {}
+}
+
 class _FakeUser extends Fake implements User {
   @override
   String get uid => 'commenter_1';
@@ -483,5 +496,34 @@ void main() {
 
     expect(find.textContaining('Failed to post comment'), findsOneWidget);
     expect(find.text('Great ride!'), findsOneWidget);
+  });
+
+  testWidgets('removing a vote stays removed', (tester) async {
+    RideShareRepository.instanceForTest = _VoteRepo();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentUserProvider.overrideWithValue(_FakeUser()),
+          sharedRideProvider(testRide.id)
+              .overrideWith((ref) async => testRide.copyWith(myVote: 1)),
+          rideFeedNotifierProvider
+              .overrideWith((ref) => RideFeedNotifier.seeded(ref, const [])),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SharedRideDetailScreen(rideId: testRide.id),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('4'), findsOneWidget);
+
+    final upvote = find.byTooltip('Upvote');
+    await tester.ensureVisible(upvote);
+    await tester.tap(upvote);
+    await tester.pumpAndSettle();
+
+    expect(find.text('3'), findsOneWidget);
   });
 }

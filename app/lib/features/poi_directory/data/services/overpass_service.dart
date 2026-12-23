@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dio/dio.dart';
 
 import '../../domain/entities/place_entity.dart';
@@ -22,6 +24,32 @@ class OverpassCandidate {
     required this.address,
     this.phone,
   });
+}
+
+/// The most places one import writes: a city radius returns thousands of
+/// cafes and restaurants, and each is a permanent, shared doc every other
+/// rider then downloads.
+const osmImportMaxPlaces = 100;
+
+/// The [osmImportMaxPlaces] candidates worth importing from ([latitude],
+/// [longitude]): motorcycle places before recreation, nearest first. Capped
+/// before the already-imported check, so tapping again adds nothing more.
+List<OverpassCandidate> nearestImportCandidates(
+  List<OverpassCandidate> candidates,
+  double latitude,
+  double longitude,
+) {
+  final shrink = math.cos(latitude * math.pi / 180);
+  double distance(OverpassCandidate c) =>
+      math.pow(c.latitude - latitude, 2) +
+      math.pow((c.longitude - longitude) * shrink, 2).toDouble();
+  int rank(OverpassCandidate c) =>
+      c.category == PlaceCategory.recreation ? 1 : 0;
+  final sorted = [...candidates]..sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      return byRank != 0 ? byRank : distance(a).compareTo(distance(b));
+    });
+  return sorted.take(osmImportMaxPlaces).toList();
 }
 
 /// Pulls nearby fuel/parts/garage/recreation points of interest from OpenStreetMap's
@@ -85,29 +113,24 @@ class OverpassService {
 out center;
 ''';
 
-    try {
-      final response = await _dio.post<Map<String, dynamic>>(
-        _endpoint,
-        data: {'data': query},
-        options: Options(
-          contentType: Headers.formUrlEncodedContentType,
-          headers: {'User-Agent': userAgent},
-          sendTimeout: sendTimeout,
-          receiveTimeout: receiveTimeout,
-        ),
-      );
+    // A failure (offline, 429, timeout) throws: an empty answer would tell
+    // the rider there is nothing new here.
+    final response = await _dio.post<Map<String, dynamic>>(
+      _endpoint,
+      data: {'data': query},
+      options: Options(
+        contentType: Headers.formUrlEncodedContentType,
+        headers: {'User-Agent': userAgent},
+        sendTimeout: sendTimeout,
+        receiveTimeout: receiveTimeout,
+      ),
+    );
 
-      final elements = (response.data?['elements'] as List<dynamic>?) ?? [];
-      return elements
-          .map((e) => parseElement(e as Map<String, dynamic>))
-          .whereType<OverpassCandidate>()
-          .toList();
-    } on DioException {
-      // Matches NominatimService's defensive pattern: a free, rate-limited
-      // public API failing (timeout, 429, transient outage) should not crash
-      // an explicit "Import nearby" tap — it should just come back empty.
-      return const [];
-    }
+    final elements = (response.data?['elements'] as List<dynamic>?) ?? [];
+    return elements
+        .map((e) => parseElement(e as Map<String, dynamic>))
+        .whereType<OverpassCandidate>()
+        .toList();
   }
 
   /// Parses one raw Overpass JSON element into a candidate, or null when it

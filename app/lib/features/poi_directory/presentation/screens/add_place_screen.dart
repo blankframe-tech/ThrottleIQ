@@ -25,6 +25,8 @@ import '../../domain/place_tags.dart';
 import '../place_category_l10n.dart';
 import '../place_tag_l10n.dart';
 import '../../../../core/utils/image_pick.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
+import '../../../forums/presentation/widgets/code_point_limit.dart';
 
 /// Same Dhaka fallback center used by `ride_summary_screen.dart` when no
 /// real fix is available yet. Only ever the map's *initial camera* — never a
@@ -56,6 +58,10 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
   bool _submitting = false;
   LatLng? _pickedLocation;
 
+  /// The map's starting camera: the fallback until the first fix, then fixed,
+  /// so a later position refresh can't remount the map under the rider's pin.
+  LatLng _center = _fallbackCenter;
+
   /// Local path of the one optional photo. Null means "no photo" — which is
   /// a perfectly valid submission, not an incomplete one.
   String? _photoPath;
@@ -69,12 +75,24 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
     // Seed the pick from the rider's GPS fix as soon as there is one, so the
     // common case ("add the place I'm standing at") needs no panning. Never
     // overwrites a pin the rider has already moved.
-    ref.listenManual<AsyncValue<Position>>(currentPositionProvider, (_, next) {
-      final pos = next.valueOrNull;
-      if (pos != null && _pickedLocation == null) {
-        _pickedLocation = LatLng(pos.latitude, pos.longitude);
-      }
-    }, fireImmediately: true);
+    //
+    // The provider's fix is from whenever it was first read, so ask for a new
+    // one (after the frame) and ignore the old value while it loads.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.invalidate(currentPositionProvider);
+      ref.listenManual<AsyncValue<Position>>(currentPositionProvider,
+          (_, next) {
+        final pos = next.valueOrNull;
+        if (next.isLoading || pos == null || _pickedLocation != null) return;
+        final here = LatLng(pos.latitude, pos.longitude);
+        setState(() {
+          _center = here;
+          // An old last-known fix only centres the map: the rider places it.
+          if (!isStaleFix(pos)) _pickedLocation = here;
+        });
+      }, fireImmediately: true);
+    });
   }
 
   void _showPickLocationHint() {
@@ -250,11 +268,19 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
       // stronger guarantee than the same-tick reorder, applied
       // preemptively here since this screen has the identical shape —
       // not yet confirmed against a live repro the way the forum crash was.
-      if (mounted) context.pop(true);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(_selectedCategory == PlaceCategory.aiCamera
+                ? context.l10n.placeAddedOnRideMap
+                : context.l10n.placeAdded)));
+        context.pop(true);
+      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotAddPlace(e))),
+        SnackBar(
+            content: Text(context.l10n
+                .couldNotAddPlace(mapFirestoreError(e, context.l10n)))),
       );
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -370,17 +396,13 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final positionAsync = ref.watch(currentPositionProvider);
-    final initialCenter = positionAsync.valueOrNull != null
-        ? LatLng(positionAsync.valueOrNull!.latitude,
-            positionAsync.valueOrNull!.longitude)
-        : _fallbackCenter;
-
     return Scaffold(
       backgroundColor: context.palette.background,
       appBar: AppBar(title: Text(context.l10n.addPlace)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppDimensions.paddingMd),
+        // The last button clears the Android navigation bar (edge-to-edge).
+        padding: const EdgeInsets.all(AppDimensions.paddingMd) +
+            EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: Form(
           key: _formKey,
           child: Column(
@@ -395,12 +417,12 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 // a real GPS fix replaces the Dhaka fallback — FlutterMap's
                 // initialCenter is only read once per widget instance, not
                 // reactive to prop changes on an already-mounted map.
-                key: ValueKey(initialCenter),
-                initialCenter: initialCenter,
-                // The picker also reports its initial camera, which with no
-                // GPS fix is the Dhaka fallback — that isn't a pick.
+                key: ValueKey(_center),
+                initialCenter: _center,
+                // The picker also reports its initial camera (the Dhaka
+                // fallback, or an old fix) — that isn't a pick.
                 onLocationChanged: (latLng) {
-                  if (latLng != _fallbackCenter) _pickedLocation = latLng;
+                  if (latLng != _center) _pickedLocation = latLng;
                 },
               ),
               const SizedBox(height: 20),
@@ -411,7 +433,11 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: PlaceCategory.values.map((category) {
+                // Checkposts are reported from the ride menu. Cameras are
+                // added here and show on the ride map, not the Places hub.
+                children: PlaceCategory.values
+                    .where((c) => c != PlaceCategory.police)
+                    .map((category) {
                   final selected = category == _selectedCategory;
                   return GestureDetector(
                     onTap: () => setState(() {
@@ -485,6 +511,8 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
               const SizedBox(height: 20),
               TextFormField(
                 controller: _nameCtrl,
+                // firestore.rules' caps: over them the place is refused.
+                inputFormatters: const [CodePointLimit(200)],
                 style: TextStyle(color: context.palette.textPrimary),
                 decoration: InputDecoration(
                     labelText: context.l10n.nameStar,
@@ -496,6 +524,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _addressCtrl,
+                inputFormatters: const [CodePointLimit(1000)],
                 style: TextStyle(color: context.palette.textPrimary),
                 maxLines: 2,
                 minLines: 1,
@@ -535,6 +564,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _phoneCtrl,
+                inputFormatters: const [CodePointLimit(100)],
                 keyboardType: TextInputType.phone,
                 style: TextStyle(color: context.palette.textPrimary),
                 decoration: InputDecoration(
@@ -543,6 +573,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _hoursCtrl,
+                inputFormatters: const [CodePointLimit(1000)],
                 style: TextStyle(color: context.palette.textPrimary),
                 decoration: InputDecoration(
                   labelText: context.l10n.hoursOptional,

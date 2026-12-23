@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +17,10 @@ import '../../../../shared/widgets/ride_route_map.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../../ride/presentation/providers/ride_recording_provider.dart';
+import '../../../ride/presentation/widgets/ride_image_share.dart';
 import '../../domain/entities/shared_ride_entity.dart';
+import '../providers/ride_feed_provider.dart';
+import '../../../../core/utils/error_reporter.dart';
 import '../widgets/ride_media_collage.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -51,6 +55,9 @@ class RideShareScreen extends ConsumerStatefulWidget {
 
 class _RideShareScreenState extends ConsumerState<RideShareScreen> {
   List<LatLng> _polyline = [];
+  // What the feed will show: trimmed at both ends, like the post itself.
+  List<LatLng> _preview = const [];
+  late final Future<void> _polylineLoad;
 
   /// Local file paths of the picked photos, in the order they'll appear on the
   /// feed card. Never longer than [kMaxRidePhotos] — see [_pickImages].
@@ -65,7 +72,7 @@ class _RideShareScreenState extends ConsumerState<RideShareScreen> {
   @override
   void initState() {
     super.initState();
-    _loadPolyline();
+    _polylineLoad = _loadPolyline();
   }
 
   @override
@@ -75,14 +82,32 @@ class _RideShareScreenState extends ConsumerState<RideShareScreen> {
   }
 
   Future<void> _loadPolyline() async {
-    final points = await RideTrackLoader.load(widget.rideId);
-    if (!mounted) return;
-    setState(() {
-      _polyline = points
-          .map((p) => LatLng(
-              (p['lat'] as num).toDouble(), (p['lng'] as num).toDouble()))
-          .toList();
-    });
+    try {
+      final points = await RideTrackLoader.load(widget.rideId);
+      if (!mounted) return;
+      setState(() {
+        _polyline = points
+            .map((p) => LatLng(
+                (p['lat'] as num).toDouble(), (p['lng'] as num).toDouble()))
+            .toList();
+      });
+      unawaited(_loadPreview(_polyline));
+    } catch (e, st) {
+      // Never fails: _share awaits this, and a ride can post without a map.
+      reportSilently(e, st, where: 'social.rideShare.loadTrack');
+    }
+  }
+
+  Future<void> _loadPreview(List<LatLng> track) async {
+    final uid = ref.read(currentUserProvider)?.uid;
+    if (uid == null) return;
+    try {
+      final trimmed = await trimmedRouteForImage(uid, track);
+      if (mounted) setState(() => _preview = trimmed);
+    } catch (e, st) {
+      // No route line is the safe preview; never draw the untrimmed track.
+      reportSilently(e, st, where: 'social.rideShare.preview');
+    }
   }
 
   /// Picks photos, keeping the total at or under [kMaxRidePhotos].
@@ -123,16 +148,22 @@ class _RideShareScreenState extends ConsumerState<RideShareScreen> {
 
   Future<void> _share() async {
     final user = ref.read(currentUserProvider);
-    final rideAsync = ref.read(rideDetailProvider(widget.rideId));
-    final ride = rideAsync.valueOrNull;
-    if (user == null || ride == null) return;
+    if (user == null) return;
 
     final caption = _captionController.text.trim();
 
     setState(() => _sharing = true);
     try {
+      // Read before the first await: ref is unusable once the screen is gone.
+      final outbox = ref.read(outboxServiceProvider);
       // allBikesProvider: a ride on an archived bike still names its bike.
-      final bikes = await ref.read(allBikesProvider.future);
+      final bikesFuture = ref.read(allBikesProvider.future);
+      // Awaited, not peeked: straight after "End ride + Share" nothing has
+      // loaded this ride yet, and the first tap used to do nothing.
+      final ride = await ref.read(rideDetailProvider(widget.rideId).future);
+      if (ride == null) return;
+      await _polylineLoad;
+      final bikes = await bikesFuture;
       final bike = bikes.where((b) => b.id == ride.bikeId).firstOrNull;
 
       // Handed to the outbox rather than written straight to Firestore. The
@@ -142,31 +173,35 @@ class _RideShareScreenState extends ConsumerState<RideShareScreen> {
       // travel with it), which is why nothing is uploaded here first: an
       // upload that succeeded while the Firestore write didn't would otherwise
       // have to be redone, orphaning the first copy.
-      final deliveredNow =
-          await ref.read(outboxServiceProvider).enqueueShareRide(
-                rideId: ride.id,
-                userId: user.uid,
-                userName: user.displayName ?? 'Rider',
-                userPhotoUrl: user.photoURL ?? '',
-                bikeId: ride.bikeId,
-                bikeName: bike?.displayName ?? 'Unknown Bike',
-                bikeType: bike?.cc != null ? '${bike!.cc}cc' : 'Motorcycle',
-                rideDate: ride.startTime,
-                distanceKm: ride.distanceKm,
-                durationSeconds: ride.durationSeconds ?? 0,
-                maxSpeedKmh: ride.maxSpeedKmh,
-                polyline: _polyline,
-                audience: _audience,
-                localPhotoPaths: _imagePaths,
-                caption: caption.isEmpty ? null : caption,
-                hardBrakeCount: ride.hardBrakeCount,
-                rapidAccelCount: ride.rapidAccelCount,
-                highJerkCount: ride.highJerkCount,
-              );
+      final deliveredNow = await outbox.enqueueShareRide(
+        rideId: ride.id,
+        userId: user.uid,
+        userName: user.displayName ?? 'Rider',
+        userPhotoUrl: user.photoURL ?? '',
+        bikeId: ride.bikeId,
+        bikeName: bike?.displayName ?? 'Unknown Bike',
+        bikeType: bike?.cc != null ? '${bike!.cc}cc' : 'Motorcycle',
+        rideDate: ride.startTime,
+        distanceKm: ride.distanceKm,
+        durationSeconds: ride.durationSeconds ?? 0,
+        maxSpeedKmh: ride.maxSpeedKmh,
+        polyline: _polyline,
+        audience: _audience,
+        localPhotoPaths: _imagePaths,
+        caption: caption.isEmpty ? null : caption,
+        hardBrakeCount: ride.hardBrakeCount,
+        rapidAccelCount: ride.rapidAccelCount,
+        highJerkCount: ride.highJerkCount,
+      );
 
       // Counted at the rider's intent (queued), not delivery: a share made offline is still a share.
       AnalyticsService.instance.log(AnalyticsEvent.rideShared);
       if (!mounted) return;
+      if (deliveredNow) {
+        // Both lists outlive this screen and would not show the new post.
+        ref.invalidate(rideFeedNotifierProvider);
+        ref.invalidate(myRidesProvider);
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(deliveredNow
@@ -339,7 +374,7 @@ class _RideShareScreenState extends ConsumerState<RideShareScreen> {
             EditorialLabel(context.l10n.sharePreviewLabel),
             const SizedBox(height: 10),
             RideMediaCollage(
-              map: RideRouteMap(polyline: _polyline, radius: 0),
+              map: RideRouteMap(polyline: _preview, radius: 0),
               photoCount: _imagePaths.length,
               photoBuilder: (_, i) =>
                   Image.file(File(_imagePaths[i]), fit: BoxFit.cover),

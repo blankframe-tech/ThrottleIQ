@@ -162,7 +162,9 @@ class _ForumsSuggestionsState extends ConsumerState<ForumsSuggestions> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotOpenForum(e))),
+        SnackBar(
+            content: Text(context.l10n
+                .couldNotOpenForum(mapFirestoreError(e, context.l10n)))),
       );
     } finally {
       if (mounted) setState(() => _resolving = null);
@@ -424,7 +426,9 @@ class ForumFeedPostCard extends ConsumerWidget {
               const SizedBox(width: 6),
               ForumPostTypeTag(post: post),
               const Spacer(),
-              Text(displayTime(post.createdAt, post.writtenAt).timeAgo,
+              Text(
+                  displayTime(post.createdAt, post.writtenAt)
+                      .timeAgoIn(context.l10n),
                   style: TextStyle(
                       fontSize: 11, color: context.palette.textTertiary)),
             ],

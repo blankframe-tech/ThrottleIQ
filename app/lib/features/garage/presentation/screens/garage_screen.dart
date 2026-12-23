@@ -252,6 +252,15 @@ class _EmptyGarage extends StatelessWidget {
   }
 }
 
+/// Calendar days since the last ride, in the rider's language.
+String _lastRideValue(BuildContext context, DateTime? at) {
+  if (at == null) return '—';
+  final ago = DateUtils.dateOnly(DateTime.now())
+      .difference(DateUtils.dateOnly(at.toLocal()));
+  final days = (ago.inHours / 24).round();
+  return days <= 0 ? context.l10n.today : context.l10n.daysShort(days);
+}
+
 class _BikeCard extends ConsumerWidget {
   final BikeEntity bike;
   const _BikeCard({required this.bike});
@@ -334,9 +343,7 @@ class _BikeCard extends ConsumerWidget {
                     ),
                     Expanded(
                       child: StatCell(
-                        value: bike.lastRideAt != null
-                            ? '${DateTime.now().difference(bike.lastRideAt!).inDays}d'
-                            : '—',
+                        value: _lastRideValue(context, bike.lastRideAt),
                         label: context.l10n.lastRide,
                         valueSize: 18,
                       ),

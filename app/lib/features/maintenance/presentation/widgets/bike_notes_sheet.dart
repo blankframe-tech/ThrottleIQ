@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/parse_localized_number.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../domain/entities/bike_note.dart';
 import '../providers/bike_notes_provider.dart';
@@ -59,7 +60,7 @@ class _BikeNotesSheetState extends ConsumerState<BikeNotesSheet> {
   Future<void> _submit() async {
     final text = _text.text.trim();
     if (text.isEmpty) return;
-    final cost = double.tryParse(_cost.text.trim());
+    final cost = parseLocalizedNumber(_cost.text, min: 0);
     final notifier = ref.read(bikeNotesProvider(widget.bikeId).notifier);
     final e = _editing;
     if (e == null) {

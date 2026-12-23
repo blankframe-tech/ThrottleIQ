@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../core/pdf/pdf_text.dart';
+
 /// Everything on the one-ride telemetry report, already worded by the caller,
-/// so this file stays free of Flutter and l10n.
+/// so this file stays free of l10n.
 class RideReport {
   final String title;
   final String subtitle;
@@ -39,60 +41,66 @@ class RideReport {
 }
 
 /// [baseFont] must cover Bengali (the bundled Noto Sans Bengali).
-Future<Uint8List> buildRideReportPdf(RideReport r, {pw.Font? baseFont}) {
+Future<Uint8List> buildRideReportPdf(RideReport r, {pw.Font? baseFont}) async {
   final doc = pw.Document(
       theme: baseFont == null
           ? null
           : pw.ThemeData.withFont(base: baseFont, bold: baseFont));
-  pw.Widget heading(String t) => pw.Padding(
+  Future<pw.Widget> text(String t, double size,
+          {PdfColor? color, double? maxWidth}) async =>
+      (await pdfText(t,
+          maxWidth: maxWidth ?? PdfPageFormat.a4.availableWidth,
+          style: pw.TextStyle(fontSize: size, color: color)))();
+  Future<pw.Widget> heading(String t) async => pw.Padding(
       padding: const pw.EdgeInsets.only(top: 14, bottom: 6),
-      child: pw.Text(t, style: const pw.TextStyle(fontSize: 13)));
+      child: await text(t, 13));
+
+  // Built up front: rasterising Bangla is async, the page build is not.
+  final body = <pw.Widget>[
+    await text(r.title, 22),
+    await text(r.subtitle, 10, color: PdfColors.grey700),
+    pw.SizedBox(height: 10),
+    pw.Wrap(spacing: 18, runSpacing: 8, children: [
+      for (final (label, value) in r.stats)
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            await text(value, 14),
+            await text(label, 8, color: PdfColors.grey700),
+          ],
+        ),
+    ]),
+    if (r.route.length > 1) ...[
+      await heading(r.routeTitle),
+      _route(r.route),
+    ],
+    if (r.speedsKmh.length > 1) ...[
+      await heading(r.speedTitle),
+      _speeds(r.speedsKmh),
+    ],
+    if (r.gTrace.isNotEmpty) ...[
+      await heading(r.gTitle),
+      _gCircle(r.gTrace),
+    ],
+    if (r.skills.isNotEmpty) ...[
+      await heading(r.skillsTitle),
+      for (final (label, score) in r.skills)
+        pw.Row(children: [
+          // A Bangla label is an image: a bare SizedBox would not hold 130.
+          pw.Container(
+              width: 130,
+              alignment: pw.Alignment.centerLeft,
+              child: await text(label, 10, maxWidth: 130)),
+          pw.Container(width: score * 2.5, height: 8, color: PdfColors.orange),
+          pw.SizedBox(width: 6),
+          pw.Text('$score', style: const pw.TextStyle(fontSize: 10)),
+        ]),
+    ],
+  ];
 
   doc.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
-    build: (_) => [
-      pw.Text(r.title, style: const pw.TextStyle(fontSize: 22)),
-      pw.Text(r.subtitle,
-          style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
-      pw.SizedBox(height: 10),
-      pw.Wrap(spacing: 18, runSpacing: 8, children: [
-        for (final (label, value) in r.stats)
-          pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Text(value, style: const pw.TextStyle(fontSize: 14)),
-              pw.Text(label,
-                  style: const pw.TextStyle(
-                      fontSize: 8, color: PdfColors.grey700)),
-            ],
-          ),
-      ]),
-      if (r.route.length > 1) ...[
-        heading(r.routeTitle),
-        _route(r.route),
-      ],
-      if (r.speedsKmh.length > 1) ...[
-        heading(r.speedTitle),
-        _speeds(r.speedsKmh),
-      ],
-      if (r.gTrace.isNotEmpty) ...[
-        heading(r.gTitle),
-        _gCircle(r.gTrace),
-      ],
-      if (r.skills.isNotEmpty) ...[
-        heading(r.skillsTitle),
-        for (final (label, score) in r.skills)
-          pw.Row(children: [
-            pw.SizedBox(
-                width: 130,
-                child: pw.Text(label, style: const pw.TextStyle(fontSize: 10))),
-            pw.Container(
-                width: score * 2.5, height: 8, color: PdfColors.orange),
-            pw.SizedBox(width: 6),
-            pw.Text('$score', style: const pw.TextStyle(fontSize: 10)),
-          ]),
-      ],
-    ],
+    build: (_) => body,
   ));
   return doc.save();
 }

@@ -20,9 +20,13 @@
 String bikeForumSlug(String brand, {String? model}) {
   final parts = [
     brand,
-    if (model != null && model.trim().isNotEmpty) normalizeModelFamily(brand, model),
+    if (model != null && model.trim().isNotEmpty)
+      normalizeModelFamily(brand, model),
   ];
-  return parts.map(_slugifyPart).join('__');
+  final slugs = parts.map(_slugifyPart).toList();
+  // A part with nothing left ("???") would give "__", one forum shared by
+  // unrelated bikes. No slug instead.
+  return slugs.any((s) => s.isEmpty) ? '' : slugs.join('__');
 }
 
 /// Collapses a bike model name to its forum "family" name where multiple
@@ -53,6 +57,11 @@ String _slugifyPart(String value) {
       // of hyphen-vs-space producing two different forum ids for the same
       // bike.
       .replaceAll(RegExp(r'[\s_-]+'), '_')
+      // Non-Latin letters (Bangla...) become their code points, so each name
+      // keeps its own ASCII id instead of being stripped to nothing. Accents
+      // and typographic punctuation (below U+024F, U+2000-206F) still drop.
+      .replaceAllMapped(RegExp(r'[^\u0000-\u024F\u2000-\u206F]', unicode: true),
+          (m) => 'u${m[0]!.runes.first.toRadixString(16)}')
       .replaceAll(RegExp(r'[^a-z0-9_]'), '')
       .replaceAll(RegExp(r'_+'), '_')
       .replaceAll(RegExp(r'^_+|_+$'), '');

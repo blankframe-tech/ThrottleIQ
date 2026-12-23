@@ -157,7 +157,15 @@ void main() {
     });
 
     test('writes one GPX per finished ride, skipping the live one', () async {
-      final files = await service.exportAllRidesToGPX();
+      await db.insert('rides', {
+        'id': 'theirs',
+        'user_id': 'u2',
+        'bike_id': 'b2',
+        'start_time': '2026-10-22T11:00:00.000',
+        'status': 'completed',
+        'created_at': '2026-10-22T11:00:00.000',
+      });
+      final files = await service.exportAllRidesToGPX(userId: 'u1');
       expect(files.map((f) => f.uri.pathSegments.last),
           everyElement(endsWith('.gpx')));
       // No bike row in this fixture, so the name is date, time, km, id tail.

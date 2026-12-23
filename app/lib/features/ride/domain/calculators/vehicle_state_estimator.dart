@@ -142,7 +142,8 @@ class VehicleStateEstimator {
       final dtSeconds = timestamp.difference(prevTs).inMicroseconds / 1e6;
       if (dtSeconds > 0 && dtSeconds < _maxGyroIntegrationGapSeconds) {
         final deltaDeg = yawRateRadS * dtSeconds * (180 / pi);
-        _fusedHeadingDeg = _normalizeHeading(_fusedHeadingDeg! + deltaDeg);
+        // Positive gz is counter-clockwise; compass headings run clockwise.
+        _fusedHeadingDeg = _normalizeHeading(_fusedHeadingDeg! - deltaDeg);
       }
     }
 

@@ -91,6 +91,7 @@ void main() {
       'ride_started',
       'ride_ended',
       'ride_shared',
+      'ride_image_shared',
       'bike_added',
       'route_saved',
       'year_in_review_shared',

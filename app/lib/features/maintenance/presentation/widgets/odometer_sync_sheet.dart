@@ -21,6 +21,7 @@ class OdometerSyncSheet extends ConsumerStatefulWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => OdometerSyncSheet(bike: bike),
     );
@@ -122,7 +123,9 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
     final currentOdo = widget.bike.currentOdometerKm;
     final parsedEntered =
         parseLocalizedNumber(_odometerCtrl.text.trim()) ?? currentOdo;
-    final delta = parsedEntered - currentOdo;
+    // Rounded like the field shows it, so an unchanged reading is not a
+    // "0 km reduction".
+    final delta = (parsedEntered - currentOdo).round();
 
     return Container(
       padding: EdgeInsets.fromLTRB(

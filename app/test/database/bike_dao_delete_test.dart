@@ -77,7 +77,8 @@ void main() {
         'lat': 23.8 + i * 0.001,
         'lng': 90.4 + i * 0.001,
         'speed_ms': 10.0,
-        'timestamp': DateTime(2026, 1, 1).add(Duration(seconds: i)).toIso8601String(),
+        'timestamp':
+            DateTime(2026, 1, 1).add(Duration(seconds: i)).toIso8601String(),
       });
     }
   }
@@ -194,26 +195,28 @@ void main() {
       await seedBike('b1');
       await BikeDao().delete('b1');
 
-      expect(await BikeDao().pendingRemoteDeletions(), contains('b1'));
+      expect(await BikeDao().pendingRemoteDeletions('u1'), contains('b1'));
     });
 
-    test('marking synced clears it from pending but KEEPS the tombstone', () async {
+    test('marking synced clears it from pending but KEEPS the tombstone',
+        () async {
       await seedBike('b1');
       await BikeDao().delete('b1');
       await BikeDao().markDeletionSynced('b1');
 
-      expect(await BikeDao().pendingRemoteDeletions(), isEmpty);
+      expect(await BikeDao().pendingRemoteDeletions('u1'), isEmpty);
       // Kept on purpose: another device that still has the bike would
       // otherwise reintroduce it on its next upload.
       expect(await BikeDao().deletedIds(), contains('b1'));
     });
 
-    test('deleting the same bike twice does not duplicate the tombstone', () async {
+    test('deleting the same bike twice does not duplicate the tombstone',
+        () async {
       await seedBike('b1');
       await BikeDao().delete('b1');
       await BikeDao().delete('b1');
 
-      final pending = await BikeDao().pendingRemoteDeletions();
+      final pending = await BikeDao().pendingRemoteDeletions('u1');
       expect(pending.where((id) => id == 'b1').length, 1);
     });
 

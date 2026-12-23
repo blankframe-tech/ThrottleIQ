@@ -19,6 +19,7 @@ import '../../domain/forum_directory.dart';
 import '../../domain/forum_permissions.dart';
 import '../../domain/forum_topic_suggester.dart';
 import '../providers/forum_providers.dart';
+import '../widgets/code_point_limit.dart';
 import '../widgets/forum_post_badges.dart';
 import '../widgets/forum_post_images.dart';
 import '../widgets/forum_topic_style.dart';
@@ -293,11 +294,9 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
                 ? const SizedBox(
                     height: 18,
                     width: 18,
-                    child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2.5))
-                : const Icon(Icons.send_outlined, color: Colors.white),
-            label: Text(context.l10n.forumShare,
-                style: const TextStyle(color: Colors.white)),
+                    child: CircularProgressIndicator(strokeWidth: 2.5))
+                : const Icon(Icons.send_outlined),
+            label: Text(context.l10n.forumShare),
           ),
         ),
       ),
@@ -309,6 +308,8 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
             controller: _titleController,
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
+            // firestore.rules' caps: over them the post is refused.
+            inputFormatters: const [CodePointLimit(300)],
             style: TextStyle(color: palette.textPrimary),
             onChanged: (_) {
               if (_titleError) setState(() => _titleError = false);
@@ -326,6 +327,7 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
             style: TextStyle(color: palette.textPrimary),
             minLines: 5,
             maxLines: 12,
+            inputFormatters: const [CodePointLimit(20000)],
             onChanged: (_) {
               if (_bodyError) setState(() => _bodyError = false);
             },

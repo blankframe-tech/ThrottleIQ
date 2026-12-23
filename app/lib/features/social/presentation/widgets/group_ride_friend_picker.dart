@@ -58,6 +58,7 @@ class _GroupRideFriendPickerSheetState
   /// — every keystroke fires a query and Firestore does not promise they come
   /// back in order.
   int _searchSeq = 0;
+  bool _refusedExtra = false;
 
   @override
   void dispose() {
@@ -111,12 +112,8 @@ class _GroupRideFriendPickerSheetState
     if (!canAddAnotherFriend(_selected.length)) {
       // Refuse the 11th *before* it lands in the set, so the counter never
       // flashes "11/10" and the confirm button never has to un-enable itself.
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(_problemText(
-              context, validateGroupSelection(kMaxGroupRideFriends + 1)!)),
-        ));
+      // Said inside the sheet: a snackbar would be hidden underneath it.
+      setState(() => _refusedExtra = true);
       return;
     }
     setState(() => _selected[rider.uid] = rider);
@@ -144,6 +141,11 @@ class _GroupRideFriendPickerSheetState
   @override
   Widget build(BuildContext context) {
     final problem = validateGroupSelection(_selected.length);
+    // Only while the list is still full.
+    final shown = problem ??
+        (_refusedExtra && !canAddAnotherFriend(_selected.length)
+            ? validateGroupSelection(kMaxGroupRideFriends + 1)
+            : null);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -234,11 +236,11 @@ class _GroupRideFriendPickerSheetState
             const SizedBox(height: 12),
             Expanded(child: _buildResults()),
             const SizedBox(height: 8),
-            if (problem != null)
+            if (shown != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  _problemText(context, problem),
+                  _problemText(context, shown),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 12, color: context.palette.textSecondary),

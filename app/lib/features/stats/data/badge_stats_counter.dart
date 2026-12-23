@@ -163,24 +163,54 @@ class BadgeStatsCounter {
     return batch.commit();
   }
 
-  /// The rider's earnedBadges docs, by id, read from the server so the
-  /// "already counted?" decision isn't made on a stale cache.
+  /// SharedPreferences key: the rider's badge ids, saved once every catalog
+  /// one is counted, so later checks don't read them all again.
+  @visibleForTesting
+  static String heldKey(String uid) => 'badge_stats_held_$uid';
+
+  /// The rider's earnedBadges docs, by id. Once all are counted they come
+  /// from this phone (only [badgeCountedField] set); until then from the
+  /// server, so "already counted?" isn't decided on a stale cache.
   Future<Map<String, Map<String, dynamic>>> fetchHeldBadges(String uid) async {
+    final prefs = await SharedPreferences.getInstance();
+    final known = prefs.getStringList(heldKey(uid));
+    if (known != null) {
+      return {
+        for (final id in known) id: {badgeCountedField: true},
+      };
+    }
     final snap = await _db
         .collection('users')
         .doc(uid)
         .collection('earnedBadges')
         .get(const GetOptions(source: Source.server));
-    return {for (final d in snap.docs) d.id: d.data()};
+    final held = {for (final d in snap.docs) d.id: d.data()};
+    if (badgesNeedingCount(held).isEmpty) {
+      await prefs.setStringList(heldKey(uid), held.keys.toList());
+    }
+    return held;
   }
 
   /// Persists a badge the rider just earned and counts it, in one batch.
-  /// Call only for a badge with no earnedBadges doc yet.
+  /// Call for a badge [fetchHeldBadges] didn't list.
   Future<void> recordEarnedBadge(String uid, String badgeId) async {
+    // The saved list can predate a badge another phone stored; writing that
+    // one again would reset its earnedAt.
+    final stored = await _db
+        .doc('users/$uid/earnedBadges/$badgeId')
+        .get(const GetOptions(source: Source.server));
+    if (stored.exists) {
+      // Uncounted ones must come from the server again to be counted.
+      stored.data()?[badgeCountedField] == null
+          ? await _forgetHeld(uid)
+          : await _rememberHeld(uid, badgeId);
+      return;
+    }
     try {
       // Not ackOrQueued: a refusal after a timeout would skip the fallback
       // below and lose the earnedBadges doc. Background sync, so waiting is fine.
       await commit(BadgeStatsBatches.badgeCount(uid, badgeId, isNew: true));
+      await _rememberHeld(uid, badgeId);
     } on FirebaseException catch (e) {
       if (e.code != 'permission-denied') rethrow;
       // Rules not deployed yet, or another device already counted it. Keep
@@ -191,6 +221,7 @@ class BadgeStatsCounter {
         'earnedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
       await _clearDone(uid);
+      await _forgetHeld(uid);
     }
   }
 
@@ -246,6 +277,19 @@ class BadgeStatsCounter {
     } catch (e) {
       debugPrint('[badgeStats] self-count failed: $e');
     }
+  }
+
+  Future<void> _rememberHeld(String uid, String badgeId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final known = prefs.getStringList(heldKey(uid));
+    if (known != null) {
+      await prefs.setStringList(heldKey(uid), [...known, badgeId]);
+    }
+  }
+
+  Future<void> _forgetHeld(String uid) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(heldKey(uid));
   }
 
   Future<void> _clearDone(String uid) async {

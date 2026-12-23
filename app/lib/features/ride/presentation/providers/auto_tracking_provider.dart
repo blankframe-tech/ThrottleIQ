@@ -60,12 +60,13 @@ class AutoTrackingNotifier extends AsyncNotifier<bool> {
     final storedEnabled = await AutoTrackingService.isEnabled();
     if (!storedEnabled) return false;
 
-    final servicesOn = await Geolocator.isLocationServiceEnabled();
+    // Location switched off for a while is not the rider turning this off:
+    // show off, keep the choice. (iOS also reports permission as denied then.)
+    if (!await Geolocator.isLocationServiceEnabled()) return false;
     final permission = await Geolocator.checkPermission();
     // Activity recognition too: start() no longer re-asks for it outside
     // enable() (CrtiQue_Oct15 N5), so a revoked grant must show as "off".
-    final stillGranted = servicesOn &&
-        permission == LocationPermission.always &&
+    final stillGranted = permission == LocationPermission.always &&
         await ar.FlutterActivityRecognition.instance.checkPermission() ==
             ar.ActivityPermission.GRANTED;
     if (stillGranted) return true;

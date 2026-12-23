@@ -50,6 +50,8 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
       color: context.palette.primary,
       child: CustomScrollView(
         controller: _scrollController,
+        // Or a short (empty, failed) feed can't be pulled to refresh.
+        physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(
             child: Column(
@@ -147,6 +149,15 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
               final rides = ref.watch(visibleFeedProvider);
               if (rides.isEmpty) {
                 final following = sort == FeedSort.following;
+                // Older pages may hold the rides this filter is after, and an
+                // empty list has nothing to scroll to fetch them.
+                final canLoadOlder = feed.hasMore &&
+                    !(following &&
+                        (ref
+                                .watch(followingUidsProvider)
+                                .valueOrNull
+                                ?.isEmpty ??
+                            false));
                 return SliverToBoxAdapter(
                   child: Center(
                     child: Padding(
@@ -168,6 +179,14 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                               style: TextStyle(
                                   color: context.palette.textSecondary,
                                   fontSize: 16)),
+                          if (canLoadOlder)
+                            _FeedFooter(
+                              isLoading: feed.isLoadingMore,
+                              error: feed.error,
+                              onLoadMore: () => ref
+                                  .read(rideFeedNotifierProvider.notifier)
+                                  .loadMore(),
+                            ),
                         ],
                       ),
                     ),
@@ -185,6 +204,8 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                     (context, index) {
                       if (index < rides.length) {
                         return Padding(
+                          // Keeps open comments and drafts with their ride.
+                          key: ValueKey(rides[index].id),
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: SharedRideFeedCard(
                             ride: rides[index],
@@ -200,10 +221,14 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                       return _FeedFooter(
                         isLoading: feed.isLoadingMore,
                         error: feed.error,
-                        onRetry: () => ref
+                        onLoadMore: () => ref
                             .read(rideFeedNotifierProvider.notifier)
                             .loadMore(),
                       );
+                    },
+                    findChildIndexCallback: (key) {
+                      final i = rides.indexWhere((r) => ValueKey(r.id) == key);
+                      return i < 0 ? null : i;
                     },
                     childCount: rides.length + (showFooter ? 1 : 0),
                   ),
@@ -317,7 +342,7 @@ class _LiveGroupRideCard extends ConsumerWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'LIVE',
+                    context.l10n.feedLiveBadge,
                     style: TextStyle(
                       color: context.palette.primary,
                       fontSize: 12,
@@ -396,7 +421,7 @@ class _LiveGroupRideCard extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '$ridingCount riding',
+                context.l10n.feedRidingCount(ridingCount),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -416,12 +441,14 @@ class _FeedFooter extends StatelessWidget {
   const _FeedFooter({
     required this.isLoading,
     required this.error,
-    required this.onRetry,
+    required this.onLoadMore,
   });
 
   final bool isLoading;
   final Object? error;
-  final VoidCallback onRetry;
+
+  /// Also the retry after a failed page.
+  final VoidCallback onLoadMore;
 
   @override
   Widget build(BuildContext context) {
@@ -448,7 +475,7 @@ class _FeedFooter extends StatelessWidget {
                     color: context.palette.textSecondary, fontSize: 13)),
             const SizedBox(height: 8),
             OutlinedButton(
-                onPressed: onRetry, child: Text(context.l10n.tryAgain)),
+                onPressed: onLoadMore, child: Text(context.l10n.tryAgain)),
           ],
         ),
       );
@@ -456,9 +483,10 @@ class _FeedFooter extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Center(
-        child: Text(context.l10n.youreAllCaughtUp,
-            style:
-                TextStyle(color: context.palette.textTertiary, fontSize: 13)),
+        // Shown only while older pages remain: scrolling loads them too, but
+        // a list shorter than the screen can't be scrolled.
+        child: OutlinedButton(
+            onPressed: onLoadMore, child: Text(context.l10n.loadMore)),
       ),
     );
   }

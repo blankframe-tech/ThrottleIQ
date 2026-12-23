@@ -124,7 +124,8 @@ class _BugReportSheetState extends State<BugReportSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            context.l10n.describeWhatHappenedUid,
+            '${context.l10n.describeWhatHappenedUid}\n'
+            '${context.l10n.bugReportSendTo(BugReportService.supportEmail)}',
             style:
                 TextStyle(fontSize: 12, color: context.palette.textSecondary),
           ),

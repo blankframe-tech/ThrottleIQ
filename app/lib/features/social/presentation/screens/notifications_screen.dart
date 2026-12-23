@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/extensions/datetime_extensions.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/app_notification_entity.dart';
+import '../../data/repositories/group_ride_repository.dart';
 import '../providers/group_ride_providers.dart';
 import '../providers/notification_providers.dart';
 import '../../../../shared/widgets/error_view.dart';
@@ -104,23 +106,18 @@ class _NotificationTileState extends ConsumerState<_NotificationTile> {
   AppNotificationEntity get notification => widget.notification;
 
   String _label() {
+    final name = notification.fromName;
     switch (notification.type) {
       case NotificationType.follow:
-        return '${notification.fromName} started following you';
+        return context.l10n.notifFollowedYou(name);
       case NotificationType.groupRideInvite:
-        return '${notification.fromName} invited you to ride together';
+        return context.l10n.notifInvitedToRide(name);
       case NotificationType.groupRideJoined:
-        return '${notification.fromName} joined your ride';
+        return context.l10n.notifJoinedYourRide(name);
     }
   }
 
-  String _relativeTime() {
-    final diff = DateTime.now().difference(notification.createdAt);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
-  }
+  String _relativeTime() => notification.createdAt.timeAgoIn(context.l10n);
 
   /// Tapping a group-ride invite asks first: anyone can send an invite, and
   /// joining shares the rider's live location with the whole ride. Agreeing
@@ -171,10 +168,16 @@ class _NotificationTileState extends ConsumerState<_NotificationTile> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _accepting = false);
+      final failure = e is GroupRideJoinException ? e.kind : null;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-            SnackBar(content: Text(context.l10n.couldntJoinRide(e))));
+        ..showSnackBar(SnackBar(
+            content: Text(switch (failure) {
+          GroupRideJoinFailure.alreadyEnded =>
+            context.l10n.joinRideAlreadyEnded,
+          GroupRideJoinFailure.removed => context.l10n.joinRideRemoved,
+          _ => context.l10n.couldntJoinRide(e),
+        })));
       return;
     }
     if (!mounted) return;
