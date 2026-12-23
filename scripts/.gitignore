@@ -1,6 +1,6 @@
 node_modules/
 
-# Service-account keys must never be committed. reset_beta_data.js needs one
+# Service-account keys must never be committed. The admin scripts need one
 # (see README.md) and it is equivalent to a root password for the Firebase
 # project — keep it outside the repo entirely. These patterns are only a
 # backstop for the case where someone drops one in here anyway.

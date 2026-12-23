@@ -2,6 +2,37 @@
 
 Based on the actual permissions in `app/android/app/src/main/AndroidManifest.xml` and the data flows in the codebase (Firebase + Cloudinary). Fill these into Play Console → App content.
 
+## Paste-ready answers (checked against code 2026-12-23)
+
+**Do this before the next release:** Play Console → App content → Data safety →
+**Import from CSV** → `throttleiq_data_safety.DRAFT.csv` (it has Health info ticked) → review
+the preview → Save → submit with the next release. Deploy the privacy page
+(`bash scripts/deploy_hosting.sh`, and push landing-page) before submitting.
+
+Overall: collects data **Yes**; encrypted in transit **Yes**; users can request deletion
+**Yes**; deletion URL `https://www.blankframe.tech/throttle-iq/accdel.html`.
+
+| Data type | Collected | Shared | Optional | Purposes |
+|---|---|---|---|---|
+| Name | Yes | Yes | No | App functionality, Account management |
+| Email address | Yes | No | No | App functionality, Account management, Fraud prevention |
+| User IDs | Yes | Yes | No | App functionality, Account management, Fraud prevention |
+| Precise location | Yes | Yes | Yes | App functionality |
+| Approximate location | Yes | No | Yes | Analytics |
+| Health info (SafeQR medical card, "Did you fall?" answer) | Yes | No | Yes | App functionality, Analytics |
+| Other in-app messages | Yes | No | Yes | App functionality, Fraud prevention |
+| Photos | Yes | Yes | Yes | App functionality |
+| Voice or sound recordings | Yes | Yes | Yes | App functionality |
+| Contacts (emergency contacts, follows) | Yes | No | Yes | App functionality |
+| App interactions | Yes | No | Yes | Analytics |
+| Other user-generated content | Yes | Yes | Yes | App functionality, Fraud prevention |
+| Other actions (impact records) | Yes | No | No | App functionality, Analytics |
+| Crash logs | Yes | No | No | Analytics |
+| Device or other IDs | Yes | No | No | App functionality, Analytics |
+
+Still your call (see `data_safety_review.DRAFT.md` §3): whether fuel and service costs count as
+Financial info (left unticked), and checking Google's Firebase data-disclosure page.
+
 ## Privacy policy URL (App content → Privacy policy)
 
 ```
@@ -20,7 +51,8 @@ Source: `public/privacy.html`, deployed from a pushed `main` with `bash scripts/
 - `RECORD_AUDIO`: group-ride push-to-talk voice clips (`record` package). **Must be declared on the form. See "Audio" below.**
 - `USE_FULL_SCREEN_INTENT`: the crash-countdown alert over the lock screen (`NotificationService.showCrashAlert`). Crash detection is off in every build and `showCrashAlert` now returns early while it is, so nothing uses this today, and `requestPermissions()` no longer asks riders for it while crash alerts are off; consider dropping the permission until the detector ships. Since Android 14, Play only auto-grants this to calling/alarm apps, so expect a Play Console declaration for it (issues_open.md §69.O8)
 - `AD_ID` is explicitly **removed** (`tools:node="remove"` in the manifest), so answer "No" to advertising ID
-- No `READ_CONTACTS`, `CAMERA`, or `SMS` permission — the app uses `image_picker` (system photo picker, no runtime permission needed on modern Android) and emergency contacts are typed in manually, not read from the phone's contact list.
+- `CAMERA`: scanning a follow QR code, and taking a photo the rider chooses to attach. `WRITE_EXTERNAL_STORAGE` (max SDK 29): saving the QR image.
+- No `READ_CONTACTS` or `SMS` permission. Photos come from `image_picker` (system photo picker) and emergency contacts are typed in manually, not read from the phone's contact list.
 
 ## Data Safety form — suggested answers
 
@@ -97,7 +129,7 @@ page's own consistency rule (above) requires updating together.
 Source: `app/lib/core/analytics/analytics_service.dart` (Firebase Analytics). Screen
 views (route *patterns*, never resolved ids) and a **closed list** of funnel events
 (`sign_up`, `login`, `ride_started`, `ride_ended`, `ride_shared`, `bike_added`,
-`route_saved`, `year_in_review_shared`) with at most one coarse parameter
+`route_saved`, `year_in_review_shared`, `ride_image_shared`) with at most one coarse parameter
 (`method`/`source`/`slide`, the last being which story page was shared, e.g. `distance`). No user id, name,
 email, location or ride figures are ever sent, and there is no code path that could
 send them. Off in debug builds. Advertising ID is not collected (`AD_ID` permission is
@@ -178,15 +210,15 @@ Note: `firebase_messaging` was declared in `pubspec.yaml` but nothing in `app/li
 **Yes** (Firebase/Cloudinary use HTTPS/TLS)
 
 ### Do you provide a way for users to request data deletion?
-**Yes: in-app, plus a web/email route for cloud data.** Settings → **Delete Account**
-(`AuthNotifier.deleteAccount()`) deletes the Firebase Auth user and wipes local SQLite
-at once. It does not delete cloud data: the `onUserAccountDeleted` Cloud Function cannot
-deploy on Spark. Until it does, cloud data is deleted **by hand within 30 days** of an
-email to hello@blankframe.tech, following
-`DOCS/For Devs and Contributors/guides/account_deletion_runbook.md`. The in-app dialog
-and §9 of `https://www.blankframe.tech/throttle-iq/privacy/` both say this (2026-10-14). Give
-that URL as the web deletion link; Play requires one even when deletion is in-app. Do not
-describe deletion as automatic on the form.
+**Yes: in-app, plus a web/email route.** From the build that includes the 2026-12-22 audit fixes,
+Settings → **Delete Account** removes the sign-in, the phone's data and most cloud data
+(`account_cloud_erasure.dart`: rides and tracks, shared rides, bikes, maintenance and fuel logs,
+saved routes, emergency contacts, medical card, follows, notifications, live links). Forum posts,
+comments, reviews, places, messages, group rides, uploaded photos, crash research records and
+profile/username records are deleted **by hand within 30 days** of an email to
+hello@blankframe.tech (`DOCS/For Devs and Contributors/guides/account_deletion_runbook.md`).
+The in-app dialog and §9 of the privacy policy say this. Do not describe the whole deletion as
+automatic on the form.
 
 ### Security practices
 - Data is encrypted in transit: Yes

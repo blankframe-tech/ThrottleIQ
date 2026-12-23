@@ -412,7 +412,7 @@ cleanup_qa_test_riders.js to remove the whole batch.
 `;
 
 // ---------------------------------------------------------------------------
-// Guards (same shape as reset_beta_data.js / seed_dhaka_places.js)
+// Guards (same shape as seed_dhaka_places.js)
 // ---------------------------------------------------------------------------
 
 function assertProjectEnv() {

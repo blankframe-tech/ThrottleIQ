@@ -1,3 +1,5 @@
+> **Update 2026-12-23:** ThrottleIQ is live on Google Play (`com.bft.throttleiq`). Install link: `https://www.blankframe.tech/throttle-iq/install/?c=<channel>`. No iPhone release. Crash detection is still shadow mode and alerts nobody. The status, version and "Pre-Launch" lines are stale: **do not submit as is**.
+
 # ThrottleIQ — Official iDEA Grant Application & Pitch Submission
 **ICT Division, Government of Bangladesh | Innovation Design and Entrepreneurship Academy (iDEA)**
 

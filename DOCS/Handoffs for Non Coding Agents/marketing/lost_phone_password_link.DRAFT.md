@@ -1,3 +1,5 @@
+> **Update 2026-12-23:** ThrottleIQ is live on Google Play (`com.bft.throttleiq`). Install link: `https://www.blankframe.tech/throttle-iq/install/?c=<channel>`. No iPhone release. Crash detection is still shadow mode and alerts nobody. Still a draft: verify every [VERIFY] line before posting, and its poster has broken Bangla and an old QR.
+
 # DRAFT: "Ustad, where's my phone?" (password link, /r/@handle)
 
 **Status: DRAFT. Do not post.** The feature is being built (2026-10-25). The

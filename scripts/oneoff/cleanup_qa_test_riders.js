@@ -28,7 +28,7 @@
  * This permanently deletes data. There is no undo.
  * ---------------------------------------------------------------------------
  *
- * Safety design (same posture as reset_beta_data.js):
+ * Safety design:
  *   - --dry-run is the DEFAULT. Counts only, deletes nothing.
  *   - Requires FIREBASE_PROJECT_ID=throttleiqfb and GOOGLE_APPLICATION_CREDENTIALS.
  *   - Requires --yes-i-really-mean-it, plus a typed confirmation phrase.

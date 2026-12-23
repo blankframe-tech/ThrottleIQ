@@ -1,3 +1,5 @@
+> **Update 2026-12-23:** ThrottleIQ is live on Google Play (`com.bft.throttleiq`). Install link: `https://www.blankframe.tech/throttle-iq/install/?c=<channel>`. No iPhone release. Crash detection is still shadow mode and alerts nobody. Fix the status slide before showing it: the beta/APK/no-listing text is stale.
+
 # ThrottleIQ pitch deck outline
 
 Slide-by-slide outline. Written 2026-08-23; corrected 2026-10-22 to the

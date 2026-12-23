@@ -1,3 +1,5 @@
+> **Update 2026-12-23:** ThrottleIQ is live on Google Play (`com.bft.throttleiq`). Install link: `https://www.blankframe.tech/throttle-iq/install/?c=<channel>`. No iPhone release. Crash detection is still shadow mode and alerts nobody. Templates 1 and 3, section 5 and the section 7 calendar are about recruiting testers: **do not send them**. Use Template 2 (updated) and the captions in the asset kit.
+
 # Marketing kit
 
 Ready-to-use copy for the channel plan in [`marketing.md`](marketing.md). Copy,
@@ -7,8 +9,7 @@ corrected 2026-10-22 against the current app.
 **The no-overclaim rule.** Crash detection is built but switched off in every
 build (shadow mode only, nothing is sent to anyone). No SMS, email or call
 goes out. Do not write or imply any of these in any asset: crash alerts,
-"we notify your family", SOS, emergency contacts being alerted, "live on Google
-Play", an iPhone build, challenges, badge rarity, a premium tier or a price.
+"we notify your family", SOS, emergency contacts being alerted, an iPhone build, challenges, badge rarity, a premium tier or a price.
 What is true today: offline ride recording, distance-based maintenance, a
 rider-started live-location link (browser, no login, stops after 24 h), group
 ride live map, places, forums, Bangla UI (partly machine-written, review
@@ -61,24 +62,18 @@ Pulsar, RE-type communities). **Goal:** 20-30 closed testers.
 
 ---
 
-### Template 2: Launch announcement — same groups, Phase 1
+### Template 2: Launch announcement
 
 **EN:**
-> Update on the ride-tracking app I posted about a while back — it's now
-> live on Play Store [internal testing / public, adjust once true]. Been
-> testing it with [N] riders here for [X] weeks, fixed the issues that
-> came up (mostly around [fill in real fixes from tester feedback]).
-> Still solo-built, still free. Link: [Play Store / GitHub release link].
-> Would genuinely appreciate anyone giving it a real ride and telling me
-> what's broken — that's more useful to me than a good review.
+> ThrottleIQ is on Google Play now. I built it on my own: it keeps your bike's
+> service book by the kilometre and records rides even with no signal. Free,
+> no ads, in Bangla and English. Try it on a real ride and tell me what's
+> broken: https://www.blankframe.tech/throttle-iq/install/?c=fbgroup
 
-**BN:**
-> কিছুদিন আগে যে রাইড-ট্র্যাকিং অ্যাপের কথা বলেছিলাম, তার আপডেট — এখন Play
-> Store-এ লাইভ [ইন্টারনাল টেস্টিং / পাবলিক, প্রকৃত অবস্থা অনুযায়ী ঠিক করুন]। এখানকার
-> [N] জন রাইডারের সাথে [X] সপ্তাহ টেস্ট করেছি, যা সমস্যা এসেছিল ঠিক করেছি (বেশিরভাগ
-> [প্রকৃত ফিক্স লিখুন])। এখনও একা তৈরি, এখনও ফ্রি। লিংক: [Play Store / GitHub
-> লিংক]। কেউ সত্যিকারের রাইডে ব্যবহার করে কী ভাঙা আছে বলে দিলে সেটা আমার জন্য একটা
-> ভালো রিভিউয়ের চেয়েও বেশি কাজে লাগবে।
+**BN** `[draft, unreviewed]`:
+> ThrottleIQ এখন Google Play-তে। আমি একা বানিয়েছি: বাইকের সার্ভিস কিলোমিটার ধরে
+> মনে রাখে, আর সিগন্যাল না থাকলেও রাইড রেকর্ড করে। ফ্রি, বিজ্ঞাপন নেই, বাংলা ও
+> ইংরেজিতে। একটা আসল রাইডে ব্যবহার করে দেখুন, কী ভাঙা আছে জানান: https://www.blankframe.tech/throttle-iq/install/?c=fbgroup
 
 ---
 
@@ -290,10 +285,7 @@ status line whenever it changes.
 offline ride recording, distance-based maintenance tracking, a live-location
 link for family, and a rider community. Built solo, not by a company.
 
-**Status (2026-10-22):** Beta `1.0.0-beta.4.7.1` (build 29). Signed Android APK
-on [GitHub releases](https://github.com/blankframe-tech/ThrottleIQ/releases/latest);
-Google Play internal testing by invite (request through the install page).
-No public Play listing yet. No iPhone build: iPhone is in development.
+**Status (2026-12-23):** Free on Google Play (https://www.blankframe.tech/throttle-iq/install/?c=press). No iPhone release.
 
 **What works today:**
 - Offline-first ride recording (GPS and motion sensors), syncs on reconnect
@@ -313,7 +305,7 @@ No public Play listing yet. No iPhone build: iPhone is in development.
 - Crash detection is switched off in every build; it runs in shadow mode only
   and nothing is sent to anyone
 - No SMS, email or call alerts to anyone
-- No public Play or App Store listing
+- No App Store listing
 - No monetization; the app is free
 
 **Why it differs from Strava or Komoot:** those are built for cyclists and

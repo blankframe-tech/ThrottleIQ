@@ -1,3 +1,5 @@
+> **Update 2026-12-23:** ThrottleIQ is live on Google Play (`com.bft.throttleiq`). Install link: `https://www.blankframe.tech/throttle-iq/install/?c=<channel>`. No iPhone release. Crash detection is still shadow mode and alerts nobody. These dates have passed and the posts assume a closed test: **do not post from this file**.
+
 # Content calendar, 2 Nov – 20 Dec 2026 — DRAFT
 
 13 posts: one on 2 Nov before the owner's trip, then two a week for six weeks from
