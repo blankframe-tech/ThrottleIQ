@@ -84,7 +84,7 @@ const int kForumPostMaxGroups = 5;
 /// "keep it very simple and useful"). The rest of [TopicBoard] is hidden in
 /// presentation only: those forums, their posts and their ids are untouched,
 /// and their posts still show in the main feed. See
-/// `DOCS/decisions/2026-12-19-forums-simplified.md`.
+/// `DOCS/For Devs and Contributors/decisions/2026-12-19-forums-simplified.md`.
 const List<TopicBoard> kShownTopicBoards = [
   TopicBoard.wrenchBench,
   TopicBoard.oilReviews,

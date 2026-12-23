@@ -52,7 +52,7 @@ Everything after `5a935e93` (the 4.7.1 bump):
 - Quota outage mode (§104.6), the `dispose()` fix (`4b914c10`, §106), and the dark-mode map filter (`fb3b9297`).
 - Feature tour v5: real-screen captures with pinned callouts, one accent colour, steps grouped by tab (`ea939409`, `features.md`).
 
-- Critique 2026-10-27 fixes (`DOCS/critic oct27.md`, `issues_fixed.md` §115): counter, forum, block and shared-ride rules; sync after a ride ends and on resume; Edit Bike no longer undoes km; restored rides keep event counts; blocked riders hidden in comments and forums; forum follow fixed. Follow-ups 2026-10-28: shared and public route lines capped at 1,000 points, vote docs carry `uid`, `syncOdometer` fixed, `fake_cloud_firestore` tests. Owner steps: `needs_attention.md` (vote `uid` deploy and backfill before the release; cleanup after it becomes minBuild; phone checks; critique #19). Leftovers: `issues_open.md` §115.
+- Critique 2026-10-27 fixes (`DOCS/old/critic oct27.md`, `issues_fixed.md` §115): counter, forum, block and shared-ride rules; sync after a ride ends and on resume; Edit Bike no longer undoes km; restored rides keep event counts; blocked riders hidden in comments and forums; forum follow fixed. Follow-ups 2026-10-28: shared and public route lines capped at 1,000 points, vote docs carry `uid`, `syncOdometer` fixed, `fake_cloud_firestore` tests. Owner steps: `needs_attention.md` (vote `uid` deploy and backfill before the release; cleanup after it becomes minBuild; phone checks; critique #19). Leftovers: `issues_open.md` §115.
 
 - 2026-10-29 parallel lanes (A–K, see Recent sessions): ride delete rolls back bike stats, GPX import and "Export my rides", "Not a motorcycle ride", ride replay, Year in Review, tab state kept across switches, Settings OEM guide and cockpit-flash switch, forum replies queue offline, Firebase providers, bare-catch triage, first goldens and the text-scale sweep, CI pinned and once per PR. **Needs a rules deploy** for the §104.2 shared group-ride positions doc and the §104.3 own-votes query (both fall back until then; additive, build 29 safe). New plugin `file_selector`: run `pod install` before the next iOS build.
 
@@ -130,8 +130,8 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 | Map tiles | Thunderforest `atlas` in release builds; the key is in gitignored `secret/tiles.env`, which `scripts/deploy.sh` reads. Free tier: 150k tiles a month. |
 | Impact records | Cloud `impactEvents` copies outlive a local ride delete (2026-10-15 merge). |
 | `mayabi` | Never merged into `main` (2026-10-17). |
-| Routes section | Archived 2026-12-18 (#285): UI removed, backend data and rules kept; Saved is a chip in Places. Record and restore steps: [`DOCS/decisions/2026-12-18-routes-archived.md`](../decisions/2026-12-18-routes-archived.md). |
-| Forums | Simplified 2026-12-19 (#298): feed first, Post button, Brands board, 5 shown topic boards, keyword topic suggester. Pulse, Hubs, Notice Board card, Brand paddocks, Rider clubs and Create a forum hidden in the app only; all forum data, rules and indexes kept. Record and restore steps: [`DOCS/decisions/2026-12-19-forums-simplified.md`](../decisions/2026-12-19-forums-simplified.md). |
+| Routes section | Archived 2026-12-18 (#285): UI removed, backend data and rules kept; Saved is a chip in Places. Record and restore steps: [`DOCS/For Devs and Contributors/decisions/2026-12-18-routes-archived.md`](../For%20Devs%20and%20Contributors/decisions/2026-12-18-routes-archived.md). |
+| Forums | Simplified 2026-12-19 (#298): feed first, Post button, Brands board, 5 shown topic boards, keyword topic suggester. Pulse, Hubs, Notice Board card, Brand paddocks, Rider clubs and Create a forum hidden in the app only; all forum data, rules and indexes kept. Record and restore steps: [`DOCS/For Devs and Contributors/decisions/2026-12-19-forums-simplified.md`](../For%20Devs%20and%20Contributors/decisions/2026-12-19-forums-simplified.md). |
 | Outside contributions | LICENSE is BSL 1.1 since 2026-11-07 (was TSAL v1.1): Additional Use Grant bans competing ride/motorcycle/car apps, each version turns Apache-2.0 two years after publication; brand in `TRADEMARKS.md`. Contributions need `CLA.md`, signed by PR comment via `.github/workflows/cla.yml`; signatures on branch `cla-signatures` (keep it unprotected). PRs go to `main` (2026-10-28). |
 
 ## Key facts
@@ -193,6 +193,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 
 ## Recent sessions (newest first)
 
+- **DOCS tidy, 2026-12-22 (uncommitted):** back to six folders plus local-only `private/` (map: `DOCS/README.md`). Posters, marketing kit, partnerships, private videos and the old ignored-file mirror moved to `../throttle_iq_assets/`, next to the repo (not git). Older entries below may name the old paths.
 ### 2026-12-19: Maintenance overhaul (plan phases 1–6)
 
 - **Merged:** Phase 6 baseline + receipt backup (#309), Phase 2 odometer check (#315, schema v32).
@@ -204,7 +205,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 
 - **Five parallel agents, merged one by one:** settings #284 (PR #289), Places #285 (PR #291), rides/profile #287 (PR #292), Hubs seed #288 (PR #290), review photos #286 (PR #295). See `features.md`.
 - **Settings (#289):** overspeed limit, map alert flash, batch export and the password link moved to Advanced; one Simple mode switch on the main page (same `appModulesProvider.simple`). "Password link" was read as the public live link tile; move it back if the owner meant something else.
-- **Places (#291):** Routes archived (decision: `DOCS/decisions/2026-12-18-routes-archived.md`, last commit with it `d27a567b`). Removed with it: the `features/routes/` module, `/routes*` routes, every "Save as route" button, the followed-route line, `NavigationBanner` and "ridden N×" on the active ride. Kept: `users/{uid}/routes` data, its rules and index, `RouteRepository`, `routeId` fields, ~40 unused routes l10n keys. Saved is a chip after All.
+- **Places (#291):** Routes archived (decision: `DOCS/For Devs and Contributors/decisions/2026-12-18-routes-archived.md`, last commit with it `d27a567b`). Removed with it: the `features/routes/` module, `/routes*` routes, every "Save as route" button, the followed-route line, `NavigationBanner` and "ridden N×" on the active ride. Kept: `users/{uid}/routes` data, its rules and index, `RouteRepository`, `routeId` fields, ~40 unused routes l10n keys. Saved is a chip after All.
 - **Rides/profile (#292):** History-first Rides tab, avatar → profile with badges, shared rides behind a button. Followers/following "—": `count()` is server-only and failed or hung (quota, flaky link); `countWithFallback` times out after 6 s and falls back to a plain read, refusing a cache-only answer (stays "—" offline). Code review fixes in `246246ac`.
 - **Review photos (#295):** see `features.md`. Rules deployed 2026-12-19; the `onUserAccountDeleted` change waits on Blaze like the rest of `functions/`.
 - **Hubs:** 36 suggest.bike articles (32 maintenance/riding guides + 4 /guide/ pages, EN + BN) **posted to production** on 2026-12-18 as the owner's admin account (`the.abraar.rar@gmail.com`) via `scripts/oneoff/seed_suggest_bike_guides.js` (idempotent, `seedSource: 'suggest.bike'` on every post). Links in post bodies are not tappable (plain `Text`).
@@ -237,7 +238,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 
 ### 2026-12-05
 
-- **Neo v5 restyle, merged in PR #251 (2026-12-09):** the two themes now follow `DOCS/Neo/ThrottleIQ_Neo_v5.html` ("sport"): `sportLight`/`sportDark` palettes (race red accent, AA-tuned), Barlow Condensed italic display + Barlow body (bundled in `assets/google_fonts/`, IBM Plex/Space Grotesk removed), `AppShapeProfile.sport` (4-8 px corners). Goldens regenerated; `check.sh` green. Not done: the mockup's new tab layout (Sessions/Map/Garage/Paddock), per-screen layouts (lean meter, plate header), uppercase headings; the year-in-review story keeps its own lime/magenta. E2E (`integration_test/e2e_test.dart`) not run: no simulator booted.
+- **Neo v5 restyle, merged in PR #251 (2026-12-09):** the two themes now follow `DOCS/old/Neo/ThrottleIQ_Neo_v5.html` ("sport"): `sportLight`/`sportDark` palettes (race red accent, AA-tuned), Barlow Condensed italic display + Barlow body (bundled in `assets/google_fonts/`, IBM Plex/Space Grotesk removed), `AppShapeProfile.sport` (4-8 px corners). Goldens regenerated; `check.sh` green. Not done: the mockup's new tab layout (Sessions/Map/Garage/Paddock), per-screen layouts (lean meter, plate header), uppercase headings; the year-in-review story keeps its own lime/magenta. E2E (`integration_test/e2e_test.dart`) not run: no simulator booted.
 
 ### 2026-11-26
 
@@ -340,7 +341,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 - Coordinator branch `integration/agent-rooms-2026-10-22`, one worktree per lane, a fresh reviewer per lane, `check.sh` once after the last merge; `main` fast-forwarded to `a0bf4f4f`. Nothing deployed, nothing on a device.
 - Code: `fix/reads-104` merged, keeping main's §104.1 places cache (§104.2 interval, §104.3 vote skip, §104.6 screen-write `ackOrQueued`); §80 step 1 (no legacy likes sweep); `crashEvents.createdAt` floored to the UTC hour; functions: bounded purges with a time budget, retry-safe erasure, report-first moderation (`ba11d594`); `reportSilently` plus a bare-`catch (_)` ratchet at 54 (§83.14); 21 widget tests (§83.28) that found and fixed the Sync issues Retry message.
 - Branches: `main` merged into `mayabi` and `indriyo` (no rebase), pushed. WCAG palette on `lane/f-wcag-contrast`, not merged.
-- Drafts for the owner (all marked DRAFT): `DOCS/agent_rooms/drafts/` (deploy/test rules, §84 index audit, prize plan, decision cards for the Maps data and Blaze), signed-upload design, `public/.terms.DRAFT.html`, Data Safety CSV and review, forum starter posts, SafeSpot flyer, Play reviewer video script. Maya meeting prep is local only (`DOCS/General/partnerships/`).
+- Drafts for the owner (all marked DRAFT): `DOCS/agent_rooms/drafts/` (deploy/test rules, §84 index audit, prize plan, decision cards for the Maps data and Blaze), signed-upload design, `public/.terms.DRAFT.html`, Data Safety CSV and review, forum starter posts, SafeSpot flyer, Play reviewer video script. Maya meeting prep is local only (`../throttle_iq_assets/General/partnerships/`).
 - Owner page items 46-50 added (likes steps 2-3, privacy.html gaps, Verified vs SafeSpot, Maya pricing in public, CodeQL check). Room to-dos carry dated status lines.
 
 ### 2026-10-22 (tour): feature tour shows the real screens
@@ -376,7 +377,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 - **Quota outage mode (§104.6), merged 2026-10-22, not released, not on a device:**
   - When the Spark daily quota runs out, sync and the outbox pause, riders see `OverQuotaBar`, and sync resumes after the reset.
   - The owner email alert is live: re-apply steps in `scripts/README.md` "Firestore daily quota".
-  - Rehearsal on a throwaway project: `DOCS/Handoff for agents and Todos/load_test/quota-rehearsal-2026-10-21.md`. `count()` and transactions fail once reads run out, which triggers the pause; gets and listeners keep working; nothing is lost.
+  - Rehearsal on a throwaway project: `DOCS/For Devs and Contributors/load_test/quota-rehearsal-2026-10-21.md`. `count()` and transactions fail once reads run out, which triggers the pause; gets and listeners keep working; nothing is lost.
   - E2E 4/4 on an iPhone 17 simulator with `4b914c10`.
   - Left: the release (owner item 26) and the Bangla review of `overQuotaBar` and `errTooManyRequests` (owner item 28).
 - **Moderation, deletion and App Check (details: `judge.md`, 2026-10-21 updates), pushed, nothing deployed:**
@@ -411,7 +412,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 - **Releases `beta-v4.6.0` (+27) and `beta-v4.7.0` (+28):** `scripts/deploy.sh --skip-ios`, then `flutter run --release` to the iPhone separately. Neither was uploaded to Play.
 - **Every fix branch merged (`1349db5`):** all `fix/oct14-tiq-*`, `fix/oct15-throttleiq`, `oct14-int` and `merge/oct15-origin-main`, plus `feat/crash-shadow-mode`. Three sessions shared one tree that day, which is where the "one session commits" rule comes from.
 - **Live-share writes (`ce82025`):** `shouldWriteLiveSession` (`live_session_coordinator.dart`) writes `liveSessions/{token}` only on a new token, a status change, 100 m of movement or 15 s since the last write. A stopped rider writes every 20 s, inside the viewer's 30 s "updates delayed" warning. The Spark ceiling rose from about 55 to at most 111 live-share hours a day. The real fix is owner item 3.
-- **Spark load test:** `scripts/loadtest/quota_sim.js` (`npm run loadtest:quota`). Reads run out at about 18 daily riders. Report: `DOCS/Handoff for agents and Todos/load_test/load-test-2026-10-15.md`; issues §104.
+- **Spark load test:** `scripts/loadtest/quota_sim.js` (`npm run loadtest:quota`). Reads run out at about 18 daily riders. Report: `DOCS/For Devs and Contributors/load_test/load-test-2026-10-15.md`; issues §104.
 - **Agent round:**
   - PRD style check closed (PRD §13).
   - The `publicStatsValid` compile warning is gone; `scripts/test/rules/rules_compile.test.js` fails on any compiler issue.

@@ -4,7 +4,7 @@ Work out what it costs to print the contributor tees. Nothing is ordered yet.
 
 ## The designs
 
-`DOCS/General/partnerships/for_contributors/` (spec and print sizes in its `README.md`).
+`../throttle_iq_assets/General/partnerships/for_contributors/` (spec and print sizes in its `README.md`).
 Designs 1–15. `design/` holds each mockup and the print-ready `_artwork.svg`; `realistic/` holds photo-style previews.
 All are oversized drop-shoulder tees, 260–280 GSM cotton, most with a front chest print and a large back print.
 

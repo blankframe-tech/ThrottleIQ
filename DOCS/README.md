@@ -13,16 +13,32 @@ is still broken or undecided). What only the founder can close (accounts,
 money, devices, decisions) is in
 [`needs_attention.md`](Handoff%20for%20agents%20and%20Todos/needs_attention.md).
 
-**Layout (2026-10-22):** six folders.
+**Layout (2026-12-22):** six folders.
 
 | Folder | For |
 |---|---|
 | [`agent_rooms/`](agent_rooms) | Autonomous and collaborating agent action hubs: specific todos for Architect, PM, Operations Manager, Chief of Staff, and QA. |
 | [`Handoff for agents and Todos/`](Handoff%20for%20agents%20and%20Todos) | Coding agents and contributors: status, features, open and fixed issues, owner to-dos. Five living files, nothing else. |
-| [`Handoffs for Non Coding Agents/`](Handoffs%20for%20Non%20Coding%20Agents) | Marketing, pitch, posters and social art. |
-| [`For Devs and Contributors/`](For%20Devs%20and%20Contributors) | Architecture, how-to guides, load-test reports. |
+| [`Handoffs for Non Coding Agents/`](Handoffs%20for%20Non%20Coding%20Agents) | Marketing, pitch, social art, tester recruitment (`getting testers/`) and this week's feedback (`thisweek/`). |
+| [`For Devs and Contributors/`](For%20Devs%20and%20Contributors) | Architecture, how-to guides, decision records, black box notes, load-test and security reports. |
 | [`General/`](General) | Store files (listing, data safety, moderation policy) and the crash-test evidence. |
 | [`old/`](old) | Frozen history. Not maintained; don't cite it as current. |
+
+`private/` is a seventh, local-only folder (git-ignored): owner notes on open
+security items and raw ride exports.
+
+## Outside the repo
+
+Large and private files live in `throttle_iq_assets/`, next to the repo root
+(not a git repo):
+
+| Path in `throttle_iq_assets/` | What it holds |
+|---|---|
+| `posters/` | Poster batches and their generators (`generator_helper_files/README.md`). Tracked here until 2026-12-22. |
+| `General/marketing_kit/` | Marketing kit: covers, flyers, stickers, print files. |
+| `General/partnerships/` | Partner strategy, pricing, contributor tee specs. |
+| `private/` | Year-in-review videos. |
+| `duplicate secret files/` | Snapshot (2026-10-31) of the git-ignored files under `DOCS/`. Its `refresh.sh` no longer runs from there. |
 
 ## Agent Rooms
 
@@ -57,8 +73,7 @@ Update these in the same session as the change they describe.
 | [`marketing/marketing_kit.md`](Handoffs%20for%20Non%20Coding%20Agents/marketing/marketing_kit.md) | Ready-to-use copy: outreach templates, captions, FAQ, press fact sheet, tester onboarding message, Play shot list, launch calendar. |
 | [`marketing/pitch_deck.md`](Handoffs%20for%20Non%20Coding%20Agents/marketing/pitch_deck.md) | Pitch deck outline. |
 | [`marketing/iDEA_PITCH_SUBMISSION.md`](Handoffs%20for%20Non%20Coding%20Agents/marketing/iDEA_PITCH_SUBMISSION.md) | The iDEA government-grant submission (used by the `idea-pitch` skill). |
-| [`marketing/contributor_tshirt_costing.md`](Handoffs%20for%20Non%20Coding%20Agents/marketing/contributor_tshirt_costing.md) | Task: price the contributor tees (`General/partnerships/for_contributors/`) from Customizely and Dhaka DTF. |
-| [`posters/`](Handoffs%20for%20Non%20Coding%20Agents/posters) | `batch_one/`: the 61 numbered posters as made. `batch_two/`: the posters that used an old colour scheme, redone in the current brand (same numbers). How they are made and the colour mapping: [`generator_helper_files/README.md`](Handoffs%20for%20Non%20Coding%20Agents/posters/generator_helper_files/README.md). |
+| [`marketing/contributor_tshirt_costing.md`](Handoffs%20for%20Non%20Coding%20Agents/marketing/contributor_tshirt_costing.md) | Task: price the contributor tees (`throttle_iq_assets/General/partnerships/for_contributors/`) from Customizely and Dhaka DTF. |
 | [`social/facebook/`](Handoffs%20for%20Non%20Coding%20Agents/social/facebook) | Facebook page cover (`cover.html` is the source of `cover_photo.png`). |
 
 ## For Devs and Contributors
@@ -78,6 +93,10 @@ Update these in the same session as the change they describe.
 | [`guides/account_deletion_runbook.md`](For%20Devs%20and%20Contributors/guides/account_deletion_runbook.md) | How to delete a rider's account and data by hand. |
 | [`guides/app_check.md`](For%20Devs%20and%20Contributors/guides/app_check.md) | App Check setup and enforcement runbook. |
 | [`load_test/`](For%20Devs%20and%20Contributors/load_test) | Spark-quota load test (2026-10-15) and the quota outage rehearsal (2026-10-21). |
+| [`security_sweep_2026-10-30.md`](For%20Devs%20and%20Contributors/security_sweep_2026-10-30.md) | The 2026-10-30 security sweep: findings, fixes, results. |
+| [`backend_firebase_ornot.md`](For%20Devs%20and%20Contributors/backend_firebase_ornot.md) | Note on keeping Firebase or not. |
+| [`decisions/`](For%20Devs%20and%20Contributors/decisions) | Decision records: Routes archived, Forums simplified. |
+| [`blackbox/`](For%20Devs%20and%20Contributors/blackbox) | The motorcycle black box: overview and protocol discovery. |
 
 Package READMEs live next to the code: `app/README.md`, `functions/README.md`,
 `scripts/README.md`, `public/README.md`, and others under `app/lib/` and
@@ -90,14 +109,13 @@ Package READMEs live next to the code: `app/README.md`, `functions/README.md`,
 | [`Files for Stores/store_listing/`](General/Files%20for%20Stores/store_listing) | Play listing copy (EN and the Bangla addendum), Data Safety answers (`data_safety_and_permissions.md` and the importable CSV), remaining App Content forms, store graphics. Must match `public/privacy.html`. |
 | [`Files for Stores/moderation_policy.md`](General/Files%20for%20Stores/moderation_policy.md) | Moderation policy: report handling, review times, retention. |
 | [`CRASH TESTING/`](General/CRASH%20TESTING) | The 2026-10-14 real crash: analysis, detection plan, log extract, screenshots. The raw GPS track and phone database stay off git (`.gitignore`). |
-| `partnerships/` | Local only, never tracked (`.git/info/exclude`): partner strategy and pricing. |
 
 ## old/ (frozen)
 
 `apify/` (scrape notes and the 2026-10-21 Facebook bike-group research),
 `background_geolocation/` (the abandoned paid-plugin experiment),
-`ui_stuff/` (old theme mockup PNGs and Calming light screenshots, used as
-poster sources), `website_demo/` (the September marketing-site demo; its
+`Neo/` (the Neo design mockups; the app follows v5),
+`critic oct27.md` (the 2026-10-27 critique), `website_demo/` (the September marketing-site demo; its
 claims are out of date).
 
 ## Labels in code comments

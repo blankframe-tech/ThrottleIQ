@@ -54,7 +54,7 @@ _Written 2026-11-01. Runs about 4:40 at a calm pace (~670 spoken words). Facts a
 **SHOW**
 - A simple diagram (draw it once in Excalidraw):
   `Phone: SQLite + durable outbox` → `Firestore (rules)` / `Cloudinary (photos)` / `Hosting (live-share viewer)`. Label the arrow "sync when online".
-- `DOCS/Handoff for agents and Todos/load_test/load-test-2026-10-15.md`: highlight "about **18 daily active riders**" and the row `Group ride, per 20 s broadcast tick | N² + N`.
+- `DOCS/For Devs and Contributors/load_test/load-test-2026-10-15.md`: highlight "about **18 daily active riders**" and the row `Group ride, per 20 s broadcast tick | N² + N`.
 - `firestore.rules`: a fast scroll, then one attacker test in `scripts/test/rules/` (a blocked rider or someone else's doc being denied).
 - Optional 3 s cutaway: the Year in Review video export, with the caption "native video encoders on iOS and Android, no FFmpeg".
 

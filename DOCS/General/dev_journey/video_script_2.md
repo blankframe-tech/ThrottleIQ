@@ -71,7 +71,7 @@ _Written 2026-11-01. Replaces `video_script_1.md` and answers every point in `vi
 
 **SHOW**
 - Diagram (Excalidraw, drawn once): `Phone: SQLite + outbox` → `Firestore + security rules` / `Cloudinary (photos)` / `Hosting (live-share page)`. Arrow label: "syncs when online".
-- `DOCS/Handoff for agents and Todos/load_test/load-test-2026-10-15.md`: highlight "about **18 daily active riders**" only. Don't linger on the page: its point 2 describes the *pushed* single-document design that doesn't help; the fix works because phones poll.
+- `DOCS/For Devs and Contributors/load_test/load-test-2026-10-15.md`: highlight "about **18 daily active riders**" only. Don't linger on the page: its point 2 describes the *pushed* single-document design that doesn't help; the fix works because phones poll.
 - Caption on "straight line": `Group ride, per tick: N² + N reads → 3N reads (measured, quota_sim.js)`.
 - Caption on "trade-off": `Writes: N → 2N until old builds are retired`.
 - The "data is safe" quota strip, from its widget test or a golden (it has never shown on a real phone). If you can't capture it cleanly, keep the diagram on screen.
@@ -86,7 +86,7 @@ _Written 2026-11-01. Replaces `video_script_1.md` and answers every point in `vi
 **SHOW**
 - `.agents/rules/qa-gate.md`, zoom on rule 5 ("Never mock DAOs") for 3 s: the rules are lessons, not boilerplate.
 - Terminal: `scripts/check.sh` sped up 10x, ending on the green summary.
-- `DOCS/Handoff for agents and Todos/security_sweep_2026-10-30.md`: the four tables A–D, with the one `[-] C6 skipped` row highlighted.
+- `DOCS/For Devs and Contributors/security_sweep_2026-10-30.md`: the four tables A–D, with the one `[-] C6 skipped` row highlighted.
 - Terminal: `git log --graph --oneline 31bd0b41~1..31bd0b41` (only the four `sec/` lanes; a wider range also shows the eleven lanes of 29 Oct).
 - GitHub: PR #98, scrolled to its closing list, issues #65–#90.
 - Caption on the last sentence: `Plan committed 04:00 · PR #98 merged 05:08 (30 Oct)`.

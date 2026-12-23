@@ -9,8 +9,8 @@ password, and the link works only while the rider is live-sharing
 describes the password version. Before posting, check every line marked
 **[VERIFY]** against the built feature and `features.md`.
 
-Poster: `../posters/batch_four/1_lost-phone-password-link.svg` (notes in
-`../posters/batch_four/README.md`).
+Poster: `../../../../throttle_iq_assets/posters/batch_four/1_lost-phone-password-link.svg` (notes in
+`../../../../throttle_iq_assets/posters/batch_four/README.md`).
 
 ---
 

@@ -28,7 +28,7 @@ account, saying he built the app.
 join requests on the install page with that `?c=` code (the page records the campaign).
 Post-specific metrics are in each row.
 
-Posters are in `DOCS/Handoffs for Non Coding Agents/posters/` (export:
+Posters are in `../throttle_iq_assets/posters/` (export:
 `rsvg-convert -w 1080 -o out.png <file>.svg`, see `generator_helper_files/README.md`).
 
 ## Schedule
