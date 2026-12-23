@@ -59,6 +59,14 @@ void main() {
   });
   tearDown(() => GeolocatorPlatform.instance = original);
 
+  test('a slow ride is not shown as stopped between fixes', () {
+    // Slowest speed still on screen, km/h, for each distance filter in use.
+    for (final filter in [3, 10, 25]) {
+      expect(filter / staleSpeedSeconds(filter) * 3.6, lessThanOrEqualTo(6));
+    }
+    expect(staleSpeedSeconds(25), 15);
+  });
+
   test('no recording mode asks for less than high accuracy', () {
     for (final saver in [true, false]) {
       for (final user in [true, false]) {

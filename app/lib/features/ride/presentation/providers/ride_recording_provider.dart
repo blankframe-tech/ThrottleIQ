@@ -147,6 +147,13 @@ Future<bool> ensurePreciseLocation(
           intervalMs: saver ? 3000 : (userInitiated ? 500 : 2000),
         );
 
+/// Seconds without a fix before the cockpit reads 0. A wider distance filter
+/// holds a slow bike's next fix back longer: 5 s at 3 m, 6 s at 10 m and 15 s
+/// at 25 m keep anything above about 6 km/h on screen.
+@visibleForTesting
+int staleSpeedSeconds(int distanceFilter) =>
+    distanceFilter >= 10 ? distanceFilter * 3 ~/ 5 : 5;
+
 class RideRecordingState {
   final RecordingStatus status;
   final RideEntity? ride;
@@ -450,6 +457,9 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
 
   /// When the last fix arrived, by the phone's clock (GPS time can skew).
   DateTime? _lastFixSeen;
+
+  /// The running location stream's distance filter, for [staleSpeedSeconds].
+  int _distanceFilter = 3;
 
   /// The last fix's speed was cut back by the acceleration limit, so the
   /// next fix's acceleration/jerk is a rebound, not a real event (§101.R5).
@@ -853,6 +863,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
     final saver = _batterySaver;
     final (:accuracy, :distanceFilter, :intervalMs) =
         rideLocationProfile(saver: saver, userInitiated: _userInitiated);
+    _distanceFilter = distanceFilter;
 
     final settings = Platform.isIOS
         ? AppleSettings(
@@ -1239,10 +1250,11 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
           elapsed:
               _accumulatedDuration + DateTime.now().difference(_activeStart!),
           activeAlert: _alertAfterTtl(DateTime.now()),
-          // No fix for 5 s means stopped (or no signal): the cockpit must not
-          // keep showing the last riding speed.
+          // No fix for a while means stopped (or no signal): the cockpit must
+          // not keep showing the last riding speed.
           currentSpeedMs: _lastFixSeen != null &&
-                  DateTime.now().difference(_lastFixSeen!).inSeconds >= 5
+                  DateTime.now().difference(_lastFixSeen!).inSeconds >=
+                      staleSpeedSeconds(_distanceFilter)
               ? 0
               : null,
           // A once-a-second tick is not the thing that resolved an error.
