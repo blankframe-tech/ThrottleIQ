@@ -197,7 +197,8 @@ void main() {
       expect(restored.hardBrakeCount, 2);
       expect(restored.rapidAccelCount, 1);
       expect(restored.highJerkCount, 4);
-      expect(restored.toEntity().ridingScore, 100 - (2 * 5) - (1 * 3) - (4 * 1));
+      // 17 points over 50 km is 3.4 per 10 km.
+      expect(restored.toEntity().ridingScore, 97);
     });
 
     test('a ride shared before riding-score sharing has no score', () {

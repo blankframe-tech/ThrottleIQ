@@ -53,6 +53,7 @@ int rideScore(RideEntity r) => computeRidingScore(
       hardBrakes: r.hardBrakeCount,
       rapidAccel: r.rapidAccelCount,
       highJerk: r.highJerkCount,
+      distanceKm: r.distanceKm,
     );
 
 double? _score(RideEntity r) => rideScore(r).toDouble();

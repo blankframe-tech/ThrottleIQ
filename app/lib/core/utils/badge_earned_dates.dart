@@ -35,6 +35,7 @@ Map<String, DateTime> computeBadgeEarnedDates(List<RideEntity> rides) {
       hardBrakes: r.hardBrakeCount,
       rapidAccel: r.rapidAccelCount,
       highJerk: r.highJerkCount,
+      distanceKm: r.distanceKm,
     );
     if (r.distanceKm > longestKm) longestKm = r.distanceKm;
     final seconds = r.durationSeconds ?? 0;

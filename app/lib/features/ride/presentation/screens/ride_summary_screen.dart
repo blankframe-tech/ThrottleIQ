@@ -330,6 +330,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
             hardBrakes: ride.hardBrakeCount,
             rapidAccel: ride.rapidAccelCount,
             highJerk: ride.highJerkCount,
+            distanceKm: ride.distanceKm,
           );
 
           return SingleChildScrollView(

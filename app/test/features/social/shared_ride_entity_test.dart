@@ -133,7 +133,8 @@ void main() {
         highJerkCount: 0,
       );
 
-      expect(withCounts.ridingScore, 100 - (2 * 5) - (1 * 3));
+      // 13 points over 50 km is 2.6 per 10 km.
+      expect(withCounts.ridingScore, 97);
     });
 
     test('ridingScore stays null if any one of the three counts is missing', () {

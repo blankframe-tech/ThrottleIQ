@@ -302,11 +302,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get autoTrackingPermissionDeniedMessage =>
-      'রাইড শনাক্ত করতে লোকেশন অনুমতি প্রয়োজন।';
+      'রাইড শনাক্ত করতে লোকেশন অনুমতি প্রয়োজন। \"সেটিংস\" চাপুন, Location খুলে \"Always\" (অ্যান্ড্রয়েডে \"Allow all the time\") বেছে নিন, তারপর ফিরে এসে এটি আবার চালু করুন।';
 
   @override
   String get autoTrackingAlwaysPermissionRequiredMessage =>
-      'অ্যাপ বন্ধ থাকা অবস্থায় রাইড শনাক্ত করতে ThrottleIQ-এর \"সবসময়\" লোকেশন অ্যাক্সেস প্রয়োজন। এটি আপনি সেটিংস থেকে পরিবর্তন করতে পারবেন।';
+      'রাইড শনাক্ত করতে ব্যাকগ্রাউন্ড লোকেশন প্রয়োজন। \"সেটিংস\" চাপুন, Location খুলে \"Always\" (অ্যান্ড্রয়েডে \"Allow all the time\") বেছে নিন, তারপর ফিরে এসে এটি আবার চালু করুন।';
 
   @override
   String get autoTrackingStartFailedMessage =>
@@ -1018,6 +1018,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get aRider => 'একজন রাইডার';
+
+  @override
+  String get followUnnamedRider => 'এই রাইডার';
 
   @override
   String livePositionsUnavailable(Object e) {

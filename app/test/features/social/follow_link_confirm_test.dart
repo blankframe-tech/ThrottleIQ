@@ -19,12 +19,12 @@ class _FakeUser extends Fake implements User {
 }
 
 class _FakeProfiles extends Fake implements ProfileRepository {
-  _FakeProfiles({this.deny = false});
-  final bool deny;
+  _FakeProfiles({this.error});
+  final Object? error;
 
   @override
   Future<UserProfileEntity?> getProfile(String uid) async {
-    if (deny) throw Exception('permission-denied');
+    if (error != null) throw error!;
     return UserProfileEntity(uid: uid, displayName: 'Stranger');
   }
 }
@@ -53,7 +53,7 @@ void main() {
 
   Future<(_FakeFollow, Future<FollowLinkResult> Function())> pump(
       WidgetTester tester, String link,
-      {bool deny = false}) async {
+      {Object? error}) async {
     final follow = _FakeFollow();
     late BuildContext ctx;
     late ProviderContainer container;
@@ -61,7 +61,7 @@ void main() {
       overrides: [
         currentUserProvider.overrideWithValue(_FakeUser()),
         followingUidsProvider.overrideWith((ref) => Stream.value(const {})),
-        profileRepositoryProvider.overrideWithValue(_FakeProfiles(deny: deny)),
+        profileRepositoryProvider.overrideWithValue(_FakeProfiles(error: error)),
         followControllerProvider.overrideWithValue(follow),
       ],
       child: MaterialApp(
@@ -110,14 +110,32 @@ void main() {
     });
   });
 
-  testWidgets('an unreadable profile follows nobody and asks nothing',
+  testWidgets('an offline profile read follows nobody and asks nothing',
       (tester) async {
-    final (follow, run) = await pump(tester, forms['https link']!, deny: true);
+    final (follow, run) = await pump(tester, forms['https link']!,
+        error: FirebaseException(plugin: 'firestore', code: 'unavailable'));
     final result = run();
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsNothing);
     expect((await result).outcome, FollowLinkOutcome.unavailable);
     expect(follow.followed, isEmpty);
+  });
+
+  testWidgets('a mutual-only profile is offered as "this rider", then followed',
+      (tester) async {
+    final (follow, run) = await pump(tester, forms['QR code']!,
+        error:
+            FirebaseException(plugin: 'firestore', code: 'permission-denied'));
+    final result = run();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Follow this rider?'), findsOneWidget);
+    expect(follow.followed, isEmpty);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Follow'));
+    await tester.pumpAndSettle();
+    expect((await result).outcome, FollowLinkOutcome.followed);
+    expect(follow.followed, [uid]);
   });
 }

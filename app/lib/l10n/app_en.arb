@@ -385,11 +385,11 @@
   "@autoTrackingLocationServicesOffMessage": {
     "description": "Snackbar shown when the rider enables auto-tracking but the device's location services are off."
   },
-  "autoTrackingPermissionDeniedMessage": "Location permission is required to detect rides.",
+  "autoTrackingPermissionDeniedMessage": "Location permission is required to detect rides. Tap SETTINGS, open Location, choose \"Always\" (Android: \"Allow all the time\"), then come back and turn this on again.",
   "@autoTrackingPermissionDeniedMessage": {
     "description": "Snackbar shown when the rider denies the location permission auto-tracking needs."
   },
-  "autoTrackingAlwaysPermissionRequiredMessage": "ThrottleIQ needs \"Always\" location access to detect rides while the app is closed. You can change this in Settings.",
+  "autoTrackingAlwaysPermissionRequiredMessage": "ThrottleIQ needs background location to detect rides. Tap SETTINGS, open Location, choose \"Always\" (Android: \"Allow all the time\"), then come back and turn this on again.",
   "@autoTrackingAlwaysPermissionRequiredMessage": {
     "description": "Snackbar shown when the rider grants only \"while in use\" location access instead of \"Always\"."
   },
@@ -1318,6 +1318,10 @@
   "aRider": "A rider",
   "@aRider": {
     "description": "FromName in notification_repository (+2 more)."
+  },
+  "followUnnamedRider": "this rider",
+  "@followUnnamedRider": {
+    "description": "Stands in for a name, mid-sentence, when following a rider whose profile is not readable."
   },
   "livePositionsUnavailable": "Live positions unavailable: {e}",
   "@livePositionsUnavailable": {

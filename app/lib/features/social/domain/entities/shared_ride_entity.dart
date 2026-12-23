@@ -107,7 +107,10 @@ class SharedRideEntity extends Equatable {
     final jerk = highJerkCount;
     if (brakes == null || accel == null || jerk == null) return null;
     return computeRidingScore(
-        hardBrakes: brakes, rapidAccel: accel, highJerk: jerk);
+        hardBrakes: brakes,
+        rapidAccel: accel,
+        highJerk: jerk,
+        distanceKm: distanceKm);
   }
 
   const SharedRideEntity({
