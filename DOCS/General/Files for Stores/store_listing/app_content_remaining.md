@@ -15,15 +15,9 @@ so.
 
 - **"Does your app require log-in?"** → **Yes** — every screen past Splash
   redirects to Login/Register (`app_router.dart`); there's no guest mode.
-- **Reviewer test account**: use one of the QA-seeded accounts from
-  `scripts/oneoff/seed_qa_test_riders.js` (`@qa-seed.invalid` domain, password is
-  `QA_PASSWORD` from that script's config — Firebase Auth doesn't verify the
-  email domain is real, so a `.invalid` address works fine for sign-in). Pick
-  one rider handle, confirm it still exists in the `throttleiqfb` project,
-  and paste that email + password into the Console field. **Don't reuse the
-  admin account** (`the.abraar.rar@gmail.com`) as the reviewer login — give
-  reviewers an ordinary rider account so they see the normal experience, not
-  moderation controls.
+- **Reviewer test account** (the QA-seeded accounts were deleted on 2026-12-23): make an ordinary
+  rider account for reviewers, add a bike to it, and put its email and password in Play Console →
+  App content → App access. Don't use an admin account.
 - Add a one-line instruction in the "special access requirements" box: *"Sign
   in with the provided email/password, or tap Continue with Google."*
 

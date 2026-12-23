@@ -1,12 +1,17 @@
+import 'dart:math' show max;
+
 /// Single source of truth for the 0-100 riding score, shared by the
-/// per-ride summary card and the all-time rider stats hub.
+/// per-ride summary card and the all-time rider stats hub. Deductions are per
+/// 10 km, so a long tour isn't punished for its length; rides under 10 km are
+/// judged as 10 km.
 int computeRidingScore({
   required int hardBrakes,
   required int rapidAccel,
   required int highJerk,
+  required double distanceKm,
 }) {
   final deductions = (hardBrakes * 5) + (rapidAccel * 3) + (highJerk * 1);
-  return (100 - deductions).clamp(0, 100);
+  return (100 - deductions / (max(distanceKm, 10) / 10)).round().clamp(0, 100);
 }
 
 /// The three riding-score bands a score maps to. Named `smooth`/`steady`/

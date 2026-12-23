@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -107,10 +108,13 @@ class FollowLinkController {
         name = profile.bestName;
       } catch (e) {
         debugPrint('[follow-link] profile read failed: $e');
-        // Permission denied (a private/mutual-only profile — rules also deny
-        // a doc that doesn't exist) or offline. Without a name the rider
-        // can't see whom they'd follow, so nothing is followed.
-        if (pre == null) {
+        // Permission denied is a mutual-only rider showing their own QR (they
+        // can't become mutual unless the scanner can follow), so ask with a
+        // generic name; the follow rule grants nothing a stranger couldn't
+        // already write. Anything else (offline, timeout) follows nobody.
+        if (e is FirebaseException && e.code == 'permission-denied') {
+          name = l10n.followUnnamedRider;
+        } else if (pre == null) {
           return const FollowLinkResult(FollowLinkOutcome.unavailable);
         }
       }

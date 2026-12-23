@@ -629,13 +629,13 @@ abstract class AppLocalizations {
   /// Snackbar shown when the rider denies the location permission auto-tracking needs.
   ///
   /// In en, this message translates to:
-  /// **'Location permission is required to detect rides.'**
+  /// **'Location permission is required to detect rides. Tap SETTINGS, open Location, choose \"Always\" (Android: \"Allow all the time\"), then come back and turn this on again.'**
   String get autoTrackingPermissionDeniedMessage;
 
   /// Snackbar shown when the rider grants only "while in use" location access instead of "Always".
   ///
   /// In en, this message translates to:
-  /// **'ThrottleIQ needs \"Always\" location access to detect rides while the app is closed. You can change this in Settings.'**
+  /// **'ThrottleIQ needs background location to detect rides. Tap SETTINGS, open Location, choose \"Always\" (Android: \"Allow all the time\"), then come back and turn this on again.'**
   String get autoTrackingAlwaysPermissionRequiredMessage;
 
   /// Snackbar shown when the background tracking plugin fails to start despite permissions being granted.
@@ -1939,6 +1939,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A rider'**
   String get aRider;
+
+  /// Stands in for a name, mid-sentence, when following a rider whose profile is not readable.
+  ///
+  /// In en, this message translates to:
+  /// **'this rider'**
+  String get followUnnamedRider;
 
   /// SetState in group_ride_map_screen.
   ///

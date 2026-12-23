@@ -57,5 +57,5 @@
 - [ ] **9. Triage Owner Decisions from ThrottleX (`com.alloy.throttlex`) Benchmark ([`throttlex_benchmark_and_analytics.md`](../For%20Devs%20and%20Contributors/architecture/throttlex_benchmark_and_analytics.md)):**
   - **Action:** Present three concise owner calls in [`needs_attention.md`](../Handoff%20for%20agents%20and%20Todos/needs_attention.md):
     1. *Now (Store/GTM):* Reconcile Play Store title/screenshot framing (`en.md` vs `play_listing_v3/make.mjs`) before promoting to production so ThrottleIQ stays distinct from `ThrottleX: Lean Angle Tracker`.
-    2. *Post-freeze (Product/Growth):* Prioritize wiring `GForceFrictionCircle`, `DualLeanArcGauge`, and Tier A/B ride analytics, and decide whether to remove the mandatory pre-value login wall for local Record/Garage use.
+    2. *Product/Growth (freeze lifted 2026-12-23):* Prioritize wiring `GForceFrictionCircle`, `DualLeanArcGauge`, and Tier A/B ride analytics, and decide whether to remove the mandatory pre-value login wall for local Record/Garage use.
     3. *Post-launch (Monetization):* Decide between a one-time lifetime Pro unlock (ThrottleX pattern) vs. recurring monthly subscription.

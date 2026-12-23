@@ -32,7 +32,8 @@ void main() {
       expect(firestoreData['id'], 'ride1');
       expect(firestoreData['userId'], 'user1');
       expect(firestoreData['distanceKm'], 50.0);
-      expect(firestoreData['polyline'], isA<List>()); // ignore: strict_raw_type // TODO(audit-101): fix strict mode typing
+      expect(firestoreData['polyline'],
+          isA<List>()); // ignore: strict_raw_type // TODO(audit-101): fix strict mode typing
       expect(firestoreData['polyline'].length, 3);
     });
 
@@ -197,11 +198,13 @@ void main() {
       expect(restored.hardBrakeCount, 2);
       expect(restored.rapidAccelCount, 1);
       expect(restored.highJerkCount, 4);
-      expect(restored.toEntity().ridingScore, 100 - (2 * 5) - (1 * 3) - (4 * 1));
+      // 17 points over 50 km is 3.4 per 10 km.
+      expect(restored.toEntity().ridingScore, 97);
     });
 
     test('a ride shared before riding-score sharing has no score', () {
-      final restored = RideShareModel.fromFirestore(model.toFirestore(), 'ride1');
+      final restored =
+          RideShareModel.fromFirestore(model.toFirestore(), 'ride1');
       expect(restored.hardBrakeCount, isNull);
       expect(restored.toEntity().ridingScore, isNull);
     });
@@ -254,7 +257,8 @@ void main() {
 
       final restored = RideShareModel.fromFirestore(firestoreData, 'ride5');
       expect(restored.photoUrls, ['one.jpg', 'two.jpg', 'three.jpg']);
-      expect(restored.toEntity().photoUrls, ['one.jpg', 'two.jpg', 'three.jpg']);
+      expect(
+          restored.toEntity().photoUrls, ['one.jpg', 'two.jpg', 'three.jpg']);
       expect(restored.toEntity().photoUrl, 'one.jpg');
     });
 

@@ -64,6 +64,7 @@ int rideScoreOf(RideEntity ride) => computeRidingScore(
       hardBrakes: ride.hardBrakeCount,
       rapidAccel: ride.rapidAccelCount,
       highJerk: ride.highJerkCount,
+      distanceKm: ride.distanceKm,
     );
 
 /// Orders [rides] by [sort], newest/highest first.

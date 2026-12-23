@@ -2,7 +2,7 @@
 
 _Captured: 2026-12-22 · Scope: Play Store / product / telemetry benchmark against ThrottleX (`com.alloy.throttlex`, developer SharpEdgeX, `throttlexapp.com`)._
 
-> **Freeze check (`AGENTS.md`):** While ThrottleIQ is focused on Play production launch / tester readiness, only **Store / GTM alignment** items are eligible immediately. New code, screens, DB columns, or ARB strings below are queued for **post-freeze** execution unless explicitly authorized.
+> **Feature freeze lifted (2026-12-23, `AGENTS.md`):** ThrottleIQ is in production, so a *Post-freeze* row is no longer held by the freeze; build led by what riders ask for. Pricing is still the owner's decision, and the crash detection / `SEND_SMS` stance is unchanged.
 
 ---
 

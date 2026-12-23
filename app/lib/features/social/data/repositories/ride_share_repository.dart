@@ -572,10 +572,14 @@ class RideShareRepository {
     // Listed while the ride still exists (the read rule checks it), deleted
     // after it: firestore.rules lets a comment go without a `comments` -1
     // only once its ride is gone (critique 2026-10-27 #1).
+    // Votes too: a re-share reuses the ride id, and a left-over vote would
+    // then "toggle off" against a zero tally (S1-8).
     final comments = await docRef.collection('comments').get();
+    final votes = await docRef.collection('votes').get();
     await ackOrQueued(docRef.delete());
     await ackOrQueued(Future.wait([
-      for (final comment in comments.docs) comment.reference.delete(),
+      for (final doc in [...comments.docs, ...votes.docs])
+        doc.reference.delete(),
     ]));
   }
 }

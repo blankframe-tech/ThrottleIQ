@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -80,8 +81,8 @@ final _forumSearchProvider = FutureProvider.autoDispose
 /// §90.A3): the one-shot follow list it used before was never invalidated,
 /// so a follow/unfollow never showed here until restart.
 ///
-/// One unreadable profile (private / mutual-only visibility) is dropped
-/// rather than failing the whole list.
+/// An unreadable profile (private / mutual-only visibility) keeps its row, with
+/// no name, so it can still be unfollowed; any other failure drops that row.
 ///
 /// Kept alive for [kSuggestionsTtl] like [suggestedProfilesProvider]: plain
 /// autoDispose under the `TabBarView` re-read every profile on each visit.
@@ -97,8 +98,10 @@ final _followingProfilesProvider =
   final profiles = await Future.wait(ids.map((id) async {
     try {
       return await repo.getProfile(id);
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') return null;
+      return UserProfileEntity(uid: id, displayName: '');
     } catch (_) {
-      // Unreadable (private) profile: drop it, keep the rest of the list.
       return null;
     }
   }));

@@ -44,7 +44,7 @@ number. Done items are deleted, not ticked; git history keeps them._
 - [ ] **Play Console (#4, #8):** internal then closed testing; add testers (the install page asks
       for tester emails). Declarations: background location and the full-screen intent stay
       (decided 2026-10-21).
-- [ ] **Data Safety form** from `General/Files for Stores/store_listing/throttleiq_data_safety.csv`:
+- [x] **Data Safety form** (submitted 2026-12-23 through the API, with account creation and deletion fields) from `General/Files for Stores/store_listing/throttleiq_data_safety.csv`:
       app interactions (analytics on by default with a disclosed opt-out, decided 2026-10-22), audio,
       precise location, crash logs, plus (2026-10-22) Other actions for impact records and
       Approximate location, opt-in, for the crash research copy. Decide the two open calls in
@@ -134,7 +134,7 @@ number. Done items are deleted, not ticked; git history keeps them._
 - [ ] **PRD success-metric targets (new 2026-10-22):** PRD §10 lists five proposals for you to
       confirm.
 - [ ] **ThrottleX benchmark product & monetization calls (new 2026-12-22, [`throttlex_benchmark_and_analytics.md`](../For%20Devs%20and%20Contributors/architecture/throttlex_benchmark_and_analytics.md)):**
-      (1) *Post-freeze analytics:* decide whether to wire `GForceFrictionCircle` and
+      (1) *Analytics:* decide whether to wire `GForceFrictionCircle` and
       `DualLeanArcGauge` into non-Simple cockpit / `RideSummaryScreen`, persist L/R lean
       (`max_lean_left_deg`, `max_lean_right_deg`), and prioritize Tier B ride analytics (`is_cornering`
       curviness, Speed-Band %, G-G scatter, 5-axis skill radar, jam cost); (2) *Account wall:*

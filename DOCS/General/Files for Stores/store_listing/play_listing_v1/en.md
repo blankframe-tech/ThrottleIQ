@@ -7,7 +7,10 @@ any garage, in Bangla, and a ride recorder that works with no signal. **Not cras
 crash detection runs in shadow mode and sends nothing to anyone, so the listing never
 mentions it.
 
-## Paste this now (2026-12-23)
+## Submitted 2026-12-23
+
+The title, short and full description below were sent to Play through the publisher API on 2026-12-23
+(in review). Bangla (`bn.md`) is not on Play until a native reader has checked it. To change the listing again:
 
 Play Console → Main store listing → replace the title, short description and full description
 with the three fields below, and check the screenshots show only what the app does. Then add
@@ -56,7 +59,7 @@ LIVE SHARE FOR FAMILY
 • You start it, you can stop it any time, and the link stops working after 24 hours
 
 RIDER PLACES AND FORUMS
-• Find fuel stops, garages and parts shops near you, added and rated by riders
+• Find fuel stops, garages and parts shops near you, and rate them for other riders
 • Brand and model forums to ask owners of the same bike
 • Follow riders and share rides; you choose who sees each ride, and the start and end of every shared route are trimmed so your home stays private
 

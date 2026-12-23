@@ -302,11 +302,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoTrackingPermissionDeniedMessage =>
-      'Location permission is required to detect rides.';
+      'Location permission is required to detect rides. Tap SETTINGS, open Location, choose \"Always\" (Android: \"Allow all the time\"), then come back and turn this on again.';
 
   @override
   String get autoTrackingAlwaysPermissionRequiredMessage =>
-      'ThrottleIQ needs \"Always\" location access to detect rides while the app is closed. You can change this in Settings.';
+      'ThrottleIQ needs background location to detect rides. Tap SETTINGS, open Location, choose \"Always\" (Android: \"Allow all the time\"), then come back and turn this on again.';
 
   @override
   String get autoTrackingStartFailedMessage =>
@@ -1017,6 +1017,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aRider => 'A rider';
+
+  @override
+  String get followUnnamedRider => 'this rider';
 
   @override
   String livePositionsUnavailable(Object e) {

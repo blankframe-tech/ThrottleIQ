@@ -870,7 +870,7 @@ void main() {
       expect(snap.rideCount, 2);
       expect(snap.weeklyKm, closeTo(60, 1e-9));
       expect(snap.monthlyKm, closeTo(60, 1e-9));
-      expect(snap.avgScore, 95);
+      expect(snap.avgScore, 98); // (95 + 100) / 2, per 10 km
       expect(snap.streakDays, 2);
       expect(snap.totalDurationSec, 5400);
       expect(snap.peakLateralG, closeTo(0.68, 1e-9));

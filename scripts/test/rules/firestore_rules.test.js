@@ -41,6 +41,7 @@ const {
   query,
   where,
   increment,
+  arrayUnion,
   runTransaction,
   writeBatch,
   Timestamp,
@@ -1810,3 +1811,63 @@ test('a well-formed pending report from the real reporter succeeds', async () =>
 });
 
 
+
+// ---------------------------------------------------------------------------
+// S1-15 blocked riders and the code-join door; S1-3 the 10-friend group ride.
+// ---------------------------------------------------------------------------
+
+test('S1-15: a rider the creator blocked cannot join by code', async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'users', ALICE, 'blocks', STRANGER), {
+      blockedAt: Timestamp.now(),
+    });
+  });
+  const db = dbFor(STRANGER);
+  const ride = doc(db, 'groupRides', GROUP_RIDE_ID);
+  const row = doc(db, 'groupRides', GROUP_RIDE_ID, 'members', STRANGER);
+  const member = { userId: STRANGER, userName: 'S', userPhotoUrl: '', joinedAt: new Date(), status: 'joined' };
+  await assertFails(updateDoc(ride, { memberIds: [ALICE, STRANGER] }));
+  await assertFails(setDoc(row, member));
+
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await deleteDoc(doc(ctx.firestore(), 'users', ALICE, 'blocks', STRANGER));
+  });
+  const batch = writeBatch(db);
+  batch.update(ride, { memberIds: [ALICE, STRANGER] });
+  batch.set(row, member);
+  await assertSucceeds(batch.commit());
+});
+
+test('S1-3: a group ride with 10 invitees is created the way the app writes it', async () => {
+  const db = dbFor(ALICE);
+  const rideId = 'group-ride-ten';
+  const ride = doc(db, 'groupRides', rideId);
+  const row = (uid) => doc(db, 'groupRides', rideId, 'members', uid);
+  const member = (uid, status) => ({ userId: uid, userName: 'R', userPhotoUrl: '', joinedAt: new Date(), status });
+
+  // createGroupRide: the ride, the creator's row and the join code.
+  const create = writeBatch(db);
+  create.set(ride, {
+    id: rideId, creatorId: ALICE, creatorName: 'Alice', name: 'Ten', startTime: new Date(),
+    status: 'active', memberIds: [ALICE], invitedIds: [], createdAt: new Date(),
+    maxParticipants: 20, joinCode: 'TEN123',
+  });
+  create.set(row(ALICE), member(ALICE, 'joined'));
+  create.set(doc(db, 'groupRideJoinCodes', 'TEN123'), { groupRideId: rideId, createdAt: serverTimestamp() });
+  await assertSucceeds(create.commit());
+
+  // inviteUsers: batches of 8, so each stays under the rules' 20 lookups.
+  const invitees = Array.from({ length: 10 }, (_, i) => `friend-${i}`);
+  for (let i = 0; i < invitees.length; i += 8) {
+    const chunk = invitees.slice(i, i + 8);
+    const batch = writeBatch(db);
+    for (const uid of chunk) {
+      batch.set(doc(db, 'groupRides', rideId, 'invitations', uid), {
+        userId: uid, status: 'pending', invitedAt: serverTimestamp(),
+      });
+      batch.set(row(uid), member(uid, 'pending'), { merge: true });
+    }
+    batch.update(ride, { invitedIds: arrayUnion(...chunk) });
+    await assertSucceeds(batch.commit());
+  }
+});

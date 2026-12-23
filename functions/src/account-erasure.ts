@@ -611,10 +611,11 @@ async function removeVote(
     if (!vote.exists) return;
     txn.delete(voteRef);
     const value = vote.get("value");
-    if (parent.exists && (value === 1 || value === -1)) {
-      txn.update(parentRef, {
-        [value === 1 ? "upvotes" : "downvotes"]: FieldValue.increment(-1),
-      });
+    const field = value === 1 ? "upvotes" : value === -1 ? "downvotes" : null;
+    // A vote left behind by an unshare and re-share was never counted in the
+    // new tally, so never take it below zero.
+    if (parent.exists && field && (parent.get(field) ?? 0) > 0) {
+      txn.update(parentRef, { [field]: FieldValue.increment(-1) });
     }
   });
 }

@@ -97,6 +97,7 @@ RiderStatsSummary computeRiderStats({
             hardBrakes: r.hardBrakeCount,
             rapidAccel: r.rapidAccelCount,
             highJerk: r.highJerkCount,
+            distanceKm: r.distanceKm,
           ));
   final totalDistanceKm = rides.fold<double>(0, (sum, r) => sum + r.distanceKm);
 
@@ -116,7 +117,8 @@ RiderStatsSummary computeRiderStats({
     recentRides: sortedByRecency.take(recentLimit).toList(),
     allRides: sortedByRecency,
     chartRides: sortedChronologically.length > chartLimit
-        ? sortedChronologically.sublist(sortedChronologically.length - chartLimit)
+        ? sortedChronologically
+            .sublist(sortedChronologically.length - chartLimit)
         : sortedChronologically,
   );
 }

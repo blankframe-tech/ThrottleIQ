@@ -246,3 +246,7 @@ test("#286: nobody can add photos to an existing review, their own or someone el
   );
   await assertFails(setDoc(aliceReview(), review({ imageUrls: [REVIEW_PHOTO(ALICE)] })));
 });
+
+test('RU-4: a review whose createdAt is not a timestamp is denied', async () => {
+  await assertFails(setDoc(aliceReview(), review({ createdAt: 'x' })));
+});

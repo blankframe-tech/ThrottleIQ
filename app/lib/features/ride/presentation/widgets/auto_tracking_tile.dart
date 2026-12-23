@@ -148,7 +148,7 @@ class AutoTrackingTile extends ConsumerWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(_message(l10n, failure)),
-        duration: const Duration(seconds: 5),
+        duration: const Duration(seconds: 10),
         persist: false,
         // iOS never prompts a second time (While In Use -> Always), so the
         // app's settings page is the only way to fix a permission.

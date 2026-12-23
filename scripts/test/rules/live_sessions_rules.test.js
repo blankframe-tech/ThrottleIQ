@@ -111,3 +111,51 @@ test('an unauthenticated link holder cannot delete the live session', async () =
   const anon = testEnv.unauthenticatedContext().firestore();
   await assertFails(deleteDoc(doc(anon, 'liveSessions', LIVE_TOKEN)));
 });
+
+// ── RU-5: the writes are bounded to what the app sends ──────────────────────
+
+const NEW_TOKEN = 'aB3'.repeat(10) + 'zZ'; // 32 characters, createLiveSessionToken
+
+/** LiveSessionEntity.toFirestore with publishLiveSession's server updatedAt. */
+function published(overrides = {}) {
+  return {
+    token: NEW_TOKEN,
+    uid: ALICE,
+    rideId: 'ride-2',
+    active: true,
+    lastLat: null, // before the first GPS fix
+    lastLng: null,
+    speedMs: 0,
+    batteryPct: 80,
+    status: 'riding',
+    shareable: true,
+    updatedAt: serverTimestamp(),
+    expiresAt: Timestamp.fromMillis(Date.now() + 24 * 60 * 60_000),
+    ...overrides,
+  };
+}
+
+test('RU-5: the app publish, republish and status writes pass', async () => {
+  const ref = doc(testEnv.authenticatedContext(ALICE).firestore(), 'liveSessions', NEW_TOKEN);
+  await assertSucceeds(setDoc(ref, published()));
+  await assertSucceeds(setDoc(ref, published({ lastLat: 23.8, lastLng: 90.4, speedMs: 11.5 })));
+  await assertSucceeds(updateDoc(ref, { status: 'paused', active: true, updatedAt: serverTimestamp() }));
+});
+
+test('RU-5: extra keys, no expiry, a guessable id or oversized values are denied', async () => {
+  const db = testEnv.authenticatedContext(MALLORY).firestore();
+  const mine = (o = {}) => published({ uid: MALLORY, ...o });
+  const ref = doc(db, 'liveSessions', NEW_TOKEN);
+  const noExpiry = mine();
+  delete noExpiry.expiresAt;
+
+  await assertFails(setDoc(ref, mine({ blob: 'x' })));
+  await assertFails(setDoc(ref, noExpiry));
+  await assertFails(setDoc(ref, mine({ rideId: 'x'.repeat(201) })));
+  await assertFails(setDoc(ref, mine({ status: 'x'.repeat(21) })));
+  await assertFails(setDoc(doc(db, 'liveSessions', 'short'), mine({ token: 'short' })));
+
+  await assertSucceeds(setDoc(ref, mine()));
+  await assertFails(updateDoc(ref, { blob: 'x' }));
+  await assertFails(updateDoc(ref, { rideId: 'x'.repeat(201) }));
+});
