@@ -31,7 +31,7 @@ import '../widgets/saved_places_tab.dart';
 /// chip, right after "All", swaps the results for the rider's local bookmarks
 /// (work offline) and the places they added. It replaced a Places / Routes /
 /// Saved switcher when Routes was archived (2026-12-18,
-/// `DOCS/decisions/2026-12-18-routes-archived.md`).
+/// `DOCS/For Devs and Contributors/decisions/2026-12-18-routes-archived.md`).
 ///
 /// Speed cameras and police checkposts are not shown here (their warning
 /// banner was removed 2026-10-25 as noise). The OpenStreetMap import moved from an

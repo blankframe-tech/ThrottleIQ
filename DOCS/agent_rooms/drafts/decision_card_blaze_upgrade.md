@@ -113,7 +113,7 @@ If you will not put a card on a Google account, take Option 2 and use the App St
 - `DOCS/Handoff for agents and Todos/issues_fixed.md` §104.1
 - `DOCS/Handoff for agents and Todos/HANDOFF_Document.md` "Decisions in force", "Start here"
 - `DOCS/Handoff for agents and Todos/features.md` "Firestore quota outage mode"
-- `DOCS/Handoff for agents and Todos/load_test/load-test-2026-10-15.md`, `quota-rehearsal-2026-10-21.md`
+- `DOCS/For Devs and Contributors/load_test/load-test-2026-10-15.md`, `quota-rehearsal-2026-10-21.md`
 - `judge.md:96-110` (gaps and next steps)
 - `scripts/oneoff/revert_google_places.js` header (no backups on Spark)
 - `DOCS/agent_rooms/chief_of_staff_todo.md` item 2

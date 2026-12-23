@@ -754,7 +754,7 @@ review (102.7, deferred to November 2026) is in `needs_attention.md`. Still open
 
 All done; see `issues_fixed.md` §103 (103.2, 103.3, 103.5 fixed 2026-10-29).
 
-## §104 Spark quota load test (2026-10-15, `714f8d6`; report `DOCS/Handoff for agents and Todos/load_test/load-test-2026-10-15.md`)
+## §104 Spark quota load test (2026-10-15, `714f8d6`; report `DOCS/For Devs and Contributors/load_test/load-test-2026-10-15.md`)
 
 Emulator simulation of the app's real query shapes (`scripts/loadtest/quota_sim.js`, `npm run loadtest:quota`). Verdict: fail. Reads run out first, at about 18 daily active riders (about 9 at the 50% target).
 
@@ -768,7 +768,7 @@ Emulator simulation of the app's real query shapes (`scripts/loadtest/quota_sim.
   - **Not done (2026-10-22, branch `fix/reads-104`):** the flag is a data-model change. Sharing a followers/mutual ride must set it on the author's profile (a rules change for that field), and every existing author needs a production backfill before the feed may skip anyone; skipping before the backfill would hide their followers-only posts. Needs a founder-approved backfill and a rules deploy. Cost today: 3 reads per followed author per first page (`ride_feed_provider.dart`, `restricted:<author>` sources; exhausted authors are not re-queried on later pages).
   - **Rechecked 2026-10-29 (branch `lane/a-reads-104`), still not done:** nothing safe exists before the backfill. The query's 2 rules `exists()` come from `rideVisibleTo` and can't be cut client-side. Remembering "this author had no restricted rides" across refreshes would hide a followers-only ride shared since, and `allowedUserIds` doesn't cover it: it misses rides shared before the follow and mutual rides from before a follow-back. Needs the `hasRestrictedPosts` flag (rules + founder-approved backfill + rules deploy), as above.
 - **104.5 Founder:** real per-user usage from Firebase console → Usage. The local gcloud account (Play publisher SA) cannot read Cloud Monitoring.
-- **104.6 Outage mode:** merged to `main` in `c751968e` (2026-10-22), not in a release yet. What it does, the rehearsal and the alerting are in `issues_fixed.md` §104; rehearsal report: `DOCS/Handoff for agents and Todos/load_test/quota-rehearsal-2026-10-21.md`. Still open:
+- **104.6 Outage mode:** merged to `main` in `c751968e` (2026-10-22), not in a release yet. What it does, the rehearsal and the alerting are in `issues_fixed.md` §104; rehearsal report: `DOCS/For Devs and Contributors/load_test/quota-rehearsal-2026-10-21.md`. Still open:
   - **Queued instead of failing since 2026-11-01** (PRs #159-#161, #164, #165; `issues_fixed.md`): ride comments, ride and forum votes, forum follow/unfollow (WriteBatch), plus the time the rider wrote it (`writtenAt`, display-only) and a "Waiting to upload" label. **Deploy `firestore.rules` before the app release that sends `writtenAt`**, or new comments, posts and replies are refused. Not tried on a device or in a real outage.
   - Still transactions, so still fail with the overload message: group-ride join/leave, new chats, place reviews (`review_repository.dart`), onboarding username, custom-forum create, and `profile_repository.dart` (2 call sites). These need a check at write time (name free, seat free); only Blaze fixes them.
   - The "Waiting to upload" label stays until the list reloads, and a queued write the server refuses later (stale cached vote) is dropped without a message.
@@ -852,7 +852,7 @@ Open developer items found while rewriting `HANDOFF_Document.md` that no other s
 - Deployed 2026-10-25: firestore.rules and hosting (live `/r/` page asks for the password). NOT deployed: functions (account-erasure deletes `handleLinks`). Like every function here, it waits on Blaze (owner item #3): deploy refuses on Spark. Use the npm `firebase-tools` (`"$(npm prefix -g)/bin/firebase"`); the standalone `/usr/local/bin/firebase` crashes in the functions predeploy (`reading 'stdin'`). Not tried end to end on a device.
 - BN strings for the new keys await native review (bn_pending_review.txt).
 
-## 115. Critique of 2026-10-27, leftovers (`DOCS/critic oct27.md`)
+## 115. Critique of 2026-10-27, leftovers (`DOCS/old/critic oct27.md`)
 Findings 1-9, 11-18 and 20 were fixed 2026-10-27 (see `issues_fixed.md` §115). Finding 10 (keys in the Drive-synced folder) was dropped by the owner: Drive is considered safe. Still open:
 - **#19** RTDB code (`core/realtime/`, typing channel, viewer RTDB path, `firebase_database`) is still on `main`, unused. Parking it on a branch is the owner's call. (`features/indriyo` is no longer unused: since 2026-10-29 it ships in every build behind Settings → Advanced → Indriyo, owner's choice.)
 - **#8** the app now thins shared-ride and public-route polylines to ≤ 1,000 points (`23d7e7cb`, `core/utils/polyline_simplify.dart`), but build 29 still sends the raw track, so the rules have no cap yet. Add `polyline.size() <= 1000` once `config/app.minBuild` passes that release. Shares already in Firestore keep their old long polylines. Making a route public now also replaces the owner's stored route trail with the thinned copy (≥ 5 m accuracy).
@@ -929,7 +929,7 @@ A release build installed with plain `flutter run --release` (no `--dart-define=
 - **Not rebuilt after a cut:** hard-brake/overspeed counts and lean/g peaks (tail events are rare).
 - **Bangla strings** await review (`bn_pending_review.txt`).
 
-- **Maintenance sheets (2026-11-19 review, `DOCS/thisweek/feedback.html`)**: still open: quick service and check details sheets are English-only (about 22 hardcoded labels); quick sheet has no Undo after saving; two logging UIs and two check-detail UIs overlap; `consumables_health_card.dart` may be dead code. Fixed since: CALIBRATE is hidden when a check has no config, the quick sheet warns on a low odometer, and it no longer guesses the shop kind.
+- **Maintenance sheets (2026-11-19 review, `DOCS/Handoffs for Non Coding Agents/thisweek/feedback.html`)**: still open: quick service and check details sheets are English-only (about 22 hardcoded labels); quick sheet has no Undo after saving; two logging UIs and two check-detail UIs overlap; `consumables_health_card.dart` may be dead code. Fixed since: CALIBRATE is hidden when a check has no config, the quick sheet warns on a low odometer, and it no longer guesses the shop kind.
 - **Key-screen goldens fail on the owner's Mac (2026-11-19)**: all 6 in `test/key_screens_golden_test.dart` (login, cockpit, Settings > Advanced) are off by ~0.4% pixels, so the macOS `scripts/check.sh` (and the pre-push hook) fails; CI skips the file. These screens didn't change, so it's probably font or Flutter version drift: confirmed: they fail the same on `39cac5c2` (before the maintenance work); regenerate with `--update-goldens`.
 
 ## 132. `cla` and `Greetings` fail at startup on pull requests (2026-12-09)

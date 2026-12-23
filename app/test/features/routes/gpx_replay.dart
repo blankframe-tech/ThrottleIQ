@@ -1,7 +1,7 @@
 /// Reads a GPX track into fixes for replay tests (used by
 /// `fix_kinematics_test.dart`). It was written for the turn-by-turn
 /// navigation tests, removed with the Routes section on 2026-12-18
-/// (`DOCS/decisions/2026-12-18-routes-archived.md`).
+/// (`DOCS/For Devs and Contributors/decisions/2026-12-18-routes-archived.md`).
 ///
 /// The parser is a regex over `<trkpt>` rather than an XML library on purpose:
 /// `xml` is only a transitive dependency here, and a test helper that pulls in

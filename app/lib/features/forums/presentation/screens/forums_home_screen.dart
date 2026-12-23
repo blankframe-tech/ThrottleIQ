@@ -6,7 +6,7 @@ import 'new_forum_post_screen.dart';
 
 /// Forums tab inside SocialScreen. Recent posts first, compact suggestions
 /// a little way down, and a Post button (owner, 2026-12-19: the Pulse/Hubs
-/// lenses were too much; see `DOCS/decisions/2026-12-19-forums-simplified.md`).
+/// lenses were too much; see `DOCS/For Devs and Contributors/decisions/2026-12-19-forums-simplified.md`).
 /// Search is the Social AppBar's.
 class ForumsHomeScreen extends StatelessWidget {
   const ForumsHomeScreen({super.key});

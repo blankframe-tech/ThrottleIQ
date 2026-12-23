@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Critique 2026-10-27 (DOCS/critic oct27.md), findings 1, 2, 3, 8, 9, 18.
+ * Critique 2026-10-27 (DOCS/old/critic oct27.md), findings 1, 2, 3, 8, 9, 18.
  * Each attack is denied, and each write the app actually makes (same
  * transaction / batch shape as the repository code named in the test) still
  * passes. Own projectId, like the other suites.

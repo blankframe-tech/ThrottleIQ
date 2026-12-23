@@ -20,7 +20,7 @@ ThrottleIQ is built by a small team, so the reward is small but real:
 
 ### Not eligible
 
-- **Known issues.** Anything already listed in this file (including "Known, hardening pending" and the owner runbooks below), in `DOCS/Handoff for agents and Todos/` (`issues_open.md`, `security_sweep_*.md`, `needs_attention.md`), or in an open GitHub issue. If two people report the same new issue, the first report wins.
+- **Known issues.** Anything already listed in this file (including "Known, hardening pending" and the owner runbooks below), in `DOCS/Handoff for agents and Todos/` (`issues_open.md`, `needs_attention.md`), in `DOCS/For Devs and Contributors/security_sweep_*.md`, or in an open GitHub issue. If two people report the same new issue, the first report wins.
 - Firebase web API keys, the Cloudinary cloud name, and other client config that is public by design.
 - Missing headers or best practices with no working attack, self-XSS, clickjacking on pages with no sensitive action, and reports from automated scanners without a reproduced impact.
 - Denial of service, spam, social engineering, and physical attacks.

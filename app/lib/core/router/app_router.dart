@@ -238,7 +238,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // 'brands' and try to open a forum whose slug is literally "brands"
       // (same ordering hazard as '/profile/edit' vs '/profile/:uid' above).
       // '/forums/create' (rider clubs) was removed 2026-12-19, see
-      // DOCS/decisions/2026-12-19-forums-simplified.md.
+      // DOCS/For Devs and Contributors/decisions/2026-12-19-forums-simplified.md.
       GoRoute(
         path: '/forums/brands',
         builder: (_, __) => const BrandsBoardScreen(),

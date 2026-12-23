@@ -584,7 +584,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
   /// the navigation session because the session is transient — a rider who
   /// abandons guidance halfway still rode that route, and history should say
   /// so. Nothing passes them since the Routes section was archived
-  /// (2026-12-18, `DOCS/decisions/2026-12-18-routes-archived.md`).
+  /// (2026-12-18, `DOCS/For Devs and Contributors/decisions/2026-12-18-routes-archived.md`).
   Future<void> startRide({
     bool userInitiated = true,
     String? bikeId,

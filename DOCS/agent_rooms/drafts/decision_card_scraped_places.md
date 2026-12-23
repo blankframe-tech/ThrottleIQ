@@ -114,7 +114,7 @@ If the admin key cannot be made soon, the export turns out to be unusable, or th
 - `DOCS/Handoff for agents and Todos/issues_fixed.md` §104.1, §105
 - `DOCS/Handoff for agents and Todos/needs_attention.md` "Decisions"
 - `DOCS/Handoff for agents and Todos/features.md` §6 "Data"
-- `DOCS/Handoff for agents and Todos/load_test/load-test-2026-10-15.md`, `quota-rehearsal-2026-10-21.md`
+- `DOCS/For Devs and Contributors/load_test/load-test-2026-10-15.md`, `quota-rehearsal-2026-10-21.md`
 - `DOCS/old/apify/README.md`
 - `DOCS/agent_rooms/chief_of_staff_todo.md` item 1
 - Owner page `~/Everything/dev/housekeeping/owner_works_now.html`: Google Maps data item and SECURITY step 3 (outside the repo)

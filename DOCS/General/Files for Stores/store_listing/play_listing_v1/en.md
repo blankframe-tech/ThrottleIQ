@@ -2,8 +2,7 @@
 
 Paste into Play Console → Grow → Store presence → Main store listing (default language
 en-US). Text between the `<!-- field -->` markers is what gets pasted; the markers keep
-`scripts/check_listing_lengths.js` honest. Positioning: one service book for any bike, at
-any garage, in Bangla, and a ride recorder that works with no signal. **Not crash safety:**
+`scripts/check_listing_lengths.js` honest. Positioning (owner, 2026-12-23): your bike's black box, a ride recorder that works with no signal, plus a service book for any bike. **Not crash safety:**
 crash detection runs in shadow mode and sends nothing to anyone, so the listing never
 mentions it.
 
@@ -19,7 +18,7 @@ with the three fields below, and check the screenshots show only what the app do
 ## App name (≤ 30)
 
 <!-- title -->
-ThrottleIQ: Bike Service Book
+ThrottleIQ: Blackbox for Bikes
 <!-- /title -->
 
 The launcher label stays `ThrottleIQ` (`AndroidManifest.xml`). If you'd rather keep the
@@ -28,13 +27,13 @@ plain name, `ThrottleIQ` also passes.
 ## Short description (≤ 80)
 
 <!-- short -->
-One service book for any bike, at any garage, in Bangla. Rides record offline.
+A black box for your bike: speed, route and hard braking. Works with no signal.
 <!-- /short -->
 
 ## Full description (≤ 4,000)
 
 <!-- full -->
-ThrottleIQ is a service book for your motorcycle that goes with you to any garage, and a ride recorder that keeps working where your signal doesn't. Made in Bangladesh, in English and Bangla.
+ThrottleIQ turns your phone into a black box for your motorcycle. It records your speed, route, hard braking and acceleration, even with no signal. It gives your ride a score, with alerts while you ride to help you improve and stay safer. Share your ride details with friends and family. No hardware needed.
 
 ONE SERVICE BOOK FOR ANY BIKE
 • Add your bike and its odometer; ThrottleIQ shows what it needs next and roughly when, by kilometres or by date, whichever comes first

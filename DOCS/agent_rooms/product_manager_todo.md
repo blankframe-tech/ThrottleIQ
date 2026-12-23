@@ -55,8 +55,8 @@
 
 ## 💼 P2: Commercial Pilots & Monetization
 
-- [ ] **7. Maya Ride B2B Pilot Structuring ([`owner_works_now.html #7`](../../../../housekeeping/owner_works_now.html), [`maya-ride-partnership.md`](../General/partnerships/maya-ride-partnership.md)):**
-  - **Status 2026-10-22 (branch `integration/agent-rooms-2026-10-22`):** meeting prep drafted locally in `DOCS/General/partnerships/` (git-excluded, not in the repo). The BDT pricing in this item is public; owner decides if it stays.
+- [ ] **7. Maya Ride B2B Pilot Structuring ([`owner_works_now.html #7`](../../../../housekeeping/owner_works_now.html), [`maya-ride-partnership.md`](../../../throttle_iq_assets/General/partnerships/maya-ride-partnership.md)):**
+  - **Status 2026-10-22 (branch `integration/agent-rooms-2026-10-22`):** meeting prep drafted locally in `../throttle_iq_assets/General/partnerships/` (git-excluded, not in the repo). The BDT pricing in this item is public; owner decides if it stays.
   - **Context:** Commercial ride-sharing pilot with Maya Ride offers potential BDT 150–300/rider/month SaaS revenue.
   - **Action:** Review the 10 strategic questions in §13 of `maya-ride-partnership.md`; define data sharing boundaries, SOS dispatch protocols, and revenue share terms before the founder meeting.
 
