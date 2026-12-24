@@ -228,7 +228,7 @@ async function main() {
   console.log('  Done. A second dry run should report 0 to delete and 0 to clear.');
 }
 
-module.exports = { planRevert, restorePatch, editedSinceImport, encodeDoc, decodeDoc, backupEntries };
+module.exports = { planRevert, restorePatch, editedSinceImport, encodeDoc, decodeDoc, backupEntries, writeAll };
 
 if (require.main === module) {
   main().catch((err) => fail(err.stack || err.message));

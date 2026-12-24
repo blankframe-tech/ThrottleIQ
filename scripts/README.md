@@ -7,6 +7,7 @@ Flutter app build and are not deployed with the Cloud Functions.
 | Script | What it does | Reversible? |
 |---|---|---|
 | [`seed_dhaka_places.js`](#seed_dhaka_placesjs--seed-the-dhaka-places-directory) | Creates place documents for Dhaka's petrol pumps, garages and parts sellers, from OpenStreetMap | Yes — one query deletes the batch |
+| [`refresh_osm_places.js`](#refresh_osm_placesjs--refresh-the-osm-places) | Brings the OpenStreetMap places up to date from a reviewed Overpass file: adds new ones, updates changed ones, lists the ones OSM no longer has. Never deletes. Dry run by default; `--apply --backup=<file>` writes | Updates: yes, from the backup. Added places: delete them by `createdAt` |
 | [`seed_ai_cameras.js`](#seed_ai_camerasjs--seed-dhaka-ai-traffic-enforcement-cameras) | Populates the `places` collection with Dhaka's 30+ DMP AI traffic enforcement cameras | Yes — one query deletes `createdBy == 'system:dmp-ai-camera-seed'` |
 | [`seed_police_checkposts.js`](#seed_police_checkpostsjs--seed-frequent-police-checkposts) | Populates the `places` collection with Dhaka's 30 frequent police checkpost & citation hotspots | Yes — one query deletes `createdBy == 'system:dmp-checkpost-seed'` |
 | [`seed_police_checkposts_v2.js`](#seed_police_checkposts_v2js--seed-additional-police-checkposts) | Populates the `places` collection with 25 additional DMP police checkposts across outer/corridor zones | Yes — one query deletes `createdBy == 'system:dmp-checkpost-seed-v2'` |
@@ -540,6 +541,52 @@ from duplicating a seeded place: both sides key off `osmId`.
 npm run check   # parses both scripts, connects to nothing
 npm test        # unit tests for the mapping, geohash and dedup logic
 ```
+
+---
+
+# `refresh_osm_places.js` — refresh the OSM places
+
+Written 2026-12-24, **not run against production** (only against the emulator).
+`seed_dhaka_places.js` only adds places it has never seen. This one also updates
+the places it seeded when OSM has better data, and does not add a second copy of
+a shop a rider or an import already put on the map.
+
+```bash
+cd scripts
+export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.secrets/throttleiqfb-admin.json"
+export FIREBASE_PROJECT_ID=throttleiqfb
+BACKUP="$HOME/.secrets/throttleiq/places-osm-$(date +%F-%H%M).json"
+
+npm run seed:dhaka:fetch                                                           # one Overpass query, no key; read the file
+node oneoff/refresh_osm_places.js --from=dhaka_places.json                         # dry run (reads only)
+node oneoff/refresh_osm_places.js --from=dhaka_places.json --apply --backup="$BACKUP"  # writes
+node oneoff/refresh_osm_places.js --from=dhaka_places.json                         # again: 0 to add, 0 to update
+```
+
+- **Added:** an OSM place whose id is not in `places`. Skipped and listed when a
+  place of the same category that is not in the file is within 60 m: probably the
+  same shop. So take the Google places out first
+  ([`revert_google_places.js`](#revert_google_placesjs--take-the-google-maps-import-back-out)),
+  or OSM places near them are held back. New places are `verified: false`:
+  the app's badge says "Checked by the ThrottleIQ team".
+- **Updated:** only `system:osm-seed-dhaka` places, only fields OSM has a value
+  for, and a move only past 20 m. Places with `googlePlaceId` (the Google import
+  enriched them) or `updatedBy` (someone edited them) are left alone.
+- **Gone from OSM:** listed, never deleted. A missing id can also mean the
+  place was remapped. Entries you deleted from the file as junk show up here too.
+- **Undo:** `node oneoff/revert_google_places.js --restore="$BACKUP" [--apply]`
+  puts updated fields back. To undo additions, delete the places whose
+  `createdBy` is `system:osm-seed-dhaka` and whose `createdAt` is the time the
+  run printed.
+- **Overpass:** the fetch step sends one query with a server-side timeout and a
+  `User-Agent`, waits longer after each 429 or 504, and gives up after three tries.
+  An answer Overpass cut short is an error, not a short list.
+- **Licence:** OSM data is ODbL 1.0. The fetched file carries the credit line
+  "© OpenStreetMap contributors"; keep it with any copy or export of the data.
+- **Cost:** one read per place in the collection per run (about 1,240 on
+  2026-10-19), one write per change. No `updatedAt` is written, so phones pick
+  changes up when they next re-read a map area (up to 14 days), not all at once
+  against the daily read limit.
 
 ---
 
