@@ -31,5 +31,6 @@ Not in the AAB: Firestore rules and Cloud Functions hardening (PR #333), a `hono
 
 ## Before the Play upload
 
+- [ ] `firestore.rules` from PR #333 deployed (build 51 deletes a ride's votes on unshare; older rules refuse that)
 - [ ] Installed and tried on the owner's own phone
 - [ ] Bangla notes read by a Bangla speaker
