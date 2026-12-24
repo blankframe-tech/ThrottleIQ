@@ -139,7 +139,7 @@ dependencies:
   # Pinned to 0.20.2 by flutter_localizations from the Flutter SDK; bumped from
   # ^0.19.0 when localization was added. Only one call site (DateFormat in
   # user_profile_screen.dart), so the major-version move was low risk.
-  intl: ^0.20.2
+  intl: ^0.20.3
   equatable: ^2.0.5
   permission_handler: ^11.3.1
   # Renders the SafeQR medical-info card as an on-device QR code — pure client-
