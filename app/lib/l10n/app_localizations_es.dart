@@ -1358,7 +1358,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'No hay resultados para \"$query\".\nPrueba con un @usuario, un correo o el nombre de un foro.';
+    return 'No hay resultados para \"$query\".\nPrueba con un nombre, un @usuario, un correo o el nombre de un foro.';
   }
 
   @override
@@ -1441,7 +1441,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@usuario o correo';
+  String get usernameEmail => 'Nombre, @usuario o correo';
 
   @override
   String get startGroupRide => 'Iniciar salida en grupo';
@@ -1452,7 +1452,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Buscar por @usuario o correo';
+  String get searchByUsernameEmail => 'Buscar por nombre, @usuario o correo';
 
   @override
   String get noRidersFound => 'No se encontraron motociclistas';
@@ -1663,7 +1663,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sayHi => '¡Saluda!';
 
   @override
-  String get searchRiderByUsername => 'Buscar por @usuario o correo...';
+  String get searchRiderByUsername => 'Buscar por nombre, @usuario o correo...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7748,7 +7748,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'Al unirte, compartes tu ubicación en tiempo real con $name y con todos los demás de esta salida mientras el mapa del grupo esté abierto. Únete solo con motociclistas que conozcas.';
+    return 'Al unirte, compartes tu ubicación en tiempo real con $name y con todos los demás de esta salida mientras el mapa del grupo esté abierto. Únete solo con motociclistas que conozcas. También empieza a grabarse tu propio viaje.';
   }
 
   @override

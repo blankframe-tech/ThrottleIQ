@@ -1785,7 +1785,7 @@
   "@notFollowingAnyoneYet": {
     "description": "Empty state on the People tab's Following list when the signed-in rider follows nobody."
   },
-  "nothingFoundTryUsername": "Nothing found for \"{query}\".\nTry a @username, an email, or a forum name.",
+  "nothingFoundTryUsername": "Nothing found for \"{query}\".\nTry a name, a @username, an email, or a forum name.",
   "@nothingFoundTryUsername": {
     "description": "Text in social_screen.",
     "placeholders": {
@@ -1900,7 +1900,7 @@
       }
     }
   },
-  "usernameEmail": "@username or email",
+  "usernameEmail": "Name, @username or email",
   "@usernameEmail": {
     "description": "HintText in group_ride_friend_picker."
   },
@@ -1917,7 +1917,7 @@
       }
     }
   },
-  "searchByUsernameEmail": "Search by @username or email",
+  "searchByUsernameEmail": "Search by name, @username or email",
   "@searchByUsernameEmail": {
     "description": "Text in group_ride_friend_picker."
   },
@@ -2197,7 +2197,7 @@
   "@sayHi": {
     "description": "Text in chat_list_screen (+1 more)."
   },
-  "searchRiderByUsername": "Search rider by @username or email...",
+  "searchRiderByUsername": "Search rider by name, @username or email...",
   "@searchRiderByUsername": {
     "description": "HintText in chat_list_screen."
   },
@@ -10540,7 +10540,7 @@
   },
   "groupRideInviteConfirmTitle": "Join {name}'s ride?",
   "@groupRideInviteConfirmTitle": {"description": "Title of the confirm dialog shown when a rider taps a group-ride invite notification.", "placeholders": {"name": {"type": "String"}}},
-  "groupRideInviteConfirmBody": "Joining shares your live location with {name} and everyone else on this ride while the group map is open. Only join riders you know.",
+  "groupRideInviteConfirmBody": "Joining shares your live location with {name} and everyone else on this ride while the group map is open. Only join riders you know. Your own ride starts recording too.",
   "@groupRideInviteConfirmBody": {"description": "Body of the group-ride invite confirm dialog: says the rider's live location will be shared.", "placeholders": {"name": {"type": "String"}}},
   "groupRideShareLocationTitle": "Share your live location?",
   "@groupRideShareLocationTitle": {"description": "Title of the one-time consent dialog on the group ride map before this device publishes its position."},

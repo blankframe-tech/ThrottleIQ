@@ -1349,7 +1349,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'Nothing found for \"$query\".\nTry a @username, an email, or a forum name.';
+    return 'Nothing found for \"$query\".\nTry a name, a @username, an email, or a forum name.';
   }
 
   @override
@@ -1432,7 +1432,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@username or email';
+  String get usernameEmail => 'Name, @username or email';
 
   @override
   String get startGroupRide => 'Start group ride';
@@ -1443,7 +1443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Search by @username or email';
+  String get searchByUsernameEmail => 'Search by name, @username or email';
 
   @override
   String get noRidersFound => 'No riders found';
@@ -1654,7 +1654,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sayHi => 'Say hi!';
 
   @override
-  String get searchRiderByUsername => 'Search rider by @username or email...';
+  String get searchRiderByUsername =>
+      'Search rider by name, @username or email...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7696,7 +7697,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'Joining shares your live location with $name and everyone else on this ride while the group map is open. Only join riders you know.';
+    return 'Joining shares your live location with $name and everyone else on this ride while the group map is open. Only join riders you know. Your own ride starts recording too.';
   }
 
   @override

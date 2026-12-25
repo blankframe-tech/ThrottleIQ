@@ -1311,7 +1311,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return '「$query」は見つかりませんでした。\n@ユーザー名、メールアドレス、フォーラム名で試してください。';
+    return '「$query」は見つかりませんでした。\n名前、@ユーザー名、メールアドレス、フォーラム名で試してください。';
   }
 
   @override
@@ -1390,7 +1390,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@ユーザー名かメールアドレス';
+  String get usernameEmail => '名前、@ユーザー名かメールアドレス';
 
   @override
   String get startGroupRide => 'グループライドを開始';
@@ -1401,7 +1401,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => '@ユーザー名かメールアドレスで検索';
+  String get searchByUsernameEmail => '名前、@ユーザー名かメールアドレスで検索';
 
   @override
   String get noRidersFound => 'ライダーが見つかりません';
@@ -1603,7 +1603,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sayHi => 'あいさつしてみましょう！';
 
   @override
-  String get searchRiderByUsername => '@ユーザー名かメールアドレスで検索...';
+  String get searchRiderByUsername => '名前、@ユーザー名かメールアドレスで検索...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -2231,7 +2231,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String hibernatedBikes(Object bikesCount) {
-    return '冬眠中のバイク（$bikesCount）';
+    return '休止中のバイク（$bikesCount）';
   }
 
   @override
@@ -2239,30 +2239,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hibernatedRemindersPausedLong =>
-      '冬眠中：整備リマインダーは止まっています。冬眠から起こすと整備の時期を確認できます。日数で管理する項目は、止まったところから再開します。';
+      '休止中：整備リマインダーは止まっています。再開すると整備の時期を確認できます。日数で管理する項目は、止まったところから続きます。';
 
   @override
-  String get wakeBike => '冬眠から起こす';
+  String get wakeBike => '再開する';
 
   @override
-  String get hibernateBike => '冬眠させる';
+  String get hibernateBike => '休止する';
 
   @override
   String hibernatedTitle(String bikeName) {
-    return '$bikeName（冬眠中）';
+    return '$bikeName（休止中）';
   }
 
   @override
   String hibernateBikeTitle(String bikeName) {
-    return '$bikeNameを冬眠させますか？';
+    return '$bikeNameを休止しますか？';
   }
 
   @override
   String get hibernateBikeBody =>
-      'レストア中など、しばらく乗らないバイク向けです。何も削除されず、ライド、ストーリー、記録、写真はそのまま残ります。ガレージの一覧とバイクの選択画面から外れ、整備リマインダーはすべて止まります。ガレージの一番下の「冬眠中のバイク」から、いつでも起こせます。日数で管理する項目は、止まったところから再開します。';
+      'レストア中など、しばらく乗らないバイク向けです。何も削除されず、ライド、ストーリー、記録、写真はそのまま残ります。ガレージの一覧とバイクの選択画面から外れ、整備リマインダーはすべて止まります。ガレージの一番下の「休止中のバイク」から、いつでも再開できます。日数で管理する項目は、止まったところから続きます。';
 
   @override
-  String get bikeHibernatedSnack => 'バイクを冬眠させました。リマインダーは停止中です。';
+  String get bikeHibernatedSnack => 'バイクを休止しました。リマインダーは停止中です。';
 
   @override
   String get myFollowers => 'フォロワー';
@@ -4625,7 +4625,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get turnLeft => '左折';
 
   @override
-  String get turnSharpLeft => '大きく左方向';
+  String get turnSharpLeft => '左へ大きく曲がる';
 
   @override
   String get turnSlightRight => '斜め右';
@@ -4634,7 +4634,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get turnRight => '右折';
 
   @override
-  String get turnSharpRight => '大きく右方向';
+  String get turnSharpRight => '右へ大きく曲がる';
 
   @override
   String get turnUTurn => 'Uターン';
@@ -5122,7 +5122,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteVisitTitle => '整備記録を削除しますか？';
 
   @override
-  String get doneIt => '整備した';
+  String get doneIt => '完了';
 
   @override
   String dueInDays(int days) {
@@ -5405,7 +5405,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get paperworkFitness => '車検証';
+  String get paperworkFitness => '車検証・届出済証';
 
   @override
   String get paperworkInsurance => '保険';
@@ -6935,7 +6935,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get simpleBikeCheckOk => 'OK';
 
   @override
-  String get simpleBikeCheckDone => '整備した';
+  String get simpleBikeCheckDone => '完了';
 
   @override
   String simpleBikeChecksFine(int count) {
@@ -7435,7 +7435,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return '参加すると、グループの地図を開いている間、$nameさんとこのライドの全員にあなたの現在地が共有されます。知っているライダーのライドにだけ参加してください。';
+    return '参加すると、グループの地図を開いている間、$nameさんとこのライドの全員にあなたの現在地が共有されます。知っているライダーのライドにだけ参加してください。あなた自身のライドの記録も始まります。';
   }
 
   @override

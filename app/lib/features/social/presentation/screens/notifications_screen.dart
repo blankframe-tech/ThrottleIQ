@@ -207,7 +207,9 @@ class _NotificationTileState extends ConsumerState<_NotificationTile> {
     }
 
     if (!mounted) return;
-    context.push('/group-ride/$groupRideId');
+    // They are riding too, so their own recording starts. `go`, not `push`:
+    // see RideModeSelector on the redirect it avoids.
+    context.go('/group-ride/$groupRideId?start=1');
   }
 
   void _onTap() {

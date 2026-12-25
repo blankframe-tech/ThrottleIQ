@@ -1360,7 +1360,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return '\"$query\"-க்கு எதுவும் கிடைக்கவில்லை.\n@யூசர்நேம், ஈமெயில் அல்லது ஃபோரம் பெயரை முயற்சி செய்யுங்கள்.';
+    return '\"$query\"-க்கு எதுவும் கிடைக்கவில்லை.\nபெயர், @யூசர்நேம், ஈமெயில் அல்லது ஃபோரம் பெயரை முயற்சி செய்யுங்கள்.';
   }
 
   @override
@@ -1444,7 +1444,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@யூசர்நேம் அல்லது ஈமெயில்';
+  String get usernameEmail => 'பெயர், @யூசர்நேம் அல்லது ஈமெயில்';
 
   @override
   String get startGroupRide => 'குரூப் ரைடைத் தொடங்கு';
@@ -1455,7 +1455,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => '@யூசர்நேம் அல்லது ஈமெயிலில் தேடு';
+  String get searchByUsernameEmail => 'பெயர், @யூசர்நேம் அல்லது ஈமெயிலில் தேடு';
 
   @override
   String get noRidersFound => 'ரைடர்கள் யாரும் கிடைக்கவில்லை';
@@ -1669,7 +1669,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      '@யூசர்நேம் அல்லது ஈமெயிலில் ரைடரைத் தேடு...';
+      'பெயர், @யூசர்நேம் அல்லது ஈமெயிலில் ரைடரைத் தேடு...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7768,7 +7768,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'சேர்ந்தால், குரூப் மேப் திறந்திருக்கும் வரை உங்கள் லைவ் லொகேஷன் $name-க்கும் இந்த ரைடில் உள்ள மற்ற எல்லோருக்கும் தெரியும். உங்களுக்குத் தெரிந்த ரைடர்களுடன் மட்டும் சேருங்கள்.';
+    return 'சேர்ந்தால், குரூப் மேப் திறந்திருக்கும் வரை உங்கள் லைவ் லொகேஷன் $name-க்கும் இந்த ரைடில் உள்ள மற்ற எல்லோருக்கும் தெரியும். உங்களுக்குத் தெரிந்த ரைடர்களுடன் மட்டும் சேருங்கள். உங்கள் சொந்த ரைடும் பதிவாகத் தொடங்கும்.';
   }
 
   @override

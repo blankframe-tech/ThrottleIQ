@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/utils/num_cast.dart';
 import '../../domain/bike_visibility.dart';
 import '../../domain/entities/user_profile_entity.dart';
+import '../../domain/rider_names.dart';
 
 /// Firestore (de)serializer for a `users/{uid}` public profile document.
 ///
@@ -58,7 +59,10 @@ class UserProfileModel {
     String? photoUrl,
   }) {
     return {
-      if (displayName != null) 'displayName': displayName,
+      if (displayName != null) ...{
+        'displayName': displayName,
+        'nameSearch': nameSearchKeys(displayName, nickname),
+      },
       if (username != null) ...{
         'username': username,
         'usernameLower': username.toLowerCase(),

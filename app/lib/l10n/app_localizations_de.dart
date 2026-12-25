@@ -1358,7 +1358,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'Nichts gefunden für „$query“.\nVersuch es mit @Benutzername, E-Mail oder Forumsname.';
+    return 'Nichts gefunden für „$query“.\nVersuch es mit Name, @Benutzername, E-Mail oder Forumsname.';
   }
 
   @override
@@ -1441,7 +1441,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@Benutzername oder E-Mail';
+  String get usernameEmail => 'Name, @Benutzername oder E-Mail';
 
   @override
   String get startGroupRide => 'Gruppenfahrt starten';
@@ -1452,7 +1452,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Nach @Benutzername oder E-Mail suchen';
+  String get searchByUsernameEmail =>
+      'Nach Name, @Benutzername oder E-Mail suchen';
 
   @override
   String get noRidersFound => 'Keine Fahrer gefunden';
@@ -1663,7 +1664,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      'Fahrer per @Benutzername oder E-Mail suchen...';
+      'Fahrer per Name, @Benutzername oder E-Mail suchen...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7753,7 +7754,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'Wenn du beitrittst, sehen $name und alle anderen bei dieser Fahrt deinen Live-Standort, solange die Gruppenkarte offen ist. Fahr nur bei Leuten mit, die du kennst.';
+    return 'Wenn du beitrittst, sehen $name und alle anderen bei dieser Fahrt deinen Live-Standort, solange die Gruppenkarte offen ist. Fahr nur bei Leuten mit, die du kennst. Deine eigene Fahrt wird dabei auch aufgezeichnet.';
   }
 
   @override

@@ -1338,7 +1338,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'ไม่พบอะไรสำหรับ \"$query\"\nลอง @ชื่อผู้ใช้ อีเมล หรือชื่อฟอรัม';
+    return 'ไม่พบอะไรสำหรับ \"$query\"\nลอง ชื่อ @ชื่อผู้ใช้ อีเมล หรือชื่อฟอรัม';
   }
 
   @override
@@ -1418,7 +1418,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@ชื่อผู้ใช้ หรืออีเมล';
+  String get usernameEmail => 'ชื่อ @ชื่อผู้ใช้ หรืออีเมล';
 
   @override
   String get startGroupRide => 'เริ่มทริปกลุ่ม';
@@ -1429,7 +1429,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'ค้นหาด้วย @ชื่อผู้ใช้ หรืออีเมล';
+  String get searchByUsernameEmail => 'ค้นหาด้วย ชื่อ @ชื่อผู้ใช้ หรืออีเมล';
 
   @override
   String get noRidersFound => 'ไม่พบไบค์เกอร์';
@@ -1636,7 +1636,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      'ค้นหาไบค์เกอร์ด้วย @ชื่อผู้ใช้ หรืออีเมล...';
+      'ค้นหาไบค์เกอร์ด้วย ชื่อ @ชื่อผู้ใช้ หรืออีเมล...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7588,7 +7588,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'เมื่อเข้าร่วม ตำแหน่งสดของคุณจะถูกแชร์กับ $name และทุกคนในทริปนี้ระหว่างที่เปิดแผนที่กลุ่มอยู่ เข้าร่วมเฉพาะกับคนที่คุณรู้จัก';
+    return 'เมื่อเข้าร่วม ตำแหน่งสดของคุณจะถูกแชร์กับ $name และทุกคนในทริปนี้ระหว่างที่เปิดแผนที่กลุ่มอยู่ เข้าร่วมเฉพาะกับคนที่คุณรู้จัก ทริปของคุณเองจะเริ่มบันทึกด้วย';
   }
 
   @override

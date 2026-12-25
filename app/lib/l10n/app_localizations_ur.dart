@@ -1353,7 +1353,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return '\"$query\" کے لیے کچھ نہیں ملا۔\n@username، ای میل یا فورم کا نام آزمائیں۔';
+    return '\"$query\" کے لیے کچھ نہیں ملا۔\nنام، @username، ای میل یا فورم کا نام آزمائیں۔';
   }
 
   @override
@@ -1436,7 +1436,7 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@username یا ای میل';
+  String get usernameEmail => 'نام، @username یا ای میل';
 
   @override
   String get startGroupRide => 'گروپ رائیڈ شروع کریں';
@@ -1447,7 +1447,7 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => '@username یا ای میل سے تلاش کریں';
+  String get searchByUsernameEmail => 'نام، @username یا ای میل سے تلاش کریں';
 
   @override
   String get noRidersFound => 'کوئی رائیڈر نہیں ملا';
@@ -1659,7 +1659,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      '@username یا ای میل سے رائیڈر تلاش کریں...';
+      'نام، @username یا ای میل سے رائیڈر تلاش کریں...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7696,7 +7696,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'شامل ہونے پر جب تک گروپ کا نقشہ کھلا ہے، آپ کی لائیو لوکیشن $name اور اس رائیڈ کے باقی سب لوگوں کو نظر آتی ہے۔ صرف ان رائیڈرز کے ساتھ شامل ہوں جنہیں آپ جانتے ہیں۔';
+    return 'شامل ہونے پر جب تک گروپ کا نقشہ کھلا ہے، آپ کی لائیو لوکیشن $name اور اس رائیڈ کے باقی سب لوگوں کو نظر آتی ہے۔ صرف ان رائیڈرز کے ساتھ شامل ہوں جنہیں آپ جانتے ہیں۔ آپ کی اپنی رائیڈ بھی ریکارڈ ہونا شروع ہو جائے گی۔';
   }
 
   @override

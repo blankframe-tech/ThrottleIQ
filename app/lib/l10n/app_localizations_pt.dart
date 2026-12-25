@@ -1359,7 +1359,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'Nada encontrado para \"$query\".\nTente um @usuário, um e-mail ou o nome de um fórum.';
+    return 'Nada encontrado para \"$query\".\nTente um nome, um @usuário, um e-mail ou o nome de um fórum.';
   }
 
   @override
@@ -1442,7 +1442,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@usuário ou e-mail';
+  String get usernameEmail => 'Nome, @usuário ou e-mail';
 
   @override
   String get startGroupRide => 'Iniciar viagem em grupo';
@@ -1453,7 +1453,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Busque por @usuário ou e-mail';
+  String get searchByUsernameEmail => 'Busque por nome, @usuário ou e-mail';
 
   @override
   String get noRidersFound => 'Nenhum motociclista encontrado';
@@ -1665,7 +1665,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sayHi => 'Diga oi!';
 
   @override
-  String get searchRiderByUsername => 'Busque por @usuário ou e-mail...';
+  String get searchRiderByUsername => 'Busque por nome, @usuário ou e-mail...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7744,7 +7744,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'Ao entrar, você compartilha sua localização em tempo real com $name e com todos nesta viagem enquanto o mapa do grupo estiver aberto. Só entre em viagens de quem você conhece.';
+    return 'Ao entrar, você compartilha sua localização em tempo real com $name e com todos nesta viagem enquanto o mapa do grupo estiver aberto. Só entre em viagens de quem você conhece. A sua própria viagem também começa a ser gravada.';
   }
 
   @override

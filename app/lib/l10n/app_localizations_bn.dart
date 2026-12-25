@@ -1338,7 +1338,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return '\"$query\"-এর জন্য কিছু পাওয়া যায়নি।\n@ইউজারনেম, ইমেইল বা ফোরামের নাম দিয়ে চেষ্টা করুন।';
+    return '\"$query\"-এর জন্য কিছু পাওয়া যায়নি।\nনাম, @ইউজারনেম, ইমেইল বা ফোরামের নাম দিয়ে চেষ্টা করুন।';
   }
 
   @override
@@ -1409,7 +1409,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@ইউজারনেম বা ইমেইল';
+  String get usernameEmail => 'নাম, @ইউজারনেম বা ইমেইল';
 
   @override
   String get startGroupRide => 'গ্রুপ রাইড শুরু করুন';
@@ -1420,7 +1420,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => '@ইউজারনেম বা ইমেইল দিয়ে খুঁজুন';
+  String get searchByUsernameEmail => 'নাম, @ইউজারনেম বা ইমেইল দিয়ে খুঁজুন';
 
   @override
   String get noRidersFound => 'কোনো রাইডার পাওয়া যায়নি';
@@ -1620,7 +1620,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      '@ইউজারনেম বা ইমেইল দিয়ে রাইডার খুঁজুন...';
+      'নাম, @ইউজারনেম বা ইমেইল দিয়ে রাইডার খুঁজুন...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7622,7 +7622,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'যোগ দিলে গ্রুপ ম্যাপ খোলা থাকা পর্যন্ত $name এবং এই রাইডের সবাই আপনার লাইভ লোকেশন দেখতে পাবে। শুধু পরিচিত রাইডারদের সাথে যোগ দিন।';
+    return 'যোগ দিলে গ্রুপ ম্যাপ খোলা থাকা পর্যন্ত $name এবং এই রাইডের সবাই আপনার লাইভ লোকেশন দেখতে পাবে। শুধু পরিচিত রাইডারদের সাথে যোগ দিন। আপনার নিজের রাইডও রেকর্ড হতে শুরু করবে।';
   }
 
   @override

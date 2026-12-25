@@ -38,7 +38,7 @@ import '../../domain/utilities/group_ride_broadcast_gate.dart';
 class GroupRideMapScreen extends ConsumerStatefulWidget {
   final String groupRideId;
 
-  /// Set by the `?start=1` query parameter the "Ride with friends" flow
+  /// Set by the `?start=1` query parameter that creating or joining a ride
   /// navigates with. The recording is started *here*, after the record screen
   /// has been torn down, rather than in the button — see the comment on
   /// [RideModeSelector]'s navigation for why that race matters.

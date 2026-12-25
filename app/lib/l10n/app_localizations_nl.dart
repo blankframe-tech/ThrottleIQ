@@ -1349,7 +1349,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'Niets gevonden voor \"$query\".\nProbeer een @gebruikersnaam, een e-mailadres of een forumnaam.';
+    return 'Niets gevonden voor \"$query\".\nProbeer een naam, een @gebruikersnaam, een e-mailadres of een forumnaam.';
   }
 
   @override
@@ -1432,7 +1432,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@gebruikersnaam of e-mail';
+  String get usernameEmail => 'Naam, @gebruikersnaam of e-mail';
 
   @override
   String get startGroupRide => 'Groepsrit starten';
@@ -1443,7 +1443,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Zoek op @gebruikersnaam of e-mail';
+  String get searchByUsernameEmail => 'Zoek op naam, @gebruikersnaam of e-mail';
 
   @override
   String get noRidersFound => 'Geen rijders gevonden';
@@ -1654,7 +1654,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      'Zoek rijder op @gebruikersnaam of e-mail...';
+      'Zoek rijder op naam, @gebruikersnaam of e-mail...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7723,7 +7723,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'Als je meedoet, deel je je live locatie met $name en iedereen in deze rit zolang de groepskaart open is. Doe alleen mee met rijders die je kent.';
+    return 'Als je meedoet, deel je je live locatie met $name en iedereen in deze rit zolang de groepskaart open is. Doe alleen mee met rijders die je kent. Je eigen rit wordt dan ook opgenomen.';
   }
 
   @override

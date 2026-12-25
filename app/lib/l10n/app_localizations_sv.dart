@@ -1349,7 +1349,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'Inget hittades för ”$query”.\nProva ett @användarnamn, en e-postadress eller ett forumnamn.';
+    return 'Inget hittades för ”$query”.\nProva ett namn, ett @användarnamn, en e-postadress eller ett forumnamn.';
   }
 
   @override
@@ -1432,7 +1432,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@användarnamn eller e-post';
+  String get usernameEmail => 'Namn, @användarnamn eller e-post';
 
   @override
   String get startGroupRide => 'Starta grupptur';
@@ -1443,7 +1443,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Sök på @användarnamn eller e-post';
+  String get searchByUsernameEmail => 'Sök på namn, @användarnamn eller e-post';
 
   @override
   String get noRidersFound => 'Inga förare hittades';
@@ -1656,7 +1656,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      'Sök förare på @användarnamn eller e-post...';
+      'Sök förare på namn, @användarnamn eller e-post...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7712,7 +7712,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'När du går med delas din liveposition med $name och alla andra på turen så länge gruppkartan är öppen. Gå bara med förare du känner.';
+    return 'När du går med delas din liveposition med $name och alla andra på turen så länge gruppkartan är öppen. Gå bara med förare du känner. Din egen tur börjar också spelas in.';
   }
 
   @override

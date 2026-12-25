@@ -11,6 +11,7 @@ import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/bike_catalog.dart';
 import '../../../../shared/widgets/brand_model_field.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
+import '../../../profile/domain/rider_names.dart';
 import '../../../profile/presentation/screens/edit_profile_screen.dart';
 import '../../../profile/presentation/widgets/module_goals_picker.dart';
 import '../providers/auth_provider.dart';
@@ -74,6 +75,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool _loading = false;
   String? _usernameError;
 
+  /// The rider typed their own handle: stop following the name.
+  bool _usernameEdited = false;
+
   /// 0 = name/username form, 1 = add-bike form, 2 = goals picker,
   /// 3+ = tour slide (index 3 → slide 0).
   int _step = 0;
@@ -98,7 +102,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (user != null) {
       // Google and Apple sign-in already know the name.
       _nameCtrl.text = user.displayName ?? '';
-      _usernameCtrl.text = defaultUsername();
+      _usernameCtrl.text = defaultUsername(user.displayName);
     }
   }
 
@@ -128,7 +132,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         // Step 0: claim @handle + set display name
         final notifier = ref.read(authNotifierProvider.notifier);
         try {
-          await notifier.claimUsername(_usernameCtrl.text.trim());
+          final username = _usernameCtrl.text.trim();
+          await (_usernameEdited
+              ? notifier.claimUsername(username)
+              : notifier.claimSuggestedUsername(username));
         } on UsernameTakenException {
           setState(() {
             _loading = false;
@@ -452,6 +459,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           controller: _nameCtrl,
           style: TextStyle(color: context.palette.textPrimary),
           textInputAction: TextInputAction.next,
+          onChanged: (name) {
+            if (!_usernameEdited) _usernameCtrl.text = defaultUsername(name);
+          },
           decoration: InputDecoration(
             labelText: context.l10n.fullName,
             hintText: context.l10n.eGRahimHossain,
@@ -462,6 +472,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: 12),
         TextFormField(
           controller: _usernameCtrl,
+          onChanged: (_) => _usernameEdited = true,
           style: TextStyle(color: context.palette.textPrimary),
           decoration: InputDecoration(
             labelText: context.l10n.username,

@@ -1343,7 +1343,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'Không tìm thấy gì cho \"$query\".\nThử @tên người dùng, email hoặc tên diễn đàn.';
+    return 'Không tìm thấy gì cho \"$query\".\nThử tên, @tên người dùng, email hoặc tên diễn đàn.';
   }
 
   @override
@@ -1424,7 +1424,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@tên người dùng hoặc email';
+  String get usernameEmail => 'Tên, @tên người dùng hoặc email';
 
   @override
   String get startGroupRide => 'Bắt đầu đi nhóm';
@@ -1435,7 +1435,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Tìm theo @tên người dùng hoặc email';
+  String get searchByUsernameEmail =>
+      'Tìm theo tên, @tên người dùng hoặc email';
 
   @override
   String get noRidersFound => 'Không tìm thấy biker nào';
@@ -1646,7 +1647,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      'Tìm biker theo @tên người dùng hoặc email...';
+      'Tìm biker theo tên, @tên người dùng hoặc email...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7651,7 +7652,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'Khi tham gia, vị trí trực tiếp của bạn được chia sẻ với $name và mọi người trong chuyến này trong lúc bản đồ nhóm đang mở. Chỉ tham gia với biker bạn quen.';
+    return 'Khi tham gia, vị trí trực tiếp của bạn được chia sẻ với $name và mọi người trong chuyến này trong lúc bản đồ nhóm đang mở. Chỉ tham gia với biker bạn quen. Chuyến đi của chính bạn cũng bắt đầu được ghi lại.';
   }
 
   @override

@@ -2497,7 +2497,7 @@ abstract class AppLocalizations {
   /// Text in social_screen.
   ///
   /// In en, this message translates to:
-  /// **'Nothing found for \"{query}\".\nTry a @username, an email, or a forum name.'**
+  /// **'Nothing found for \"{query}\".\nTry a name, a @username, an email, or a forum name.'**
   String nothingFoundTryUsername(Object query);
 
   /// _SectionMessage in social_screen.
@@ -2612,7 +2612,7 @@ abstract class AppLocalizations {
   /// HintText in group_ride_friend_picker.
   ///
   /// In en, this message translates to:
-  /// **'@username or email'**
+  /// **'Name, @username or email'**
   String get usernameEmail;
 
   /// Text in group_ride_friend_picker.
@@ -2630,7 +2630,7 @@ abstract class AppLocalizations {
   /// Text in group_ride_friend_picker.
   ///
   /// In en, this message translates to:
-  /// **'Search by @username or email'**
+  /// **'Search by name, @username or email'**
   String get searchByUsernameEmail;
 
   /// Text in group_ride_friend_picker.
@@ -2978,7 +2978,7 @@ abstract class AppLocalizations {
   /// HintText in chat_list_screen.
   ///
   /// In en, this message translates to:
-  /// **'Search rider by @username or email...'**
+  /// **'Search rider by name, @username or email...'**
   String get searchRiderByUsername;
 
   /// Text in chat_list_screen.
@@ -13013,7 +13013,7 @@ abstract class AppLocalizations {
   /// Body of the group-ride invite confirm dialog: says the rider's live location will be shared.
   ///
   /// In en, this message translates to:
-  /// **'Joining shares your live location with {name} and everyone else on this ride while the group map is open. Only join riders you know.'**
+  /// **'Joining shares your live location with {name} and everyone else on this ride while the group map is open. Only join riders you know. Your own ride starts recording too.'**
   String groupRideInviteConfirmBody(String name);
 
   /// Title of the one-time consent dialog on the group ride map before this device publishes its position.

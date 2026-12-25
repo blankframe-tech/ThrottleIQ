@@ -227,11 +227,7 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
     try {
       final repo = ref.read(profileRepositoryProvider);
       final myUid = ref.read(currentUserProvider)?.uid;
-      final looksLikeEmail =
-          q.contains('@') && q.contains('.') && !q.startsWith('@');
-      final list = looksLikeEmail
-          ? await repo.searchByEmail(q)
-          : await repo.searchByUsername(q);
+      final list = await repo.searchRiders(q);
 
       if (mounted && seq == _searchSeq) {
         setState(() {

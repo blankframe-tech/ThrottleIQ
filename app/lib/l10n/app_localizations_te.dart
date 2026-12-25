@@ -1354,7 +1354,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return '\"$query\" కోసం ఏమీ దొరకలేదు.\n@username, ఇమెయిల్ లేదా ఫోరమ్ పేరుతో ప్రయత్నించండి.';
+    return '\"$query\" కోసం ఏమీ దొరకలేదు.\nపేరు, @username, ఇమెయిల్ లేదా ఫోరమ్ పేరుతో ప్రయత్నించండి.';
   }
 
   @override
@@ -1437,7 +1437,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@username లేదా ఇమెయిల్';
+  String get usernameEmail => 'పేరు, @username లేదా ఇమెయిల్';
 
   @override
   String get startGroupRide => 'గ్రూప్ రైడ్ స్టార్ట్ చేయి';
@@ -1448,7 +1448,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => '@username లేదా ఇమెయిల్‌తో వెతకండి';
+  String get searchByUsernameEmail => 'పేరు, @username లేదా ఇమెయిల్‌తో వెతకండి';
 
   @override
   String get noRidersFound => 'రైడర్లు ఎవరూ దొరకలేదు';
@@ -1660,7 +1660,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      '@username లేదా ఇమెయిల్‌తో రైడర్‌ను వెతకండి...';
+      'పేరు, @username లేదా ఇమెయిల్‌తో రైడర్‌ను వెతకండి...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7724,7 +7724,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'చేరితే, గ్రూప్ మ్యాప్ తెరిచి ఉన్నంతసేపు మీ లైవ్ లొకేషన్ $nameకు, ఈ రైడ్‌లోని మిగతా అందరికీ కనిపిస్తుంది. మీకు తెలిసిన రైడర్లతోనే చేరండి.';
+    return 'చేరితే, గ్రూప్ మ్యాప్ తెరిచి ఉన్నంతసేపు మీ లైవ్ లొకేషన్ $nameకు, ఈ రైడ్‌లోని మిగతా అందరికీ కనిపిస్తుంది. మీకు తెలిసిన రైడర్లతోనే చేరండి. మీ సొంత రైడ్ కూడా రికార్డ్ అవడం మొదలవుతుంది.';
   }
 
   @override

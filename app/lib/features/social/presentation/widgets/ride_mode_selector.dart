@@ -121,10 +121,8 @@ class _RideModeSelectorState extends ConsumerState<RideModeSelector> {
     if (_busy) return;
     final groupRideId = await JoinGroupRideByCodeSheet.show(context);
     if (!mounted || groupRideId == null) return;
-    // `push`, not `go` — unlike creating a ride, joining one never starts
-    // this rider's own recording (same as accepting an invite from
-    // Notifications), so there's no redirect race to sidestep.
-    context.push('/group-ride/$groupRideId');
+    // Joining starts this rider's own recording, so `go` as when creating.
+    context.go('/group-ride/$groupRideId?start=1');
   }
 
   @override

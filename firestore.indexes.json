@@ -269,6 +269,20 @@
           "order": "ASCENDING"
         },
         {
+          "fieldPath": "nameSearch",
+          "arrayConfig": "CONTAINS"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "users",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "visibility",
+          "order": "ASCENDING"
+        },
+        {
           "fieldPath": "emailLower",
           "order": "ASCENDING"
         }

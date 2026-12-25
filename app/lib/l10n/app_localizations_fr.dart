@@ -1358,7 +1358,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'Rien trouvé pour « $query ».\nEssaie un @pseudo, un e-mail ou un nom de forum.';
+    return 'Rien trouvé pour « $query ».\nEssaie un nom, un @pseudo, un e-mail ou un nom de forum.';
   }
 
   @override
@@ -1441,7 +1441,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@pseudo ou e-mail';
+  String get usernameEmail => 'Nom, @pseudo ou e-mail';
 
   @override
   String get startGroupRide => 'Lancer la sortie en groupe';
@@ -1452,7 +1452,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Chercher par @pseudo ou e-mail';
+  String get searchByUsernameEmail => 'Chercher par nom, @pseudo ou e-mail';
 
   @override
   String get noRidersFound => 'Aucun motard trouvé';
@@ -1666,7 +1666,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      'Chercher un motard par @pseudo ou e-mail...';
+      'Chercher un motard par nom, @pseudo ou e-mail...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7759,7 +7759,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'En la rejoignant, tu partages ta position en direct avec $name et tous les autres participants tant que la carte du groupe est ouverte. Ne rejoins que des motards que tu connais.';
+    return 'En la rejoignant, tu partages ta position en direct avec $name et tous les autres participants tant que la carte du groupe est ouverte. Ne rejoins que des motards que tu connais. L\'enregistrement de ton propre trajet démarre aussi.';
   }
 
   @override

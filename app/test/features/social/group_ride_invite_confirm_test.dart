@@ -67,7 +67,7 @@ void main() {
       GoRoute(
           path: '/group-ride/:id',
           builder: (_, s) {
-            landed.add(s.pathParameters['id']!);
+            landed.add(s.uri.toString());
             return const Scaffold();
           }),
     ]);
@@ -99,6 +99,7 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text("Join Stranger's ride?"), findsOneWidget);
     expect(find.textContaining('live location'), findsOneWidget);
+    expect(find.textContaining('starts recording'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
@@ -117,7 +118,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(rides.accepted, ['G1']);
-    expect(landed, ['G1']);
+    // start=1: the rider who joins gets their own recording.
+    expect(landed, ['/group-ride/G1?start=1']);
     expect(container.read(groupRideLocationConsentProvider), {'G1'});
   });
 }

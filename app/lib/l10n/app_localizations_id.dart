@@ -1348,7 +1348,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'Tidak ada hasil untuk \"$query\".\nCoba @username, email, atau nama forum.';
+    return 'Tidak ada hasil untuk \"$query\".\nCoba nama, @username, email, atau nama forum.';
   }
 
   @override
@@ -1429,7 +1429,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@username atau email';
+  String get usernameEmail => 'Nama, @username atau email';
 
   @override
   String get startGroupRide => 'Mulai riding bareng';
@@ -1440,7 +1440,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Cari lewat @username atau email';
+  String get searchByUsernameEmail => 'Cari lewat nama, @username atau email';
 
   @override
   String get noRidersFound => 'Rider tidak ditemukan';
@@ -1650,7 +1650,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      'Cari rider lewat @username atau email...';
+      'Cari rider lewat nama, @username atau email...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -7662,7 +7662,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'Kalau gabung, lokasi live kamu dibagikan ke $name dan semua orang di ride ini selama peta grup terbuka. Gabung hanya dengan rider yang kamu kenal.';
+    return 'Kalau gabung, lokasi live kamu dibagikan ke $name dan semua orang di ride ini selama peta grup terbuka. Gabung hanya dengan rider yang kamu kenal. Ride kamu sendiri juga mulai direkam.';
   }
 
   @override
