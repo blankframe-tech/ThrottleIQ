@@ -21,28 +21,39 @@ class _Volume extends MediaVolume {
 
   @override
   Future<int> current() async => broken ? throw StateError('no') : level;
+  void Function()? onMax, onSet;
+
   @override
-  Future<int> max() async => 15;
+  Future<int> max() async {
+    onMax?.call();
+    return 15;
+  }
+
   @override
-  Future<void> set(int value) async => level = value;
+  Future<void> set(int value) async {
+    level = value;
+    final then = onSet;
+    onSet = null;
+    then?.call();
+  }
 }
 
 void main() {
   late StreamController<void> changes;
   late Set<AudioDevice> now;
   late _Volume volume;
-  late List<bool> gain;
+  late int drops;
   late LoudspeakerBoost boost;
 
   setUp(() {
     changes = StreamController.broadcast(sync: true);
     now = _phone;
     volume = _Volume();
-    gain = [];
+    drops = 0;
     boost = LoudspeakerBoost(
       devices: () async => now,
       changes: () => changes.stream,
-      setGain: (on) async => gain.add(on),
+      dropGain: () async => drops++,
       volume: volume,
     );
   });
@@ -75,7 +86,7 @@ void main() {
     expect(volume.level, 15);
     await boost.stop();
     expect(volume.level, 5);
-    expect(gain, [true, false]);
+    expect(drops, 0);
     expect(changes.hasListener, isFalse);
   });
 
@@ -84,14 +95,14 @@ void main() {
     expect(await boost.start(), isFalse);
     await boost.stop();
     expect(volume.level, 5);
-    expect(gain, isEmpty);
+    expect(drops, 0);
   });
 
   test('headset joins mid-clip: gain off, speaker volume restored later',
       () async {
     await boost.start();
     await route(_headset);
-    expect(gain, [true, false]);
+    expect(drops, 1);
     volume.level = 7; // the headset has its own level
     await boost.stop();
     expect(volume.level, 7);
@@ -117,8 +128,29 @@ void main() {
     now = _headset;
     expect(await boost.start(), isFalse);
     await boost.stop();
-    expect(gain, [true, false]);
+    expect(drops, 0);
     expect(volume.level, 5);
+  });
+
+  test('headset joins just before the volume is raised: left alone', () async {
+    volume.onMax = () => now = _headset;
+    expect(await boost.start(), isFalse);
+    expect(volume.level, 5);
+    expect(drops, 1);
+  });
+
+  test('headset joins as the volume is raised: put straight back', () async {
+    volume.onSet = () => now = _headset;
+    expect(await boost.start(), isFalse);
+    expect(volume.level, 5);
+    expect(drops, 1);
+  });
+
+  test('original clip played instead: nothing to undo', () async {
+    await boost.start();
+    boost.clipIsPlain();
+    await route(_headset);
+    expect(drops, 0);
   });
 
   test('the rider turning it down mid-clip wins', () async {

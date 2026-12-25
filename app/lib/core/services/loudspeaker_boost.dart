@@ -32,21 +32,19 @@ String louderClipUrl(String url) => url
 /// Plays a clip as loud as the phone allows on its own speaker, and leaves
 /// headsets, earbuds and helmet intercoms at the rider's volume.
 ///
-/// Android: media volume to maximum for the clip, plus 10 dB of gain.
-/// iOS has no API for the system volume, so the clip itself is louder
-/// ([louderClipUrl]).
+/// The clip itself is louder ([louderClipUrl]), and Android's media volume goes
+/// to maximum while it plays. iOS has no API for the system volume.
 class LoudspeakerBoost {
   LoudspeakerBoost({
     required this.devices,
     required this.changes,
-    required this.setGain,
+    required this.dropGain,
     this.volume,
   });
 
   /// The phone's real audio devices and media volume.
   factory LoudspeakerBoost.forPlayer(
     AudioPlayer player,
-    AndroidLoudnessEnhancer enhancer,
   ) =>
       LoudspeakerBoost(
         // Asked fresh each time: devicesStream replays its last value, which
@@ -57,22 +55,13 @@ class LoudspeakerBoost {
           yield* (await AudioSession.instance).devicesChangedEventStream;
         },
         volume: Platform.isAndroid ? const MediaVolume() : null,
-        setGain: (on) async {
-          if (Platform.isAndroid) {
-            // just_audio 0.9 multiplies by 1000 where Android counts 100 per
-            // dB, so 1.0 here is 10 dB.
-            await enhancer.setTargetGain(on ? 1.0 : 0.0);
-            await enhancer.setEnabled(on);
-          } else if (!on) {
-            // The louder clip is already playing: undo its gain.
-            await player.setVolume(1 / 3);
-          }
-        },
+        // The louder clip is already loaded: undo its gain.
+        dropGain: () => player.setVolume(1 / 3),
       );
 
   final Future<Set<AudioDevice>> Function() devices;
   final Stream<void> Function() changes;
-  final Future<void> Function(bool on) setGain;
+  final Future<void> Function() dropGain;
   final MediaVolume? volume;
 
   StreamSubscription<void>? _sub;
@@ -104,7 +93,7 @@ class LoudspeakerBoost {
         await _restore();
       }
     });
-    if (_boosted) await _dropGain();
+    _boosted = false;
   }
 
   Future<void> _onRouteChanged() async {
@@ -115,23 +104,33 @@ class LoudspeakerBoost {
     }
   }
 
+  /// The louder clip could not be loaded and the original plays instead, so
+  /// there is no gain to undo.
+  void clipIsPlain() => _boosted = false;
+
   Future<void> _turnUp() async {
     _boosted = true;
-    await _guard(() => setGain(true));
-    await _guard(() async {
-      final v = volume;
-      if (v == null) return;
-      final max = await v.max();
-      final now = await v.current();
-      if (now >= max) return;
-      _saved ??= now;
-      await v.set(max);
-    });
+    final v = volume;
+    if (v == null) return;
+    final max = await v.max();
+    final now = await v.current();
+    if (now >= max) return;
+    // A headset can connect during these calls, and the write goes to whatever
+    // is playing now: look right before it and right after.
+    if (!playsOnLoudspeaker(await devices())) return _dropGain();
+    _saved ??= now;
+    await v.set(max);
+    if (playsOnLoudspeaker(await devices())) return;
+    if (_boosted) await _dropGain();
+    if (await v.current() == max) {
+      _saved = null;
+      await v.set(now);
+    }
   }
 
   Future<void> _dropGain() async {
     _boosted = false;
-    await _guard(() => setGain(false));
+    await _guard(dropGain);
   }
 
   Future<void> _restore() async {

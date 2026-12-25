@@ -94,12 +94,9 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
   // -- Voice notes ("Ride with friends" push-to-talk) --------------------
 
   final AudioRecorder _voiceRecorder = AudioRecorder();
-  final AndroidLoudnessEnhancer _voiceEnhancer = AndroidLoudnessEnhancer();
-  late final AudioPlayer _voicePlayer = AudioPlayer(
-    audioPipeline: AudioPipeline(androidAudioEffects: [_voiceEnhancer]),
-  );
+  final AudioPlayer _voicePlayer = AudioPlayer();
   late final LoudspeakerBoost _voiceBoost =
-      LoudspeakerBoost.forPlayer(_voicePlayer, _voiceEnhancer);
+      LoudspeakerBoost.forPlayer(_voicePlayer);
   final CloudinaryUploadService _uploadService = CloudinaryUploadService();
 
   /// Set once in [initState], synchronously — never null by the time the
@@ -590,19 +587,22 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
       await session.setActive(true);
       await _voicePlayer.setVolume(1);
       final loud = await _voiceBoost.start();
-      await _loadVoiceNote(note.audioUrl, louder: loud && Platform.isIOS);
+      // A headset that joined meanwhile gets the original at full gain.
+      if (!loud) await _voicePlayer.setVolume(1);
+      await _loadVoiceNote(note.audioUrl, louder: loud);
       await _voicePlayer.play();
       // play() normally completes when the clip does, but only if the player
       // wasn't already `playing`. Belt and braces: also wait for the clip to
       // actually finish, capped just past the rules' 60 s voice-note ceiling
       // so a stalled stream can't wedge the queue.
-      if (_voicePlayer.processingState != ProcessingState.completed &&
-          _voicePlayer.processingState != ProcessingState.idle) {
-        await _voicePlayer.processingStateStream
-            .firstWhere((s) =>
-                s == ProcessingState.completed || s == ProcessingState.idle)
-            .timeout(const Duration(seconds: 70));
-      }
+      // Paused counts as finished: talking or another app took the audio, and
+      // waiting would hold the queue and the raised volume.
+      await _voicePlayer.playerStateStream
+          .firstWhere((s) =>
+              !s.playing ||
+              s.processingState == ProcessingState.completed ||
+              s.processingState == ProcessingState.idle)
+          .timeout(const Duration(seconds: 70));
     } catch (e, st) {
       reportSilently(e, st, where: 'groupRide.playVoiceNote');
       // A clip that fails to load/play is skipped rather than stalling the
@@ -640,9 +640,13 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
       } catch (e, st) {
         // Quieter beats lost.
         reportSilently(e, st, where: 'groupRide.louderVoiceNote');
+        _voiceBoost.clipIsPlain();
+        // Drops the unfinished load, which the next one would wait for.
+        await _voicePlayer.stop();
+        await _voicePlayer.setVolume(1);
       }
     }
-    await _voicePlayer.setUrl(url);
+    await _voicePlayer.setUrl(url).timeout(const Duration(seconds: 20));
   }
 
   Future<void> _deactivateVoiceAudioSession() async {
