@@ -71,17 +71,24 @@ void main() {
   });
 
   // The tour's "Show me" opens /profile, outside the tab shell.
-  for (final (uid, banner) in [(null, findsOneWidget), ('r2', findsNothing)]) {
-    testWidgets('tour banner on profile ${uid ?? 'me'}', (tester) async {
+  // The Rides step sends the rider here too, on top of its own screen, where
+  // "Back to tour" would pop to Rides and end the guide.
+  for (final (uid, step, banner) in [
+    (null, 'profile', findsOneWidget),
+    (null, 'rides_stats', findsNothing),
+    ('r2', 'profile', findsNothing),
+  ]) {
+    testWidgets('tour banner on profile ${uid ?? 'me'}, step $step',
+        (tester) async {
       SharedPreferences.setMockInitialValues({});
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             currentUserProvider.overrideWithValue(_FakeUser()),
-            activeTourGuideProvider.overrideWith((ref) => const TourGuideState(
+            activeTourGuideProvider.overrideWith((ref) => TourGuideState(
                 currentSlideIndex: 4,
                 totalSlides: 9,
-                featureKey: 'profile',
+                featureKey: step,
                 title: 'Your rider profile')),
             followingUidsProvider
                 .overrideWith((ref) => Stream.value(<String>{})),

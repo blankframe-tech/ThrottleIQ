@@ -87,8 +87,10 @@ class UserProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: context.palette.background,
-      // The feature tour's "Show me" opens the rider's own profile.
-      bottomNavigationBar: isMe && ref.watch(activeTourGuideProvider) != null
+      // Only for the tour step that opened this page. Reached from another
+      // step's screen, "Back to tour" would pop to that screen, not the tour.
+      bottomNavigationBar: isMe &&
+              ref.watch(activeTourGuideProvider)?.featureKey == 'profile'
           ? const TourFloatingBanner()
           : null,
       appBar: AppBar(
