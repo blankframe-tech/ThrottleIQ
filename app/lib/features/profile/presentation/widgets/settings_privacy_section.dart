@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/app_modules.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../auth/presentation/screens/onboarding_tour_provider.dart';
 import '../../../auth/presentation/widgets/legal_notice.dart';
@@ -8,12 +10,13 @@ import 'settings_analytics_tile.dart';
 import 'settings_link_tile.dart';
 
 /// Settings → Privacy & Safety: blocked users, usage stats and the demo
-/// feature tour. The public live link lives in Advanced.
-class SettingsPrivacySection extends StatelessWidget {
+/// feature tour (hidden in Simple mode: every step is about a tab it hides).
+/// The public live link lives in Advanced.
+class SettingsPrivacySection extends ConsumerWidget {
   const SettingsPrivacySection({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -43,18 +46,20 @@ class SettingsPrivacySection extends StatelessWidget {
           subtitle: context.l10n.privacyPolicySubtitle,
           onTap: openPrivacyPolicy,
         ),
-        const SizedBox(height: 10),
-        SettingsLinkTile(
-          icon: Icons.play_circle_outline,
-          title: context.l10n.seeDemoFeatureTour,
-          subtitle: context.l10n.replayInteractiveFeatureGuides,
-          onTap: () async {
-            await resetOnboardingTour();
-            if (context.mounted) {
-              context.push('/auth/onboarding?demo=1');
-            }
-          },
-        ),
+        if (!ref.watch(appModulesProvider).simple) ...[
+          const SizedBox(height: 10),
+          SettingsLinkTile(
+            icon: Icons.play_circle_outline,
+            title: context.l10n.seeDemoFeatureTour,
+            subtitle: context.l10n.replayInteractiveFeatureGuides,
+            onTap: () async {
+              await resetOnboardingTour();
+              if (context.mounted) {
+                context.push('/auth/onboarding?demo=1');
+              }
+            },
+          ),
+        ],
       ],
     );
   }
