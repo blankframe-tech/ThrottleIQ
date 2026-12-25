@@ -18,6 +18,7 @@ import '../../../../core/utils/error_reporter.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/services/cloudinary_upload_service.dart';
+import '../../../../core/services/loudspeaker_boost.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../ride/presentation/providers/ride_recording_provider.dart';
 import '../../../ride/presentation/widgets/recording_gate.dart';
@@ -93,7 +94,12 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
   // -- Voice notes ("Ride with friends" push-to-talk) --------------------
 
   final AudioRecorder _voiceRecorder = AudioRecorder();
-  final AudioPlayer _voicePlayer = AudioPlayer();
+  final AndroidLoudnessEnhancer _voiceEnhancer = AndroidLoudnessEnhancer();
+  late final AudioPlayer _voicePlayer = AudioPlayer(
+    audioPipeline: AudioPipeline(androidAudioEffects: [_voiceEnhancer]),
+  );
+  late final LoudspeakerBoost _voiceBoost =
+      LoudspeakerBoost.forPlayer(_voicePlayer, _voiceEnhancer);
   final CloudinaryUploadService _uploadService = CloudinaryUploadService();
 
   /// Set once in [initState], synchronously — never null by the time the
@@ -574,9 +580,17 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
             AVAudioSessionCategoryOptions.allowBluetooth |
                 AVAudioSessionCategoryOptions.allowBluetoothA2dp,
         avAudioSessionMode: AVAudioSessionMode.defaultMode,
+        // Said outright: otherwise the player keeps the phone-call attributes
+        // set by the last recording, and Android uses the quiet earpiece.
+        androidAudioAttributes: const AndroidAudioAttributes(
+          contentType: AndroidAudioContentType.speech,
+          usage: AndroidAudioUsage.media,
+        ),
       ));
       await session.setActive(true);
-      await _voicePlayer.setUrl(note.audioUrl);
+      await _voicePlayer.setVolume(1);
+      final loud = await _voiceBoost.start();
+      await _loadVoiceNote(note.audioUrl, louder: loud && Platform.isIOS);
       await _voicePlayer.play();
       // play() normally completes when the clip does, but only if the player
       // wasn't already `playing`. Belt and braces: also wait for the clip to
@@ -604,6 +618,7 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
       } catch (e, st) {
         reportSilently(e, st, where: 'groupRide.voicePlayerStop');
       }
+      await _voiceBoost.stop();
       await _deactivateVoiceAudioSession();
       if (mounted) {
         setState(() {
@@ -613,6 +628,21 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
       }
       unawaited(_playNextVoiceNote());
     }
+  }
+
+  Future<void> _loadVoiceNote(String url, {required bool louder}) async {
+    if (louder) {
+      try {
+        await _voicePlayer
+            .setUrl(louderClipUrl(url))
+            .timeout(const Duration(seconds: 6));
+        return;
+      } catch (e, st) {
+        // Quieter beats lost.
+        reportSilently(e, st, where: 'groupRide.louderVoiceNote');
+      }
+    }
+    await _voicePlayer.setUrl(url);
   }
 
   Future<void> _deactivateVoiceAudioSession() async {
@@ -795,6 +825,7 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
       unawaited(_voiceRecorder.stop());
     }
     _voiceRecorder.dispose();
+    unawaited(_voiceBoost.stop());
     _voicePlayer.dispose();
     super.dispose();
   }
