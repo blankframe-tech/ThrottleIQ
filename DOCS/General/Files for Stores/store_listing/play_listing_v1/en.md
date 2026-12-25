@@ -9,11 +9,10 @@ mentions it.
 ## Submitted 2026-12-23
 
 The title, short and full description below were sent to Play through the publisher API on 2026-12-23
-(in review). Bangla (`bn.md`) is not on Play until a native reader has checked it. To change the listing again:
+(in review). Bangla (`bn.md`) was uploaded the same day as `bn-BD`, without a native review. To change the listing again:
 
 Play Console → Main store listing → replace the title, short description and full description
-with the three fields below, and check the screenshots show only what the app does. Then add
-`bn.md` once reviewed. The Data safety answers are in `../data_safety_and_permissions.md`.
+with the three fields below, and check the screenshots show only what the app does. Keep `bn.md` in step. The Data safety answers are in `../data_safety_and_permissions.md`.
 
 ## App name (≤ 30)
 

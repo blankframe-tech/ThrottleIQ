@@ -3,7 +3,7 @@
 _Last updated: 2026-12-22._
 
 **Branches (2026-10-25):**
-- `main` and `mayabi` are the only long-lived branches (plus `experimental`, which trails `main`). On 2026-10-25 every lane, `worktree-agent-*`, `fix/reads-104`, `integration/agent-rooms-2026-10-22` and `indriyo` branch was merged into `main` (or already in it) and deleted locally and on `origin`.
+- `main` and `mayabi` are the only long-lived branches (`experimental` is gone from `origin`). On 2026-10-25 every lane, `worktree-agent-*`, `fix/reads-104`, `integration/agent-rooms-2026-10-22` and `indriyo` branch was merged into `main` (or already in it) and deleted locally and on `origin`.
 - `lane/f-wcag-contrast` (WCAG AA palette, owner item 24) was merged into `main` on the owner's instruction, 2026-10-25.
 - Three Dependabot branches exist on `origin` (owner item 16).
 
@@ -21,7 +21,7 @@ _Last updated: 2026-12-22._
 - **Parallel agents:** one worktree per agent (`.agents/rules/parallel-agents.md`). Always-on tools: `.agents/rules/efficiency-tools.md`.
 - **Open work:**
   - Developer issues: [`issues_open.md`](issues_open.md) (§N numbers never change; fixed ones move to `issues_fixed.md`).
-  - Owner items (accounts, money, devices, decisions): [`needs_attention.md`](needs_attention.md) and the owner page `~/Everything/dev/housekeeping/owner_works_now.html` (ThrottleIQ block, items 0–36). "Owner item N" in this file means that page.
+  - Owner items (accounts, money, devices, decisions): [`needs_attention.md`](needs_attention.md) and `~/Everything/dev/housekeeping/OWNER_WORKS.md` (the old owner page, items 0–36, is archived at `~/Everything/dev/housekeeping/Extras/archive/owner_works_now.html`). "Owner item N" in this file means that page.
   - External review and score: `judge.md` (repo root).
 - **What is built:** [`features.md`](features.md). Architecture: `DOCS/For Devs and Contributors/architecture/` (`arch.md`, `PRD.md`, `auto_tracking_plan.md`, `vehicle_state_engine.md`). Machine setup: `DOCS/For Devs and Contributors/guides/SETUP.md`.
 - **Updating this file:** change "Current status" when it changes, and add a dated log entry at the top of "Recent sessions". Drop log entries a newcomer no longer needs; git keeps the history.
@@ -33,10 +33,11 @@ _Last updated: 2026-12-22._
 - **`1.0.0+49` (2026-12-22; same code as +48, whose versionCode Play had already used):** telemetry extras (§136, schema v34), trimmed Android keep rules (101.B5; a release APK only launched to sign-in on an emulator, so check Google sign-in, sync and notifications on an Android phone before promoting it), and the open Dependabot updates (mockito 5.8.1 left out: it does not resolve with this Flutter SDK). AAB and EN/BN notes: `app/build/app/outputs/bundle/release/`; the Play upload is manual.
 
 - **`deploy.sh` guard:** the AAB step aborts if `APP_CHECK_DEBUG` is among the build defines; the AAB is for Play Console (Play Integrity) and only the iPhone run uses the debug token (without it App Attest fails on the personal team and Firestore reads are `permission-denied`).
-- **Latest release:** `beta-v4.16.0` (`1.0.0-beta.4.16.0+41`, 2026-11-26) on GitHub, notes only, tagged at the bump commit `0e7d603a` (release PR #244). Ships Simple mode (#240–#243) and the Maintenance Records screen and quick-sheet fixes. AAB +41 signed with the upload key (versionCode 41 checked in the merged manifest), notes (EN + BN) in `app/build/app/outputs/bundle/release/release-notes-41.md`; **not uploaded to Play yet** (manual). Installed on the iPhone (debug provider). +40 (2026-11-12) was built but never released; its Crashlytics fixes ship in +41. Android ships through Google Play only: the install page https://throttleiqfb.web.app/install/ has only the Play invite flow. No release carries an APK or AAB any more (all removed 2026-10-24).
+- **Latest release:** `v1.0.0-build50` (`1.0.0+50`, 2026-12-23) on GitHub; build 50 submitted to Google Play the same day.
+- **Earlier release, for reference:** `beta-v4.16.0` (`1.0.0-beta.4.16.0+41`, 2026-11-26) on GitHub, notes only, tagged at the bump commit `0e7d603a` (release PR #244). Ships Simple mode (#240–#243) and the Maintenance Records screen and quick-sheet fixes. AAB +41 signed with the upload key (versionCode 41 checked in the merged manifest), notes (EN + BN) in `app/build/app/outputs/bundle/release/release-notes-41.md`; **not uploaded to Play yet** (manual). Installed on the iPhone (debug provider). +40 (2026-11-12) was built but never released; its Crashlytics fixes ship in +41. Android ships through Google Play only: the install page https://throttleiqfb.web.app/install/ has only the Play invite flow. No release carries an APK or AAB any more (all removed 2026-10-24).
 - **`config/app.minBuild = 35`** (set 2026-11-01 with App Check enforcement). Builds 27–34 see the update screen; builds 26 and older have no gate. From build 38 the gate is live (a snapshot listener), so raising `minBuild` reaches riders with the app open, and its button opens Google Play on Android.
 - **Old update link:** builds 27-29 link `https://blankframe.tech/ThrottleIQ/install`, which reaches the install page only through a redirect page in the landing-page repo (`throttle-iq/old-install-link.html`). Keep that page while those builds exist.
-- **Google Play:** no public listing. `1.0.0-beta.4.12.0+35` uploaded to the Play Console on 2026-10-31 (before it, the last build on record on the internal track was `1.0.0-beta.1+3` from 2026-08-29, which has no update gate). Owner item 4.
+- **Google Play:** public and in production since December 2026 (version 1.0.0). Earlier history: `1.0.0-beta.4.12.0+35` uploaded to the Play Console on 2026-10-31 (before it, the last build on record on the internal track was `1.0.0-beta.1+3` from 2026-08-29, which has no update gate). Owner item 4.
 - **iPhone:** no TestFlight or App Store build. The founder's iPhone gets `flutter run --release` builds signed by personal team `NJ4675FFUX`. Apple enrolment: owner item 21.
 
 ### On `main`, not released yet
@@ -140,12 +141,12 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 |---|---|
 | Firebase project | `throttleiqfb` (asia-south1), Spark plan |
 | App id | `com.bft.throttleiq` (Android and iOS) |
-| Version, schema | `1.0.0-beta.4.8.0+30`; local DB schema v29 (`database_helper.dart`) |
+| Version, schema | `1.0.0+50`; local DB schema v35 (`database_helper.dart`) |
 | Tests | 2026-10-21/22: about 2,300 Flutter tests, 315 rules tests, functions unit and emulator suites. All through `scripts/check.sh`. |
 | File storage | Cloudinary, cloud `vjvcigkt` (upload hardening pending: owner item 11). No Firebase Storage. |
 | Signing | `throttleiq-release.keystore` (repo root, gitignored, backed up 2026-09-21) and `app/android/key.properties`. Moving it out of the Drive-synced repo: owner item 9. |
 | Accounts | GCP project owner: `blankframe.technologies@gmail.com`. In-app admin: `the.abraar.rar@gmail.com` (`admin` claim, or the email fallback in `firestore.rules`, §110.4). Privacy and deletion contact: hello@blankframe.tech. |
-| Play publishing | Service account `throttleiq-play-publisher` in GCP project `throttle-iq-gcc1`; key in gitignored `secrets/`. |
+| Play publishing | Service account `throttleiq-play-publisher` in GCP project `throttle-iq-gcc1`; key in gitignored `secret/`. |
 | Founder's iPhone | udid `00008120-001E5D190A85A01E` |
 | Privacy policy | https://www.blankframe.tech/throttle-iq/privacy/ |
 | Judgement calls | `DOCS/For Devs and Contributors/architecture/assumptions.md` |

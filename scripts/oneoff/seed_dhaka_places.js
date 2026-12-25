@@ -94,6 +94,10 @@ const SEED_AUTHOR = 'system:osm-seed-dhaka';
  */
 const DHAKA_BBOX = { south: 23.65, west: 90.3, north: 23.92, east: 90.52 };
 
+/** OSM data is ODbL 1.0: the credit goes wherever the data goes. */
+const OSM_ATTRIBUTION =
+  '© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright';
+
 const OVERPASS_ENDPOINT = 'https://overpass-api.de/api/interpreter';
 
 /** Overpass is a free, shared, rate-limited service. Be a good citizen. */
@@ -253,6 +257,11 @@ async function fetchOverpass(query, endpoint) {
         );
       }
       const json = await response.json();
+      // A query that times out or runs out of memory still answers 200, with a
+      // `remark` and only part of the elements. Not retried: it would fail again.
+      if (/runtime error/i.test(json.remark || '')) {
+        throw Object.assign(new Error(`Overpass stopped early: ${json.remark}`), { fatal: true });
+      }
       return Array.isArray(json.elements) ? json.elements : [];
     } catch (err) {
       lastError = err;
@@ -691,7 +700,8 @@ function loadCandidatesFile(path) {
     );
   }
 
-  return { candidates, total: list.length };
+  // bbox and categories say what the file covers (refresh_osm_places.js).
+  return { candidates, total: list.length, bbox: parsed.bbox, categories: parsed.categories };
 }
 
 async function main() {
@@ -839,6 +849,7 @@ async function main() {
   if (opts.out) {
     const payload = {
       generatedFor: EXPECTED_PROJECT_ID,
+      attribution: OSM_ATTRIBUTION,
       bbox: opts.bbox,
       categories: opts.categories,
       counts: byCategory,
@@ -984,9 +995,12 @@ module.exports = {
   addressFrom,
   dedupeCandidates,
   toPlaceDocument,
+  loadCandidatesFile,
+  fetchOverpass,
   buildQuery,
   parseBbox,
   SEED_AUTHOR,
   DHAKA_BBOX,
+  OSM_ATTRIBUTION,
   TAG_RULES,
 };

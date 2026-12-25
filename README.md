@@ -61,7 +61,7 @@ Offline-first. Built in Bangladesh, in English and বাংলা.
 
 ## 📹 Indriyo — the hardware side
 
-**Indriyo** is a low-cost, safety-first dash cam built for motorcycles (a digital rearview mirror with ADAS). It pairs with ThrottleIQ. Experimental integration lives on the [`indriyo`](https://github.com/blankframe-tech/ThrottleIQ/tree/indriyo) branch. More at **[blankframe.tech/indriyo](https://blankframe.tech/indriyo)**.
+**Indriyo** is a low-cost, safety-first dash cam built for motorcycles (a digital rearview mirror with ADAS). It pairs with ThrottleIQ. The experimental integration is in `main`, switched on per phone in Settings → Advanced → Indriyo. More at **[blankframe.tech/indriyo](https://blankframe.tech/indriyo)**.
 
 ---
 

@@ -7,6 +7,7 @@ Flutter app build and are not deployed with the Cloud Functions.
 | Script | What it does | Reversible? |
 |---|---|---|
 | [`seed_dhaka_places.js`](#seed_dhaka_placesjs--seed-the-dhaka-places-directory) | Creates place documents for Dhaka's petrol pumps, garages and parts sellers, from OpenStreetMap | Yes — one query deletes the batch |
+| [`refresh_osm_places.js`](#refresh_osm_placesjs--refresh-the-osm-places) | Brings the OpenStreetMap places up to date from a reviewed Overpass file: adds new ones, updates changed ones, lists the ones OSM no longer has. Never deletes. Dry run by default; `--apply --backup=<file>` writes | Updates: yes, from the backup. Added places: delete them by `createdAt` |
 | [`seed_ai_cameras.js`](#seed_ai_camerasjs--seed-dhaka-ai-traffic-enforcement-cameras) | Populates the `places` collection with Dhaka's 30+ DMP AI traffic enforcement cameras | Yes — one query deletes `createdBy == 'system:dmp-ai-camera-seed'` |
 | [`seed_police_checkposts.js`](#seed_police_checkpostsjs--seed-frequent-police-checkposts) | Populates the `places` collection with Dhaka's 30 frequent police checkpost & citation hotspots | Yes — one query deletes `createdBy == 'system:dmp-checkpost-seed'` |
 | [`seed_police_checkposts_v2.js`](#seed_police_checkposts_v2js--seed-additional-police-checkposts) | Populates the `places` collection with 25 additional DMP police checkposts across outer/corridor zones | Yes — one query deletes `createdBy == 'system:dmp-checkpost-seed-v2'` |
@@ -21,6 +22,7 @@ Flutter app build and are not deployed with the Cloud Functions.
 | [`reclip_shared_routes.js`](#reclip_shared_routesjs--re-clip-old-shared-route-lines) | One-off: re-clips `rides/*.polyline` and public `users/*/routes` with the current privacy-zone clipper (from the full track where it was backed up). `--apply` needs `--before` and `--backup` | Yes — `--backup` writes every old polyline to a local file first |
 | [`strip_cloudinary_exif.js`](#strip_cloudinary_exifjs--strip-metadata-from-uploaded-photos) | One-off: strips EXIF/XMP/IPTC (GPS, camera, time) from images already on Cloudinary, avatars first, in place | No (metadata is gone; the pixels are kept) |
 | [`crash_stats.js`](crash_stats.js) | Read-only: the honest crash-detection numbers (detected crashes, missed falls, recall, false questions, breakdowns) from the opt-in `crashEvents` | n/a — read-only |
+| [`weekly_riders.js`](weekly_riders.js) | Read-only: weekly riding riders for the Sunday row (accounts with a finished ride in 7 Dhaka days). `--end=2026-12-29` picks the last day; the default is yesterday. Totals only, about 2 reads per account | n/a — read-only |
 | [`export_impact_events.js`](export_impact_events.js) | Read-only: every rider's `impactEvents` to CSV (riders as salted hashes), plus sensor windows with `--windows`, for calibration | n/a — read-only. **Keep the output off git** |
 | [`monitoring/firestore-quota-alert.yaml`](#monitoringfirestore-quota-alertyaml--the-quota-email-alert) | Cloud Monitoring alert: emails the owner at 80% of a daily Firestore limit and when requests start being refused (§104) | Yes — `gcloud monitoring policies delete` |
 | [`year_in_review_music.py`](year_in_review_music.py) | Not an ops script: synthesizes the original background loop for the Year in Review story (`python3 year_in_review_music.py loop.wav`, then `afconvert -f m4af -d aac -b 128000 loop.wav app/assets/audio/year_in_review_loop.m4a`; same with `outro` as a second argument for `year_in_review_outro.m4a`, the ending the shared video closes on). No samples, so no licence to track | n/a — writes a local file |
@@ -540,6 +542,52 @@ from duplicating a seeded place: both sides key off `osmId`.
 npm run check   # parses both scripts, connects to nothing
 npm test        # unit tests for the mapping, geohash and dedup logic
 ```
+
+---
+
+# `refresh_osm_places.js` — refresh the OSM places
+
+Written 2026-12-24, **not run against production** (only against the emulator).
+`seed_dhaka_places.js` only adds places it has never seen. This one also updates
+the places it seeded when OSM has better data, and does not add a second copy of
+a shop a rider or an import already put on the map.
+
+```bash
+cd scripts
+export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.secrets/throttleiqfb-admin.json"
+export FIREBASE_PROJECT_ID=throttleiqfb
+BACKUP="$HOME/.secrets/throttleiq/places-osm-$(date +%F-%H%M).json"
+
+npm run seed:dhaka:fetch                                                           # one Overpass query, no key; read the file
+node oneoff/refresh_osm_places.js --from=dhaka_places.json                         # dry run (reads only)
+node oneoff/refresh_osm_places.js --from=dhaka_places.json --apply --backup="$BACKUP"  # writes
+node oneoff/refresh_osm_places.js --from=dhaka_places.json                         # again: 0 to add, 0 to update
+```
+
+- **Added:** an OSM place whose id is not in `places`. Skipped and listed when a
+  place of the same category that is not in the file is within 60 m: probably the
+  same shop. So take the Google places out first
+  ([`revert_google_places.js`](#revert_google_placesjs--take-the-google-maps-import-back-out)),
+  or OSM places near them are held back. New places are `verified: false`:
+  the app's badge says "Checked by the ThrottleIQ team".
+- **Updated:** only `system:osm-seed-dhaka` places, only fields OSM has a value
+  for, and a move only past 20 m. Places with `googlePlaceId` (the Google import
+  enriched them) or `updatedBy` (someone edited them) are left alone.
+- **Gone from OSM:** listed, never deleted. A missing id can also mean the
+  place was remapped. Entries you deleted from the file as junk show up here too.
+- **Undo:** `node oneoff/revert_google_places.js --restore="$BACKUP" [--apply]`
+  puts updated fields back. To undo additions, delete the places whose
+  `createdBy` is `system:osm-seed-dhaka` and whose `createdAt` is the time the
+  run printed.
+- **Overpass:** the fetch step sends one query with a server-side timeout and a
+  `User-Agent`, waits longer after each 429 or 504, and gives up after three tries.
+  An answer Overpass cut short is an error, not a short list.
+- **Licence:** OSM data is ODbL 1.0. The fetched file carries the credit line
+  "© OpenStreetMap contributors"; keep it with any copy or export of the data.
+- **Cost:** one read per place in the collection per run (about 1,240 on
+  2026-10-19), one write per change. No `updatedAt` is written, so phones pick
+  changes up when they next re-read a map area (up to 14 days), not all at once
+  against the daily read limit.
 
 ---
 

@@ -6,7 +6,7 @@ The owner applies these by hand in Play Console. Tick each item off as it's done
 
 - Google Play **granted production access**. Open testing is now available too.
 - **In review:** a country change that adds 40 countries to production (Australia, Austria and 38 more). Open testing gets "rest of world" along with it, because the two tracks share country targeting. This change is only a setting: no users get anything from it yet.
-- **Production: Inactive.** No release is live in production, so nobody can install from the public listing. Open testing has no release either.
+- **Production: live** (updated 2026-12-24). The app is public on Google Play; the listing was updated on 2026-12-23. When this page was written on 2026-12-19, no release was live yet.
 
 ## Before going wider: GDPR and data deletion
 
