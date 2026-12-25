@@ -11,6 +11,15 @@ Where only part of a section is resolved, the still-open parts are in
 
 ---
 
+## Feature tour and setup steps: wrong pictures, wrong text, hidden controls — FIXED (2026-12-25), not checked on a device
+
+- **Pictures:** record, cockpit, rides, garage, profile, maintenance, places and social were recaptured from the current screens with demo data (`app/test/tour_captures.dart`) and every pin re-placed; Forums only has its own `tour_forums.jpg`. Before, they showed the removed Badges tab, the Places/Routes/Saved switcher and the Pulse/Hubs lenses.
+- **Text (EN + BN):** the charts callout names the Analytics tab; the score is described as riding smoothness (it is an average and can fall), only the rank as growing with distance; the Garage callout describes the maintenance page again (the #313 text had been lost in a merge); the Bangla privacy step uses the app's own "Edit profile" label.
+- **"Show me":** `AppShell` lays the tour banner out below the screen instead of over it, so it no longer covers Hold to start; the rider's own profile now shows the banner. Settings hides the tour tile in Simple mode.
+- **Setup:** a name of only spaces is refused, an invalid bike year or cc is flagged instead of dropped, and a failed save shows a plain message in the rider's language instead of the exception text.
+- `kOnboardingManifestVersion` 8 → 9. A bump only re-stamps the completion key; the docs that said it replays the tour are corrected.
+- *Tests:* `onboarding_setup_steps_test.dart`, new cases in `onboarding_manifest_test.dart`, `app_shell_test.dart`, `settings_privacy_policy_test.dart`, `user_profile_shared_rides_button_test.dart`.
+
 ## GitHub #322: goal picker opened several times on top of itself — FIXED (2026-12-19)
 
 Seen on the owner's iPhone after a reinstall (build 45): "What do you want from ThrottleIQ" came back 3 times. `ModuleOffersHost` pushes `/goals` while the picker isn't done; its `_busy` guard was per instance and cleared right after the unawaited push, and the app shell rebuilds a few times during sign-in, so each new host stacked another copy. A static once-per-session flag on `ModuleOffersHost` now limits it to one push. *Test:* `module_offers_host_test.dart` "a remounted host does not stack a second /goals" (fails without the flag).
@@ -42,7 +51,7 @@ Schema v33 adds `bike_notes` (`id, user_id, bike_id, kind note|todo, text, done,
 - `/home/profile/:bikeId` now lands on `MaintenanceScreen` for live and hibernated bikes; `BikeDetailScreen` is only the archived view (unarchive, delete now, export). Every garage tap (card, hibernated and archived rows) goes there; the garage card's separate "next due" push is now a read-only line. `/home/maintenance?bikeId=` still works.
 - Maintenance page: compact header (photo, name, cc/year, odometer tap → sheet), `FuelRow` (moved from bike detail), "Rides on this bike" link (only with ride tracking) to the new `/home/profile/:bikeId/rides` (`BikeRidesScreen`: ride list + GPX import), and ⋮ items Edit bike, Discuss this bike, Hibernate/Wake, Archive or delete. A hibernated bike shows the "reminders paused" banner in place of the checks and has no Log visit button. The popup items now ellipsise so a long label cannot overflow.
 - Removed from bike detail: stat grid, forum button row, `_ServiceCard`, hero photo. `ArchiveBikeDialog`, `TypeToDeleteBikeDialog`, `ArchivedNoticeDialog` and the remove/hibernate flows moved to `garage/presentation/widgets/bike_remove_dialogs.dart`.
-- Onboarding tour: the Garage "Bike details" callout now describes the maintenance page (EN + BN, queued in `bn_pending_review.txt`); `kOnboardingManifestVersion` 7 → 8, so the tour shows again once.
+- Onboarding tour: the Garage "Bike details" callout now describes the maintenance page (EN + BN, queued in `bn_pending_review.txt`); `kOnboardingManifestVersion` 7 → 8. (Corrected 2026-12-25: a bump never shows the tour again, and the new text was lost in a merge until the entry above.)
 - Tests: `bike_detail_screen_test.dart` (archived view, not found, rides screen), new cases in `maintenance_screen_test.dart` (header, fuel row, rides link, menu, hibernated banner), `app_shell_test.dart` (`/rides` highlights Profile). Not checked on a device. Related: `issues_open.md` §95.10 (bottom-nav tab question, addressed in part).
 
 ---

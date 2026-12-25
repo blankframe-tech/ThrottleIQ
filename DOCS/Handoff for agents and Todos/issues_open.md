@@ -947,7 +947,8 @@ Every `pull_request_target` run of `cla.yml` and `greetings.yml` has ended in `s
 
 ## 134. Follow-ups from the 2026-12-18 parallel session (#284–#288)
 
-- Recapture `app/assets/images/tour_places.jpg` (old Places/Routes/Saved switcher) and `tour_rides.jpg` (old Badges tab) and re-place their `SlidePointer.at` values; the Rides charts pointer now describes the non-default Analytics tab.
+- The tour's `tour_auto.jpg` (Settings) is still a phone capture from 2026-12-23; the other pictures were recaptured on 2026-12-25 (`app/test/tour_captures.dart`). All are dark and English only.
+- Simple mode is stored per device and not cleared on sign-out, so a second new account on the same phone still gets the full first-run tour.
 - Review photos (#286): rules deployed 2026-12-19; the functions part (account deletion removes review photos) waits on Blaze.
 - CI `dependencies` fails on every branch: GHSA-rfgr-cjwv-66j6, semver 7.8.5 → 7.8.6 in `functions/` and `scripts/` lockfiles.
 - `app/test/features/routes/navigation_replay_test.dart` (if still present) uses a fixed temp path `tiq_no_speed.gpx`; overlapping gates delete each other's file.
