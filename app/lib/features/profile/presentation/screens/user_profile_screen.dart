@@ -89,10 +89,10 @@ class UserProfileScreen extends ConsumerWidget {
       backgroundColor: context.palette.background,
       // Only for the tour step that opened this page. Reached from another
       // step's screen, "Back to tour" would pop to that screen, not the tour.
-      bottomNavigationBar: isMe &&
-              ref.watch(activeTourGuideProvider)?.featureKey == 'profile'
-          ? const TourFloatingBanner()
-          : null,
+      bottomNavigationBar:
+          isMe && ref.watch(activeTourGuideProvider)?.featureKey == 'profile'
+              ? const TourFloatingBanner()
+              : null,
       appBar: AppBar(
         title: Text(context.l10n.navProfileLabel),
         actions: [
