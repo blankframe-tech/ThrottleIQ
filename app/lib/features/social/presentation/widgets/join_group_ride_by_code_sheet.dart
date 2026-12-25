@@ -117,9 +117,9 @@ class _JoinGroupRideByCodeSheetState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: EdgeInsets.only(
-        left: AppDimensions.paddingMd,
-        right: AppDimensions.paddingMd,
+      padding: EdgeInsetsDirectional.only(
+        start: AppDimensions.paddingMd,
+        end: AppDimensions.paddingMd,
         top: AppDimensions.paddingMd,
         bottom:
             MediaQuery.of(context).viewInsets.bottom + AppDimensions.paddingMd,

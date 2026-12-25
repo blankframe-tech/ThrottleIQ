@@ -33,18 +33,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get languageSystemDescription => 'ফোনে যা সেট করা আছে';
 
   @override
-  String get languageEnglishLabel => 'English';
-
-  @override
-  String get languageEnglishDescription => 'সবসময় ইংরেজি';
-
-  @override
-  String get languageBanglaLabel => 'বাংলা';
-
-  @override
-  String get languageBanglaDescription => 'সবসময় বাংলা';
-
-  @override
   String get emergencyContactsSection => 'জরুরি যোগাযোগ';
 
   @override
@@ -8213,7 +8201,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get placeAdded => 'জায়গা যোগ করা হয়েছে';
 
   @override
-  String get simpleHomeCall999 => '999-এ কল করুন (জরুরি)';
+  String simpleHomeCallEmergency(String number) {
+    return '$number-এ কল করুন (জরুরি)';
+  }
 
   @override
   String simpleHomeLocationSmsStale(String minutes, String link) {

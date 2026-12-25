@@ -40,69 +40,72 @@ class DualLeanArcGauge extends StatelessWidget {
     return Semantics(
       label: 'Lean angle gauge. Left ${leftAngle.toStringAsFixed(0)} degrees, '
           'Right ${rightAngle.toStringAsFixed(0)} degrees',
-      child: Container(
-        width: size,
-        height: size,
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: surfaceColor.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor, width: 1),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            CustomPaint(
-              size: Size(size - 16, size - 16),
-              painter: _DualLeanArcPainter(
-                leftAngle: leftAngle.clamp(0, 60),
-                rightAngle: rightAngle.clamp(0, 60),
-                peakLeftAngle: peakLeftAngle?.clamp(0, 60),
-                peakRightAngle: peakRightAngle?.clamp(0, 60),
-                borderColor: borderColor,
-                primaryColor: primaryColor,
-                warningColor: warningColor,
-                dangerColor: dangerColor,
-              ),
+      child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Container(
+            width: size,
+            height: size,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: surfaceColor.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: borderColor, width: 1),
             ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (isLeft)
-                      Icon(Icons.arrow_left, color: primaryColor, size: 24),
-                    Text(
-                      '${activeAngle.round()}°',
-                      style: display(context, (size * 0.22).clamp(24, 40),
-                          weight: FontWeight.w700, letterSpacing: -1),
-                    ),
-                    if (isRight)
-                      Icon(Icons.arrow_right, color: primaryColor, size: 24),
-                  ],
+                CustomPaint(
+                  size: Size(size - 16, size - 16),
+                  painter: _DualLeanArcPainter(
+                    leftAngle: leftAngle.clamp(0, 60),
+                    rightAngle: rightAngle.clamp(0, 60),
+                    peakLeftAngle: peakLeftAngle?.clamp(0, 60),
+                    peakRightAngle: peakRightAngle?.clamp(0, 60),
+                    borderColor: borderColor,
+                    primaryColor: primaryColor,
+                    warningColor: warningColor,
+                    dangerColor: dangerColor,
+                  ),
                 ),
-                Text(
-                  subtitle ??
-                      (activeAngle >= 42
-                          ? 'KNEE DOWN'
-                          : activeAngle >= 25
-                              ? 'SPORT'
-                              : 'STREET'),
-                  style: AppTypography.cockpitLabel(context,
-                      color: activeAngle >= 42
-                          ? dangerColor
-                          : activeAngle >= 25
-                              ? primaryColor
-                              : textSecondary,
-                      letterSpacing: 0.8),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (isLeft)
+                          Icon(Icons.arrow_left, color: primaryColor, size: 24),
+                        Text(
+                          '${activeAngle.round()}°',
+                          style: display(context, (size * 0.22).clamp(24, 40),
+                              weight: FontWeight.w700, letterSpacing: -1),
+                        ),
+                        if (isRight)
+                          Icon(Icons.arrow_right,
+                              color: primaryColor, size: 24),
+                      ],
+                    ),
+                    Text(
+                      subtitle ??
+                          (activeAngle >= 42
+                              ? 'KNEE DOWN'
+                              : activeAngle >= 25
+                                  ? 'SPORT'
+                                  : 'STREET'),
+                      style: AppTypography.cockpitLabel(context,
+                          color: activeAngle >= 42
+                              ? dangerColor
+                              : activeAngle >= 25
+                                  ? primaryColor
+                                  : textSecondary,
+                          letterSpacing: 0.8),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
+          )),
     );
   }
 }
@@ -118,7 +121,8 @@ class _DualLeanArcPainter extends CustomPainter {
   final Color dangerColor;
 
   static const double _maxDegrees = 60.0;
-  static const double _arcSweepMaxRad = math.pi * 0.42; // ~75 deg sweep each side
+  static const double _arcSweepMaxRad =
+      math.pi * 0.42; // ~75 deg sweep each side
 
   _DualLeanArcPainter({
     required this.leftAngle,
@@ -225,7 +229,8 @@ class _DualLeanArcPainter extends CustomPainter {
     }
 
     if (peakRightAngle != null && peakRightAngle! > 1.0) {
-      ghostPaint.color = _colorForAngle(peakRightAngle!).withValues(alpha: 0.75);
+      ghostPaint.color =
+          _colorForAngle(peakRightAngle!).withValues(alpha: 0.75);
       final rad = topCenter + (peakRightAngle! / _maxDegrees) * _arcSweepMaxRad;
       _drawPeakMarker(canvas, center, radius, rad, ghostPaint);
     }

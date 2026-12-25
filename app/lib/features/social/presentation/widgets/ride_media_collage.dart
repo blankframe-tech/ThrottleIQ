@@ -324,7 +324,7 @@ class _FullScreenGalleryDialogState extends State<FullScreenGalleryDialog> {
             ),
             SafeArea(
               child: Align(
-                alignment: Alignment.topRight,
+                alignment: AlignmentDirectional.topEnd,
                 child: IconButton(
                   tooltip: context.l10n.close,
                   icon: const Icon(Icons.close, color: Colors.white, size: 28),

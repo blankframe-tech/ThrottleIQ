@@ -93,98 +93,101 @@ class RideLineChart extends StatelessWidget {
 
     return SizedBox(
       height: 132,
-      child: LineChart(
-        LineChartData(
-          minY: lowerBound,
-          maxY: maxY + pad,
-          gridData: const FlGridData(show: false),
-          borderData: FlBorderData(show: false),
-          lineTouchData: const LineTouchData(enabled: false),
-          titlesData: FlTitlesData(
-            show: true,
-            topTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: showPeakLabel,
-                reservedSize: 58,
-                interval: showPeakLabel ? maxY.abs() : null,
-                getTitlesWidget: (value, meta) {
-                  // Only the peak tick gets a label; float arithmetic lands
-                  // it *near* maxY rather than exactly on it.
-                  if ((value - maxY).abs() > peakTolerance) {
-                    return const SizedBox.shrink();
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: Text(
-                      unit == null
-                          ? _formatValue(maxY)
-                          : '${_formatValue(maxY)} $unit',
-                      textAlign: TextAlign.right,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: effectiveColor,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 22,
-                // Ticks at the first and last point only.
-                interval: (values.length - 1).toDouble(),
-                getTitlesWidget: (value, meta) {
-                  final i = value.round();
-                  if (i != 0 && i != values.length - 1) {
-                    return const SizedBox.shrink();
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      labels[i == 0 ? 0 : 1],
-                      style: TextStyle(
-                          fontSize: 10, color: context.palette.textTertiary),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-          lineBarsData: [
-            LineChartBarData(
-              spots: [
-                for (int i = 0; i < values.length; i++)
-                  FlSpot(i.toDouble(), values[i]),
-              ],
-              isCurved: true,
-              barWidth: 2.5,
-              color: effectiveColor,
-              dotData: FlDotData(
+      child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: LineChart(
+            LineChartData(
+              minY: lowerBound,
+              maxY: maxY + pad,
+              gridData: const FlGridData(show: false),
+              borderData: FlBorderData(show: false),
+              lineTouchData: const LineTouchData(enabled: false),
+              titlesData: FlTitlesData(
                 show: true,
-                checkToShowDot: (spot, _) => spot.x.round() == peakIndex,
-                getDotPainter: (spot, _, __, ___) => FlDotCirclePainter(
-                  radius: 3.5,
-                  color: effectiveColor,
-                  strokeWidth: 2,
-                  strokeColor: context.palette.surface,
+                topTitles:
+                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles:
+                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: showPeakLabel,
+                    reservedSize: 58,
+                    interval: showPeakLabel ? maxY.abs() : null,
+                    getTitlesWidget: (value, meta) {
+                      // Only the peak tick gets a label; float arithmetic lands
+                      // it *near* maxY rather than exactly on it.
+                      if ((value - maxY).abs() > peakTolerance) {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: Text(
+                          unit == null
+                              ? _formatValue(maxY)
+                              : '${_formatValue(maxY)} $unit',
+                          textAlign: TextAlign.right,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: effectiveColor,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 22,
+                    // Ticks at the first and last point only.
+                    interval: (values.length - 1).toDouble(),
+                    getTitlesWidget: (value, meta) {
+                      final i = value.round();
+                      if (i != 0 && i != values.length - 1) {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          labels[i == 0 ? 0 : 1],
+                          style: TextStyle(
+                              fontSize: 10,
+                              color: context.palette.textTertiary),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
-              belowBarData: BarAreaData(
-                show: true,
-                color: effectiveColor.withValues(alpha: 0.12),
-              ),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: [
+                    for (int i = 0; i < values.length; i++)
+                      FlSpot(i.toDouble(), values[i]),
+                  ],
+                  isCurved: true,
+                  barWidth: 2.5,
+                  color: effectiveColor,
+                  dotData: FlDotData(
+                    show: true,
+                    checkToShowDot: (spot, _) => spot.x.round() == peakIndex,
+                    getDotPainter: (spot, _, __, ___) => FlDotCirclePainter(
+                      radius: 3.5,
+                      color: effectiveColor,
+                      strokeWidth: 2,
+                      strokeColor: context.palette.surface,
+                    ),
+                  ),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: effectiveColor.withValues(alpha: 0.12),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          )),
     );
   }
 

@@ -78,10 +78,10 @@ class _BugReportSheetState extends State<BugReportSheet> {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
-      padding: EdgeInsets.only(
+      padding: EdgeInsetsDirectional.only(
         bottom: bottomInset,
-        left: AppDimensions.paddingMd,
-        right: AppDimensions.paddingMd,
+        start: AppDimensions.paddingMd,
+        end: AppDimensions.paddingMd,
         top: AppDimensions.paddingMd,
       ),
       child: Column(

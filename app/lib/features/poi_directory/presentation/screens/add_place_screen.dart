@@ -541,7 +541,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 ),
               ),
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
                   onPressed: _lookingUpAddress ? null : _fillAddressFromPin,
                   icon: _lookingUpAddress

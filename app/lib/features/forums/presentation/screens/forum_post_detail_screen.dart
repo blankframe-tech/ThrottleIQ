@@ -314,7 +314,7 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
               if (isAuthorOfTroubleshoot) ...[
                 const SizedBox(height: 12),
                 Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: OutlinedButton.icon(
                     key: const Key('toggle_solved'),
                     onPressed: _updatingSolution
@@ -491,7 +491,7 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
             children: [
               Expanded(
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: ref.watch(appModulesProvider).social
@@ -541,7 +541,7 @@ class _ForumPostDetailScreenState extends ConsumerState<ForumPostDetailScreen> {
           if (canAccept) ...[
             const SizedBox(height: 4),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: TextButton.icon(
                 key: Key('accept_${reply.id}'),
                 onPressed: _updatingSolution

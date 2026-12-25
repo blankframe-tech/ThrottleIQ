@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:throttleiq/core/i18n/locale_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/core/services/public_live_link_setting.dart';
 
@@ -58,9 +59,10 @@ void main() {
     expect(await PublicLiveLinkSetting.isEnabled(), isFalse);
   });
 
-  test('the en and bn hints state the same minimum the code enforces', () {
+  test('the hints state the same minimum the code enforces', () {
     const min = '${PublicLiveLinkSetting.minPasswordLength}';
-    for (final arb in ['lib/l10n/app_en.arb', 'lib/l10n/app_bn.arb']) {
+    for (final l in appSupportedLocales) {
+      final arb = 'lib/l10n/app_${l.languageCode}.arb';
       final strings = jsonDecode(File(arb).readAsStringSync()) as Map;
       expect(strings['publicLiveLinkPasswordBody'], contains(min), reason: arb);
       expect(strings['publicLiveLinkPasswordTooShort'], contains(min),

@@ -276,7 +276,7 @@ class _RideShareScreenState extends ConsumerState<RideShareScreen> {
                     child: Image.file(File(_imagePaths[i]), fit: BoxFit.cover),
                   ),
                   Align(
-                    alignment: Alignment.topRight,
+                    alignment: AlignmentDirectional.topEnd,
                     child: Padding(
                       padding: const EdgeInsets.all(4),
                       child: GestureDetector(

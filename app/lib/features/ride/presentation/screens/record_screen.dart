@@ -187,7 +187,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                       // went unseen (grill §3.2.6). This screen has no
                       // title bar of its own, and the hero below is the header.
                       Align(
-                        alignment: Alignment.centerRight,
+                        alignment: AlignmentDirectional.centerEnd,
                         child: NotificationBellButton(
                             unreadCount:
                                 ref.watch(unreadNotificationCountProvider)),

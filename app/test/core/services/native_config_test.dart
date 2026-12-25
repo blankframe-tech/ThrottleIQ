@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:throttleiq/core/i18n/locale_provider.dart';
 import 'package:throttleiq/core/services/home_widget_service.dart';
 
 void main() {
@@ -36,11 +37,16 @@ void main() {
         isTrue);
   });
 
-  test('every Android widget string has a Bangla translation', () {
+  test('every Android widget string is translated', () {
     Set<String> keys(String dir) => RegExp(r'<string name="(\w+)"')
         .allMatches(read('android/app/src/main/res/$dir/strings.xml'))
         .map((m) => m.group(1)!)
         .toSet();
-    expect(keys('values').difference(keys('values-bn')), isEmpty);
+    // Android's resource folder for Indonesian is the old code, `in`.
+    for (final locale in appSupportedLocales.skip(1)) {
+      final code = locale.languageCode;
+      final l = code == 'id' ? 'in' : code;
+      expect(keys('values').difference(keys('values-$l')), isEmpty, reason: l);
+    }
   });
 }

@@ -133,7 +133,7 @@ class _BikeNotesSheetState extends ConsumerState<BikeNotesSheet> {
               onChanged: (v) => setState(() => _pinned = v),
             ),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: FilledButton(
                 key: const Key('bikeNoteSubmit'),
                 onPressed: _submit,

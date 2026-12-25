@@ -27,6 +27,7 @@ import 'package:throttleiq/features/ride/presentation/widgets/bike_picker_card.d
 import 'package:throttleiq/features/ride/presentation/widgets/hold_to_start_button.dart';
 import 'package:throttleiq/features/simple/presentation/screens/simple_home_screen.dart';
 import 'package:throttleiq/features/simple/presentation/widgets/simple_home_help_sheet.dart';
+import 'package:throttleiq/core/i18n/locale_provider.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
 // ignore: depend_on_referenced_packages, url_launcher's own test seam
@@ -443,9 +444,27 @@ void main() {
       await _pump(tester);
       await tester.tap(_key('simple_home_help'));
       await tester.pumpAndSettle();
-      await tester.tap(_key('simple_home_call_999'));
+      await tester.tap(_key('simple_home_call_emergency'));
       await tester.pumpAndSettle();
       expect(launcher.urls, ['tel:999']);
+    });
+
+    test('the emergency number follows the app language and region', () {
+      const want = {
+        'en': '999', 'bn': '999', 'es': '911', 'hi': '112', 'id': '119', //
+        'ja': '119', 'de': '112', 'fr': '112', 'it': '112', 'ne': '102',
+        'nl': '112', 'pt': '192', 'sv': '112', 'ta': '112', 'te': '112',
+        'th': '1669', 'ur': '1122', 'vi': '115',
+      };
+      for (final l in appSupportedLocales) {
+        expect(emergencyNumberFor(l.languageCode), want[l.languageCode],
+            reason: l.languageCode);
+      }
+      expect(emergencyNumberFor('es', 'ES'), '112');
+      expect(emergencyNumberFor('es', 'MX'), '911');
+      expect(emergencyNumberFor('pt', 'PT'), '112');
+      expect(emergencyNumberFor('ta', 'LK'), '1990');
+      expect(emergencyNumberFor('en', 'US'), '999');
     });
 
     testWidgets('an old last-known fix is said to be old in the SMS',

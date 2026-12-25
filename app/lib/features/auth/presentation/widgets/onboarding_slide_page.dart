@@ -108,10 +108,10 @@ class _OnboardingSlidePageState extends State<OnboardingSlidePage>
             const SizedBox(width: gap),
             Expanded(
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: SizedBox(
                     width: textWidth,
                     child: Column(
@@ -448,7 +448,8 @@ class TourProgressHeader extends StatelessWidget {
                     duration: duration,
                     curve: Curves.easeOutCubic,
                     height: i == current ? 6 : 4,
-                    margin: EdgeInsets.only(right: i == total - 1 ? 0 : 4),
+                    margin:
+                        EdgeInsetsDirectional.only(end: i == total - 1 ? 0 : 4),
                     decoration: BoxDecoration(
                       color: i <= current ? accent : palette.border,
                       borderRadius: BorderRadius.circular(shape.radiusFull),

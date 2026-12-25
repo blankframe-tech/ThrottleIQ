@@ -32,22 +32,6 @@
   "@languageSystemDescription": {
     "description": "One-line description under the system-default language option."
   },
-  "languageEnglishLabel": "English",
-  "@languageEnglishLabel": {
-    "description": "The English language option. Language names are always written in their own language, so this is NOT translated."
-  },
-  "languageEnglishDescription": "Always English",
-  "@languageEnglishDescription": {
-    "description": "One-line description under the English language option."
-  },
-  "languageBanglaLabel": "\u09ac\u09be\u0982\u09b2\u09be",
-  "@languageBanglaLabel": {
-    "description": "The Bangla language option. Language names are always written in their own language, so this stays in Bangla even in the English ARB."
-  },
-  "languageBanglaDescription": "Always Bangla",
-  "@languageBanglaDescription": {
-    "description": "One-line description under the Bangla language option."
-  },
   "emergencyContactsSection": "Emergency Contacts",
   "@emergencyContactsSection": {
     "description": "Section header for the emergency contact list."
@@ -10908,8 +10892,8 @@
   "@forumReplyCount": {"description": "pre-launch audit 2026-12-22", "placeholders": {"count": {"type": "int"}}},
   "placeAdded": "Place added",
   "@placeAdded": {"description": "pre-launch audit 2026-12-22"},
-  "simpleHomeCall999": "Call 999 (emergency)",
-  "@simpleHomeCall999": {"description": "pre-launch audit 2026-12-22"},
+  "simpleHomeCallEmergency": "Call {number} (emergency)",
+  "@simpleHomeCallEmergency": {"description": "Red button that dials the public emergency number, e.g. 999", "placeholders": {"number": {"type": "String"}}},
   "simpleHomeLocationSmsStale": "I need help. My last known location, {minutes} min old: {link}",
   "@simpleHomeLocationSmsStale": {"description": "pre-launch audit 2026-12-22", "placeholders": {"minutes": {"type": "String"}, "link": {"type": "String"}}},
   "privacyPolicy": "Privacy policy",

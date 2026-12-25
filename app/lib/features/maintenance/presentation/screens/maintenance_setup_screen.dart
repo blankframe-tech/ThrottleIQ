@@ -340,7 +340,7 @@ class _MaintenanceSetupScreenState
                       ],
                       const SizedBox(height: 4),
                       Align(
-                        alignment: Alignment.centerRight,
+                        alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
                           onPressed: _pickTemplate,
                           child: Text(l10n.changeAction),

@@ -3,7 +3,7 @@ name: deploy
 description: >
   ThrottleIQ deployment automation runner. Standardizes building, testing,
   deploying release to connected iPhone, building the Android AAB (no APK;
-  Google Play only, uploaded by hand) with EN/BN release notes, and publishing to GitHub Releases. Use whenever user asks to deploy, ddeploy,
+  Google Play only, uploaded by hand) with release notes in every app language, and publishing to GitHub Releases. Use whenever user asks to deploy, ddeploy,
   or publish a release.
 ---
 
@@ -56,8 +56,11 @@ bash scripts/deploy.sh
    cd app && flutter build appbundle --release
    ```
    `deploy.sh` writes `release-notes-<versionCode>.md` beside the AAB (`app/build/app/outputs/bundle/release/`)
-   with the commits since the last AAB build. Replace its two TODOs with user-facing notes in English (`<en-US>`)
-   and Bangla (`<bn-BD>`), each under Play's 500-character limit. versionCode is the pubspec build number after `+`;
+   with the commits since the last AAB build. Before running it, write the user-facing notes in
+   `DOCS/General/Files for Stores/store_listing/play_listing_v1/release_notes_build<versionCode>.md`: one `<tag>` block per
+   app language, each under Play's 500-character limit (`node scripts/release_notes.js <versionCode>` checks and prints
+   them). Without that file every language is a TODO. Languages whose listing file says "Not on Play yet" go in a second
+   block; delete that line from the file when the listing goes up. versionCode is the pubspec build number after `+`;
    the `config/app.minBuild` gate compares it, and Play rejects a reused one, so `deploy.sh` stops unless it is
    above the last AAB's.
 

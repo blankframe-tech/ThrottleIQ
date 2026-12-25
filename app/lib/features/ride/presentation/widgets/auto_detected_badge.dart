@@ -19,7 +19,7 @@ class AutoDetectedBadge extends StatelessWidget {
     final l10n = context.l10n;
     final color = context.palette.textSecondary;
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Tooltip(

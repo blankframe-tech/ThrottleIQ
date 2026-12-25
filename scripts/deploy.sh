@@ -8,14 +8,15 @@ set -euo pipefail
 #   1. Commit release changes
 #   2. Quality gate (scripts/check.sh) and push the current branch (on main:
 #      push release/<tag> and open a PR, since main only takes PRs)
-#   3. Build the Android AAB (no APK) and draft its EN/BN release-notes file
+#   3. Build the Android AAB (no APK) and write its release-notes file, all languages
 #   4. Build and launch release build on connected iPhone
 #   5. Create GitHub Release with tag and notes only (no binaries)
 #
 # Android ships only through Google Play; the AAB upload (versionCode =
 # pubspec build number) is done by hand. The notes draft next to the AAB
-# lists the commits since the last AAB build; write the en-US and bn-BD
-# text in it before uploading.
+# lists the commits since the last AAB build. Its text comes from
+# DOCS/.../play_listing_v1/release_notes_build<versionCode>.md: write that first,
+# in every app language, or the file is a TODO per language.
 #
 # Usage:
 #   bash scripts/deploy.sh [OPTIONS]
@@ -121,6 +122,11 @@ done
 if [ "$SKIP_ANDROID" = false ] && [ -n "$PREV_AAB_CODE" ] && [ "$VERSION_CODE" -le "$PREV_AAB_CODE" ]; then
   echo "❌ versionCode +${VERSION_CODE} is not above the last AAB build (+${PREV_AAB_CODE}). Bump the build number in app/pubspec.yaml." >&2
   exit 1
+fi
+
+# Notes that are incomplete or over Play's limit stop here, not after the build.
+if [ "$SKIP_ANDROID" = false ]; then
+  node "${REPO_ROOT}/scripts/release_notes.js" "${VERSION_CODE}" >/dev/null
 fi
 
 # 2. Commit (before the gate, so the gate stamps the exact commit pushed)
@@ -250,21 +256,14 @@ if [ "$SKIP_ANDROID" = false ]; then
 AAB: \`app-release.aab\` (this folder), signed with the upload key, built from \`$(git rev-parse --abbrev-ref HEAD)\` at \`$(git rev-parse --short=8 HEAD)\`.
 Changes since ${SINCE}. Paste the block below into Play Console → Release notes. Each language stays under the 500-character limit.
 
-\`\`\`
-<en-US>
-TODO: write the user-facing English notes from the commits below
-</en-US>
-<bn-BD>
-TODO: একই নোট বাংলায় লিখুন
-</bn-BD>
-\`\`\`
+$(node "${REPO_ROOT}/scripts/release_notes.js" "${VERSION_CODE}")
 
 ## Commits since ${SINCE}
 ${AAB_LOG}
 EOF
   echo "✅ AAB built: ${AAB_DIR}/app-release.aab"
   echo "📝 Release-notes draft: ${NOTES_FILE}"
-  echo "   Write the en-US and bn-BD notes in it before the Play upload."
+  if grep -q "^TODO:" "${NOTES_FILE}"; then echo "   Replace its TODOs before the Play upload."; fi
 else
   echo ""
   echo "==> [3/5] Android AAB build skipped (--skip-android)"

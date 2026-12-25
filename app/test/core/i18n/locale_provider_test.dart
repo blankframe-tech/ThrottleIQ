@@ -90,8 +90,8 @@ void main() {
 
     test('an unrecognised persisted value falls back to system, not English',
         () async {
-      // e.g. a future build persisted 'hi' and the rider downgraded.
-      SharedPreferences.setMockInitialValues({'locale': 'hi'});
+      // e.g. a future build persisted 'xx' and the rider downgraded.
+      SharedPreferences.setMockInitialValues({'locale': 'xx'});
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
@@ -153,6 +153,7 @@ void main() {
       expect(AppLocale.system.toLocale, isNull);
       expect(AppLocale.english.toLocale, const Locale('en'));
       expect(AppLocale.bangla.toLocale, const Locale('bn'));
+      expect(appSupportedLocales.first, const Locale('en')); // the fallback
     });
   });
 }

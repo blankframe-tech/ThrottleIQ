@@ -28,6 +28,31 @@ Uri locationSmsUri(
   );
 }
 
+/// The public emergency number the red button dials: ambulance, or the
+/// all-services number where there is one. Checked 2026-12-26.
+///
+/// shortcut: follows the app language, plus the phone's region where one
+/// language spans several numbers, not where the phone is. A rider using
+/// English outside Bangladesh still gets 999. Use the GPS country once the
+/// app has one.
+String emergencyNumberFor(String languageCode, [String? region]) =>
+    switch ((languageCode, region)) {
+      ('es', 'ES') => '112',
+      ('es', _) || ('fr', 'CA') => '911',
+      ('pt', 'PT') => '112',
+      ('pt', _) => '192', // SAMU; 112 reaches the police in Brazil
+      ('ta', 'LK') => '1990',
+      ('ur', 'IN') => '112',
+      ('ur', _) => '1122',
+      ('hi' || 'ta' || 'te', _) => '112',
+      ('de' || 'fr' || 'it' || 'nl' || 'sv', _) => '112',
+      ('id' || 'ja', _) => '119',
+      ('ne', _) => '102',
+      ('th', _) => '1669',
+      ('vi', _) => '115',
+      _ => '999',
+    };
+
 /// The red SOS in every Simple tab's app bar: opens [SimpleHomeHelpSheet].
 /// An icon, so it fits next to the title at any text size; IconButton is 48dp.
 class SimpleEmergencyButton extends StatelessWidget {
@@ -63,6 +88,9 @@ class SimpleHomeHelpSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final number = emergencyNumberFor(
+        Localizations.localeOf(context).languageCode,
+        View.of(context).platformDispatcher.locale.countryCode);
     final contacts = ref.watch(myEmergencyContactsProvider);
     final list = contacts.valueOrNull ?? const <EmergencyContactEntity>[];
     return SafeArea(
@@ -79,17 +107,17 @@ class SimpleHomeHelpSheet extends ConsumerWidget {
             const SizedBox(height: 16),
             // Always there: a new rider has no contacts to call yet.
             FilledButton.icon(
-              key: const Key('simple_home_call_999'),
+              key: const Key('simple_home_call_emergency'),
               style: FilledButton.styleFrom(
                 backgroundColor: context.palette.danger,
                 foregroundColor: AppTheme.dangerForeground(context.palette),
               ),
               onPressed: () => PlaceLaunchActions.call(
-                  context, Uri(scheme: 'tel', path: '999'),
+                  context, Uri(scheme: 'tel', path: number),
                   onFailed: () =>
                       _showProblem(context, l10n.couldntOpenDialler)),
               icon: const Icon(Icons.emergency_outlined),
-              label: Text(l10n.simpleHomeCall999),
+              label: Text(l10n.simpleHomeCallEmergency(number)),
             ),
             const SizedBox(height: 16),
             if (contacts.isLoading && !contacts.hasValue)

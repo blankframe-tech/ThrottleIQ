@@ -33,18 +33,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSystemDescription => 'Follow your phone';
 
   @override
-  String get languageEnglishLabel => 'English';
-
-  @override
-  String get languageEnglishDescription => 'Always English';
-
-  @override
-  String get languageBanglaLabel => 'বাংলা';
-
-  @override
-  String get languageBanglaDescription => 'Always Bangla';
-
-  @override
   String get emergencyContactsSection => 'Emergency Contacts';
 
   @override
@@ -8285,7 +8273,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeAdded => 'Place added';
 
   @override
-  String get simpleHomeCall999 => 'Call 999 (emergency)';
+  String simpleHomeCallEmergency(String number) {
+    return 'Call $number (emergency)';
+  }
 
   @override
   String simpleHomeLocationSmsStale(String minutes, String link) {

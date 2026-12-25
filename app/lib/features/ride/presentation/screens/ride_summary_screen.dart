@@ -632,12 +632,12 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 ],
                 // A fall the detector missed: the only way to measure recall.
                 Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: ReportCrashButton(ride: ride),
                 ),
                 const SizedBox(height: 8),
                 Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
                     onPressed: () => _deleteRide(ride),
                     icon: Icon(Icons.delete_outline,

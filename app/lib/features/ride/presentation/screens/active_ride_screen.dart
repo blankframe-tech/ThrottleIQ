@@ -606,9 +606,9 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
             left: 0,
             right: 0,
             child: Container(
-              padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
+              padding: EdgeInsetsDirectional.only(
+                start: 24,
+                end: 24,
                 top: 20,
                 bottom: MediaQuery.of(context).padding.bottom + 20,
               ),
@@ -656,9 +656,13 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
                                         .pauseRide(),
                             icon:
                                 Icon(isPaused ? Icons.play_arrow : Icons.pause),
-                            label: Text(isPaused
-                                ? context.l10n.resume
-                                : context.l10n.pause),
+                            // One line in every language, never a word cut in two.
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(isPaused
+                                  ? context.l10n.resume
+                                  : context.l10n.pause),
+                            ),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(0, 52),
                               backgroundColor:
@@ -674,7 +678,10 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
                         child: ElevatedButton.icon(
                           onPressed: _stopRide,
                           icon: const Icon(Icons.stop_circle_outlined),
-                          label: Text(context.l10n.endRide),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(context.l10n.endRide),
+                          ),
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size(0, 52),
                             backgroundColor: context.palette.danger,

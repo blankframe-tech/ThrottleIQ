@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/i18n/numeric_locale.dart';
@@ -61,45 +61,51 @@ class SimpleRidesWeekBars extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var i = 0; i < 7; i++)
-                  Expanded(
-                    child: Column(
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(km[i].toStringAsFixed(0),
-                              style: TextStyle(
-                                  fontSize: 11, color: palette.textSecondary)),
+            Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (var i = 0; i < 7; i++)
+                      Expanded(
+                        child: Column(
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(km[i].toStringAsFixed(0),
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: palette.textSecondary)),
+                            ),
+                            const SizedBox(height: 4),
+                            Container(
+                              key: Key('simpleRidesBar$i'),
+                              height: max == 0
+                                  ? 2
+                                  : 2 + (_barHeight - 2) * km[i] / max,
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              decoration: BoxDecoration(
+                                // Only today takes the accent.
+                                color: i == 6
+                                    ? palette.primary
+                                    : palette.textTertiary
+                                        .withValues(alpha: 0.3),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(days[i],
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: palette.textTertiary)),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Container(
-                          key: Key('simpleRidesBar$i'),
-                          height:
-                              max == 0 ? 2 : 2 + (_barHeight - 2) * km[i] / max,
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          decoration: BoxDecoration(
-                            // Only today takes the accent.
-                            color: i == 6
-                                ? palette.primary
-                                : palette.textTertiary.withValues(alpha: 0.3),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(days[i],
-                              style: TextStyle(
-                                  fontSize: 11, color: palette.textTertiary)),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+                      ),
+                  ],
+                )),
           ],
         ),
       ),
