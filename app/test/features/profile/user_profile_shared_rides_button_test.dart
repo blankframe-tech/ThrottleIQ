@@ -4,11 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
+import 'package:throttleiq/features/auth/presentation/screens/onboarding_tour_provider.dart';
+import 'package:throttleiq/features/garage/presentation/providers/garage_provider.dart';
 import 'package:throttleiq/features/profile/domain/entities/user_profile_entity.dart';
 import 'package:throttleiq/features/profile/presentation/providers/profile_providers.dart';
 import 'package:throttleiq/features/profile/presentation/screens/user_profile_screen.dart';
 import 'package:throttleiq/features/social/presentation/providers/follow_providers.dart';
 import 'package:throttleiq/features/social/presentation/providers/ride_feed_provider.dart';
+import 'package:throttleiq/core/utils/rider_stats.dart';
+import 'package:throttleiq/features/stats/presentation/providers/rider_stats_provider.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
 
@@ -65,4 +69,41 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  // The tour's "Show me" opens /profile, outside the tab shell.
+  for (final (uid, banner) in [(null, findsOneWidget), ('r2', findsNothing)]) {
+    testWidgets('tour banner on profile ${uid ?? 'me'}', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserProvider.overrideWithValue(_FakeUser()),
+            activeTourGuideProvider.overrideWith((ref) => const TourGuideState(
+                currentSlideIndex: 4,
+                totalSlides: 9,
+                featureKey: 'profile',
+                title: 'Your rider profile')),
+            followingUidsProvider
+                .overrideWith((ref) => Stream.value(<String>{})),
+            profileProvider.overrideWith((ref, uid) => Stream.value(rider)),
+            riderBikesProvider.overrideWith((ref, uid) async => const []),
+            allBikesProvider.overrideWith((ref) async => const []),
+            riderStatsProvider
+                .overrideWith((ref) async => RiderStatsSummary.empty),
+            followerCountProvider.overrideWith((ref, uid) async => 0),
+            followingCountProvider.overrideWith((ref, uid) async => 0),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: UserProfileScreen(uid: uid),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('tour-banner')), banner);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }

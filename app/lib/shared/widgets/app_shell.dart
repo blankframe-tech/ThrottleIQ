@@ -126,16 +126,12 @@ class AppShell extends ConsumerWidget {
     };
     return ModuleOffersHost(
       child: Scaffold(
-        body: Stack(
+        // Below the screen, not over it: the banner must not hide the control
+        // the tour step is about (Record's Hold to start).
+        body: Column(
           children: [
-            child,
-            if (!modules.simple)
-              const Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: TourFloatingBanner(),
-              ),
+            Expanded(child: child),
+            if (!modules.simple) const TourFloatingBanner(),
           ],
         ),
         bottomNavigationBar: Column(

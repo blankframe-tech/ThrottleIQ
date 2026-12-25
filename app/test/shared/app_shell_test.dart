@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/core/cloud/firestore_quota.dart';
 import 'package:throttleiq/core/services/module_offers.dart';
+import 'package:throttleiq/features/auth/presentation/screens/onboarding_tour_provider.dart';
 import 'package:throttleiq/features/ride/presentation/providers/ride_recording_provider.dart';
 import 'package:throttleiq/features/ride/presentation/widgets/ride_in_progress_bar.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
@@ -155,6 +156,7 @@ void main() {
       WidgetTester tester, {
       required bool paused,
       Locale locale = const Locale('en'),
+      TourGuideState? tour,
     }) async {
       final router = GoRouter(
         initialLocation: '/home/places',
@@ -173,6 +175,7 @@ void main() {
             rideRecordingProvider
                 .overrideWith((ref) => _FakeRideRecordingNotifier()),
             firestorePausedProvider.overrideWithValue(paused),
+            activeTourGuideProvider.overrideWith((ref) => tour),
           ],
           child: MaterialApp.router(
             locale: locale,
@@ -201,6 +204,23 @@ void main() {
     testWidgets('shown in Bangla too', (tester) async {
       await pumpShell(tester, paused: true, locale: const Locale('bn'));
       expect(find.textContaining('এই ফোনে নিরাপদ'), findsOneWidget);
+    });
+
+    testWidgets('the tour banner sits below the screen, not over it',
+        (tester) async {
+      await pumpShell(tester,
+          paused: false,
+          tour: const TourGuideState(
+              currentSlideIndex: 0,
+              totalSlides: 9,
+              featureKey: 'ride_recording',
+              title: 'Ready, set, ride'));
+      final screen = tester.getRect(find
+          .ancestor(
+              of: find.text('Places Content'), matching: find.byType(Scaffold))
+          .first);
+      final banner = tester.getRect(find.byKey(const ValueKey('tour-banner')));
+      expect(screen.bottom, lessThanOrEqualTo(banner.top));
     });
   });
 }
