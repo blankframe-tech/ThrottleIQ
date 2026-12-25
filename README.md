@@ -7,7 +7,7 @@
 ### Machine memory for motorcycles 🏍️
 
 Every ride recorded. Every service remembered. Every rider connected.<br/>
-Offline-first. Built in Bangladesh, in English and বাংলা.
+Offline-first. Built in Bangladesh, in English, বাংলা and 16 more languages.
 
 [![License](https://img.shields.io/badge/license-BSL%201.1-blue?style=for-the-badge)](LICENSE)
 ![Flutter](https://img.shields.io/badge/Flutter-Dart%203-02569B?style=for-the-badge&logo=flutter&logoColor=white)
@@ -57,7 +57,7 @@ Offline-first. Built in Bangladesh, in English and বাংলা.
 - **Safety (shipped parts)**: revocable 24 h live-share link, emergency contacts and a SafeQR medical card.
 - **Data**: JSON, CSV and GPX export; Firestore sync on resume and every 5 min; in-app account deletion (sign-in and phone data at once, cloud data by hand within 30 days).
 - **Your ThrottleIQ**: riders can turn off the community (or keep forums only), Places, or ride tracking itself, down to a maintenance-only app that never uses location.
-- **Bilingual**: full English and Bangla.
+- **18 languages**: English, Bangla, and 16 machine-drafted translations that need native readers. [Add or fix yours](CONTRIBUTING.md#add-or-fix-a-language).
 
 ## 📹 Indriyo — the hardware side
 
@@ -113,7 +113,7 @@ Everything is under [`DOCS/`](DOCS/README.md). Start with [`HANDOFF_Document.md`
 
 - 🔓 **Find vulnerabilities.** ThrottleIQ holds riders' locations, rides and emergency contacts, so we want people trying to break in. Report privately through **Security → Report a vulnerability** (see [`SECURITY.md`](SECURITY.md)). Every valid, new finding gets a ThrottleIQ t-shirt and cha-nashta-adda with the team ([#166](https://github.com/blankframe-tech/ThrottleIQ/issues/166)).
 - 💡 **Suggest features.** Open a [Discussion](https://github.com/blankframe-tech/ThrottleIQ/discussions) or an issue. Wild ideas are fine.
-- 🛠️ **Send pull requests.** Code, tests, performance work, refactors, docs, and Bangla translation review. Start with [`good first issue`](https://github.com/blankframe-tech/ThrottleIQ/labels/good%20first%20issue) or [`help wanted`](https://github.com/blankframe-tech/ThrottleIQ/labels/help%20wanted), then read [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- 🛠️ **Send pull requests.** Code, tests, performance work, refactors, docs, and translation review. Start with [`good first issue`](https://github.com/blankframe-tech/ThrottleIQ/labels/good%20first%20issue) or [`help wanted`](https://github.com/blankframe-tech/ThrottleIQ/labels/help%20wanted), then read [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - 🐛 **Report bugs**, even small ones.
 
 The license explicitly allows all of this: fork, change, build, run and share your fork, and open a pull request. You sign the [CLA](CLA.md) once, on your first pull request.

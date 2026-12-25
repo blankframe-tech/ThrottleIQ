@@ -1,7 +1,7 @@
 # Contributing to ThrottleIQ
 
 Thanks for helping. ThrottleIQ is a motorcycle ride tracker built in
-Bangladesh, in English and বাংলা. Real riders test it every week, so
+Bangladesh, in English, বাংলা and 16 more languages. Real riders test it every week, so
 small, careful fixes help a lot.
 
 ## Before you start
@@ -24,9 +24,9 @@ small, careful fixes help a lot.
   are small and self-contained.
 - [`help wanted`](https://github.com/blankframe-tech/ThrottleIQ/labels/help%20wanted)
   issues are bigger.
-- **Bangla speakers:** reviewing machine-drafted Bangla strings is one of the most
-  useful things you can do, and it needs no coding. See the issue
-  labelled `translation`.
+- **Speak another language?** Checking machine-drafted text is one of the most
+  useful things you can do, and it needs no coding. See
+  [Add or fix a language](#add-or-fix-a-language).
 - Got an idea or a question? Start a [Discussion](https://github.com/blankframe-tech/ThrottleIQ/discussions)
   before you write a big change, so we can agree on the approach first.
 
@@ -59,8 +59,8 @@ and [CODING_STANDARDS.md](CODING_STANDARDS.md).
 2. Keep the change focused: one fix or feature per pull request.
 3. Add or update tests for any new logic.
 4. Every user-facing string goes in `app/lib/l10n/app_en.arb`
-   **and** `app_bn.arb`. If you can't write the Bangla, copy the English
-   and say so in the PR; we'll translate it.
+   **and** in every other `app_*.arb` there. If you can't write one, copy the English and say
+   so in the PR; we'll translate it.
 5. Run the quality gate from the repo root:
 
    ```bash
@@ -72,6 +72,37 @@ and [CODING_STANDARDS.md](CODING_STANDARDS.md).
    flutter analyze && flutter test` is enough locally; CI runs everything.
 6. Open a pull request against `main` and fill in the template. Include
    screenshots for anything visible.
+
+## Add or fix a language
+
+**To fix a language the app already has,** comment on its
+[`translation` issue](https://github.com/blankframe-tech/ThrottleIQ/labels/translation)
+with "English → your text". No coding needed. Or edit `app/lib/l10n/app_<code>.arb`
+in a pull request.
+
+**To ask for a new language,** comment on the "Add ThrottleIQ in your language"
+issue. If you ride and can check the text, say so: we can draft it for you to correct.
+
+**To add one yourself** (`xx` is the [ISO 639-1 code](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes)):
+
+1. Create `app/lib/l10n/app_xx.arb` with `"@@locale": "xx"` and every key from
+   `app_en.arb`. Leave out the `@key` entries; they are notes that say where each
+   text is shown.
+2. Translate the way riders talk, not word for word. Keep `{placeholders}`, digits
+   as 0-9 and the ৳ sign. Never drop a "not": the app does not detect crashes or
+   contact anyone, and the text must say so.
+3. Copy `app/android/app/src/main/res/values/strings.xml` to `values-xx/` and
+   translate it (home-screen widgets).
+4. Add one line to `AppLocale` in `app/lib/core/i18n/locale_provider.dart`: the
+   code, the language's own name and its voice tag.
+5. Add the ambulance number riders should call to `emergencyNumberFor` in
+   `app/lib/features/simple/presentation/widgets/simple_home_help_sheet.dart`, with
+   a link to an official source in the PR.
+6. Add its Google Play tag to `PLAY_TAGS` in `scripts/release_notes.js`.
+7. Run `cd app && flutter gen-l10n && flutter test`. The tests say what is missing,
+   including the word for "not" and the emergency number they should expect.
+
+Say in the PR whether you speak the language natively, and add a screenshot or two.
 
 ## Review
 

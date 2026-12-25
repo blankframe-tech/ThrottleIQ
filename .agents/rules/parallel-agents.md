@@ -28,7 +28,7 @@ Committing:
 
 Inside a worktree:
 - Run `dart format` only on files you changed.
-- Edit `app/lib/l10n/app_en.arb` / `app_bn.arb` with targeted inserts; merge conflicts there are
+- Edit `app/lib/l10n/app_en.arb` and the other `app_*.arb` files with targeted inserts; merge conflicts there are
   expected and resolved at merge time, then regenerate with `flutter gen-l10n`.
 - New Rides-tab charts go in their own family file under `stats/.../charts/` plus one registry
   line, never in a shared `switch`; `chart_registry_structure_test.dart` enforces this.

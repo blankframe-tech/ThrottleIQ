@@ -1,5 +1,5 @@
 name: Translation fix
-description: A Bangla (or English) string is wrong, awkward or missing.
+description: Text in any of the app's languages is wrong, awkward or missing.
 labels: [translation]
 body:
   - type: input
