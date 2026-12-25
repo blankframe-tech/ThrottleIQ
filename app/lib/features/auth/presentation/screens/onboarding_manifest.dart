@@ -13,16 +13,18 @@ import '../../../../l10n/app_localizations.dart';
 /// every pre-push to `main`. Rules:
 ///   - Add/modify/remove [OnboardingSlide] entries here whenever a **major**
 ///     feature is added, renamed, moved, or removed from the app.
-///   - Bump [kOnboardingManifestVersion] whenever the slide list changes so
-///     existing users who have already completed the tour see the new slides.
+///   - Bump [kOnboardingManifestVersion] whenever a slide, its text or its
+///     picture changes. A bump only re-stamps the completion key: riders who
+///     finished an older tour see the change by replaying it from Settings.
 ///   - Keep [OnboardingSlide.featureKey] values stable — they are used as map
 ///     keys and for the guardian's diff.
 ///   - Keep [TourTab] in the same order as [AppModules.tabs];
 ///     `test/features/auth/onboarding_manifest_test.dart` enforces it.
 ///   - A step's [OnboardingSlide.screenshot] is a real capture of its screen
 ///     (`assets/images/tour_*.jpg`). When that screen's layout changes,
-///     recapture it and re-check every [SlidePointer.at].
-const int kOnboardingManifestVersion = 8;
+///     recapture it (`test/tour_captures.dart`) and re-check every
+///     [SlidePointer.at].
+const int kOnboardingManifestVersion = 9;
 
 /// Every bottom-nav tab, in display order. Mirrors [AppModules.tabs]
 /// (Maintenance is a tab only with ride tracking off), so the guardian can
@@ -180,14 +182,14 @@ List<OnboardingSlide> onboardingSlides(
                 title: l10n.tourRecordModeTitle,
                 description: l10n.tourRecordModeBody,
                 icon: Icons.group_outlined,
-                at: const Offset(0.90, 0.46),
+                at: const Offset(0.90, 0.47),
               ),
             SlidePointer(
               number: modules.social ? 3 : 2,
               title: l10n.tourRecordStartTitle,
               description: l10n.tourRecordStartBody,
               icon: Icons.touch_app_outlined,
-              at: const Offset(0.68, 0.65),
+              at: const Offset(0.68, 0.70),
             ),
           ],
         ),
@@ -214,7 +216,7 @@ List<OnboardingSlide> onboardingSlides(
               title: l10n.tourCockpitShareTitle,
               description: l10n.tourCockpitShareBody,
               icon: Icons.share_location,
-              at: const Offset(0.70, 0.10),
+              at: const Offset(0.775, 0.10),
             ),
             SlidePointer(
               number: 3,
@@ -248,23 +250,23 @@ List<OnboardingSlide> onboardingSlides(
               title: l10n.tourRidesScoreTitle,
               description: l10n.tourRidesScoreBody,
               icon: Icons.military_tech_outlined,
-              at: const Offset(0.95, 0.15),
+              at: const Offset(0.95, 0.10),
             ),
             SlidePointer(
               number: 2,
               title: l10n.tourRidesChartsTitle,
               description: l10n.tourRidesChartsBody,
               icon: Icons.show_chart,
-              at: const Offset(0.93, 0.36),
+              at: const Offset(0.90, 0.20),
             ),
             SlidePointer(
               number: 3,
               title: l10n.tourRidesBadgesTitle,
               description: l10n.tourRidesBadgesBody,
               icon: Icons.emoji_events_outlined,
-              // The avatar beside "Your journey" (#287); badges moved to the
-              // profile. tour_rides.jpg still shows the old Badges tab.
-              at: const Offset(0.08, 0.08),
+              // The avatar beside "Your journey" (#287); badges are on the
+              // profile it opens.
+              at: const Offset(0.03, 0.06),
             ),
           ],
         ),
@@ -328,14 +330,14 @@ List<OnboardingSlide> onboardingSlides(
               title: l10n.tourProfileQrTitle,
               description: l10n.tourProfileQrBody,
               icon: Icons.qr_code_2,
-              at: const Offset(0.50, 0.47),
+              at: const Offset(0.50, 0.41),
             ),
           SlidePointer(
             number: modules.social ? 2 : 1,
             title: l10n.tourProfilePrivacyTitle,
             description: l10n.tourProfilePrivacyBody,
             icon: Icons.lock_outline,
-            at: const Offset(0.88, 0.63),
+            at: const Offset(0.77, 0.035),
           ),
           SlidePointer(
             number: modules.social ? 3 : 2,
@@ -404,14 +406,14 @@ List<OnboardingSlide> onboardingSlides(
             title: l10n.tourMaintenanceOdoTitle,
             description: l10n.tourMaintenanceOdoBody,
             icon: Icons.speed,
-            at: const Offset(0.48, 0.08),
+            at: const Offset(0.62, 0.157),
           ),
           SlidePointer(
             number: 3,
             title: l10n.tourMaintenanceLogTitle,
             description: l10n.tourMaintenanceLogBody,
             icon: Icons.check_circle_outline,
-            at: const Offset(0.62, 0.78),
+            at: const Offset(0.58, 0.872),
           ),
         ],
       ),
@@ -432,21 +434,21 @@ List<OnboardingSlide> onboardingSlides(
               title: l10n.tourPlacesMapTitle,
               description: l10n.tourPlacesMapBody,
               icon: Icons.map_outlined,
-              at: const Offset(0.20, 0.52),
+              at: const Offset(0.76, 0.285),
             ),
             SlidePointer(
               number: 2,
               title: l10n.tourPlacesSavedTitle,
               description: l10n.tourPlacesSavedBody,
               icon: Icons.bookmark_outline,
-              at: const Offset(0.36, 0.17),
+              at: const Offset(0.55, 0.184),
             ),
             SlidePointer(
               number: 3,
               title: l10n.tourPlacesAddTitle,
               description: l10n.tourPlacesAddBody,
               icon: Icons.add_location_alt_outlined,
-              at: const Offset(0.82, 0.49),
+              at: const Offset(0.60, 0.872),
             ),
           ],
         ),
@@ -467,14 +469,14 @@ List<OnboardingSlide> onboardingSlides(
               title: l10n.tourSocialFeedTitle,
               description: l10n.tourSocialFeedBody,
               icon: Icons.dynamic_feed_outlined,
-              at: const Offset(0.30, 0.08),
+              at: const Offset(0.32, 0.10),
             ),
             SlidePointer(
               number: 2,
               title: l10n.tourSocialForumsTitle,
               description: l10n.tourSocialForumsBody,
               icon: Icons.forum_outlined,
-              at: const Offset(0.95, 0.08),
+              at: const Offset(0.95, 0.10),
             ),
             SlidePointer(
               number: 3,
@@ -488,7 +490,7 @@ List<OnboardingSlide> onboardingSlides(
       else if (modules.forums)
         OnboardingSlide(
           featureKey: 'social_forums',
-          screenshot: 'assets/images/tour_social.jpg',
+          screenshot: 'assets/images/tour_forums.jpg',
           title: l10n.tourSocialForumsTitle,
           subtitle: l10n.tourSocialForumsBody,
           tab: TourTab.social,
@@ -500,7 +502,7 @@ List<OnboardingSlide> onboardingSlides(
               title: l10n.tourForumsFindTitle,
               description: l10n.tourForumsFindBody,
               icon: Icons.search,
-              at: const Offset(0.66, 0.05),
+              at: const Offset(0.82, 0.035),
             ),
             SlidePointer(
               number: 2,
@@ -508,14 +510,14 @@ List<OnboardingSlide> onboardingSlides(
               description: l10n.tourForumsAskBody,
               // The Post button, bottom right (2026-12-19).
               icon: Icons.edit_outlined,
-              at: const Offset(0.82, 0.88),
+              at: const Offset(0.68, 0.872),
             ),
             SlidePointer(
               number: 3,
               title: l10n.tourForumsBikeTitle,
               description: l10n.tourForumsBikeBody,
               icon: Icons.two_wheeler,
-              at: const Offset(0.43, 0.22),
+              at: const Offset(0.43, 0.24),
             ),
           ],
         ),

@@ -6531,14 +6531,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourRidesScoreBody =>
-      'Your journey score and rank grow the more you ride.';
+      'Your score shows how smoothly you ride. Your rank grows with the distance you cover.';
 
   @override
   String get tourRidesChartsTitle => 'Trend charts';
 
   @override
   String get tourRidesChartsBody =>
-      'Distance and speed over time. Open All rides to sort them and see any ride\'s summary.';
+      'Open the Analytics tab for distance and speed over time. In History, open All rides to sort them and see any ride\'s summary.';
 
   @override
   String get tourRidesBadgesTitle => 'Badges';
@@ -6562,11 +6562,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'New rides and kilometres go to the active bike. Switch it any time.';
 
   @override
-  String get tourGarageDetailTitle => 'Bike details';
+  String get tourGarageDetailTitle => 'Your bike\'s page';
 
   @override
   String get tourGarageDetailBody =>
-      'Tap a bike to add a photo, edit its specs and see its rides.';
+      'Tap a bike to open its maintenance page: checks, fuel and rides. Edit its photo and specs from the ⋮ menu.';
 
   @override
   String get tourGarageArchiveTitle => 'Archive old bikes';
@@ -6724,7 +6724,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourGarageDetailBodyNoTracking =>
-      'Tap a bike to add a photo and edit its specs.';
+      'Tap a bike to open its maintenance page: checks and fuel. Edit its photo and specs from the ⋮ menu.';
 
   @override
   String get tourProfileSubtitleNoSocial =>

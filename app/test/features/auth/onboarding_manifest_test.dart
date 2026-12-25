@@ -44,6 +44,17 @@ void main() {
       });
     }
 
+    for (final MapEntry(key: lang, value: l10n) in locales.entries) {
+      test('$lang: callouts name the controls the app shows', () {
+        // The charts are behind a tab that isn't the one Rides opens on.
+        expect(l10n.tourRidesChartsBody, contains(l10n.ridesAnalyticsTab));
+        expect(l10n.tourProfilePrivacyBody, contains(l10n.editProfile));
+        // Tapping a bike opens its maintenance page; editing is in the menu.
+        expect(l10n.tourGarageDetailBody, contains('⋮'));
+        expect(l10n.tourGarageDetailBodyNoTracking, contains('⋮'));
+      });
+    }
+
     test('feature keys are unique and cover every major feature', () {
       final keys = onboardingSlides(AppLocalizationsEn())
           .map((s) => s.featureKey)
@@ -122,6 +133,8 @@ void main() {
               modules: const AppModules(community: CommunityMode.forumsOnly))
           .singleWhere((s) => s.featureKey == 'social_forums');
       expect(forums.title, en.tourSocialForumsTitle);
+      // Its own capture: the Social one shows tabs this rider doesn't have.
+      expect(forums.screenshot, 'assets/images/tour_forums.jpg');
       expect(forums.pointers.map((p) => p.title), [
         en.tourForumsFindTitle,
         en.tourForumsAskTitle,

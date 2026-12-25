@@ -9015,7 +9015,7 @@
   "@tourRidesScoreTitle": {
     "description": "Feature tour, Rides tab step: callout about the score and rank."
   },
-  "tourRidesScoreBody": "Your journey score and rank grow the more you ride.",
+  "tourRidesScoreBody": "Your score shows how smoothly you ride. Your rank grows with the distance you cover.",
   "@tourRidesScoreBody": {
     "description": "Feature tour, Rides tab step: explains the score and rank."
   },
@@ -9023,7 +9023,7 @@
   "@tourRidesChartsTitle": {
     "description": "Feature tour, Rides tab step: callout about the charts."
   },
-  "tourRidesChartsBody": "Distance and speed over time. Open All rides to sort them and see any ride's summary.",
+  "tourRidesChartsBody": "Open the Analytics tab for distance and speed over time. In History, open All rides to sort them and see any ride's summary.",
   "@tourRidesChartsBody": {
     "description": "Feature tour, Rides tab step: explains the charts and the All rides list."
   },
@@ -9051,11 +9051,11 @@
   "@tourGarageActiveBody": {
     "description": "Feature tour, Garage tab step: explains the active bike."
   },
-  "tourGarageDetailTitle": "Bike details",
+  "tourGarageDetailTitle": "Your bike's page",
   "@tourGarageDetailTitle": {
     "description": "Feature tour, Garage tab step: callout about the bike detail screen."
   },
-  "tourGarageDetailBody": "Tap a bike to add a photo, edit its specs and see its rides.",
+  "tourGarageDetailBody": "Tap a bike to open its maintenance page: checks, fuel and rides. Edit its photo and specs from the ⋮ menu.",
   "@tourGarageDetailBody": {
     "description": "Feature tour, Garage tab step: explains the bike detail screen."
   },
@@ -9235,7 +9235,7 @@
   "@tourGarageActiveBodyNoTracking": {
     "description": "Feature tour, garage step, active bike, when ride tracking is off."
   },
-  "tourGarageDetailBodyNoTracking": "Tap a bike to add a photo and edit its specs.",
+  "tourGarageDetailBodyNoTracking": "Tap a bike to open its maintenance page: checks and fuel. Edit its photo and specs from the ⋮ menu.",
   "@tourGarageDetailBodyNoTracking": {
     "description": "Feature tour, garage step, bike details, when ride tracking is off."
   },

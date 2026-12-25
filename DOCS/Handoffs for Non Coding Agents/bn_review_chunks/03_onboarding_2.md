@@ -15,7 +15,7 @@
 - [ ] `tourProfileQrTitle` — EN: Follow by QR — BN: QR দিয়ে ফলো
 - [ ] `tourProfileQrBody` — EN: Show your QR code so a riding buddy can follow you in one scan, or scan theirs. — BN: আপনার QR কোড দেখান, যাতে রাইডিং সঙ্গী এক স্ক্যানেই আপনাকে ফলো করতে পারে, অথবা তাদেরটা স্ক্যান করুন।
 - [ ] `tourProfilePrivacyTitle` — EN: You choose who sees what — BN: কে কী দেখবে, আপনিই ঠিক করুন
-- [ ] `tourProfilePrivacyBody` — EN: Under Edit profile, decide who can see your profile and your bikes. — BN: প্রোফাইল এডিট থেকে ঠিক করুন কে আপনার প্রোফাইল ও বাইক দেখতে পারবে।
+- [ ] `tourProfilePrivacyBody` — EN: Under Edit profile, decide who can see your profile and your bikes. — BN: প্রোফাইল সম্পাদনা থেকে ঠিক করুন কে আপনার প্রোফাইল ও বাইক দেখতে পারবে।
 - [ ] `tourProfileSafeQrTitle` — EN: SafeQR medical card — BN: SafeQR মেডিকেল কার্ড
 - [ ] `tourProfileSafeQrBody` — EN: In Settings, set up a scannable card with your blood group and emergency contacts for first responders. — BN: সেটিংসে রক্তের গ্রুপ ও জরুরি যোগাযোগসহ একটি স্ক্যানযোগ্য কার্ড তৈরি করুন, যা উদ্ধারকারীদের কাজে আসবে।
 - [ ] `updateRequiredTitle` — EN: Update required — BN: আপডেট দরকার
@@ -55,7 +55,7 @@
 - [ ] `tourForumsBikeBody` — EN: Attach your bike or a maintenance log to a post, so others know exactly what you ride. — BN: পোস্টে আপনার বাইক বা রক্ষণাবেক্ষণ লগ যুক্ত করুন, যাতে সবাই জানে আপনি ঠিক কোন বাইক চালান।
 - [ ] `tourGarageSubtitleNoTracking` — EN: Every bike you own, each with its own odometer and service history. — BN: আপনার প্রতিটি বাইক, প্রত্যেকটির আলাদা ওডোমিটার ও সার্ভিস ইতিহাসসহ।
 - [ ] `tourGarageActiveBodyNoTracking` — EN: Maintenance opens on the active bike. Switch it any time. — BN: মেইনটেন্যান্স সক্রিয় বাইক দিয়ে খোলে। যেকোনো সময় বদলাতে পারবেন।
-- [ ] `tourGarageDetailBodyNoTracking` — EN: Tap a bike to add a photo and edit its specs. — BN: ছবি যোগ করতে ও স্পেসিফিকেশন বদলাতে বাইকে ট্যাপ করুন।
+- [ ] `tourGarageDetailBodyNoTracking` — EN: Tap a bike to open its maintenance page: checks and fuel. Edit its photo and specs from the ⋮ menu. — BN: বাইকে ট্যাপ করলে মেইনটেন্যান্স পেজ খুলবে: চেক ও ফুয়েল। ছবি ও স্পেসিফিকেশন বদলাতে ⋮ মেনু ব্যবহার করুন।
 - [ ] `tourProfileSubtitleNoSocial` — EN: Your public page: stats and garage. — BN: আপনার পাবলিক পেজ: পরিসংখ্যান ও গ্যারেজ।
 - [ ] `editRide` — EN: Edit ride — BN: রাইড সম্পাদনা
 - [ ] `seeMore` — EN: See more — BN: আরও দেখুন

@@ -11019,7 +11019,7 @@ abstract class AppLocalizations {
   /// Feature tour, Rides tab step: explains the score and rank.
   ///
   /// In en, this message translates to:
-  /// **'Your journey score and rank grow the more you ride.'**
+  /// **'Your score shows how smoothly you ride. Your rank grows with the distance you cover.'**
   String get tourRidesScoreBody;
 
   /// Feature tour, Rides tab step: callout about the charts.
@@ -11031,7 +11031,7 @@ abstract class AppLocalizations {
   /// Feature tour, Rides tab step: explains the charts and the All rides list.
   ///
   /// In en, this message translates to:
-  /// **'Distance and speed over time. Open All rides to sort them and see any ride\'s summary.'**
+  /// **'Open the Analytics tab for distance and speed over time. In History, open All rides to sort them and see any ride\'s summary.'**
   String get tourRidesChartsBody;
 
   /// Feature tour, Rides tab step: callout about badges.
@@ -11073,13 +11073,13 @@ abstract class AppLocalizations {
   /// Feature tour, Garage tab step: callout about the bike detail screen.
   ///
   /// In en, this message translates to:
-  /// **'Bike details'**
+  /// **'Your bike\'s page'**
   String get tourGarageDetailTitle;
 
   /// Feature tour, Garage tab step: explains the bike detail screen.
   ///
   /// In en, this message translates to:
-  /// **'Tap a bike to add a photo, edit its specs and see its rides.'**
+  /// **'Tap a bike to open its maintenance page: checks, fuel and rides. Edit its photo and specs from the ⋮ menu.'**
   String get tourGarageDetailBody;
 
   /// Feature tour, Garage tab step: callout about archiving bikes.
@@ -11349,7 +11349,7 @@ abstract class AppLocalizations {
   /// Feature tour, garage step, bike details, when ride tracking is off.
   ///
   /// In en, this message translates to:
-  /// **'Tap a bike to add a photo and edit its specs.'**
+  /// **'Tap a bike to open its maintenance page: checks and fuel. Edit its photo and specs from the ⋮ menu.'**
   String get tourGarageDetailBodyNoTracking;
 
   /// Feature tour, profile step subtitle when the rider turned off follows (community Forums only or Off).

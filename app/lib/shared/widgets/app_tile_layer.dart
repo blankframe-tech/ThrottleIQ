@@ -91,7 +91,10 @@ class AppTileLayer extends StatelessWidget {
   /// `ClientException ... uri=https://tile.openstreetmap.org/...`, which is
   /// flaky, slow, and rude to a volunteer-funded service that asks apps not to
   /// bulk-fetch from it (new_gravity.md §2 / issues_open.md §81).
-  static final TileProvider _tileProvider =
+  ///
+  /// Not final so `test/tour_captures.dart` can serve saved tiles.
+  @visibleForTesting
+  static TileProvider tileProvider =
       Platform.environment.containsKey('FLUTTER_TEST')
           ? _BlankTileProvider(headers: _headers())
           : cachedTileProvider;
@@ -136,7 +139,7 @@ class AppTileLayer extends StatelessWidget {
           urlTemplate: _urlTemplate,
           additionalOptions: const {'apiKey': _apiKey},
           userAgentPackageName: _userAgentPackageName,
-          tileProvider: _tileProvider,
+          tileProvider: tileProvider,
           errorImage: MemoryImage(_BlankTileProvider._pixel),
           tileBuilder: isDark ? _darkTile : null,
         ),
@@ -232,7 +235,7 @@ class _DeferredTileStore extends CacheStore {
 }
 
 /// Serves a 1×1 transparent PNG for every tile, without touching the network.
-/// Test-only — see [AppTileLayer._tileProvider].
+/// Test-only — see [AppTileLayer.tileProvider].
 class _BlankTileProvider extends TileProvider {
   /// Still carries the app's User-Agent even though nothing is fetched, so the
   /// header contract stays observable under test — that identifying UA is a

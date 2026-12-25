@@ -19,6 +19,7 @@ The following files are present in this directory:
 - `key_screens.dart`: pumps the key screens (cockpit, login, register, Settings > Advanced) from fixed data with fakes, with the app's real fonts. Shared by the two files below.
 - `text_scale_sweep_test.dart`: every key screen at 1.0, 1.3, 1.6 and 2.0 text scale, English and Bangla; any overflow fails (#48).
 - `key_screens_golden_test.dart`: golden screenshots in `goldens/`, light and dark (#49).
+- `tour_captures.dart`: makes the onboarding tour's pictures from the real screens and demo data. Run by hand (command at the top of the file).
 
 ## Fonts and goldens
 
