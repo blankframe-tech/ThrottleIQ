@@ -6,7 +6,8 @@
  * riders are found by name before they next sign in on a build that writes it.
  *
  * Dry run by default, idempotent, and a profile edited mid-run is skipped.
- * Deploy firestore.rules and the index first.
+ * Deploy firestore.rules and the index first. Run it again once most riders
+ * have build 54: older builds don't write the field.
  *
  * Usage (from scripts/):
  *   export GOOGLE_APPLICATION_CREDENTIALS=<service-account key>

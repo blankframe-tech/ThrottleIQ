@@ -108,6 +108,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     // Offstage (another tab, or a route on top): a ride started from Places
     // or a group ride must not pull the rider away. Re-checked when shown.
     if (!mounted || !_visible) return;
+    // Still on screen while the page changes: a group ride starts recording
+    // before its map has finished sliding in.
+    final here = GoRouter.of(context).routerDelegate.currentConfiguration.uri;
+    if (here.path != '/home/record') return;
     final status = ref.read(rideRecordingProvider).status;
     if (status == RecordingStatus.active || status == RecordingStatus.paused) {
       context.go('/ride/active');

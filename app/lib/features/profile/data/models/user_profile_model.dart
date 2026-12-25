@@ -51,6 +51,8 @@ class UserProfileModel {
 
   /// The subset of fields written on profile edit. `usernameLower` is a
   /// denormalized copy used purely for case-insensitive search queries.
+  /// `nameSearch` is rebuilt with [displayName]: pass the current [nickname]
+  /// with it, or the nickname stops being searchable.
   static Map<String, dynamic> editableFields({
     String? displayName,
     String? username,

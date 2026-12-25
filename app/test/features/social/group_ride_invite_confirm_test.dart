@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +44,9 @@ class _FakeNotifications extends Fake implements NotificationRepository {
     required String fromName,
     required String groupRideId,
     String? fromPhotoUrl,
-  }) async {}
+    // Never acknowledged, as on a weak signal: joining must not wait for it.
+  }) =>
+      Completer<void>().future;
 }
 
 /// Anyone can send a group-ride invite, and joining shares live location,

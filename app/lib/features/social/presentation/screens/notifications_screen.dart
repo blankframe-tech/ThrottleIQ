@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -191,22 +193,23 @@ class _NotificationTileState extends ConsumerState<_NotificationTile> {
     // (join_group_ride_by_code_sheet.dart). notifyGroupRideInvite's `fromUid`
     // is always the ride's creator — inviteUsers is creator-only — so the
     // invite notification we're accepting already tells us who to notify back.
-    try {
-      await ref.read(notificationRepositoryProvider).notifyGroupRideJoined(
-            toUid: notification.fromUid,
-            fromUid: user.uid,
-            fromName: (user.displayName ?? '').trim().isEmpty
-                ? 'Rider'
-                : user.displayName!.trim(),
-            groupRideId: groupRideId,
-            fromPhotoUrl: user.photoURL,
-          );
-    } catch (e, st) {
-      // Creator just won't find out until they open the ride.
-      reportSilently(e, st, where: 'social.notifyGroupRideJoined');
-    }
+    // Not awaited: on a weak signal it takes seconds, and a rider who left
+    // this screen meanwhile would miss the map and their recording.
+    unawaited(ref
+        .read(notificationRepositoryProvider)
+        .notifyGroupRideJoined(
+          toUid: notification.fromUid,
+          fromUid: user.uid,
+          fromName: (user.displayName ?? '').trim().isEmpty
+              ? 'Rider'
+              : user.displayName!.trim(),
+          groupRideId: groupRideId,
+          fromPhotoUrl: user.photoURL,
+        )
+        // Creator just won't find out until they open the ride.
+        .catchError((Object e, StackTrace st) =>
+            reportSilently(e, st, where: 'social.notifyGroupRideJoined')));
 
-    if (!mounted) return;
     // They are riding too, so their own recording starts. `go`, not `push`:
     // see RideModeSelector on the redirect it avoids.
     context.go('/group-ride/$groupRideId?start=1');

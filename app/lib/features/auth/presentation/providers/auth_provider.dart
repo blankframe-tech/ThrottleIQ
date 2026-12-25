@@ -207,10 +207,11 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
 
   /// Claims [username], or that plus a number when it is taken: for a handle
   /// the app suggested, which the rider can't be asked to fix.
-  Future<void> claimSuggestedUsername(String username) async {
+  /// Returns the handle claimed.
+  Future<String?> claimSuggestedUsername(String username) async {
     final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
-    await _profiles.claimUsernameWithFallback(uid, username);
+    if (uid == null) return null;
+    return _profiles.claimUsernameWithFallback(uid, username);
   }
 
   Future<void> updateDisplayName(String name) async {
@@ -220,7 +221,10 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
     if (uid != null) {
       try {
         await _profiles.ensureProfile(_auth.currentUser!);
-        await _profiles.updateProfile(uid: uid, displayName: name);
+        // The nickname goes along so it stays in the search keys.
+        final nickname = (await _profiles.getProfile(uid))?.nickname;
+        await _profiles.updateProfile(
+            uid: uid, displayName: name, nickname: nickname);
       } catch (e, st) {
         // Non-fatal: the profile syncs on next launch.
         reportSilently(e, st, where: 'auth.updateDisplayName');

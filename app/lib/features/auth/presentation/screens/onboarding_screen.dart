@@ -133,9 +133,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         final notifier = ref.read(authNotifierProvider.notifier);
         try {
           final username = _usernameCtrl.text.trim();
-          await (_usernameEdited
-              ? notifier.claimUsername(username)
-              : notifier.claimSuggestedUsername(username));
+          if (_usernameEdited) {
+            await notifier.claimUsername(username);
+          } else {
+            // Shown on Back, and claimed again as is.
+            _usernameCtrl.text =
+                await notifier.claimSuggestedUsername(username) ?? username;
+            _usernameEdited = true;
+          }
         } on UsernameTakenException {
           setState(() {
             _loading = false;
