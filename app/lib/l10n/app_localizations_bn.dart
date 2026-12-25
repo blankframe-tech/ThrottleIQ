@@ -7611,6 +7611,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String emergencyContactsOverLimitNote(int max) {
+    return 'শুধু $maxটি জরুরি যোগাযোগকে সতর্ক করা হবে। অতিরিক্ত যোগাযোগ সরান যাতে শুধু আপনার বাছাই করা মানুষজন থাকে।';
+  }
+
+  @override
   String liveGroupRideCardSemantics(String name, int count) {
     return '$name, লাইভ গ্রুপ রাইড, $count জন চালাচ্ছেন। খুলুন';
   }
