@@ -355,7 +355,7 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
             const SizedBox(height: 8),
           ],
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               key: const Key('post_add_photo'),
               onPressed:

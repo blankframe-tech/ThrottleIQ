@@ -182,7 +182,7 @@ class _SharedRideFeedCardState extends ConsumerState<SharedRideFeedCard> {
                         ),
                         if (widget.pinned)
                           Padding(
-                            padding: const EdgeInsets.only(right: 4),
+                            padding: const EdgeInsetsDirectional.only(end: 4),
                             child: Icon(Icons.push_pin,
                                 size: 14, color: context.palette.primary),
                           ),

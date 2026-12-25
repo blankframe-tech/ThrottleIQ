@@ -13,7 +13,6 @@ import 'package:throttleiq/features/auth/presentation/widgets/onboarding_slide_p
 import 'package:throttleiq/features/auth/presentation/widgets/tour_floating_banner.dart';
 import 'package:throttleiq/features/ride/presentation/providers/jam_label_provider.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
-import 'package:throttleiq/l10n/app_localizations_bn.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
 
 final _en = AppLocalizationsEn();
@@ -274,14 +273,14 @@ void main() {
     }
   });
 
-  for (final locale in const [Locale('en'), Locale('bn')]) {
+  for (final locale in AppLocalizations.supportedLocales) {
     testWidgets(
         'fits a small phone at a large text size without overflow '
         '(${locale.languageCode})', (tester) async {
       await _setSize(tester, const Size(320, 568));
       await tester.pumpWidget(_app(locale: locale, jam: true, textScale: 1.3));
       await _settle(tester);
-      final l10n = locale.languageCode == 'bn' ? AppLocalizationsBn() : _en;
+      final l10n = lookupAppLocalizations(locale);
       for (var i = 0; i < kOnboardingSlideCount; i++) {
         expect(tester.takeException(), isNull, reason: 'step ${i + 1}');
         expect(find.byKey(const ValueKey('tour-next')).hitTestable(),

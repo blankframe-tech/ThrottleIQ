@@ -342,7 +342,8 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
                                         color: fg.withValues(alpha: 0.3),
                                         borderRadius: BorderRadius.circular(2),
                                       ),
-                                      alignment: Alignment.centerLeft,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
                                       child: FractionallySizedBox(
                                         widthFactor: i < _index
                                             ? 1
@@ -536,7 +537,7 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
                         if (slide != StorySlide.video)
                           Expanded(
                               child: Align(
-                            alignment: Alignment.centerRight,
+                            alignment: AlignmentDirectional.centerEnd,
                             child: FilledButton.icon(
                               key: _shareButtonKey,
                               style: FilledButton.styleFrom(

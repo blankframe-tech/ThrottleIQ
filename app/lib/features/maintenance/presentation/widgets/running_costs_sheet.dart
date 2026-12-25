@@ -214,7 +214,7 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
             ),
             const SizedBox(height: 8),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: ElevatedButton.icon(
                 onPressed: _saving ? null : () => _saveFuel(imperial),
                 icon:

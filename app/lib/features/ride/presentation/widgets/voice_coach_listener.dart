@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/i18n/locale_provider.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../domain/calculators/voice_coach_cue.dart';
 import '../providers/cockpit_extras_provider.dart';
@@ -44,7 +45,8 @@ class _SpeakerState extends ConsumerState<_Speaker> {
   Future<void> _say(String text, String languageCode) async {
     try {
       final tts = _tts ??= FlutterTts();
-      await tts.setLanguage(languageCode == 'bn' ? 'bn-BD' : 'en-US');
+      await tts.setLanguage(
+          (AppLocale.forCode(languageCode) ?? AppLocale.english).speechTag);
       await tts.speak(text);
     } catch (e, st) {
       reportSilently(e, st, where: 'voiceCoach.speak');

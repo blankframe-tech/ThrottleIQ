@@ -23,8 +23,8 @@ import '../../../../core/services/app_modules.dart';
 ///
 /// Each section is its own widget under `presentation/widgets/settings_*`;
 /// this screen only lays them out. Every string has a key in
-/// `lib/l10n/app_en.arb` and a Bangla translation in `app_bn.arb`;
-/// `test/core/i18n/arb_parity_test.dart` fails the build if they drift apart.
+/// `lib/l10n/app_en.arb` and a translation in every other `app_*.arb`;
+/// the tests in `test/core/i18n/` fail the build if they drift apart.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 

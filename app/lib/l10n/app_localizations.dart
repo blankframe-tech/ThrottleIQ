@@ -6,7 +6,23 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_bn.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ne.dart';
+import 'app_localizations_nl.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_sv.dart';
+import 'app_localizations_ta.dart';
+import 'app_localizations_te.dart';
+import 'app_localizations_th.dart';
+import 'app_localizations_ur.dart';
+import 'app_localizations_vi.dart';
 
 // ignore_for_file: type=lint
 
@@ -95,7 +111,23 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('bn'),
-    Locale('en')
+    Locale('de'),
+    Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ne'),
+    Locale('nl'),
+    Locale('pt'),
+    Locale('sv'),
+    Locale('ta'),
+    Locale('te'),
+    Locale('th'),
+    Locale('ur'),
+    Locale('vi')
   ];
 
   /// Label for the suggested users section.
@@ -145,30 +177,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follow your phone'**
   String get languageSystemDescription;
-
-  /// The English language option. Language names are always written in their own language, so this is NOT translated.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get languageEnglishLabel;
-
-  /// One-line description under the English language option.
-  ///
-  /// In en, this message translates to:
-  /// **'Always English'**
-  String get languageEnglishDescription;
-
-  /// The Bangla language option. Language names are always written in their own language, so this stays in Bangla even in the English ARB.
-  ///
-  /// In en, this message translates to:
-  /// **'বাংলা'**
-  String get languageBanglaLabel;
-
-  /// One-line description under the Bangla language option.
-  ///
-  /// In en, this message translates to:
-  /// **'Always Bangla'**
-  String get languageBanglaDescription;
 
   /// Section header for the emergency contact list.
   ///
@@ -14016,11 +14024,11 @@ abstract class AppLocalizations {
   /// **'Place added'**
   String get placeAdded;
 
-  /// pre-launch audit 2026-12-22
+  /// Red button that dials the public emergency number, e.g. 999
   ///
   /// In en, this message translates to:
-  /// **'Call 999 (emergency)'**
-  String get simpleHomeCall999;
+  /// **'Call {number} (emergency)'**
+  String simpleHomeCallEmergency(String number);
 
   /// pre-launch audit 2026-12-22
   ///
@@ -14201,8 +14209,26 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['bn', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+        'bn',
+        'de',
+        'en',
+        'es',
+        'fr',
+        'hi',
+        'id',
+        'it',
+        'ja',
+        'ne',
+        'nl',
+        'pt',
+        'sv',
+        'ta',
+        'te',
+        'th',
+        'ur',
+        'vi'
+      ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -14213,8 +14239,40 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'bn':
       return AppLocalizationsBn();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ne':
+      return AppLocalizationsNe();
+    case 'nl':
+      return AppLocalizationsNl();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'sv':
+      return AppLocalizationsSv();
+    case 'ta':
+      return AppLocalizationsTa();
+    case 'te':
+      return AppLocalizationsTe();
+    case 'th':
+      return AppLocalizationsTh();
+    case 'ur':
+      return AppLocalizationsUr();
+    case 'vi':
+      return AppLocalizationsVi();
   }
 
   throw FlutterError(

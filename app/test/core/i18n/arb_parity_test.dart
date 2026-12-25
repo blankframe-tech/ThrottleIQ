@@ -88,12 +88,7 @@ void main() {
 
     test('translations are actually Bangla, not English echoed back', () {
       // Catches the "copy the English file and call it done" placeholder pass.
-      // Two keys are legitimately identical across both files: language names
-      // are always written in their own language, so English stays "English"
-      // and Bangla stays "বাংলা" in both ARBs.
       const intentionallyIdentical = {
-        'languageEnglishLabel',
-        'languageBanglaLabel',
         // A coined feature wordmark, not a phrase — kept as-is the same way
         // "ThrottleIQ" itself is never translated mid-sentence elsewhere.
         'safeQrTitle',

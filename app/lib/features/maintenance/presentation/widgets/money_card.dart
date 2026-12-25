@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
@@ -81,62 +81,65 @@ class MoneyCard extends ConsumerWidget {
                 const SizedBox(height: 14),
                 SizedBox(
                   height: 110,
-                  child: BarChart(
-                    BarChartData(
-                      maxY: maxMonth * 1.15,
-                      gridData: const FlGridData(show: false),
-                      borderData: FlBorderData(show: false),
-                      barTouchData: BarTouchData(
-                        touchTooltipData: BarTouchTooltipData(
-                          getTooltipColor: (_) => context.palette.ink,
-                          getTooltipItem: (group, _, rod, __) => BarTooltipItem(
-                            '৳${groupThousands(rod.toY)}',
-                            TextStyle(
-                                color: context.palette.onInk, fontSize: 11),
-                          ),
-                        ),
-                      ),
-                      titlesData: FlTitlesData(
-                        leftTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 18,
-                            getTitlesWidget: (v, meta) {
-                              final i = v.toInt();
-                              if (i < 0 || i >= money.monthly.length) {
-                                return const SizedBox.shrink();
-                              }
-                              final m = money.monthly[i];
-                              return Text(
-                                DateFormat.MMM(kNumericLocale)
-                                    .format(DateTime(m.year, m.month)),
-                                style: TextStyle(
-                                    fontSize: 10,
-                                    color: context.palette.textTertiary),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      barGroups: [
-                        for (var i = 0; i < money.monthly.length; i++)
-                          BarChartGroupData(x: i, barRods: [
-                            BarChartRodData(
-                              toY: money.monthly[i].amount,
-                              width: 16,
-                              color: context.palette.primary,
-                              borderRadius: BorderRadius.circular(3),
+                  child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: BarChart(
+                        BarChartData(
+                          maxY: maxMonth * 1.15,
+                          gridData: const FlGridData(show: false),
+                          borderData: FlBorderData(show: false),
+                          barTouchData: BarTouchData(
+                            touchTooltipData: BarTouchTooltipData(
+                              getTooltipColor: (_) => context.palette.ink,
+                              getTooltipItem: (group, _, rod, __) =>
+                                  BarTooltipItem(
+                                '৳${groupThousands(rod.toY)}',
+                                TextStyle(
+                                    color: context.palette.onInk, fontSize: 11),
+                              ),
                             ),
-                          ]),
-                      ],
-                    ),
-                  ),
+                          ),
+                          titlesData: FlTitlesData(
+                            leftTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            topTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                reservedSize: 18,
+                                getTitlesWidget: (v, meta) {
+                                  final i = v.toInt();
+                                  if (i < 0 || i >= money.monthly.length) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  final m = money.monthly[i];
+                                  return Text(
+                                    DateFormat.MMM(kNumericLocale)
+                                        .format(DateTime(m.year, m.month)),
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: context.palette.textTertiary),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          barGroups: [
+                            for (var i = 0; i < money.monthly.length; i++)
+                              BarChartGroupData(x: i, barRods: [
+                                BarChartRodData(
+                                  toY: money.monthly[i].amount,
+                                  width: 16,
+                                  color: context.palette.primary,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ]),
+                          ],
+                        ),
+                      )),
                 ),
               ],
               if (money.spend12m > 0) ...[

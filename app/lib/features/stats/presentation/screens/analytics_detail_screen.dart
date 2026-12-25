@@ -488,7 +488,7 @@ class _TableRow extends StatelessWidget {
                 cells[i],
                 maxLines: header ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
-                textAlign: i == 0 ? TextAlign.left : TextAlign.right,
+                textAlign: i == 0 ? TextAlign.start : TextAlign.end,
                 style: TextStyle(
                   fontSize: header ? 11 : 12,
                   fontWeight: header ? FontWeight.w600 : FontWeight.w400,

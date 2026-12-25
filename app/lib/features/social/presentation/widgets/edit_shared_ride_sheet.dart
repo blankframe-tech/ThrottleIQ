@@ -133,7 +133,7 @@ class _EditSharedRideSheetState extends State<EditSharedRideSheet> {
                 children: [
                   for (var i = 0; i < _photos.length; i++)
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsetsDirectional.only(end: 8),
                       child: SizedBox(
                         width: tile,
                         child: Stack(
@@ -148,7 +148,7 @@ class _EditSharedRideSheetState extends State<EditSharedRideSheet> {
                                       fit: BoxFit.cover),
                             ),
                             Align(
-                              alignment: Alignment.topRight,
+                              alignment: AlignmentDirectional.topEnd,
                               child: Padding(
                                 padding: const EdgeInsets.all(4),
                                 child: GestureDetector(

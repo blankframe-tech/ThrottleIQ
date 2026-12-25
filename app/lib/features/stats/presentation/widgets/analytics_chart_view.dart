@@ -52,13 +52,17 @@ class AnalyticsChartView extends StatelessWidget {
         ),
       );
     }
-    return switch (spec.shape) {
+    final chart = switch (spec.shape) {
       ChartShape.line => _line(context),
       ChartShape.bars => _bars(context, stacked: false),
       ChartShape.stacked => _bars(context, stacked: true),
       ChartShape.heatmap => _heatmap(context),
       ChartShape.ranked => _ranked(context),
     };
+    // Time runs left to right in every language, Urdu included.
+    return spec.shape == ChartShape.ranked
+        ? chart
+        : Directionality(textDirection: TextDirection.ltr, child: chart);
   }
 
   TextStyle _axisStyle(BuildContext context) => TextStyle(

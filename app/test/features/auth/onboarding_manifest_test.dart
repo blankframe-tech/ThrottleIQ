@@ -7,7 +7,6 @@ import 'package:throttleiq/core/services/app_modules.dart';
 import 'package:throttleiq/core/theme/app_theme_style.dart';
 import 'package:throttleiq/features/auth/presentation/screens/onboarding_manifest.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
-import 'package:throttleiq/l10n/app_localizations_bn.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
 import 'package:throttleiq/shared/widgets/app_shell.dart';
 
@@ -31,8 +30,8 @@ double _contrast(Color a, Color b) {
 
 void main() {
   final locales = <String, AppLocalizations>{
-    'en': AppLocalizationsEn(),
-    'bn': AppLocalizationsBn(),
+    for (final l in AppLocalizations.supportedLocales)
+      l.languageCode: lookupAppLocalizations(l),
   };
 
   group('onboarding manifest', () {

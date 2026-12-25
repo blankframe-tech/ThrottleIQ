@@ -400,9 +400,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
             Container(
               key: const Key('chat-blocked-banner'),
               width: double.infinity,
-              padding: EdgeInsets.only(
-                left: AppDimensions.paddingMd,
-                right: AppDimensions.paddingMd,
+              padding: EdgeInsetsDirectional.only(
+                start: AppDimensions.paddingMd,
+                end: AppDimensions.paddingMd,
                 top: 14,
                 bottom: MediaQuery.of(context).padding.bottom > 0
                     ? MediaQuery.of(context).padding.bottom
@@ -431,9 +431,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
             )
           else
             Container(
-              padding: EdgeInsets.only(
-                left: AppDimensions.paddingMd,
-                right: AppDimensions.paddingMd,
+              padding: EdgeInsetsDirectional.only(
+                start: AppDimensions.paddingMd,
+                end: AppDimensions.paddingMd,
                 top: 12,
                 bottom: MediaQuery.of(context).padding.bottom > 0
                     ? MediaQuery.of(context).padding.bottom

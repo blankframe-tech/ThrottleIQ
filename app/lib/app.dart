@@ -391,7 +391,7 @@ class _ThrottleIQAppState extends ConsumerState<ThrottleIQApp>
         // through Localizations, and each rebuilds only its own dependents.
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en'), Locale('bn')],
+        supportedLocales: appSupportedLocales,
         routerConfig: router,
         scaffoldMessengerKey: rootScaffoldMessengerKey,
         builder: (context, child) => _ClampedTextScale(
@@ -489,7 +489,7 @@ class AppInitErrorScreen extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: const [Locale('en'), Locale('bn')],
+      supportedLocales: appSupportedLocales,
       builder: (context, child) =>
           KeyboardDismissWrapper(child: child ?? const SizedBox.shrink()),
       home: Builder(

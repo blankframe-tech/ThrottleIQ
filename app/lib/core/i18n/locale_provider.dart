@@ -5,9 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/error_reporter.dart';
 
 const _prefsKey = 'locale';
-const _systemValue = 'system';
-const _englishValue = 'en';
-const _banglaValue = 'bn';
 
 /// The rider's language choice.
 ///
@@ -16,33 +13,59 @@ const _banglaValue = 'bn';
 /// moment the rider switches their phone to Bangla, and we want that switch
 /// to carry through unless they explicitly opted out of it.
 enum AppLocale {
-  system,
-  english,
-  bangla;
+  system(null, null, 'en-US'),
+  // First language = the fallback for phones in a language we don't have.
+  english('en', 'English', 'en-US'),
+  bangla('bn', 'বাংলা', 'bn-BD'),
+  spanish('es', 'Español', 'es-ES'),
+  hindi('hi', 'हिन्दी', 'hi-IN'),
+  indonesian('id', 'Bahasa Indonesia', 'id-ID'),
+  japanese('ja', '日本語', 'ja-JP'),
+  german('de', 'Deutsch', 'de-DE'),
+  french('fr', 'Français', 'fr-FR'),
+  italian('it', 'Italiano', 'it-IT'),
+  nepali('ne', 'नेपाली', 'ne-NP'),
+  dutch('nl', 'Nederlands', 'nl-NL'),
+  portuguese('pt', 'Português (Brasil)', 'pt-BR'),
+  swedish('sv', 'Svenska', 'sv-SE'),
+  tamil('ta', 'தமிழ்', 'ta-IN'),
+  telugu('te', 'తెలుగు', 'te-IN'),
+  thai('th', 'ไทย', 'th-TH'),
+  urdu('ur', 'اردو', 'ur-PK'),
+  vietnamese('vi', 'Tiếng Việt', 'vi-VN');
+
+  const AppLocale(this.code, this.nativeName, this.speechTag);
+
+  /// ISO language code, also the saved preference; `null` for [system].
+  final String? code;
+
+  /// The language's name in that language, the same in every UI language.
+  final String? nativeName;
+
+  /// Voice for the spoken ride coach.
+  final String speechTag;
 
   /// The [Locale] to hand [WidgetsApp.locale], or `null` to defer to the
-  /// platform (which then resolves against `supportedLocales`).
-  Locale? get toLocale => switch (this) {
-        AppLocale.system => null,
-        AppLocale.english => const Locale('en'),
-        AppLocale.bangla => const Locale('bn'),
-      };
+  /// platform (which then resolves against [appSupportedLocales]).
+  Locale? get toLocale => code == null ? null : Locale(code!);
 
-  String get _prefsValue => switch (this) {
-        AppLocale.system => _systemValue,
-        AppLocale.english => _englishValue,
-        AppLocale.bangla => _banglaValue,
-      };
+  /// The language with [code]; `null` when this build doesn't have it.
+  static AppLocale? forCode(String? code) =>
+      values.where((l) => l.code != null && l.code == code).firstOrNull;
 
-  static AppLocale _fromPrefs(String? value) => switch (value) {
-        _englishValue => AppLocale.english,
-        _banglaValue => AppLocale.bangla,
-        // Includes null (never chosen) and any value written by a future
-        // version that added a language this build doesn't know about —
-        // falling back to the phone is better than falling back to English.
-        _ => AppLocale.system,
-      };
+  // Null (never chosen) and a language written by a future version both follow
+  // the phone: better than falling back to English.
+  static AppLocale _fromPrefs(String? value) =>
+      forCode(value) ?? AppLocale.system;
 }
+
+/// Every language the app ships, English first: Flutter falls back to the
+/// first entry. Not `AppLocalizations.supportedLocales`, which is alphabetical
+/// and would hand Bangla to every unsupported phone.
+final List<Locale> appSupportedLocales = [
+  for (final l in AppLocale.values)
+    if (l.toLocale case final locale?) locale,
+];
 
 /// Persisted language preference. Defaults to [AppLocale.system] until a saved
 /// choice loads from [SharedPreferences] — same shape as
@@ -76,7 +99,7 @@ class LocaleNotifier extends StateNotifier<AppLocale> {
     state = locale;
     try {
       final prefs = await _prefs();
-      await prefs.setString(_prefsKey, locale._prefsValue);
+      await prefs.setString(_prefsKey, locale.code ?? 'system');
     } catch (e, st) {
       reportSilently(e, st, where: 'locale.save');
     }

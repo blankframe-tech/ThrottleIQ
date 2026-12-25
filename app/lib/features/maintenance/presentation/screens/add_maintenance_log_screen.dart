@@ -381,7 +381,7 @@ class _AddMaintenanceLogScreenState
         child: Row(children: [
           for (final c in chips)
             Padding(
-              padding: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsetsDirectional.only(end: 6),
               child: ActionChip(label: Text(c.$1), onPressed: c.$2),
             ),
         ]),

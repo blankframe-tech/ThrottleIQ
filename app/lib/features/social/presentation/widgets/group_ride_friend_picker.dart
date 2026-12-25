@@ -148,9 +148,9 @@ class _GroupRideFriendPickerSheetState
             : null);
 
     return Padding(
-      padding: EdgeInsets.only(
-        left: AppDimensions.paddingMd,
-        right: AppDimensions.paddingMd,
+      padding: EdgeInsetsDirectional.only(
+        start: AppDimensions.paddingMd,
+        end: AppDimensions.paddingMd,
         top: AppDimensions.paddingMd,
         bottom:
             MediaQuery.of(context).viewInsets.bottom + AppDimensions.paddingMd,

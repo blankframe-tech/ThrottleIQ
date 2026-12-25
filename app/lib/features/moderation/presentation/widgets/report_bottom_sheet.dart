@@ -161,7 +161,7 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
                 TextStyle(fontSize: 13, color: context.palette.textSecondary),
           ),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero),
               onPressed: () => launchUrl(kCommunityRulesUrl,
