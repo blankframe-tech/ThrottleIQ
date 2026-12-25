@@ -13,6 +13,8 @@ import '../../../../shared/widgets/bug_report_sheet.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/screens/onboarding_tour_provider.dart';
+import '../../../auth/presentation/widgets/tour_floating_banner.dart';
 import '../../../garage/domain/entities/bike_entity.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../../social/presentation/providers/follow_providers.dart';
@@ -85,6 +87,12 @@ class UserProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: context.palette.background,
+      // Only for the tour step that opened this page. Reached from another
+      // step's screen, "Back to tour" would pop to that screen, not the tour.
+      bottomNavigationBar:
+          isMe && ref.watch(activeTourGuideProvider)?.featureKey == 'profile'
+              ? const TourFloatingBanner()
+              : null,
       appBar: AppBar(
         title: Text(context.l10n.navProfileLabel),
         actions: [

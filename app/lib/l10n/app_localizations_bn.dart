@@ -6455,14 +6455,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tourRidesScoreBody =>
-      'যত বেশি চালাবেন, আপনার জার্নি স্কোর ও র‍্যাংক তত বাড়বে।';
+      'কত মসৃণভাবে চালান, স্কোর তা দেখায়। যত বেশি দূরত্ব চালাবেন, র‍্যাংক তত বাড়বে।';
 
   @override
   String get tourRidesChartsTitle => 'ট্রেন্ড চার্ট';
 
   @override
   String get tourRidesChartsBody =>
-      'সময়ের সাথে দূরত্ব ও গতি। সব রাইড খুলে সাজিয়ে দেখুন, যেকোনো রাইডের সারাংশও পাবেন।';
+      'সময়ের সাথে দূরত্ব ও গতি দেখতে অ্যানালিটিক্স ট্যাব খুলুন। ইতিহাস ট্যাবে সব রাইড খুলে সাজিয়ে দেখুন, যেকোনো রাইডের সারাংশও পাবেন।';
 
   @override
   String get tourRidesBadgesTitle => 'ব্যাজ';
@@ -6486,11 +6486,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'নতুন রাইড ও কিলোমিটার সক্রিয় বাইকে যোগ হয়। যেকোনো সময় বদলাতে পারবেন।';
 
   @override
-  String get tourGarageDetailTitle => 'বাইকের বিস্তারিত';
+  String get tourGarageDetailTitle => 'আপনার বাইকের পেজ';
 
   @override
   String get tourGarageDetailBody =>
-      'ছবি যোগ করতে, স্পেসিফিকেশন বদলাতে ও রাইড দেখতে বাইকে ট্যাপ করুন।';
+      'বাইকে ট্যাপ করলে মেইনটেন্যান্স পেজ খুলবে: চেক, ফুয়েল ও রাইড। ছবি ও স্পেসিফিকেশন বদলাতে ⋮ মেনু ব্যবহার করুন।';
 
   @override
   String get tourGarageArchiveTitle => 'পুরোনো বাইক আর্কাইভ করুন';
@@ -6608,7 +6608,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tourProfilePrivacyBody =>
-      'প্রোফাইল এডিট থেকে ঠিক করুন কে আপনার প্রোফাইল ও বাইক দেখতে পারবে।';
+      'প্রোফাইল সম্পাদনা থেকে ঠিক করুন কে আপনার প্রোফাইল ও বাইক দেখতে পারবে।';
 
   @override
   String get tourProfileSafeQrTitle => 'SafeQR মেডিকেল কার্ড';
@@ -6648,7 +6648,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tourGarageDetailBodyNoTracking =>
-      'ছবি যোগ করতে ও স্পেসিফিকেশন বদলাতে বাইকে ট্যাপ করুন।';
+      'বাইকে ট্যাপ করলে মেইনটেন্যান্স পেজ খুলবে: চেক ও ফুয়েল। ছবি ও স্পেসিফিকেশন বদলাতে ⋮ মেনু ব্যবহার করুন।';
 
   @override
   String get tourProfileSubtitleNoSocial =>

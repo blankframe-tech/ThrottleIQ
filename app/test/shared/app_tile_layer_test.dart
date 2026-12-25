@@ -49,7 +49,7 @@ void main() {
         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       );
       // Screens get a plain provider under `flutter test` (see
-      // AppTileLayer._tileProvider); the cached one is what ships.
+      // AppTileLayer.tileProvider); the cached one is what ships.
       expect(AppTileLayer.cachedTileProvider, isA<CachedTileProvider>());
       expect(
         layer.tileProvider.headers['User-Agent'],

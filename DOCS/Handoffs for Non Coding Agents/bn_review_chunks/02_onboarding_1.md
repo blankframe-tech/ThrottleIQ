@@ -51,17 +51,17 @@
 - [ ] `tourRidesTitle` — EN: Your riding, in numbers — BN: সংখ্যায় আপনার রাইডিং
 - [ ] `tourRidesSubtitle` — EN: The Rides tab turns every trip into trends, a score and badges. — BN: রাইড ট্যাব প্রতিটি যাত্রাকে ট্রেন্ড, স্কোর ও ব্যাজে রূপ দেয়।
 - [ ] `tourRidesScoreTitle` — EN: Score and rider rank — BN: স্কোর ও রাইডার র‍্যাংক
-- [ ] `tourRidesScoreBody` — EN: Your journey score and rank grow the more you ride. — BN: যত বেশি চালাবেন, আপনার জার্নি স্কোর ও র‍্যাংক তত বাড়বে।
+- [ ] `tourRidesScoreBody` — EN: Your score shows how smoothly you ride. Your rank grows with the distance you cover. — BN: কত মসৃণভাবে চালান, স্কোর তা দেখায়। যত বেশি দূরত্ব চালাবেন, র‍্যাংক তত বাড়বে।
 - [ ] `tourRidesChartsTitle` — EN: Trend charts — BN: ট্রেন্ড চার্ট
-- [ ] `tourRidesChartsBody` — EN: Distance and speed over time. Open All rides to sort them and see any ride's summary. — BN: সময়ের সাথে দূরত্ব ও গতি। সব রাইড খুলে সাজিয়ে দেখুন, যেকোনো রাইডের সারাংশও পাবেন।
+- [ ] `tourRidesChartsBody` — EN: Open the Analytics tab for distance and speed over time. In History, open All rides to sort them and see any ride's summary. — BN: সময়ের সাথে দূরত্ব ও গতি দেখতে অ্যানালিটিক্স ট্যাব খুলুন। ইতিহাস ট্যাবে সব রাইড খুলে সাজিয়ে দেখুন, যেকোনো রাইডের সারাংশও পাবেন।
 - [ ] `tourRidesBadgesTitle` — EN: Badges — BN: ব্যাজ
 - [ ] `tourRidesBadgesBody` — EN: Earn badges for milestones. Tap any badge to see what it takes to unlock. — BN: মাইলফলক ছুঁয়ে ব্যাজ অর্জন করুন। কোনো ব্যাজ আনলক করতে কী লাগে দেখতে সেটিতে ট্যাপ করুন।
 - [ ] `tourGarageTitle` — EN: Your garage — BN: আপনার গ্যারেজ
 - [ ] `tourGarageSubtitle` — EN: Every bike you own, each with its own rides, distance and service history. — BN: আপনার প্রতিটি বাইক, প্রত্যেকটির আলাদা রাইড, দূরত্ব ও সার্ভিস ইতিহাসসহ।
 - [ ] `tourGarageActiveTitle` — EN: Set the active bike — BN: সক্রিয় বাইক বেছে নিন
 - [ ] `tourGarageActiveBody` — EN: New rides and kilometres go to the active bike. Switch it any time. — BN: নতুন রাইড ও কিলোমিটার সক্রিয় বাইকে যোগ হয়। যেকোনো সময় বদলাতে পারবেন।
-- [ ] `tourGarageDetailTitle` — EN: Bike details — BN: বাইকের বিস্তারিত
-- [ ] `tourGarageDetailBody` — EN: Tap a bike to add a photo, edit its specs and see its rides. — BN: ছবি যোগ করতে, স্পেসিফিকেশন বদলাতে ও রাইড দেখতে বাইকে ট্যাপ করুন।
+- [ ] `tourGarageDetailTitle` — EN: Your bike's page — BN: আপনার বাইকের পেজ
+- [ ] `tourGarageDetailBody` — EN: Tap a bike to open its maintenance page: checks, fuel and rides. Edit its photo and specs from the ⋮ menu. — BN: বাইকে ট্যাপ করলে মেইনটেন্যান্স পেজ খুলবে: চেক, ফুয়েল ও রাইড। ছবি ও স্পেসিফিকেশন বদলাতে ⋮ মেনু ব্যবহার করুন।
 - [ ] `tourGarageArchiveTitle` — EN: Archive old bikes — BN: পুরোনো বাইক আর্কাইভ করুন
 - [ ] `tourGarageArchiveBody` — EN: Sold a bike? Archive it. It stays under Archived bikes for 90 days, and you can unarchive it until then. — BN: বাইক বিক্রি করেছেন? আর্কাইভ করুন। এটি 90 দিন আর্কাইভ করা বাইকের তালিকায় থাকে, এর মধ্যে আবার ফিরিয়ে আনতে পারবেন।
 - [ ] `tourMaintenanceTitle` — EN: Maintenance on schedule — BN: সময়মতো রক্ষণাবেক্ষণ

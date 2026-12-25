@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +21,7 @@ import '../widgets/onboarding_slide_page.dart';
 import '../widgets/tour_floating_banner.dart';
 import '../../../ride/presentation/providers/jam_label_provider.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 
 /// Multi-step onboarding flow for new ThrottleIQ users.
@@ -33,9 +35,9 @@ import '../../../../core/utils/parse_localized_number.dart';
 ///
 /// ## Auto-updating
 /// The tour slides are driven by [kOnboardingManifestVersion] and
-/// [onboardingSlides] in `onboarding_manifest.dart`. Bumping the version
-/// constant causes existing users who already completed the old tour to see
-/// the new slides automatically on next launch.
+/// [onboardingSlides] in `onboarding_manifest.dart`. A version bump only
+/// re-stamps the completion key: riders who finished an older tour see the new
+/// slides by replaying it from Settings.
 ///
 /// ## Router contract
 /// The router redirects any authenticated user with `displayName == null`
@@ -162,12 +164,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.errorWithDetail(e))));
+        _showError(e);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  void _showError(Object e) {
+    final l10n = context.l10n;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(e is FirebaseAuthException
+            ? mapFirebaseAuthError(e, l10n)
+            : mapFirestoreError(e, l10n))));
   }
 
   void _previous() => setState(() => _step = 0);
@@ -184,9 +193,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.errorWithDetail(e))),
-        );
+        _showError(e);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -450,7 +457,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             hintText: context.l10n.eGRahimHossain,
           ),
           validator: (v) =>
-              v == null || v.isEmpty ? context.l10n.nameRequired : null,
+              v == null || v.trim().isEmpty ? context.l10n.nameRequired : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
@@ -473,6 +480,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           },
         ),
       ];
+
+  /// Year and cc are optional, but a value [_submit] can't store must say so.
+  String? _numberError(String? v, {required int min, required int max}) =>
+      v == null ||
+              v.trim().isEmpty ||
+              parseLocalizedInt(v, min: min, max: max) != null
+          ? null
+          : context.l10n.invalidNumber;
 
   List<Widget> _bikeFields() => [
         BrandModelAutocompleteField(
@@ -498,6 +513,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 style: TextStyle(color: context.palette.textPrimary),
                 decoration: InputDecoration(
                     labelText: context.l10n.year, hintText: '2023'),
+                validator: (v) =>
+                    _numberError(v, min: 1900, max: DateTime.now().year + 1),
               ),
             ),
             const SizedBox(width: 12),
@@ -508,6 +525,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 style: TextStyle(color: context.palette.textPrimary),
                 decoration: InputDecoration(
                     labelText: context.l10n.engineCc, hintText: '150'),
+                validator: (v) => _numberError(v, min: 1, max: 3000),
               ),
             ),
           ],

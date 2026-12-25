@@ -18,7 +18,7 @@
 - **Create a forum**: `create_forum_screen.dart` and the `/forums/create` route.
 - **Topic boards** hidden in presentation: Two-Stroke Smoke (`Two-Strokes`), Engine Rebuild (`Engine Rebuild`) and Dirt & Trails (`Dirt Bikes`). They stay in the `TopicBoard` enum with their `topic` strings unchanged; only `kShownTopicBoards` is on screen.
 - Tests for the removed parts: `forums_hubs_view_test.dart`, `forum_pulse_test.dart`, `brand_paddock_stats_test.dart`; `forums_pulse_view_test.dart` became `forums_feed_view_test.dart`.
-- Onboarding: the Forums-only slide's pointers now describe the feed and the Post button (manifest v7). The slide screenshot `assets/images/tour_social.jpg` still shows the old layout and needs a recapture.
+- Onboarding: the Forums-only slide's pointers now describe the feed and the Post button (manifest v7). The Forums-only slide has its own picture, `assets/images/tour_forums.jpg` (2026-12-25).
 
 ## Why
 
