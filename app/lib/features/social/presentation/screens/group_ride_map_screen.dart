@@ -291,8 +291,8 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
         _onLocations,
         onError: (Object e) {
           if (!mounted) return;
-          setState(
-              () => _locationError = context.l10n.livePositionsUnavailable(e));
+          setState(() => _locationError = context.l10n
+              .livePositionsUnavailable(mapFirestoreError(e, context.l10n)));
         },
       );
     } catch (_) {/* offline: keep the last positions; staleness shows it */}
@@ -519,7 +519,9 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
       setState(() => _leaving = false);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(context.l10n.couldntLeave(e))));
+        ..showSnackBar(SnackBar(
+            content: Text(context.l10n
+                .couldntLeave(mapFirestoreError(e, context.l10n)))));
       return;
     }
     if (!mounted) return;
@@ -813,7 +815,8 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
           );
     } catch (e) {
       if (mounted) {
-        setState(() => _voiceNoteError = context.l10n.couldntSendVoiceNote(e));
+        setState(() => _voiceNoteError = context.l10n
+            .couldntSendVoiceNote(mapFirestoreError(e, context.l10n)));
       }
     } finally {
       unawaited(file.delete().catchError((_) => file));

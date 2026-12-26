@@ -202,8 +202,9 @@ class _SharedRideDetailScreenState
       _localUpvotes = prevUp;
       _localDownvotes = prevDown;
     });
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.voteFailed(error))));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(
+            context.l10n.voteFailed(mapFirestoreError(error, context.l10n)))));
   }
 
   Future<void> _onMenu(String val, SharedRideEntity ride) async {
@@ -257,8 +258,9 @@ class _SharedRideDetailScreenState
       await RideShareRepository().deleteSharedRide(ride.id);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.couldNotDelete(e))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n
+              .couldNotDelete(mapFirestoreError(e, context.l10n)))));
       return;
     }
     _refreshFeeds();

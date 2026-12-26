@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/services/app_modules.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/repositories/group_ride_repository.dart';
@@ -112,7 +113,9 @@ class _RideModeSelectorState extends ConsumerState<RideModeSelector> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(context.l10n.couldntStartGroupRide(e))),
+          SnackBar(
+              content: Text(context.l10n
+                  .couldntStartGroupRide(mapFirestoreError(e, context.l10n)))),
         );
     }
   }

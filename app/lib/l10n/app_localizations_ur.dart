@@ -2211,7 +2211,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'آرکائیو کرنے سے یہ بائیک آپ کے گیراج اور بائیک چننے کی فہرستوں سے چھپ جاتی ہے۔ اس کی رائیڈز آپ کی ہسٹری اور اعداد و شمار میں رہتی ہیں، اور آپ اسے کسی بھی وقت آرکائیو سے نکال سکتے ہیں۔';
+      'آرکائیو کرنے سے یہ بائیک آپ کے گیراج اور بائیک چننے کی فہرستوں سے چھپ جاتی ہے۔ 90 دن بعد بائیک، اس کی تمام رائیڈز اور لاگز ہمیشہ کے لیے ڈیلیٹ ہو جاتے ہیں۔ تب تک آپ اسے آرکائیو سے نکال سکتے ہیں۔';
 
   @override
   String get deleteBikeAllIts => 'بائیک اور اس کی تمام رائیڈز ڈیلیٹ کریں';
@@ -2518,7 +2518,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'جو بھی آپ کا لنک کھولے گا اسے یہ لکھنا ہوگا۔ کم از کم 12 حروف رکھیں اور صرف بھروسے والے لوگوں کو دیں۔ نیا پاس ورڈ لگانے سے پرانا بند ہو جاتا ہے۔';
+      'جو بھی آپ کا لنک کھولے گا اسے یہ لکھنا ہوگا۔ کم از کم 12 حروف رکھیں اور صرف بھروسے والے لوگوں کو دیں۔ نیا پاس ورڈ لگانے سے پرانا بند ہو جاتا ہے۔ لائیو رائیڈ آپ کی اگلی رائیڈ سے نظر آئے گی۔';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'کم از کم 12 حروف لکھیں۔';
@@ -6329,7 +6329,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike آرکائیو ہو گئی ہے۔ یہ $date کو، یعنی آج سے تین مہینے بعد، ہمیشہ کے لیے ڈیلیٹ ہو جائے گی۔ تب تک آپ اسے آرکائیو سے نکال سکتے ہیں، اس کے ڈیٹا کی کاپی ڈاؤن لوڈ کر سکتے ہیں، یا ابھی ڈیلیٹ کر سکتے ہیں۔';
+    return '$bike آرکائیو ہو گئی ہے۔ آج سے تین مہینے بعد، $date کو بائیک، اس کی تمام رائیڈز اور لاگز ہمیشہ کے لیے ڈیلیٹ ہو جائیں گے۔ تب تک آپ اسے آرکائیو سے نکال سکتے ہیں، اس کے ڈیٹا کی کاپی ڈاؤن لوڈ کر سکتے ہیں، یا ابھی ڈیلیٹ کر سکتے ہیں۔';
   }
 
   @override
@@ -7820,7 +7820,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get goalFamily => 'گھر والوں کے ساتھ لائیو رائیڈ شیئر کریں';
 
   @override
-  String get goalFamilyDesc => 'پاس ورڈ والا لنک جو دکھاتا ہے آپ کہاں ہیں';
+  String get goalFamilyDesc =>
+      'سیٹنگز > ایڈوانسڈ میں پاس ورڈ لگائیں اور ایسا لنک پائیں جو دکھاتا ہے آپ کہاں ہیں';
 
   @override
   String get goalConnect => 'رائیڈرز سے جڑیں';

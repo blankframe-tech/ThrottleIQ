@@ -2220,7 +2220,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'Al archivarla, esta moto deja de aparecer en tu garaje y en los selectores de moto. Sus viajes siguen en tu historial y estadísticas, y puedes desarchivarla cuando quieras.';
+      'Al archivarla, esta moto deja de aparecer en tu garaje y en los selectores de moto. A los 90 días, la moto y todos sus viajes y registros se eliminan para siempre. Hasta entonces puedes desarchivarla.';
 
   @override
   String get deleteBikeAllIts => 'Eliminar la moto y todos sus viajes';
@@ -2527,7 +2527,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'Quien abra tu enlace debe escribirla. Usa al menos 12 caracteres y compártela solo con personas de confianza. Una contraseña nueva anula la anterior.';
+      'Quien abra tu enlace debe escribirla. Usa al menos 12 caracteres y compártela solo con personas de confianza. Una contraseña nueva anula la anterior. Los viajes se verán en vivo a partir del próximo.';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'Usa al menos 12 caracteres.';
@@ -6369,7 +6369,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike está archivada. Se eliminará para siempre el $date, dentro de tres meses. Hasta entonces puedes desarchivarla, descargar una copia de sus datos o eliminarla ya.';
+    return '$bike está archivada. El $date, dentro de tres meses, la moto y todos sus viajes y registros se eliminarán para siempre. Hasta entonces puedes desarchivarla, descargar una copia de sus datos o eliminarla ya.';
   }
 
   @override
@@ -7878,7 +7878,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalFamilyDesc =>
-      'Un enlace con contraseña que muestra dónde estás';
+      'Pon una contraseña en Ajustes > Avanzado para tener un enlace que muestra dónde estás';
 
   @override
   String get goalConnect => 'Conectar con motociclistas';

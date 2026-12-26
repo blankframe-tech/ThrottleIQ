@@ -2225,7 +2225,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'L\'archiviazione nasconde questa moto dal garage e dalla scelta della moto. I suoi giri restano nella cronologia e nelle statistiche, e puoi ripristinarla quando vuoi.';
+      'L\'archiviazione nasconde questa moto dal garage e dalla scelta della moto. Dopo 90 giorni la moto, tutti i suoi giri e i suoi registri vengono eliminati definitivamente. Fino ad allora puoi ripristinarla.';
 
   @override
   String get deleteBikeAllIts => 'Elimina la moto e tutti i suoi giri';
@@ -2533,7 +2533,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'Chi apre il tuo link deve inserirla. Usa almeno 12 caratteri e dalla solo a persone di cui ti fidi. Una nuova password disattiva quella vecchia.';
+      'Chi apre il tuo link deve inserirla. Usa almeno 12 caratteri e dalla solo a persone di cui ti fidi. Una nuova password disattiva quella vecchia. I giri si vedranno in diretta a partire dal prossimo.';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'Usa almeno 12 caratteri.';
@@ -6380,7 +6380,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike è in archivio. Verrà eliminata definitivamente il $date, tra tre mesi. Fino ad allora puoi ripristinarla, scaricare una copia dei suoi dati o eliminarla subito.';
+    return '$bike è in archivio. Il $date, tra tre mesi, la moto, tutti i suoi giri e i suoi registri verranno eliminati definitivamente. Fino ad allora puoi ripristinarla, scaricare una copia dei suoi dati o eliminarla subito.';
   }
 
   @override
@@ -7882,7 +7882,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goalFamily => 'Condividere i giri in diretta con la famiglia';
 
   @override
-  String get goalFamilyDesc => 'Un link con password che mostra dove sei';
+  String get goalFamilyDesc =>
+      'Imposta una password in Impostazioni > Avanzate per avere un link che mostra dove sei';
 
   @override
   String get goalConnect => 'Conoscere altri motociclisti';

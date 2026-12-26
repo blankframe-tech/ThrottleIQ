@@ -2200,7 +2200,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'Lưu trữ sẽ ẩn xe này khỏi Nhà xe và danh sách chọn xe. Các chuyến đi vẫn nằm trong lịch sử và thống kê, và bạn có thể bỏ lưu trữ bất cứ lúc nào.';
+      'Lưu trữ sẽ ẩn xe này khỏi Nhà xe và danh sách chọn xe. Sau 90 ngày, xe cùng mọi chuyến đi và sổ ghi của xe sẽ bị xóa vĩnh viễn. Trước lúc đó, bạn có thể bỏ lưu trữ.';
 
   @override
   String get deleteBikeAllIts => 'Xóa xe và mọi chuyến đi của xe';
@@ -2507,7 +2507,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'Ai mở liên kết của bạn đều phải nhập mật khẩu này. Dùng ít nhất 12 ký tự và chỉ chia sẻ với người bạn tin tưởng. Mật khẩu mới sẽ vô hiệu hóa mật khẩu cũ.';
+      'Ai mở liên kết của bạn đều phải nhập mật khẩu này. Dùng ít nhất 12 ký tự và chỉ chia sẻ với người bạn tin tưởng. Mật khẩu mới sẽ vô hiệu hóa mật khẩu cũ. Chuyến đi hiện trực tiếp từ chuyến tiếp theo.';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'Dùng ít nhất 12 ký tự.';
@@ -6289,7 +6289,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike đã được lưu trữ. Xe sẽ bị xóa vĩnh viễn vào $date, sau ba tháng nữa. Trước thời điểm đó, bạn có thể bỏ lưu trữ, tải một bản sao dữ liệu hoặc xóa ngay.';
+    return '$bike đã được lưu trữ. Vào $date, sau ba tháng nữa, xe cùng mọi chuyến đi và sổ ghi của xe sẽ bị xóa vĩnh viễn. Trước thời điểm đó, bạn có thể bỏ lưu trữ, tải một bản sao dữ liệu hoặc xóa ngay.';
   }
 
   @override
@@ -7778,7 +7778,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get goalFamily => 'Chia sẻ chuyến đi trực tiếp với gia đình';
 
   @override
-  String get goalFamilyDesc => 'Liên kết có mật khẩu cho biết bạn đang ở đâu';
+  String get goalFamilyDesc =>
+      'Đặt mật khẩu trong Cài đặt > Nâng cao để có liên kết cho biết bạn đang ở đâu';
 
   @override
   String get goalConnect => 'Kết nối với biker';

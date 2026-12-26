@@ -1,11 +1,15 @@
 @Timeout(Duration(seconds: 30))
 library;
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/cloud/cloud_repository.dart';
 import 'package:throttleiq/core/database/daos/bike_dao.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
+import 'package:throttleiq/core/i18n/locale_provider.dart';
 import 'package:throttleiq/features/garage/data/bike_archive_service.dart';
 import 'package:throttleiq/features/garage/data/models/bike_model.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
@@ -237,5 +241,15 @@ void main() {
               {'id': 'b', 'archived': 1, 'archived_at': '2026-01-01'}),
           contains('archived_at'));
     });
+  });
+
+  test('the archive dialog states the deletion deadline in every language', () {
+    for (final l in appSupportedLocales) {
+      final arb = 'lib/l10n/app_${l.languageCode}.arb';
+      final strings = jsonDecode(File(arb).readAsStringSync()) as Map;
+      expect(strings['archivingHidesThisBike'],
+          contains('${kArchiveRetention.inDays}'),
+          reason: arb);
+    }
   });
 }

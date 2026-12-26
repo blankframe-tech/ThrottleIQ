@@ -3920,7 +3920,7 @@ abstract class AppLocalizations {
   /// Text in bike_detail_screen.
   ///
   /// In en, this message translates to:
-  /// **'Archiving hides this bike from your garage and bike pickers. Its rides stay in your history and stats, and you can unarchive it any time.'**
+  /// **'Archiving hides this bike from your garage and bike pickers. After 90 days, the bike and all its rides and logs are permanently deleted. You can unarchive it until then.'**
   String get archivingHidesThisBike;
 
   /// Text in bike_detail_screen.
@@ -4460,7 +4460,7 @@ abstract class AppLocalizations {
   /// Dialog body explaining the /r/@handle link password.
   ///
   /// In en, this message translates to:
-  /// **'Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off.'**
+  /// **'Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off. Your rides show up live from the next one you start.'**
   String get publicLiveLinkPasswordBody;
 
   /// Validation error under the link password field.
@@ -10721,7 +10721,7 @@ abstract class AppLocalizations {
   /// Body of the notice shown after archiving a bike. {date} is formatted like '8 Oct 2026'.
   ///
   /// In en, this message translates to:
-  /// **'{bike} is archived. It will be permanently deleted on {date}, three months from now. Until then you can unarchive it, download a copy of its data, or delete it now.'**
+  /// **'{bike} is archived. On {date}, three months from now, the bike and all its rides and logs will be permanently deleted. Until then you can unarchive it, download a copy of its data, or delete it now.'**
   String bikeArchivedBody(String bike, String date);
 
   /// Button that exports a bike's data as a file.
@@ -13229,7 +13229,7 @@ abstract class AppLocalizations {
   /// Goal picker locked checkbox description for family live sharing.
   ///
   /// In en, this message translates to:
-  /// **'A password link that shows where you are'**
+  /// **'Set a password in Settings > Advanced to get a link that shows where you are'**
   String get goalFamilyDesc;
 
   /// Goal picker checkbox title for full community features.

@@ -2203,7 +2203,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'Motor yang diarsipkan tidak tampil di garasi dan pilihan motor. Ride-nya tetap ada di riwayat dan statistik, dan kamu bisa membatalkan arsipnya kapan saja.';
+      'Motor yang diarsipkan tidak tampil di garasi dan pilihan motor. Setelah 90 hari, motor ini beserta semua ride dan catatannya dihapus permanen. Sebelum itu kamu bisa membatalkan arsipnya.';
 
   @override
   String get deleteBikeAllIts => 'Hapus motor dan semua ride-nya';
@@ -2509,7 +2509,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'Siapa pun yang membuka link kamu harus memasukkan ini. Pakai minimal 12 karakter dan bagikan hanya ke orang yang kamu percaya. Kata sandi baru menonaktifkan yang lama.';
+      'Siapa pun yang membuka link kamu harus memasukkan ini. Pakai minimal 12 karakter dan bagikan hanya ke orang yang kamu percaya. Kata sandi baru menonaktifkan yang lama. Ride tampil live mulai ride berikutnya.';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'Pakai minimal 12 karakter.';
@@ -6298,7 +6298,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike sudah diarsipkan. Motor ini akan dihapus permanen pada $date, tiga bulan dari sekarang. Sebelum itu kamu bisa membatalkan arsipnya, mengunduh salinan datanya, atau menghapusnya sekarang.';
+    return '$bike sudah diarsipkan. Pada $date, tiga bulan dari sekarang, motor ini beserta semua ride dan catatannya akan dihapus permanen. Sebelum itu kamu bisa membatalkan arsipnya, mengunduh salinan datanya, atau menghapusnya sekarang.';
   }
 
   @override
@@ -7790,7 +7790,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get goalFamily => 'Bagikan ride live ke keluarga';
 
   @override
-  String get goalFamilyDesc => 'Link berkata sandi yang menunjukkan posisimu';
+  String get goalFamilyDesc =>
+      'Buat kata sandi di Pengaturan > Lanjutan untuk mendapat link yang menunjukkan posisimu';
 
   @override
   String get goalConnect => 'Terhubung dengan rider lain';

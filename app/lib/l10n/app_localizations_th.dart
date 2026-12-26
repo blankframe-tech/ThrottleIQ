@@ -2186,7 +2186,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'การเก็บเข้าคลังจะซ่อนรถคันนี้จากโรงรถและตัวเลือกรถ ทริปยังอยู่ในประวัติและสถิติของคุณ และนำออกจากคลังได้ทุกเมื่อ';
+      'การเก็บเข้าคลังจะซ่อนรถคันนี้จากโรงรถและตัวเลือกรถ หลังจาก 90 วัน รถพร้อมทริปและบันทึกทั้งหมดของรถจะถูกลบถาวร ก่อนถึงตอนนั้นคุณนำออกจากคลังได้';
 
   @override
   String get deleteBikeAllIts => 'ลบรถและทริปทั้งหมดของรถ';
@@ -2490,7 +2490,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'ใครเปิดลิงก์ของคุณต้องใส่รหัสนี้ ใช้อย่างน้อย 12 ตัวอักษร และบอกเฉพาะคนที่คุณไว้ใจ เมื่อตั้งรหัสใหม่ รหัสเก่าจะใช้ไม่ได้';
+      'ใครเปิดลิงก์ของคุณต้องใส่รหัสนี้ ใช้อย่างน้อย 12 ตัวอักษร และบอกเฉพาะคนที่คุณไว้ใจ เมื่อตั้งรหัสใหม่ รหัสเก่าจะใช้ไม่ได้ จะเห็นทริปแบบสดตั้งแต่ทริปหน้าเป็นต้นไป';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'ใช้อย่างน้อย 12 ตัวอักษร';
@@ -6236,7 +6236,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike อยู่ในคลังแล้ว และจะถูกลบถาวรในวันที่ $date (อีกสามเดือนนับจากนี้) ก่อนถึงวันนั้นคุณนำออกจากคลัง ดาวน์โหลดสำเนาข้อมูล หรือลบเลยก็ได้';
+    return '$bike อยู่ในคลังแล้ว ในวันที่ $date (อีกสามเดือนนับจากนี้) รถพร้อมทริปและบันทึกทั้งหมดของรถจะถูกลบถาวร ก่อนถึงวันนั้นคุณนำออกจากคลัง ดาวน์โหลดสำเนาข้อมูล หรือลบเลยก็ได้';
   }
 
   @override
@@ -7712,7 +7712,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get goalFamily => 'แชร์ทริปสดให้ครอบครัว';
 
   @override
-  String get goalFamilyDesc => 'ลิงก์แบบมีรหัสผ่านที่บอกว่าคุณอยู่ที่ไหน';
+  String get goalFamilyDesc =>
+      'ตั้งรหัสผ่านใน ตั้งค่า > ขั้นสูง เพื่อรับลิงก์ที่บอกว่าคุณอยู่ที่ไหน';
 
   @override
   String get goalConnect => 'เจอเพื่อนไบค์เกอร์';

@@ -2207,7 +2207,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'Archiving hides this bike from your garage and bike pickers. Its rides stay in your history and stats, and you can unarchive it any time.';
+      'Archiving hides this bike from your garage and bike pickers. After 90 days, the bike and all its rides and logs are permanently deleted. You can unarchive it until then.';
 
   @override
   String get deleteBikeAllIts => 'Delete bike and all its rides';
@@ -2512,7 +2512,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off.';
+      'Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off. Your rides show up live from the next one you start.';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'Use at least 12 characters.';
@@ -6333,7 +6333,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike is archived. It will be permanently deleted on $date, three months from now. Until then you can unarchive it, download a copy of its data, or delete it now.';
+    return '$bike is archived. On $date, three months from now, the bike and all its rides and logs will be permanently deleted. Until then you can unarchive it, download a copy of its data, or delete it now.';
   }
 
   @override
@@ -7821,7 +7821,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalFamily => 'Share rides live with family';
 
   @override
-  String get goalFamilyDesc => 'A password link that shows where you are';
+  String get goalFamilyDesc =>
+      'Set a password in Settings > Advanced to get a link that shows where you are';
 
   @override
   String get goalConnect => 'Connect with riders';

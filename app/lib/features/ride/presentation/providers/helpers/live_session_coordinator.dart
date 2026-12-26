@@ -80,6 +80,7 @@ class LiveSessionCoordinator {
     Timer Function(Duration, void Function(Timer))? periodicTimerFactory,
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
         _publicLinkKey = publicLinkKey ?? PublicLiveLinkSetting.currentKey,
+        _syncedLinkKey = publicLinkKey ?? PublicLiveLinkSetting.sync,
         _realtime = realtime,
         _periodicTimer = periodicTimerFactory ?? Timer.periodic;
 
@@ -96,6 +97,11 @@ class LiveSessionCoordinator {
   /// issues §90.D7), null when off. Read per share, so a change in Settings
   /// applies to the next ride without a restart.
   final Future<String?> Function() _publicLinkKey;
+
+  /// The same, checked against the account first: publishing under a key that
+  /// was changed or turned off on another phone would reopen that link. Slow
+  /// on a bad connection, so only for the publish itself.
+  final Future<String?> Function() _syncedLinkKey;
 
   /// The link key this share published to, so stop/teardown touch that doc
   /// even if the password changed meanwhile.
@@ -297,7 +303,7 @@ class LiveSessionCoordinator {
   /// follow the rider (issues §90.D7). Merge keeps the last known location
   /// from the previous ride until this one has a newer one.
   Future<void> _maybePublishLivePointer(String uid, String token) async {
-    final key = await _publicLinkKey();
+    final key = await _syncedLinkKey();
     if (key == null) return;
     // Sharing may have been stopped while the setting was being read.
     if (!_liveShareEnabled || _currentLiveSessionToken != token) return;
