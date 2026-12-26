@@ -28,13 +28,26 @@ String scheduleSourceLabel(AppLocalizations l10n, ScheduleTemplate t) {
   return l10n.scheduleVerified;
 }
 
-String paperworkLabel(PaperworkKind k, AppLocalizations l10n) => switch (k) {
+/// Whether papers take the names used outside Bangladesh. [country] is
+/// `phoneCountryProvider`'s; unknown keeps the Bangladeshi ones.
+bool papersAbroad(String? country) => country != null && country != 'BD';
+
+String paperworkLabel(
+        PaperworkKind k, AppLocalizations l10n, String? country) =>
+    switch (k) {
+      PaperworkKind.taxToken when papersAbroad(country) =>
+        l10n.paperworkRoadTax,
       PaperworkKind.taxToken => l10n.paperworkTaxToken,
       PaperworkKind.insurance => l10n.paperworkInsurance,
+      PaperworkKind.fitness when papersAbroad(country) =>
+        l10n.paperworkInspection,
       PaperworkKind.fitness => l10n.paperworkFitness,
       PaperworkKind.registration => l10n.paperworkRegistration,
       PaperworkKind.drivingLicence => l10n.paperworkDrivingLicence,
     };
+
+String paperworkEmptyText(AppLocalizations l10n, String? country) =>
+    papersAbroad(country) ? l10n.paperworkEmptyAbroad : l10n.paperworkEmpty;
 
 String shopKindLabel(ShopKind k, AppLocalizations l10n) => switch (k) {
       ShopKind.authorized => l10n.shopKindAuthorized,

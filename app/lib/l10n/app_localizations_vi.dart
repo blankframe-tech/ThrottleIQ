@@ -5534,6 +5534,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thêm thuế đường bộ, bảo hiểm và các giấy tờ khác để được nhắc trước khi hết hạn.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Thêm thuế đường bộ, bảo hiểm và các giấy tờ khác để được nhắc trước khi hết hạn.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Hết hạn ngày $date';
   }
@@ -5552,6 +5556,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get paperworkFitness => 'Giấy đăng kiểm';
 
   @override
+  String get paperworkInspection => 'Giấy đăng kiểm';
+
+  @override
   String get paperworkInsurance => 'Bảo hiểm';
 
   @override
@@ -5559,6 +5566,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Đăng ký xe';
+
+  @override
+  String get paperworkRoadTax => 'Thuế đường bộ';
 
   @override
   String get paperworkTaxToken => 'Thuế đường bộ';

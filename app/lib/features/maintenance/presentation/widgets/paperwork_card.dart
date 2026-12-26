@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/phone_country.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../domain/entities/maintenance_profile.dart';
@@ -19,6 +20,8 @@ class PaperworkCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // The country takes a moment: show no paper names until it's known.
+    final country = ref.watch(phoneCountryProvider);
     final papers = ref.watch(paperworkProvider(bikeId)).valueOrNull ?? const [];
     final now = DateTime.now();
 
@@ -35,8 +38,10 @@ class PaperworkCard extends ConsumerWidget {
             ),
           ],
         ),
-        if (papers.isEmpty)
-          Text(l10n.paperworkEmpty,
+        if (!country.hasValue)
+          const SizedBox.shrink()
+        else if (papers.isEmpty)
+          Text(paperworkEmptyText(l10n, country.value),
               style:
                   TextStyle(fontSize: 12, color: context.palette.textTertiary))
         else
@@ -50,7 +55,7 @@ class PaperworkCard extends ConsumerWidget {
                     dense: true,
                     leading: Icon(Icons.description_outlined,
                         color: _color(context, p.daysLeft(now))),
-                    title: Text(paperworkLabel(p.kind, l10n),
+                    title: Text(paperworkLabel(p.kind, l10n, country.value),
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(
                       p.daysLeft(now) < 0
@@ -98,13 +103,14 @@ class PaperworkSheet extends ConsumerStatefulWidget {
 }
 
 class _PaperworkSheetState extends ConsumerState<PaperworkSheet> {
-  late PaperworkKind _kind;
+  /// Null until the rider picks one: the default depends on the country.
+  PaperworkKind? _kind;
   DateTime? _expires;
 
   @override
   void initState() {
     super.initState();
-    _kind = widget.existing?.kind ?? PaperworkKind.taxToken;
+    _kind = widget.existing?.kind;
     _expires = widget.existing?.expiresOn;
   }
 
@@ -112,6 +118,12 @@ class _PaperworkSheetState extends ConsumerState<PaperworkSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final notifier = ref.read(paperworkProvider(widget.bikeId).notifier);
+    // Already known: the screen that opens this sheet watches it too.
+    final country = ref.watch(phoneCountryProvider).valueOrNull;
+    final kind = _kind ??
+        (papersAbroad(country)
+            ? PaperworkKind.insurance
+            : PaperworkKind.taxToken);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -127,8 +139,8 @@ class _PaperworkSheetState extends ConsumerState<PaperworkSheet> {
               children: [
                 for (final k in PaperworkKind.values)
                   ChoiceChip(
-                    label: Text(paperworkLabel(k, l10n)),
-                    selected: _kind == k,
+                    label: Text(paperworkLabel(k, l10n, country)),
+                    selected: kind == k,
                     onSelected: widget.existing != null
                         ? null
                         : (_) => setState(() => _kind = k),
@@ -161,7 +173,7 @@ class _PaperworkSheetState extends ConsumerState<PaperworkSheet> {
                 if (widget.existing != null)
                   TextButton(
                     onPressed: () async {
-                      await notifier.remove(_kind);
+                      await notifier.remove(kind);
                       if (context.mounted) Navigator.of(context).pop();
                     },
                     child: Text(l10n.delete,
@@ -178,7 +190,7 @@ class _PaperworkSheetState extends ConsumerState<PaperworkSheet> {
                       : () async {
                           await notifier.upsert(PaperworkEntity(
                             bikeId: widget.bikeId,
-                            kind: _kind,
+                            kind: kind,
                             expiresOn: _expires!,
                           ));
                           if (context.mounted) Navigator.of(context).pop();

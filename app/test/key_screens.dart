@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/cloud/firebase_providers.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:throttleiq/core/theme/app_theme.dart';
 import 'package:throttleiq/core/theme/app_theme_style.dart';
 import 'package:throttleiq/core/theme/theme_style_provider.dart';
@@ -270,6 +271,7 @@ Future<void> pumpKeyScreen(
 
   await tester.pumpWidget(ProviderScope(
     overrides: [
+      phoneCountryProvider.overrideWith((ref) async => 'BD'),
       rideRecordingProvider.overrideWith((ref) => _FakeRecorder(recording)),
       liveRidePlacesProvider.overrideWith((ref) => _NoPlaces()),
       authNotifierProvider.overrideWith((ref) => _FakeAuth()),

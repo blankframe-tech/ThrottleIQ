@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/i18n/l10n_context.dart';
 
 /// Minimal single-series sparkline for the Rides tab.
@@ -89,7 +90,7 @@ class RideLineChart extends StatelessWidget {
     final showPeakLabel = maxY != 0;
     final peakTolerance = maxY.abs() * 0.001 + 1e-9;
 
-    final labels = _xLabels();
+    final labels = _xLabels(context);
 
     return SizedBox(
       height: 132,
@@ -192,32 +193,15 @@ class RideLineChart extends StatelessWidget {
   }
 
   /// `[start, end]` labels for the x-axis.
-  List<String> _xLabels() {
+  List<String> _xLabels(BuildContext context) {
     final explicit = xLabels;
     if (explicit != null && explicit.length == 2) return explicit;
     final d = dates;
     if (d != null && d.length == values.length) {
-      return [_formatDate(d.first), _formatDate(d.last)];
+      final l10n = context.l10n;
+      return [l10n.shortDate(d.first), l10n.shortDate(d.last)];
     }
     return ['Ride 1', 'Ride ${values.length}'];
-  }
-
-  static String _formatDate(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${dt.day} ${months[dt.month - 1]}';
   }
 
   /// Whole numbers stay whole; small values keep one decimal so a 0.8 km peak

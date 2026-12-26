@@ -83,8 +83,8 @@ class _BatchExportSheetState extends ConsumerState<BatchExportSheet> {
             from: _range?.start,
             // The picker's end is midnight of the last day; include that day.
             to: _range?.end.add(const Duration(days: 1)),
-            minKm: parseLocalizedNumber(_minKm.text),
-            maxKm: parseLocalizedNumber(_maxKm.text),
+            minKm: parseLocalizedDistance(_minKm.text, l10n.localeName),
+            maxKm: parseLocalizedDistance(_maxKm.text, l10n.localeName),
           );
       if (files.isEmpty) {
         if (mounted) setState(() => _message = l10n.batchExportNoRides);

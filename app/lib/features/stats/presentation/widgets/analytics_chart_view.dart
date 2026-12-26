@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../domain/ride_analytics.dart';
@@ -114,7 +115,7 @@ class AnalyticsChartView extends StatelessWidget {
               space: 4,
               fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
               child: Text(
-                _spec.axisLabel(points[i]),
+                _spec.axisLabel(points[i], context.l10n),
                 style: _axisStyle(context),
               ),
             );
@@ -127,7 +128,7 @@ class AnalyticsChartView extends StatelessWidget {
   String _tooltip(BuildContext context, int i) {
     final p = points[i];
     final unit = _spec.unitOf(context.l10n, imperial: imperial);
-    return '${_spec.pointLabel(p)}\n${formatWithUnit(p.value, unit)}';
+    return '${_spec.pointLabel(p, context.l10n)}\n${formatWithUnit(p.value, unit)}';
   }
 
   Widget _line(BuildContext context) {
@@ -340,7 +341,7 @@ class AnalyticsChartView extends StatelessWidget {
                         height: size + (d < 7 ? gap : 0),
                         child: d.isOdd
                             ? Text(
-                                weekdayLabel(d).substring(0, 1),
+                                context.l10n.weekdayLetter(dateOnWeekday(d)),
                                 style: _axisStyle(context),
                               )
                             : null,
@@ -374,7 +375,8 @@ class AnalyticsChartView extends StatelessWidget {
     final rows = detailed ? points : points.take(3).toList();
     final maxV = rows.map((p) => p.value).fold<double>(0, math.max);
     final unit = _spec.unitOf(context.l10n, imperial: imperial);
-    String label(AnalyticsPoint p) => _spec.rankLabel(p, bikeName);
+    String label(AnalyticsPoint p) =>
+        _spec.rankLabel(p, bikeName, context.l10n);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

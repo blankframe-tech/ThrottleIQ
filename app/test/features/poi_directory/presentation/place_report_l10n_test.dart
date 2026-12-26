@@ -46,7 +46,7 @@ void main() {
     expect(
       placeReportLabel(place, l10n,
           now: reported.add(const Duration(hours: 23, minutes: 30))),
-      'Reported 17 Oct, 2:14 PM · expires in 1 h',
+      'Reported 17 Oct, 2:14\u202fPM · expires in 1 h',
     );
   });
 
@@ -56,7 +56,7 @@ void main() {
     expect(
       placeReportLabel(place, l10n,
           now: reported.add(const Duration(hours: 25))),
-      'Reported 17 Oct, 2:14 PM · expired',
+      'Reported 17 Oct, 2:14\u202fPM · expired',
     );
   });
 }

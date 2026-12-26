@@ -5564,6 +5564,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'اپنا ٹوکن ٹیکس، انشورنس اور دوسرے کاغذات شامل کریں تاکہ میعاد ختم ہونے سے پہلے یاد دلایا جائے۔';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'اپنا ٹوکن ٹیکس، انشورنس اور دوسرے کاغذات شامل کریں تاکہ میعاد ختم ہونے سے پہلے یاد دلایا جائے۔';
+
+  @override
   String paperworkExpiredOn(String date) {
     return '$date کو میعاد ختم ہوئی';
   }
@@ -5582,6 +5586,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get paperworkFitness => 'فٹنس سرٹیفکیٹ';
 
   @override
+  String get paperworkInspection => 'فٹنس سرٹیفکیٹ';
+
+  @override
   String get paperworkInsurance => 'انشورنس';
 
   @override
@@ -5589,6 +5596,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'رجسٹریشن';
+
+  @override
+  String get paperworkRoadTax => 'ٹوکن ٹیکس';
 
   @override
   String get paperworkTaxToken => 'ٹوکن ٹیکس';

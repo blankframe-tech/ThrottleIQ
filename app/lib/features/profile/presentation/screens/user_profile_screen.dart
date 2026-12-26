@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/services/app_modules.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/utils/formatters/speed_formatter.dart';
 import '../../../../shared/widgets/bug_report_sheet.dart';
@@ -235,8 +234,7 @@ class _ProfileBody extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                       context.l10n.ridingWithUsSince(
-                          DateFormat.yMMMM(kNumericLocale)
-                              .format(profile.createdAt!)),
+                          context.l10n.fullMonthYear(profile.createdAt!)),
                       style: TextStyle(
                           fontSize: 12, color: context.palette.textTertiary)),
                 ],

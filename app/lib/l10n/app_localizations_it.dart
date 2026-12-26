@@ -5607,6 +5607,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiungi bollo, assicurazione e altri documenti per ricevere un promemoria prima che scadano.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Aggiungi bollo, assicurazione e altri documenti per ricevere un promemoria prima che scadano.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Scadenza superata il $date';
   }
@@ -5625,6 +5629,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get paperworkFitness => 'Revisione';
 
   @override
+  String get paperworkInspection => 'Revisione';
+
+  @override
   String get paperworkInsurance => 'Assicurazione';
 
   @override
@@ -5632,6 +5639,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Libretto';
+
+  @override
+  String get paperworkRoadTax => 'Bollo';
 
   @override
   String get paperworkTaxToken => 'Bollo';

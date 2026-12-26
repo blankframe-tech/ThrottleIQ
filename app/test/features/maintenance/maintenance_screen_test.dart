@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:throttleiq/features/maintenance/presentation/maintenance_l10n.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
 import 'package:go_router/go_router.dart';
@@ -82,6 +83,7 @@ void main() {
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        phoneCountryProvider.overrideWith((ref) async => 'BD'),
         garageProvider
             .overrideWith(() => _Garage(garage.isEmpty ? [bike] : garage)),
         allBikesProvider.overrideWith((ref) async => allBikes),

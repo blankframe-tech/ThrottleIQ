@@ -5584,6 +5584,10 @@ class AppLocalizationsTe extends AppLocalizations {
       'గడువు ముగిసేలోపు గుర్తుచేయడానికి మీ రోడ్ ట్యాక్స్, ఇన్సూరెన్స్, ఇతర పేపర్లు జోడించండి.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'గడువు ముగిసేలోపు గుర్తుచేయడానికి మీ రోడ్ ట్యాక్స్, ఇన్సూరెన్స్, ఇతర పేపర్లు జోడించండి.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return '$dateన గడువు ముగిసింది';
   }
@@ -5602,6 +5606,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get paperworkFitness => 'ఫిట్‌నెస్ సర్టిఫికెట్';
 
   @override
+  String get paperworkInspection => 'ఫిట్‌నెస్ సర్టిఫికెట్';
+
+  @override
   String get paperworkInsurance => 'ఇన్సూరెన్స్';
 
   @override
@@ -5609,6 +5616,9 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'రిజిస్ట్రేషన్ (RC)';
+
+  @override
+  String get paperworkRoadTax => 'రోడ్ ట్యాక్స్';
 
   @override
   String get paperworkTaxToken => 'రోడ్ ట్యాక్స్';

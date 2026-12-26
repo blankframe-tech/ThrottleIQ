@@ -5568,6 +5568,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'रोड टैक्स, इंश्योरेंस और बाकी कागज़ात जोड़ें, ताकि एक्सपायर होने से पहले याद दिलाया जा सके।';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'रोड टैक्स, इंश्योरेंस और बाकी कागज़ात जोड़ें, ताकि एक्सपायर होने से पहले याद दिलाया जा सके।';
+
+  @override
   String paperworkExpiredOn(String date) {
     return '$date को एक्सपायर हुआ';
   }
@@ -5586,6 +5590,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get paperworkFitness => 'फ़िटनेस सर्टिफ़िकेट';
 
   @override
+  String get paperworkInspection => 'फ़िटनेस सर्टिफ़िकेट';
+
+  @override
   String get paperworkInsurance => 'इंश्योरेंस';
 
   @override
@@ -5593,6 +5600,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'रजिस्ट्रेशन (RC)';
+
+  @override
+  String get paperworkRoadTax => 'रोड टैक्स';
 
   @override
   String get paperworkTaxToken => 'रोड टैक्स';

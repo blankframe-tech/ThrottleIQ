@@ -815,20 +815,20 @@ void main() {
         distanceM: 18400,
         durationSeconds: 1920,
       );
-      expect(formatLastRideSummary(withDur), '18.4 km · 32m · 18 Dec');
+      expect(formatLastRideSummary(withDur, _en), '18.4 km · 32m · 18 Dec');
 
       final noDur = _ride(
         startTime: DateTime(2026, 12, 5, 9),
         distanceM: 5000,
       );
-      expect(formatLastRideSummary(noDur, imperial: true), '3.1 mi · 5 Dec');
+      expect(formatLastRideSummary(noDur, _en, imperial: true), '3.1 mi · 5 Dec');
     });
   });
 
   group('computeSevenDayChartData & computeAnalyticsWidgetSnapshot', () {
     test('seven-day chart returns zero ratios when there are no rides', () {
       final monday = DateTime(2026, 12, 21, 12); // Monday
-      final chart = computeSevenDayChartData(const [], now: monday);
+      final chart = computeSevenDayChartData(const [], _en, now: monday);
       expect(chart.labels, 'T,W,T,F,S,S,M');
       expect(chart.ratios, '0.00,0.00,0.00,0.00,0.00,0.00,0.00');
       expect(chart.kms, '0,0,0,0,0,0,0');
@@ -841,7 +841,7 @@ void main() {
         _ride(startTime: DateTime(2026, 12, 19, 9), distanceM: 50000),
         _ride(startTime: DateTime(2026, 12, 21, 9), distanceM: 25000),
       ];
-      final chart = computeSevenDayChartData(rides, now: today);
+      final chart = computeSevenDayChartData(rides, _en, now: today);
       expect(chart.ratios, '0.00,0.00,0.00,0.00,1.00,0.00,0.50');
       expect(chart.kms, '0,0,0,0,50,0,25');
     });
@@ -866,7 +866,7 @@ void main() {
         maxSpeedMs: 25,
         peakLateralG: 0.68,
       );
-      final snap = computeAnalyticsWidgetSnapshot([older, newer], now: now);
+      final snap = computeAnalyticsWidgetSnapshot([older, newer], _en, now: now);
       expect(snap.rideCount, 2);
       expect(snap.weeklyKm, closeTo(60, 1e-9));
       expect(snap.monthlyKm, closeTo(60, 1e-9));
@@ -881,7 +881,7 @@ void main() {
   group('computeFuelWidgetSnapshot & topMaintenanceChecks', () {
     test('computeFuelWidgetSnapshot handles empty logs and full-to-full series',
         () {
-      final empty = computeFuelWidgetSnapshot(const []);
+      final empty = computeFuelWidgetSnapshot(const [], _en);
       expect(empty.summary.isEmpty, isTrue);
       expect(empty.lastFillLine, isNull);
       expect(empty.recentLines, isEmpty);
@@ -907,7 +907,7 @@ void main() {
             liters: 5,
             totalCost: 650),
       ];
-      final snap = computeFuelWidgetSnapshot(logs, now: now, recentLimit: 2);
+      final snap = computeFuelWidgetSnapshot(logs, _en, now: now, recentLimit: 2);
       expect(snap.monthSpend, closeTo(1300, 1e-9));
       expect(snap.monthLiters, closeTo(10, 1e-9));
       expect(snap.summary.avgKmPerLiter, closeTo(45, 1e-9));

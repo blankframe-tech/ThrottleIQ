@@ -118,8 +118,7 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
         imperial ? FuelUnits.costPerKmToPerMile(perKm) : perKm;
 
     final numberFormatter = [
-      // Western and Bangla digits; parseLocalizedNumber validates.
-      FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.,]')),
+      FilteringTextInputFormatter.allow(numberInputCharacters),
     ];
 
     return Container(

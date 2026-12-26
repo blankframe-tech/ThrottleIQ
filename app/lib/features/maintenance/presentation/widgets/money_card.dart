@@ -1,7 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
@@ -10,7 +9,7 @@ import '../../domain/calculators/fuel_units.dart';
 import '../../domain/calculators/maintenance_money.dart';
 import '../providers/maintenance_provider.dart';
 import 'maintenance_format.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 
 /// What the bike costs to run: ৳ per km (maintenance + fuel), the last six
 /// months of service spend, and where the money went.
@@ -117,8 +116,8 @@ class MoneyCard extends ConsumerWidget {
                                   }
                                   final m = money.monthly[i];
                                   return Text(
-                                    DateFormat.MMM(kNumericLocale)
-                                        .format(DateTime(m.year, m.month)),
+                                    context.l10n
+                                        .shortMonth(DateTime(m.year, m.month)),
                                     style: TextStyle(
                                         fontSize: 10,
                                         color: context.palette.textTertiary),

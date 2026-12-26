@@ -3,12 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/services/app_update_gate.dart' show kInstallUrl;
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/badges.dart';
@@ -166,7 +165,7 @@ class _StatusLine extends StatelessWidget {
         : earnedAt == null
             ? l.badgeEarnedStatus
             : l.badgeEarnedOn(
-                DateFormat('d MMM y', kNumericLocale).format(earnedAt!),
+                l.longDate(earnedAt!),
               );
 
     return Container(

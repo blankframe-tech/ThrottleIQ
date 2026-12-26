@@ -74,7 +74,9 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _syncing = true);
 
-    final newKm = parseLocalizedNumber(_odometerCtrl.text.trim()) ?? 0.0;
+    final newKm = parseLocalizedDistance(
+            _odometerCtrl.text.trim(), context.l10n.localeName) ??
+        0.0;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final nav = Navigator.of(context);
@@ -121,8 +123,9 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final currentOdo = widget.bike.currentOdometerKm;
-    final parsedEntered =
-        parseLocalizedNumber(_odometerCtrl.text.trim()) ?? currentOdo;
+    final parsedEntered = parseLocalizedDistance(
+            _odometerCtrl.text.trim(), context.l10n.localeName) ??
+        currentOdo;
     // Rounded like the field shows it, so an unchanged reading is not a
     // "0 km reduction".
     final delta = (parsedEntered - currentOdo).round();
@@ -318,7 +321,8 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
                         if (v == null || v.trim().isEmpty) {
                           return context.l10n.requiredField;
                         }
-                        final numVal = parseLocalizedNumber(v.trim(),
+                        final numVal = parseLocalizedDistance(
+                            v.trim(), context.l10n.localeName,
                             min: 0, max: 2000000);
                         // Can't be below the km GPS has already tracked: the
                         // baseline would go negative (issues §101.R7).

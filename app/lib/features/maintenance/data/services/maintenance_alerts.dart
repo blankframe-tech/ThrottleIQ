@@ -9,6 +9,7 @@ import '../../../../core/database/daos/bike_dao.dart';
 import '../../../../core/database/daos/maintenance_profile_dao.dart';
 import '../../../../core/i18n/l10n_lookup.dart';
 import '../../../../core/services/notification_service.dart';
+import '../../../../core/services/phone_country.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../garage/data/models/bike_model.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
@@ -110,6 +111,7 @@ class MaintenanceAlerts {
 
       final at = now ?? DateTime.now();
       final l10n = await savedL10n();
+      final country = await phoneCountry();
       final bikes = (await BikeDao().getAllForUser(uid))
           .map(BikeModel.fromMap)
           .toList();
@@ -162,7 +164,7 @@ class MaintenanceAlerts {
             .whereType<PaperworkEntity>();
         for (final p in papers) {
           final days = p.daysLeft(at);
-          final name = paperworkLabel(p.kind, l10n);
+          final name = paperworkLabel(p.kind, l10n, country);
           final pid = ids.idFor('${bike.id}|paper:${p.kind.name}');
           if (days <= PaperworkEntity.warnDays) {
             final key = '${bike.id}|paper:${p.kind.name}|'

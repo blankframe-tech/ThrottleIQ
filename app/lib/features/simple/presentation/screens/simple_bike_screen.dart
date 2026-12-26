@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/app_modules.dart';
+import '../../../../core/services/phone_country.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../shared/widgets/editorial.dart';
@@ -264,6 +265,8 @@ class _Papers extends ConsumerWidget {
     final l10n = context.l10n;
     final palette = context.palette;
     final now = DateTime.now();
+    // The country takes a moment: show no paper names until it's known.
+    final country = ref.watch(phoneCountryProvider);
     final papers = [...?ref.watch(paperworkProvider(bikeId)).valueOrNull]
       ..sort((a, b) => a.daysLeft(now).compareTo(b.daysLeft(now)));
 
@@ -278,7 +281,7 @@ class _Papers extends ConsumerWidget {
       return ListTile(
         key: Key('simpleBikePaper_${p.kind.name}'),
         leading: Icon(Icons.description_outlined, color: color),
-        title: Text(paperworkLabel(p.kind, l10n),
+        title: Text(paperworkLabel(p.kind, l10n, country.value),
             style: Theme.of(context).textTheme.titleMedium),
         subtitle: Text(
             days < 0
@@ -302,8 +305,10 @@ class _Papers extends ConsumerWidget {
             label: Text(l10n.addAction),
           ),
         ),
-        if (papers.isEmpty)
-          Text(l10n.paperworkEmpty,
+        if (!country.hasValue)
+          const SizedBox.shrink()
+        else if (papers.isEmpty)
+          Text(paperworkEmptyText(l10n, country.value),
               style: TextStyle(color: palette.textSecondary))
         else
           _rows(context, [

@@ -14,6 +14,7 @@ import '../../domain/ride_sort.dart';
 import '../providers/rider_stats_provider.dart';
 import '../widgets/ride_route_thumbnail.dart';
 import '../../../../shared/widgets/error_view.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../ride_sort_l10n.dart';
 
@@ -301,7 +302,7 @@ class AllRidesRow extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(formatRideDate(ride.startTime),
+                            Text(context.l10n.longDate(ride.startTime),
                                 style: display(context, 16,
                                     letterSpacing: 0, color: Colors.white)),
                             const SizedBox(height: 2),
@@ -442,24 +443,6 @@ class _Figure extends StatelessWidget {
     );
   }
 }
-
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-String formatRideDate(DateTime dt) =>
-    '${dt.day} ${_months[dt.month - 1]} ${dt.year}';
 
 String formatRideTime(DateTime dt) {
   final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;

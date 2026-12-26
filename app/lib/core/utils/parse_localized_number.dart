@@ -1,18 +1,66 @@
+import 'dart:ui';
+
+import 'package:intl/intl.dart';
+
+/// The zero of each digit block the app's keyboards can type: Arabic-Indic,
+/// Urdu, Devanagari, Bangla, Tamil, Telugu and Thai.
+const _zeros = [0x0660, 0x06F0, 0x0966, 0x09E6, 0x0BE6, 0x0C66, 0x0E50];
+
+/// The characters a number field lets through; [parseLocalizedNumber]
+/// validates them.
+final RegExp numberInputCharacters = RegExp('[0-9.,${[
+  for (final z in _zeros)
+    '${String.fromCharCode(z)}-${String.fromCharCode(z + 9)}'
+].join()}]');
+
 /// Shared numeric-input parser (issues §101.R4).
 ///
-/// Riders type numbers three ways in Bangladesh: Western digits, Bangla
-/// digits (U+09E6..U+09EF, from Ridmik/Avro keyboards) and '12,000' /
-/// '1,20,000' style grouping. A comma is a thousands separator when the
-/// grouping is well formed and a decimal point when it is the only comma
-/// ('12,5'). Anything not finite, or outside [min]/[max], is null.
+/// Riders type their own keyboard's digits, '12,000' / '1,20,000' style
+/// grouping, and European '1.234,56' / '1.234.567'. A comma is a thousands
+/// separator when the grouping is well formed and a decimal point when it is
+/// the only comma ('12,5'). A single '12.000' is 12; see
+/// [parseLocalizedDistance]. Anything not finite, or outside [min]/[max], is
+/// null.
 final RegExp _grouped = RegExp(r'^\d{1,3}(,\d{2,3})*,\d{3}(\.\d+)?$');
+final RegExp _dotGrouped = RegExp(r'^\d{1,3}((\.\d{3})+,\d+|(\.\d{3}){2,})$');
+final RegExp _oneDotGroup = RegExp(r'^[1-9]\d{0,2}\.\d{3}$');
 final RegExp _plain = RegExp(r'^\d+(\.\d+)?$');
 
-double? parseLocalizedNumber(String value, {double? min, double? max}) {
+double? parseLocalizedNumber(String value, {double? min, double? max}) =>
+    _parse(value, min: min, max: max);
+
+/// [parseLocalizedNumber] for odometers and distances: '12.000' is twelve
+/// thousand to a rider whose [language] writes it so.
+double? parseLocalizedDistance(String value, String language,
+        {double? min, double? max}) =>
+    _parse(value,
+        min: min,
+        max: max,
+        dotGroups: dotGroupsThousands(
+            language, PlatformDispatcher.instance.locale.countryCode));
+
+/// Whether '12.000' means twelve thousand in [language], as written in the
+/// phone's [region]: yes in Germany, no in Switzerland or Mexico.
+bool dotGroupsThousands(String language, String? region) {
+  // intl knows few Spanish-speaking countries and gives the rest Spain's dots.
+  if (language == 'es') {
+    return const {null, 'ES', 'AR', 'BO', 'CL', 'CO', 'EC', 'PY', 'UY', 'VE'}
+        .contains(region);
+  }
+  final locale = Intl.verifiedLocale(
+      region == null ? language : '${language}_$region',
+      NumberFormat.localeExists,
+      onFailure: (_) => 'en');
+  return NumberFormat.decimalPattern(locale).symbols.GROUP_SEP == '.';
+}
+
+double? _parse(String value,
+    {double? min, double? max, bool dotGroups = false}) {
   final buf = StringBuffer();
   for (final c in value.trim().runes) {
-    if (c >= 0x09E6 && c <= 0x09EF) {
-      buf.writeCharCode(0x30 + (c - 0x09E6));
+    final zero = _zeros.where((z) => c >= z && c <= z + 9).firstOrNull;
+    if (zero != null) {
+      buf.writeCharCode(0x30 + (c - zero));
     } else if (c == 0x20 || c == 0x5F || c == 0xA0) {
       continue; // spaces and underscores are ignored
     } else {
@@ -28,6 +76,9 @@ double? parseLocalizedNumber(String value, {double? min, double? max}) {
   }
   if (_grouped.hasMatch(s)) {
     s = s.replaceAll(',', '');
+  } else if (_dotGrouped.hasMatch(s) ||
+      (dotGroups && _oneDotGroup.hasMatch(s))) {
+    s = s.replaceAll('.', '').replaceAll(',', '.');
   } else if (!s.contains('.') && ','.allMatches(s).length == 1) {
     s = s.replaceAll(',', '.');
   }
@@ -42,8 +93,8 @@ double? parseLocalizedNumber(String value, {double? min, double? max}) {
 
 /// Whole numbers only: '12.5' is null, '12.0' is 12.
 int? parseLocalizedInt(String value, {int? min, int? max}) {
-  final n = parseLocalizedNumber(value,
-      min: min?.toDouble(), max: max?.toDouble());
+  final n =
+      parseLocalizedNumber(value, min: min?.toDouble(), max: max?.toDouble());
   if (n == null || n != n.truncateToDouble() || n.abs() > 9e15) return null;
   return n.toInt();
 }

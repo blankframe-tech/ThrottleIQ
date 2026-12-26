@@ -121,7 +121,8 @@ void main() {
           : AppColorPalette.sportLight);
       final ownFg = AppTheme.primaryButtonForeground(palette);
       final mine = tester.widget<Text>(find.text('mine'));
-      final stamp = tester.widget<Text>(find.text(chatMessageTime(mineAt)));
+      final stamp = tester.widget<Text>(find.text(chatMessageTime(
+          mineAt, lookupAppLocalizations(const Locale('en')))));
       for (final t in [mine, stamp]) {
         expect(t.style?.color, ownFg);
         expect(_contrast(t.style!.color!, palette.primary),

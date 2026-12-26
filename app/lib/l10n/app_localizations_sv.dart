@@ -5574,6 +5574,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Lägg till fordonsskatt, försäkring och andra papper för att få en påminnelse innan de går ut.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Lägg till fordonsskatt, försäkring och andra papper för att få en påminnelse innan de går ut.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Gick ut $date';
   }
@@ -5592,6 +5596,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get paperworkFitness => 'Besiktning';
 
   @override
+  String get paperworkInspection => 'Besiktning';
+
+  @override
   String get paperworkInsurance => 'Försäkring';
 
   @override
@@ -5599,6 +5606,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Registreringsbevis';
+
+  @override
+  String get paperworkRoadTax => 'Fordonsskatt';
 
   @override
   String get paperworkTaxToken => 'Fordonsskatt';

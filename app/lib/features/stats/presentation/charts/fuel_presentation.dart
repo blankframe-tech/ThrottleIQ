@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/theme/app_theme_style.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/charts/fuel_charts.dart';
@@ -67,8 +68,8 @@ ChartPresentation _monthly(
       shape: ChartShape.bars,
       higherIsBetter: higherIsBetter,
       needsNonZero: true,
-      axisLabel: (p) => p.date == null ? '' : shortMonth(p.date!),
-      pointLabel: (p) => p.date == null ? '' : longMonth(p.date!),
+      axisLabel: (p, l) => p.date == null ? '' : l.shortMonth(p.date!),
+      pointLabel: (p, l) => p.date == null ? '' : l.monthYear(p.date!),
       table: _monthlyTable,
       wordInsight: _word,
       emptyChartText: _fuelHint,
@@ -108,7 +109,7 @@ String? _word(InsightWording w, AnalyticsInsight i) {
   if (i.kind == peakMonthInsight) {
     return w.l10n.insightPeakMonth(
       formatWithUnit(w.display(i.value ?? 0), w.unit),
-      longMonth(i.date!),
+      w.l10n.monthYear(i.date!),
     );
   }
   if (i.kind == fuelAverageInsight) {
@@ -135,7 +136,7 @@ ChartTable _monthlyTable(ChartTableContext t, List<AnalyticsPoint> points) {
     displayRows: [
       for (final p in filled.reversed)
         [
-          longMonth(p.date!),
+          t.l10n.monthYear(p.date!),
           formatAnalyticsNumber(p.value),
           (p.secondary ?? 0).toStringAsFixed(0),
         ],
@@ -166,7 +167,7 @@ ChartTable _stretchTable(
       displayRows: [
         for (final p in points.reversed)
           [
-            longDate(p.date!),
+            t.l10n.longDate(p.date!),
             p.value.toStringAsFixed(decimals),
             formatAnalyticsNumber(p.secondary ?? 0),
           ],

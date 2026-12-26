@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/i18n/numeric_locale.dart';
+import '../../../core/i18n/app_dates.dart';
 import '../../../core/theme/app_theme_context.dart';
 import '../../../core/theme/app_theme_style.dart';
 import '../../../l10n/app_localizations.dart';
@@ -13,8 +13,8 @@ import '../domain/ride_analytics.dart';
 /// The numbers come from `ride_analytics.dart`; this file only decides how
 /// they read. It knows no individual chart: each family's
 /// [ChartPresentation]s live under `charts/`, and
-/// `analytics_chart_registry.dart` lists them. Dates follow the app-wide
-/// English style ("8 Oct") in every language, via [kNumericLocale].
+/// `analytics_chart_registry.dart` lists them. Dates come from
+/// [AppDates], in the app's language.
 
 /// The app's currency symbol. Amounts are written `৳1,200`, rates `৳2.6/km`.
 const String kCurrencySymbol = '৳';
@@ -46,15 +46,6 @@ String formatWithUnit(double v, String unit) {
   return '$n $unit';
 }
 
-String shortDate(DateTime d) => DateFormat('d MMM', kNumericLocale).format(d);
-String longDate(DateTime d) => DateFormat('d MMM y', kNumericLocale).format(d);
-
-/// "Oct" — a month bar's axis label.
-String shortMonth(DateTime d) => DateFormat('MMM', kNumericLocale).format(d);
-
-/// "Oct 2026" — a month in tooltips, tables and insights.
-String longMonth(DateTime d) => DateFormat('MMM y', kNumericLocale).format(d);
-
 /// CSV cells: ISO dates and plain numbers.
 String isoDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 String isoMonth(DateTime d) => DateFormat('yyyy-MM').format(d);
@@ -64,11 +55,9 @@ String csvNum(double v) =>
 
 String hourLabel(int h) => '${h.toString().padLeft(2, '0')}:00';
 
-/// Short English weekday name ("Mon") for an ISO weekday, matching the
-/// app's English-style dates.
-String weekdayLabel(int isoWeekday) => DateFormat.E(
-      kNumericLocale,
-    ).format(DateTime(2024, 1, isoWeekday)); // 1 Jan 2024 was a Monday.
+/// A date on an ISO weekday, to name the weekday by.
+DateTime dateOnWeekday(int isoWeekday) =>
+    DateTime(2024, 1, isoWeekday); // 1 Jan 2024 was a Monday.
 
 // ─── Units ─────────────────────────────────────────────────────────────────
 
@@ -149,7 +138,7 @@ ChartTable dateValueTable(ChartTableContext t, List<AnalyticsPoint> points) =>
       headers: [t.l10n.analyticsColDate, t.valueHeader],
       displayRows: [
         for (final p in points.reversed)
-          [longDate(p.date!), t.formatValue(p.value)],
+          [t.l10n.longDate(p.date!), t.formatValue(p.value)],
       ],
       csvRows: [
         for (final p in points) [isoDateTime(p.date!), csvNum(p.value)],
@@ -182,9 +171,11 @@ class InsightWording {
 
 double _same(double v) => v;
 
-String _dateLabel(AnalyticsPoint p) => p.date == null ? '' : shortDate(p.date!);
-String _rankDate(AnalyticsPoint p, String Function(String) bikeName) =>
-    p.date == null ? '' : longDate(p.date!);
+String _dateLabel(AnalyticsPoint p, AppLocalizations l10n) =>
+    p.date == null ? '' : l10n.shortDate(p.date!);
+String _rankDate(AnalyticsPoint p, String Function(String) bikeName,
+        AppLocalizations l10n) =>
+    p.date == null ? '' : l10n.longDate(p.date!);
 
 /// First and last point (plus the middle in the detail view).
 Set<int> _endsLabelled(int n, bool detailed) {
@@ -232,17 +223,17 @@ class ChartPresentation {
   final bool needsNonZero;
 
   /// The x-axis label under a point.
-  final String Function(AnalyticsPoint p) axisLabel;
+  final String Function(AnalyticsPoint p, AppLocalizations l10n) axisLabel;
 
   /// The heading of a point's tooltip.
-  final String Function(AnalyticsPoint p) pointLabel;
+  final String Function(AnalyticsPoint p, AppLocalizations l10n) pointLabel;
 
   /// Which of `count` points get an x label.
   final Set<int> Function(int count, bool detailed) labelledIndices;
 
   /// A ranked row's label.
-  final String Function(AnalyticsPoint p, String Function(String) bikeName)
-      rankLabel;
+  final String Function(AnalyticsPoint p, String Function(String) bikeName,
+      AppLocalizations l10n) rankLabel;
 
   /// The two halves of a stacked bar, for the detail view's legend.
   final (String, String) Function(AppLocalizations l10n)? stackLabels;
@@ -365,7 +356,7 @@ class ChartPresentation {
     if (i.kind == InsightKind.peakValue) {
       return l10n.insightPeakValue(
         formatWithUnit(display(i.value ?? 0), u),
-        shortDate(i.date!),
+        l10n.shortDate(i.date!),
       );
     }
     throw StateError('${chart.id} has no wording for ${i.kind}');

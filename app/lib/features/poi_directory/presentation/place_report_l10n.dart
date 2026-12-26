@@ -1,6 +1,4 @@
-import 'package:intl/intl.dart';
-
-import '../../../core/i18n/numeric_locale.dart';
+import '../../../core/i18n/app_dates.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/entities/place_entity.dart';
 
@@ -18,10 +16,8 @@ String? placeReportLabel(PlaceEntity place, AppLocalizations l10n,
   final sameDay = created.year == local.year &&
       created.month == local.month &&
       created.day == local.day;
-  final time = (sameDay
-          ? DateFormat.jm(kNumericLocale)
-          : DateFormat('d MMM, h:mm a', kNumericLocale))
-      .format(created);
+  final clock = l10n.clockTime(created);
+  final time = sameDay ? clock : '${l10n.shortDate(created)}, $clock';
   final minutesLeft = expiresAt.difference(t).inMinutes;
   final tail = place.isExpiredAt(t)
       ? l10n.placeReportExpired

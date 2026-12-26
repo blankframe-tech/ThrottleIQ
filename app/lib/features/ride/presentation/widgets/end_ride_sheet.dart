@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/services/app_modules.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 
 /// What the rider chose in [showEndRideSheet]. A `null` result from the sheet
 /// means "keep riding" (button, scrim tap, or back gesture).
@@ -157,7 +156,7 @@ class _EndRideSheetState extends ConsumerState<EndRideSheet> {
                 key: const Key('endRideCutToggle'),
                 icon: Icons.content_cut,
                 label: context.l10n.endRideCutIdle(
-                    DateFormat.jm(kNumericLocale).format(stoppedAt.toLocal())),
+                    context.l10n.clockTime(stoppedAt.toLocal())),
                 detail: context.l10n.endRideCutIdleDetail(
                     DateTime.now().difference(stoppedAt).inMinutes),
                 value: _cut,

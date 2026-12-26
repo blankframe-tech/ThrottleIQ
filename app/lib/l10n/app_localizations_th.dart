@@ -5491,6 +5491,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'เพิ่มป้ายภาษีรถ ประกัน และเอกสารอื่น ๆ เพื่อรับการเตือนก่อนหมดอายุ';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'เพิ่มป้ายภาษีรถ ประกัน และเอกสารอื่น ๆ เพื่อรับการเตือนก่อนหมดอายุ';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'หมดอายุเมื่อ $date';
   }
@@ -5509,6 +5513,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get paperworkFitness => 'ใบตรวจสภาพรถ';
 
   @override
+  String get paperworkInspection => 'ใบตรวจสภาพรถ';
+
+  @override
   String get paperworkInsurance => 'ประกัน';
 
   @override
@@ -5516,6 +5523,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'ทะเบียนรถ';
+
+  @override
+  String get paperworkRoadTax => 'ป้ายภาษีรถ';
 
   @override
   String get paperworkTaxToken => 'ป้ายภาษีรถ';

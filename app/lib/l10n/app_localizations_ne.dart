@@ -5546,6 +5546,10 @@ class AppLocalizationsNe extends AppLocalizations {
       'म्याद सकिनुअघि रिमाइन्डर पाउन सवारी कर, बीमा र अरू कागजपत्र थप्नुहोस्।';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'म्याद सकिनुअघि रिमाइन्डर पाउन सवारी कर, बीमा र अरू कागजपत्र थप्नुहोस्।';
+
+  @override
   String paperworkExpiredOn(String date) {
     return '$date मा म्याद सकियो';
   }
@@ -5564,6 +5568,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get paperworkFitness => 'जाँचपास';
 
   @override
+  String get paperworkInspection => 'जाँचपास';
+
+  @override
   String get paperworkInsurance => 'बीमा';
 
   @override
@@ -5571,6 +5578,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'ब्लुबुक (दर्ता)';
+
+  @override
+  String get paperworkRoadTax => 'सवारी कर';
 
   @override
   String get paperworkTaxToken => 'सवारी कर';

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../ride/domain/entities/ride_entity.dart';
@@ -42,10 +41,9 @@ class SimpleRidesWeekBars extends StatelessWidget {
     final end = now ?? DateTime.now();
     final km = simpleRidesKmPerDay(rides, end);
     final max = km.fold<double>(0, (m, v) => v > m ? v : m);
-    final dayFormat = DateFormat('E', kNumericLocale);
     final days = [
       for (var i = 0; i < 7; i++)
-        dayFormat.format(DateTime(end.year, end.month, end.day - (6 - i))),
+        l10n.shortWeekday(DateTime(end.year, end.month, end.day - (6 - i))),
     ];
     final summary = [
       for (var i = 0; i < 7; i++) '${days[i]} ${km[i].toStringAsFixed(0)} km',
