@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -115,30 +117,34 @@ class _Empty extends StatelessWidget {
 }
 
 /// The fuel headline: average and last km/L, spend, litres, ৳/km, ৳/L.
-class FuelSummaryCard extends StatelessWidget {
+class FuelSummaryCard extends ConsumerWidget {
   final FuelSummary summary;
   const FuelSummaryCard({super.key, required this.summary});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final currency = ref.watch(currencyProvider);
     String kmpl(double? v) => v == null ? '—' : v.toStringAsFixed(1);
     final cells = <(String, String)>[
       (l10n.fuelAvgEfficiency, kmpl(summary.avgKmPerLiter)),
       (l10n.fuelLastEfficiency, kmpl(summary.lastKmPerLiter)),
-      (l10n.fuelTotalSpent, '৳${groupThousands(summary.totalCost)}'),
+      (
+        l10n.fuelTotalSpent,
+        money(summary.totalCost, currency, taka: groupThousands)
+      ),
       (l10n.fuelTotalLiters, formatLiters(summary.totalLiters)),
       (
         l10n.fuelCostPerKm,
         summary.costPerKm == null
             ? '—'
-            : '৳${formatTakaRate(summary.costPerKm!)}'
+            : moneyRate(summary.costPerKm!, currency)
       ),
       (
         l10n.fuelAvgPrice,
         summary.avgPricePerLiter == null
             ? '—'
-            : '৳${formatTaka(summary.avgPricePerLiter!)}'
+            : money(summary.avgPricePerLiter!, currency)
       ),
     ];
     return EditorialCard(
@@ -188,7 +194,7 @@ class FuelSummaryCard extends StatelessWidget {
   }
 }
 
-class FuelLogTile extends StatelessWidget {
+class FuelLogTile extends ConsumerWidget {
   final FuelLogEntity log;
 
   /// km/L of the stretch this fill-up closed, if it closed one.
@@ -203,12 +209,13 @@ class FuelLogTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
+    final currency = ref.watch(currencyProvider);
     final litre = context.l10n.unitLitre;
     final details = [
       '${formatLiters(log.liters)} $litre',
-      '৳${formatTaka(log.pricePerLiter)}/$litre',
+      '${money(log.pricePerLiter, currency)}/$litre',
       '${groupThousands(log.odometerKm)} km',
       if (log.station != null) log.station!,
     ].join(' · ');
@@ -250,7 +257,7 @@ class FuelLogTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('৳${groupThousands(log.totalCost)}',
+              Text(money(log.totalCost, currency, taka: groupThousands),
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,

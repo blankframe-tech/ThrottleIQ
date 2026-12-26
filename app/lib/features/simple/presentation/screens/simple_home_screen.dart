@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/bike_colors.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/app_modules.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/domain/entities/bike_entity.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -85,7 +87,7 @@ class _HomeBody extends ConsumerWidget {
                 thisMonth(r.startTime))
             .fold<double>(0, (s, r) => s + r.distanceM) /
         1000;
-    final taka = (fills ?? const [])
+    final spent = (fills ?? const [])
         .where((f) => thisMonth(f.filledAt))
         .fold<double>(0, (s, f) => s + f.totalCost);
 
@@ -113,7 +115,10 @@ class _HomeBody extends ConsumerWidget {
                   ),
                 SimpleStatTile(
                   key: const Key('simple_home_taka'),
-                  value: fills == null ? _noValue : '৳${simpleAmount(taka)}',
+                  value: fills == null
+                      ? _noValue
+                      : money(spent, ref.watch(currencyProvider),
+                          taka: simpleAmount),
                   label: l10n.simpleHomeFuelSpent,
                 ),
               ]),

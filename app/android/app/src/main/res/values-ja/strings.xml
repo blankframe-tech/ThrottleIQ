@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · エイペックスハンター</string>
     <string name="widget_apex_hunter_description">最大バンク角、左右バランス、コーナリング評価。</string>
     <string name="widget_fuel_log_label">ThrottleIQ · 給油を記録</string>
-    <string name="widget_fuel_log_description">ワンタップで給油を記録。タカでもリットルでも、今日の分でも過去の分でも。</string>
+    <string name="widget_fuel_log_description">ワンタップで給油を記録。金額でもリットルでも、今日の分でも過去の分でも。</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · コックピット</string>
     <string name="widget_start_ride_dashboard_description">使用中のバイク、前回のライド、主な統計。ライド開始と給油の記録もワンタップ。</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · 燃費と給油記録</string>

@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../../../shared/widgets/editorial.dart';
@@ -71,6 +72,7 @@ class _AnalyticsDetailScreenState extends ConsumerState<AnalyticsDetailScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final imperial = ref.watch(maintenanceImperialProvider);
+    final currency = ref.watch(currencyProvider);
     final chart = widget.chart;
     final spec = chartPresentationOf(chart);
     final detail = chart.detail(_input, _range, now: _now);
@@ -82,6 +84,7 @@ class _AnalyticsDetailScreenState extends ConsumerState<AnalyticsDetailScreen> {
       series,
       bikeName: _bikeName,
       imperial: imperial,
+      currency: currency,
     );
     final unit = spec.unitOf(l10n, imperial: imperial);
     final title = spec.titleOf(l10n, imperial: imperial);
@@ -143,6 +146,7 @@ class _AnalyticsDetailScreenState extends ConsumerState<AnalyticsDetailScreen> {
                     bikeName: _bikeName,
                     detailed: true,
                     imperial: imperial,
+                    currency: currency,
                   ),
                 ),
                 if (stackLabels != null) ...[
@@ -190,6 +194,7 @@ class _AnalyticsDetailScreenState extends ConsumerState<AnalyticsDetailScreen> {
                                   i,
                                   bikeName: _bikeName,
                                   imperial: imperial,
+                                  currency: currency,
                                 ),
                               )
                               .join(' '),
@@ -331,7 +336,7 @@ class _RangeSelector extends StatelessWidget {
   }
 }
 
-class _SummaryGrid extends StatelessWidget {
+class _SummaryGrid extends ConsumerWidget {
   final AnalyticsChart chart;
   final bool? higherIsBetter;
   final MetricSummary summary;
@@ -351,9 +356,11 @@ class _SummaryGrid extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    String v(double x) => summary.isEmpty ? '—' : formatWithUnit(x, unit);
+    final currency = ref.watch(currencyProvider);
+    String v(double x) =>
+        summary.isEmpty ? '—' : formatWithUnit(x, unit, currency: currency);
     // A total of averages (speeds, scores, shares, km/L) means nothing, so
     // those show the ride (or fill-up) count in its place.
     final meanMetric = chart.aggregation == Aggregation.mean;

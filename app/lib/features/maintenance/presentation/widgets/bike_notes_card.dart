@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../domain/entities/bike_note.dart';
 import '../providers/bike_notes_provider.dart';
@@ -76,7 +78,9 @@ class _Row extends ConsumerWidget {
       title: Text(note.text, maxLines: 2, overflow: TextOverflow.ellipsis),
       trailing: note.cost == null
           ? null
-          : Text('৳${groupThousands(note.cost!)}',
+          : Text(
+              money(note.cost!, ref.watch(currencyProvider),
+                  taka: groupThousands),
               style:
                   const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
       onTap: () => BikeNotesSheet.show(context, bikeId: bikeId, editing: note),

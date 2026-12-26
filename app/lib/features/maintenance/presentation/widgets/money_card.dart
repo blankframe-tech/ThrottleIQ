@@ -11,6 +11,11 @@ import '../../domain/calculators/maintenance_money.dart';
 import '../providers/maintenance_provider.dart';
 import 'maintenance_format.dart';
 import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/services/currency.dart';
+import '../../../../core/utils/formatters/money.dart';
+
+String _spend(double v, String currency) =>
+    money(v, currency, taka: groupThousands);
 
 /// What the bike costs to run: ৳ per km (maintenance + fuel), the last six
 /// months of service spend, and where the money went.
@@ -25,6 +30,7 @@ class MoneyCard extends ConsumerWidget {
     if (money == null || money.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final unit = imperial ? 'mi' : 'km';
+    final currency = ref.watch(currencyProvider);
     double rate(double perKm) =>
         imperial ? FuelUnits.costPerKmToPerMile(perKm) : perKm;
     final maxMonth = money.monthly
@@ -48,14 +54,14 @@ class MoneyCard extends ConsumerWidget {
                     child: StatCell(
                       value: money.totalPerKm == null
                           ? '—'
-                          : '৳${formatTakaRate(rate(money.totalPerKm!))}',
+                          : moneyRate(rate(money.totalPerKm!), currency),
                       label: l10n.costPerUnitLabel(unit),
                       align: CrossAxisAlignment.start,
                     ),
                   ),
                   Expanded(
                     child: StatCell(
-                      value: '৳${groupThousands(money.spend12m)}',
+                      value: _spend(money.spend12m, currency),
                       label: l10n.spentLast12Months,
                       align: CrossAxisAlignment.start,
                     ),
@@ -68,10 +74,10 @@ class MoneyCard extends ConsumerWidget {
                   l10n.perKmBreakdown(
                     money.maintenancePerKm == null
                         ? '—'
-                        : '৳${formatTakaRate(rate(money.maintenancePerKm!))}',
+                        : moneyRate(rate(money.maintenancePerKm!), currency),
                     money.fuelPerKm == null
                         ? '—'
-                        : '৳${formatTakaRate(rate(money.fuelPerKm!))}',
+                        : moneyRate(rate(money.fuelPerKm!), currency),
                   ),
                   style: TextStyle(
                       fontSize: 11, color: context.palette.textTertiary),
@@ -93,7 +99,7 @@ class MoneyCard extends ConsumerWidget {
                               getTooltipColor: (_) => context.palette.ink,
                               getTooltipItem: (group, _, rod, __) =>
                                   BarTooltipItem(
-                                '৳${groupThousands(rod.toY)}',
+                                _spend(rod.toY, currency),
                                 TextStyle(
                                     color: context.palette.onInk, fontSize: 11),
                               ),
@@ -163,7 +169,7 @@ class MoneyCard extends ConsumerWidget {
                                   color: context.palette.textSecondary),
                             ),
                           ),
-                          Text('৳${groupThousands(money.split[b]!)}',
+                          Text(_spend(money.split[b]!, currency),
                               style: const TextStyle(
                                   fontSize: 12, fontWeight: FontWeight.w600)),
                         ],

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:throttleiq/core/services/currency.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
 import 'package:throttleiq/features/garage/presentation/providers/garage_provider.dart';
 import 'package:throttleiq/features/maintenance/domain/calculators/maintenance_money.dart';
@@ -39,6 +40,7 @@ void main() {
   Future<void> pump(WidgetTester tester,
       {bool throwOnSave = false,
       bool imperial = false,
+      String currency = 'BDT',
       List<MaintenanceEntity> logs = const [],
       String? visitId}) async {
     SharedPreferences.setMockInitialValues({});
@@ -62,6 +64,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         garageProvider.overrideWith(() => _Garage([bike])),
+        currencyProvider.overrideWith((ref) => CurrencyNotifier(currency)),
         maintenanceProvider.overrideWith(() => logsNotifier),
         maintenanceConfigProvider.overrideWith(() => _Configs(configs)),
         maintenanceProfileProvider.overrideWith(() => profileNotifier),
@@ -201,6 +204,14 @@ void main() {
     expect(logsNotifier.saveCalls, 1);
     expect(logsNotifier.lastDraft!.totalCost, 650);
     expect(logsNotifier.lastDraft!.odometerKm, 13500);
+  });
+
+  testWidgets('quick amounts are for taka only; free is for everyone',
+      (tester) async {
+    await pump(tester, currency: 'EUR');
+    expect(find.text('€0 (Free)'), findsOneWidget);
+    expect(find.text('€250'), findsNothing);
+    expect(find.textContaining('৳'), findsNothing);
   });
 
   testWidgets('clearing the cost of a one-item visit clears its price',

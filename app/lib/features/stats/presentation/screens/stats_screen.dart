@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/utils/rider_stats.dart';
@@ -340,6 +341,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
     final bikeNames = {for (final b in bikes) b.id: b.displayName};
     final l10n = context.l10n;
     final imperial = ref.watch(maintenanceImperialProvider);
+    final currency = ref.watch(currencyProvider);
     String bikeName(String id) => bikeNames[id] ?? l10n.analyticsUnknownBike;
     final now = DateTime.now();
     final fuelLogs = ref.watch(userFuelLogsProvider).valueOrNull ?? const [];
@@ -410,11 +412,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
           points: spec.displayPoints(preview.points, imperial: imperial),
           bikeName: bikeName,
           imperial: imperial,
+          currency: currency,
           insight: spec.insightText(
             l10n,
             insights.first,
             bikeName: bikeName,
             imperial: imperial,
+            currency: currency,
           ),
           onTap: () => Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute<void>(

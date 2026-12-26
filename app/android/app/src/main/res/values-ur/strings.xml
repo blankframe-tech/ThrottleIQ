@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · ایپکس ہنٹر</string>
     <string name="widget_apex_hunter_description">زیادہ سے زیادہ جھکاؤ، توازن اور ایپکس ریٹنگ۔</string>
     <string name="widget_fuel_log_label">ThrottleIQ · پیٹرول درج کریں</string>
-    <string name="widget_fuel_log_description">ایک ٹیپ سے پیٹرول درج کریں: ٹکا یا لیٹر میں، آج کا یا پچھلی تاریخ کا۔</string>
+    <string name="widget_fuel_log_description">ایک ٹیپ سے پیٹرول درج کریں: رقم یا لیٹر میں، آج کا یا پچھلی تاریخ کا۔</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · رائیڈ کاک پٹ</string>
     <string name="widget_start_ride_dashboard_description">ایکٹو بائیک، آخری رائیڈ، مختصر اعداد، اور ایک ٹیپ میں رائیڈ شروع کریں اور پیٹرول درج کریں۔</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · پیٹرول ایوریج اور لاگ</string>

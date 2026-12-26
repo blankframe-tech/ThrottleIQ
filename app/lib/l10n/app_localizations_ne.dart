@@ -1886,7 +1886,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String total(Object totalCost) {
-    return 'जम्मा: ৳$totalCost';
+    return 'जम्मा: $totalCost';
   }
 
   @override
@@ -4991,6 +4991,12 @@ class AppLocalizationsNe extends AppLocalizations {
   String get maintDistanceUnits => 'दूरीको एकाइ';
 
   @override
+  String get currencyTitle => 'मुद्रा';
+
+  @override
+  String get currencyHint => 'चिन्ह मात्र बदलिन्छ, रकम बदलिँदैन।';
+
+  @override
   String get maintRunningCosts => 'चलाउने खर्च';
 
   @override
@@ -4999,7 +5005,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String maintCostPerUnit(String cost, String unit) {
-    return '≈ ৳$cost प्रति $unit';
+    return '≈ $cost प्रति $unit';
   }
 
   @override
@@ -5027,12 +5033,12 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String maintCostFromHistory(String cost) {
-    return 'लेखिएको औसत ৳$cost';
+    return 'लेखिएको औसत $cost';
   }
 
   @override
   String maintCostFromTypical(String cost) {
-    return 'सामान्य ৳$cost';
+    return 'सामान्य $cost';
   }
 
   @override
@@ -5050,7 +5056,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String rideCostEstimateNote(String distance, String perKm) {
-    return 'अनुमान · $distance km, ৳$perKm/km का दरले';
+    return 'अनुमान · $distance km, $perKm/km का दरले';
   }
 
   @override
@@ -5782,7 +5788,7 @@ class AppLocalizationsNe extends AppLocalizations {
       locale: localeName,
       other: '$count सर्भिस',
     );
-    return '$_temp0 · जम्मा ৳$total';
+    return '$_temp0 · जम्मा $total';
   }
 
   @override
@@ -7094,7 +7100,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String simpleRidesFuelCost(String amount) {
-    return 'पेट्रोल करिब ৳$amount';
+    return 'पेट्रोल करिब $amount';
   }
 
   @override
@@ -7898,7 +7904,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get bikeNotesTextHint => 'के सम्झिराख्ने?';
 
   @override
-  String get bikeNotesCostHint => 'खर्च ৳ मा (ऐच्छिक)';
+  String bikeNotesCostHint(String currency) {
+    return 'खर्च $currency मा (ऐच्छिक)';
+  }
 
   @override
   String get bikeNotesPin => 'मेन्टेनेन्स पेजमा पिन गर्ने';

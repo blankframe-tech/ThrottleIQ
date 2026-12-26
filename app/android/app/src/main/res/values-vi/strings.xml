@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · Săn góc cua</string>
     <string name="widget_apex_hunter_description">Góc nghiêng tối đa, độ cân đối và điểm vào cua.</string>
     <string name="widget_fuel_log_label">ThrottleIQ · Ghi xăng</string>
-    <string name="widget_fuel_log_description">Một chạm để ghi lần đổ xăng: theo taka hoặc lít, hôm nay hoặc ngày trước đó.</string>
+    <string name="widget_fuel_log_description">Một chạm để ghi lần đổ xăng: theo số tiền hoặc lít, hôm nay hoặc ngày trước đó.</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · Màn hình lái</string>
     <string name="widget_start_ride_dashboard_description">Xe đang dùng, chuyến gần nhất, số liệu nhanh, cùng nút Bắt đầu chuyến đi và Ghi xăng một chạm.</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · Tiêu hao &amp; sổ xăng</string>

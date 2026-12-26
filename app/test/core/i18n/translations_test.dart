@@ -71,10 +71,8 @@ void main() {
         expect(echoed, isEmpty);
       });
 
-      test('money stays in taka', () {
-        expect(
-            en.keys.where((k) => en[k]!.contains('৳') && !t[k]!.contains('৳')),
-            isEmpty);
+      test('names no currency: amounts come formatted (money.dart)', () {
+        expect(t.keys.where((k) => t[k]!.contains('৳')), isEmpty);
       });
 
       test('greetings keep the name slot where English has one', () {

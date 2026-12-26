@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · Caccia alle pieghe</string>
     <string name="widget_apex_hunter_description">Angoli di piega massimi, simmetria e valutazione delle curve.</string>
     <string name="widget_fuel_log_label">ThrottleIQ · Segna rifornimento</string>
-    <string name="widget_fuel_log_description">Un tocco per segnare un rifornimento: taka o litri, di oggi o dei giorni passati.</string>
+    <string name="widget_fuel_log_description">Un tocco per segnare un rifornimento: importo o litri, di oggi o dei giorni passati.</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · Cockpit del giro</string>
     <string name="widget_start_ride_dashboard_description">Moto attiva, ultimo giro, dati rapidi e, con un tocco, Inizia giro e Segna rifornimento.</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · Consumo e rifornimenti</string>

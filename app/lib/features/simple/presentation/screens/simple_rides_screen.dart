@@ -5,8 +5,10 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../../maintenance/domain/entities/maintenance_entity.dart';
@@ -157,7 +159,9 @@ class _RideRow extends ConsumerWidget {
                   [
                     simpleRidesDuration(l10n, ride.durationSeconds),
                     if (fuel != null)
-                      l10n.simpleRidesFuelCost(simpleAmount(fuel)),
+                      l10n.simpleRidesFuelCost(money(
+                          fuel, ref.watch(currencyProvider),
+                          taka: simpleAmount)),
                   ].join(' · '),
                   style: secondary,
                 ),

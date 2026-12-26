@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../maintenance/domain/entities/maintenance_entity.dart';
 import '../../../maintenance/presentation/providers/maintenance_provider.dart';
 import '../../../maintenance/presentation/widgets/forecast_text.dart';
@@ -101,7 +103,7 @@ class _Detail extends ConsumerWidget {
           const SizedBox(height: 12),
           SimpleStatTile(
             key: const Key('simpleRideDetailFuel'),
-            value: '৳${simpleAmount(fuel)}',
+            value: money(fuel, ref.watch(currencyProvider), taka: simpleAmount),
             label: l10n.simpleRidesFuel,
           ),
         ],

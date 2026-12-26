@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · एपेक्स हन्टर</string>
     <string name="widget_apex_hunter_description">अधिकतम लिन एङ्गल, सन्तुलन र एपेक्स रेटिङ।</string>
     <string name="widget_fuel_log_label">ThrottleIQ · पेट्रोल हिसाब</string>
-    <string name="widget_fuel_log_description">एक थिचाइमै पेट्रोल भराइ लेख्नुहोस्: टाका वा लिटरमा, आजको वा पुरानो मितिको।</string>
+    <string name="widget_fuel_log_description">एक थिचाइमै पेट्रोल भराइ लेख्नुहोस्: रकम वा लिटरमा, आजको वा पुरानो मितिको।</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · राइड ककपिट</string>
     <string name="widget_start_ride_dashboard_description">एक्टिभ बाइक, अघिल्लो राइड, छोटो तथ्यांक, र एक थिचाइमै राइड सुरु र पेट्रोल हिसाब।</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · माइलेज र पेट्रोल हिसाब</string>

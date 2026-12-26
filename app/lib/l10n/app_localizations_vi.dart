@@ -1888,7 +1888,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String total(Object totalCost) {
-    return 'Tổng: ৳$totalCost';
+    return 'Tổng: $totalCost';
   }
 
   @override
@@ -4981,6 +4981,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get maintDistanceUnits => 'Đơn vị quãng đường';
 
   @override
+  String get currencyTitle => 'Tiền tệ';
+
+  @override
+  String get currencyHint => 'Chỉ đổi ký hiệu, không quy đổi số tiền.';
+
+  @override
   String get maintRunningCosts => 'Chi phí sử dụng xe';
 
   @override
@@ -4989,7 +4995,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String maintCostPerUnit(String cost, String unit) {
-    return '≈ ৳$cost mỗi $unit';
+    return '≈ $cost mỗi $unit';
   }
 
   @override
@@ -5017,12 +5023,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String maintCostFromHistory(String cost) {
-    return 'TB đã ghi ৳$cost';
+    return 'TB đã ghi $cost';
   }
 
   @override
   String maintCostFromTypical(String cost) {
-    return 'thường ৳$cost';
+    return 'thường $cost';
   }
 
   @override
@@ -5040,7 +5046,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String rideCostEstimateNote(String distance, String perKm) {
-    return 'Ước tính · $distance km với ৳$perKm/km';
+    return 'Ước tính · $distance km với $perKm/km';
   }
 
   @override
@@ -5771,7 +5777,7 @@ class AppLocalizationsVi extends AppLocalizations {
       locale: localeName,
       other: '$count lần bảo dưỡng',
     );
-    return '$_temp0 · tổng ৳$total';
+    return '$_temp0 · tổng $total';
   }
 
   @override
@@ -7082,7 +7088,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String simpleRidesFuelCost(String amount) {
-    return 'Xăng khoảng ৳$amount';
+    return 'Xăng khoảng $amount';
   }
 
   @override
@@ -7888,7 +7894,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bikeNotesTextHint => 'Bạn muốn nhớ điều gì?';
 
   @override
-  String get bikeNotesCostHint => 'Chi phí theo ৳ (không bắt buộc)';
+  String bikeNotesCostHint(String currency) {
+    return 'Chi phí theo $currency (không bắt buộc)';
+  }
 
   @override
   String get bikeNotesPin => 'Ghim lên trang bảo dưỡng';

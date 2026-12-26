@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import 'core/services/currency.dart';
 import 'firebase_options.dart';
 import 'app.dart';
 import 'core/analytics/analytics_service.dart';
@@ -101,6 +102,9 @@ void main() async {
       debugPrint('Firebase initialization error: $e');
     }
 
+    // Before the app, and so cloud sync, starts: see loadCurrency.
+    final currency = await loadCurrency();
+
     // Home-screen widgets: fire-and-forget. Every call inside is no-op safe, so
     // a missing widget extension or launcher never delays or breaks startup.
     unawaited(HomeWidgetService.instance.bootstrap());
@@ -127,7 +131,9 @@ void main() async {
       debugPrint('Auto-tracking configure failed: $e');
     }
 
-    runApp(const ProviderScope(child: ThrottleIQApp()));
+    runApp(ProviderScope(overrides: [
+      currencyProvider.overrideWith((ref) => CurrencyNotifier(currency)),
+    ], child: const ThrottleIQApp()));
   }, (error, stack) {
     // Catches anything thrown outside a Flutter-managed callback (e.g. inside
     // a bare async gap) that neither handler above sees.

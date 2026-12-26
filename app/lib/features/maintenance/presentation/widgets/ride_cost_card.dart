@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../providers/maintenance_provider.dart';
 import '../service_type_l10n.dart';
-import 'maintenance_format.dart';
 import 'running_costs_sheet.dart';
 
 /// "What did this ride cost?" — distance × the bike's running cost per km,
@@ -40,6 +41,7 @@ class RideCostCard extends ConsumerWidget {
     )));
     if (breakdown == null) return const SizedBox.shrink();
     final l10n = context.l10n;
+    final currency = ref.watch(currencyProvider);
 
     if (breakdown.isEmpty) {
       return EditorialCard(
@@ -76,14 +78,14 @@ class RideCostCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(child: EditorialLabel(l10n.rideCostTitle)),
-              Text('৳${formatTaka(breakdown.total)}',
+              Text(money(breakdown.total, currency),
                   key: const Key('rideCostTotal'), style: display(context, 22)),
             ],
           ),
           const SizedBox(height: 2),
           Text(
             l10n.rideCostEstimateNote(distanceKm.toStringAsFixed(1),
-                formatTakaRate(breakdown.costPerKm)),
+                moneyRate(breakdown.costPerKm, currency)),
             style: TextStyle(fontSize: 11, color: context.palette.textTertiary),
           ),
           if (fuelChange.abs() >= 3)
@@ -106,7 +108,7 @@ class RideCostCard extends ConsumerWidget {
                             fontSize: 13,
                             color: context.palette.textSecondary)),
                   ),
-                  Text('৳${formatTaka(line.cost)}',
+                  Text(money(line.cost, currency),
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,

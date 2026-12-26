@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · Chasseur d\'apex</string>
     <string name="widget_apex_hunter_description">Angles max, symétrie et note d\'apex.</string>
     <string name="widget_fuel_log_label">ThrottleIQ · Noter un plein</string>
-    <string name="widget_fuel_log_description">Un appui pour noter un plein : en taka ou en litres, aujourd\'hui ou à une date passée.</string>
+    <string name="widget_fuel_log_description">Un appui pour noter un plein : en montant ou en litres, aujourd\'hui ou à une date passée.</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · Cockpit</string>
     <string name="widget_start_ride_dashboard_description">Moto active, dernier trajet, stats rapides, et Démarrer ou Noter un plein en un appui.</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · Conso &amp; pleins</string>

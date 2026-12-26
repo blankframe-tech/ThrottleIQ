@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../../../core/pdf/pdf_text.dart';
 import '../../../../core/utils/bike_image_resolver.dart';
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../domain/entities/service_visit.dart';
 
 /// The words the PDF needs, resolved by the caller in the app language —
@@ -68,6 +69,7 @@ Future<Uint8List> buildServiceRecordPdf({
   required pw.Font baseFont,
   Future<String?> Function(ServiceVisit visit)? resolveRemoteReceipt,
   List<OtherRecordRow> otherRows = const [],
+  String currency = kTaka,
 }) async {
   final doc = pw.Document(
     theme: pw.ThemeData.withFont(base: baseFont, bold: baseFont),
@@ -106,10 +108,14 @@ Future<Uint8List> buildServiceRecordPdf({
           style: style,
           textAlign: textAlign))();
 
-  const fixed = {0: 70.0, 1: 60.0, 4: 50.0};
+  // "PHP 1,234.50" needs more room than "৳1234".
+  final costWidth = currency == kTaka ? 50.0 : 75.0;
+  String cost(double v) =>
+      moneyForPdf(v, currency, taka: (v) => v.toStringAsFixed(0));
+  final fixed = {0: 70.0, 1: 60.0, 4: costWidth};
   final flexUnit =
       (pageWidth - fixed.values.reduce((a, b) => a + b)) / (3 + 1.5);
-  final widths = [70.0, 60.0, flexUnit * 3, flexUnit * 1.5, 50.0];
+  final widths = [70.0, 60.0, flexUnit * 3, flexUnit * 1.5, costWidth];
   const cellPadding = 5.0;
   const headerStyle = pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold);
   const cellStyle = pw.TextStyle(fontSize: 9);
@@ -129,7 +135,7 @@ Future<Uint8List> buildServiceRecordPdf({
         s.formatKm(v.odometerKm),
         s.workOf(v),
         s.shopOf(v),
-        v.totalCost == null ? '' : '৳${v.totalCost!.toStringAsFixed(0)}',
+        v.totalCost == null ? '' : cost(v.totalCost!),
       ], cellStyle),
     for (final o in otherRows)
       await row([
@@ -137,7 +143,7 @@ Future<Uint8List> buildServiceRecordPdf({
         '',
         o.text,
         '',
-        '৳${o.cost.toStringAsFixed(0)}',
+        cost(o.cost),
       ], cellStyle),
   ];
 

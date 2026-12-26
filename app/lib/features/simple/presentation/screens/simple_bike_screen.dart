@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/app_modules.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/domain/entities/bike_entity.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -241,7 +243,9 @@ class _FuelHistory extends ConsumerWidget {
             for (final log in logs.take(_shown))
               ListTile(
                 key: Key('simpleBikeFuel_${log.id}'),
-                title: Text('৳${simpleAmount(log.totalCost)}',
+                title: Text(
+                    money(log.totalCost, ref.watch(currencyProvider),
+                        taka: simpleAmount),
                     style: Theme.of(context).textTheme.titleMedium),
                 subtitle: Text(
                     '${longDate(context, log.filledAt)} · ${l10n.simpleBikeFuelLitres(log.liters.toStringAsFixed(1))}'),

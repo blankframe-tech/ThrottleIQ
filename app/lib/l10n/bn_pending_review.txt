@@ -1783,3 +1783,7 @@ checkHintCoolant
 checkHintAirFilter
 checkHintOther
 placeAddedOnRideMap
+
+# Money in the rider's own currency (2026-12-26)
+currencyTitle
+currencyHint
