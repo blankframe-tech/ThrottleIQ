@@ -107,6 +107,7 @@ void main() {
           child: YearStoryVideoPage(
             review: review,
             pages: pages,
+            inBangladesh: true,
             encoder: encoder,
             onBusy: (b) => busy?.add(b),
           ),

@@ -3218,7 +3218,7 @@ abstract class AppLocalizations {
   /// Text in add_maintenance_log_screen.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Octane 95, 12L fill-up, Jamuna oil...'**
+  /// **'e.g. Octane 95, 12L fill-up, pump near home...'**
   String get eGOctane95;
 
   /// Text in add_maintenance_log_screen.
@@ -4256,7 +4256,7 @@ abstract class AppLocalizations {
   /// HintText in edit_profile_screen.
   ///
   /// In en, this message translates to:
-  /// **'e.g. \"FZ-S rider from Dhaka. Weekend tourer. Coffee & corners.\"'**
+  /// **'e.g. \"FZ-S rider. Weekend tourer. Coffee & corners.\"'**
   String get eGFzS;
 
   /// Text in edit_profile_screen.
@@ -6002,7 +6002,7 @@ abstract class AppLocalizations {
   /// HintText in save_route_screen.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Dhaka – Mawa morning run'**
+  /// **'e.g. Morning run to the coast'**
   String get eGDhakaMawa;
 
   /// Validator in save_route_screen.

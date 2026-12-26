@@ -514,7 +514,7 @@
   "costOptional": "Chi phí (không bắt buộc)",
   "notesOptional": "Ghi chú (không bắt buộc)",
   "configuredSpec": "Thông số đã đặt: {specNote}",
-  "eGOctane95": "vd: RON 95, đổ 12L, nhớt Jamuna...",
+  "eGOctane95": "vd: RON 95, đổ 12L, cây xăng gần nhà...",
   "eGUsedMotul": "vd: Dùng nhớt Motul 10W40...",
   "insertSpec": "Chèn thông số: {specNote}",
   "saveServiceLog": "Lưu lần bảo dưỡng",

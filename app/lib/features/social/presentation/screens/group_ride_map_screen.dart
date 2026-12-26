@@ -18,6 +18,7 @@ import '../../../../core/utils/error_reporter.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/services/cloudinary_upload_service.dart';
+import '../../../../core/services/last_known_position.dart';
 import '../../../../core/services/loudspeaker_boost.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../ride/presentation/providers/ride_recording_provider.dart';
@@ -57,9 +58,17 @@ class GroupRideMapScreen extends ConsumerStatefulWidget {
 class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
   final MapController _mapCtrl = MapController();
 
-  /// Dhaka — same fallback the solo live map uses, for the moment before any
-  /// member has reported a position.
-  static const _fallbackCenter = LatLng(23.8103, 90.4125);
+  static const _groupZoom = 14.0;
+
+  /// Before any member has reported a position, open where this phone last
+  /// was (no marker there), else on the world.
+  Future<void> _frameLastKnown() async {
+    if (_didInitialFit) return;
+    final last = await lastKnownPosition();
+    if (last != null && mounted && !_didInitialFit) {
+      _mapCtrl.move(last, _groupZoom);
+    }
+  }
 
   Timer? _broadcastTimer;
   Duration _broadcastEvery = kGroupRideBroadcastInterval;
@@ -1140,20 +1149,21 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
 
   Widget _buildMap(List<_MemberView> members) {
     final me = members.where((m) => m.isMe && m.position != null);
+    final start = me.isNotEmpty
+        ? me.first.position
+        : members
+            .firstWhere(
+              (m) => m.position != null,
+              orElse: () => _MemberView.empty,
+            )
+            .position;
 
     return FlutterMap(
       mapController: _mapCtrl,
       options: MapOptions(
-        initialCenter: me.isNotEmpty
-            ? me.first.position!
-            : (members
-                    .firstWhere(
-                      (m) => m.position != null,
-                      orElse: () => _MemberView.empty,
-                    )
-                    .position ??
-                _fallbackCenter),
-        initialZoom: 14,
+        initialCenter: start ?? worldViewCenter,
+        initialZoom: start == null ? worldViewZoom : _groupZoom,
+        onMapReady: _frameLastKnown,
       ),
       children: [
         const AppTileLayer(),

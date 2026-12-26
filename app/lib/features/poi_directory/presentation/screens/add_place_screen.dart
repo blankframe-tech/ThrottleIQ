@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/services/cloudinary_upload_service.dart'
     show kMaxUploadImageEdge;
+import '../../../../core/services/last_known_position.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../shared/widgets/map_location_picker.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -28,11 +30,9 @@ import '../../../../core/utils/image_pick.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../forums/presentation/widgets/code_point_limit.dart';
 
-/// Same Dhaka fallback center used by `ride_summary_screen.dart` when no
-/// real fix is available yet. Only ever the map's *initial camera* — never a
-/// saved location (grill §3.5.3): a place saved here without a real
-/// fix or a deliberate pin used to land in central Dhaka.
-const _fallbackCenter = LatLng(23.8103, 90.4125);
+/// On the world view, a pan below this zoom is looking around, not a pick:
+/// one pixel is hundreds of metres.
+const _minPickZoom = 11.0;
 
 /// "Add a place" form — the location defaults to the rider's current GPS fix
 /// but can be moved anywhere via the map pin picker, computes its geohash
@@ -58,9 +58,11 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
   bool _submitting = false;
   LatLng? _pickedLocation;
 
-  /// The map's starting camera: the fallback until the first fix, then fixed,
-  /// so a later position refresh can't remount the map under the rider's pin.
-  LatLng _center = _fallbackCenter;
+  /// The map's starting camera: the world, or where the phone last was,
+  /// until the first fix, then fixed, so a later position refresh can't
+  /// remount the map under the rider's pin. Never a saved location by itself
+  /// (grill §3.5.3): only a real fix or a deliberate pin is.
+  LatLng _center = worldViewCenter;
 
   /// Local path of the one optional photo. Null means "no photo" — which is
   /// a perfectly valid submission, not an incomplete one.
@@ -92,7 +94,16 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
           if (!isStaleFix(pos)) _pickedLocation = here;
         });
       }, fireImmediately: true);
+      unawaited(_openOnLastKnown());
     });
+  }
+
+  /// Only centres the map; the fix above may already have done better.
+  Future<void> _openOnLastKnown() async {
+    final last = await lastKnownPosition();
+    if (last == null || !mounted) return;
+    if (_center != worldViewCenter || _pickedLocation != null) return;
+    setState(() => _center = last);
   }
 
   void _showPickLocationHint() {
@@ -414,15 +425,19 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
               const SizedBox(height: 8),
               MapLocationPicker(
                 // Keyed by center so the map remounts (and re-centers) once
-                // a real GPS fix replaces the Dhaka fallback — FlutterMap's
+                // a known position replaces the world view — FlutterMap's
                 // initialCenter is only read once per widget instance, not
                 // reactive to prop changes on an already-mounted map.
                 key: ValueKey(_center),
                 initialCenter: _center,
-                // The picker also reports its initial camera (the Dhaka
-                // fallback, or an old fix) — that isn't a pick.
-                onLocationChanged: (latLng) {
-                  if (latLng != _center) _pickedLocation = latLng;
+                initialZoom: _center == worldViewCenter ? worldViewZoom : 15,
+                // The picker also reports its initial camera (the world
+                // view, or an old fix) — that isn't a pick.
+                onLocationChanged: (latLng, zoom) {
+                  if (latLng == _center) return;
+                  final tooFarOut =
+                      _center == worldViewCenter && zoom < _minPickZoom;
+                  _pickedLocation = tooFarOut ? null : latLng;
                 },
               ),
               const SizedBox(height: 20),
@@ -568,7 +583,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 keyboardType: TextInputType.phone,
                 style: TextStyle(color: context.palette.textPrimary),
                 decoration: InputDecoration(
-                    labelText: context.l10n.phoneOptional, hintText: '+880...'),
+                    labelText: context.l10n.phoneOptional),
               ),
               const SizedBox(height: 12),
               TextFormField(

@@ -514,7 +514,7 @@
   "costOptional": "खर्च (ऐच्छिक)",
   "notesOptional": "नोट (ऐच्छिक)",
   "configuredSpec": "राखिएको स्पेक: {specNote}",
-  "eGOctane95": "जस्तै अक्टेन 95, 12L पेट्रोल, Jamuna oil...",
+  "eGOctane95": "जस्तै अक्टेन 95, 12L पेट्रोल, घर नजिकको पम्प...",
   "eGUsedMotul": "जस्तै Motul 10W40 हालेको...",
   "insertSpec": "स्पेक हाल्नुहोस्: {specNote}",
   "saveServiceLog": "सर्भिस सेभ गर्नुहोस्",

@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:throttleiq/core/services/last_known_position.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/poi_directory/data/ride_places_cache.dart';
 import 'package:throttleiq/features/poi_directory/domain/entities/place_entity.dart';
@@ -20,6 +22,8 @@ import 'package:throttleiq/features/ride/domain/entities/ride_entity.dart';
 import 'package:throttleiq/features/ride/presentation/providers/ride_recording_provider.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 import 'package:throttleiq/shared/widgets/map_location_picker.dart';
+
+import '../../../fake_last_known.dart';
 
 class _User extends Mock implements User {
   @override
@@ -176,6 +180,66 @@ void main() {
     expect(find.text(PlaceCategory.police.icon), findsNothing);
     // Cameras are added here; only checkposts come from the ride menu.
     expect(find.text(PlaceCategory.aiCamera.icon), findsOneWidget);
+  });
+
+  group('Add place without a fix', () {
+    const hint = 'Pick the location on the map first.';
+
+    Future<void> pumpAddPlace(WidgetTester tester) async {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          currentUserProvider.overrideWithValue(_User()),
+          currentPositionProvider.overrideWith((ref) async =>
+              throw const PlaceLocationException(
+                  PlaceLocationProblem.serviceDisabled)),
+        ],
+        child: _app(const AddPlaceScreen()),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    // Asks for the pin's address, which needs a pick just as saving does.
+    Future<void> usePin(WidgetTester tester) async {
+      final button = find.text("Use the pin's area");
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pump();
+    }
+
+    MapLocationPicker picker(WidgetTester tester) =>
+        tester.widget(find.byType(MapLocationPicker));
+
+    testWidgets('opens where the phone last was, but that is no pick',
+        (tester) async {
+      FakeLastKnown.install(14.6, 121);
+      await pumpAddPlace(tester);
+      expect(picker(tester).initialCenter, const LatLng(14.6, 121));
+      expect(picker(tester).initialZoom, 15);
+      await usePin(tester);
+      expect(find.text(hint), findsOneWidget);
+    });
+
+    testWidgets('the world view is no pick, nor is a pan across it',
+        (tester) async {
+      FakeLastKnown.install(null, null);
+      await pumpAddPlace(tester);
+      expect(picker(tester).initialCenter, worldViewCenter);
+      expect(picker(tester).initialZoom, worldViewZoom);
+      await tester.drag(find.byType(MapLocationPicker), const Offset(-60, 0));
+      await tester.pumpAndSettle();
+      await usePin(tester);
+      expect(find.text(hint), findsOneWidget);
+    });
+
+    testWidgets('zoomed in on a street from the world view, it is a pick',
+        (tester) async {
+      FakeLastKnown.install(null, null);
+      await pumpAddPlace(tester);
+      picker(tester).onLocationChanged(const LatLng(14.6, 121), 15);
+      await usePin(tester);
+      expect(find.text(hint), findsNothing);
+      await tester.pumpAndSettle();
+    });
   });
 
   testWidgets('a hung server does not hold back the cached places',

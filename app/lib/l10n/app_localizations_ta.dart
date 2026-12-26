@@ -1801,7 +1801,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'உதா. ஆக்டேன் 95, 12L ஃபில்-அப், Jamuna oil...';
+  String get eGOctane95 =>
+      'உதா. ஆக்டேன் 95, 12L ஃபில்-அப், வீட்டுக்குப் பக்கத்து பங்க்...';
 
   @override
   String get eGUsedMotul => 'உதா. Motul 10W40 போட்டது...';
@@ -2420,7 +2421,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get eGFzS =>
-      'உதா. \"டாக்காவில் FZ-S ரைடர். வீக்எண்ட் டூரர். காபியும் கார்னரும்.\"';
+      'உதா. \"சென்னையில் FZ-S ரைடர். வீக்எண்ட் டூரர். காபியும் கார்னரும்.\"';
 
   @override
   String get saveBio => 'பயோவை சேமி';
@@ -3454,7 +3455,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get routeName => 'ரூட் பெயர்';
 
   @override
-  String get eGDhakaMawa => 'உதா. டாக்கா – மாவா காலை ரைடு';
+  String get eGDhakaMawa => 'உதா. சென்னை – மகாபலிபுரம் காலை ரைடு';
 
   @override
   String get giveRouteName => 'ரூட்டுக்கு ஒரு பெயர் கொடுங்கள்';

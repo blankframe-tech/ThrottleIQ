@@ -1796,7 +1796,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eGOctane95 =>
-      'p. ej. Gasolina 95, carga de 12 L, aceite Jamuna...';
+      'p. ej. Gasolina 95, carga de 12 L, la gasolinera del barrio...';
 
   @override
   String get eGUsedMotul => 'p. ej. Usé Motul 10W40...';
@@ -2413,7 +2413,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eGFzS =>
-      'p. ej. \"Ruedo en una FZ-S por Dhaka. Escapadas de fin de semana. Café y curvas.\"';
+      'p. ej. \"Ruedo en una FZ-S por Valencia. Escapadas de fin de semana. Café y curvas.\"';
 
   @override
   String get saveBio => 'Guardar biografía';
@@ -3443,7 +3443,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get routeName => 'Nombre de la ruta';
 
   @override
-  String get eGDhakaMawa => 'p. ej. Dhaka – Mawa por la mañana';
+  String get eGDhakaMawa => 'p. ej. Valencia – Cuenca por la mañana';
 
   @override
   String get giveRouteName => 'Ponle un nombre a la ruta';

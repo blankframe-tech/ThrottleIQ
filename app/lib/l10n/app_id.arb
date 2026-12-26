@@ -514,7 +514,7 @@
   "costOptional": "Biaya (opsional)",
   "notesOptional": "Catatan (opsional)",
   "configuredSpec": "Spek tersimpan: {specNote}",
-  "eGOctane95": "mis. RON 95, isi 12 L, SPBU Jamuna...",
+  "eGOctane95": "mis. RON 95, isi 12 L, SPBU dekat rumah...",
   "eGUsedMotul": "mis. Pakai Motul 10W40...",
   "insertSpec": "Masukkan spek: {specNote}",
   "saveServiceLog": "Simpan Catatan Servis",

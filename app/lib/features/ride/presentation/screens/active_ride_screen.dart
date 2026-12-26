@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../core/services/app_modules.dart';
+import '../../../../core/services/last_known_position.dart';
 import '../../../../core/constants/sensor_constants.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -54,7 +55,24 @@ class _RouteMap extends ConsumerStatefulWidget {
 
 class _RouteMapState extends ConsumerState<_RouteMap> {
   final MapController _mapCtrl = MapController();
-  static const _fallbackCenter = LatLng(23.8103, 90.4125);
+  static const _rideZoom = 17.0;
+
+  /// False while the camera still shows the whole world.
+  bool _framed = false;
+
+  void _moveTo(LatLng target) {
+    try {
+      _mapCtrl.move(target, _framed ? _mapCtrl.camera.zoom : _rideZoom);
+      _framed = true;
+    } catch (_) {/* controller not attached yet */}
+  }
+
+  /// Until the first fix, open where the phone last was (no dot there).
+  Future<void> _frameLastKnown() async {
+    if (_framed) return;
+    final last = await lastKnownPosition();
+    if (last != null && mounted && !_framed) _moveTo(last);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,18 +90,16 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
 
     if (position != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        try {
-          _mapCtrl.move(position, _mapCtrl.camera.zoom);
-        } catch (_) {/* controller not attached yet */}
+        if (mounted) _moveTo(position);
       });
     }
 
     return FlutterMap(
       mapController: _mapCtrl,
       options: MapOptions(
-        initialCenter: position ?? _fallbackCenter,
-        initialZoom: 17,
+        initialCenter: position ?? worldViewCenter,
+        initialZoom: position == null ? worldViewZoom : _rideZoom,
+        onMapReady: _frameLastKnown,
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.pinchZoom | InteractiveFlag.doubleTapZoom,
         ),

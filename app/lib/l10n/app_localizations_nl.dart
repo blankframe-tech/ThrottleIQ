@@ -1787,7 +1787,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'bijv. Octaan 95, 12L getankt, Jamuna-olie...';
+  String get eGOctane95 => 'bijv. Octaan 95, 12L getankt, pomp om de hoek...';
 
   @override
   String get eGUsedMotul => 'bijv. Motul 10W40 gebruikt...';
@@ -2401,7 +2401,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get eGFzS =>
-      'bijv. \"FZ-S-rijder uit Dhaka. Toert in het weekend. Koffie & bochten.\"';
+      'bijv. \"FZ-S-rijder uit Utrecht. Toert in het weekend. Koffie & bochten.\"';
 
   @override
   String get saveBio => 'Bio opslaan';
@@ -3428,7 +3428,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get routeName => 'Naam van de route';
 
   @override
-  String get eGDhakaMawa => 'bijv. Ochtendrit Dhaka – Mawa';
+  String get eGDhakaMawa => 'bijv. Ochtendrit Utrecht – Arnhem';
 
   @override
   String get giveRouteName => 'Geef de route een naam';

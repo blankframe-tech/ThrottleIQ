@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +23,8 @@ import 'package:throttleiq/features/social/presentation/screens/group_ride_map_s
 import 'package:throttleiq/features/social/presentation/widgets/share_group_ride_code_sheet.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 
+import '../../fake_last_known.dart';
+
 class _User extends Fake implements User {
   _User(this.uid);
   @override
@@ -34,8 +37,8 @@ class _User extends Fake implements User {
 
 class _Recorder extends StateNotifier<RideRecordingState>
     implements RideRecordingNotifier {
-  _Recorder()
-      : super(const RideRecordingState(currentPosition: LatLng(23.8, 90.4)));
+  _Recorder(LatLng? position)
+      : super(RideRecordingState(currentPosition: position));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -50,7 +53,9 @@ void main() {
   late FakeFirebaseFirestore fs;
 
   Future<void> pumpMap(WidgetTester tester,
-      {String uid = 'c', String status = 'active'}) async {
+      {String uid = 'c',
+      String status = 'active',
+      LatLng? position = const LatLng(23.8, 90.4)}) async {
     fs = FakeFirebaseFirestore();
     final now = DateTime.now();
     await fs.doc('groupRides/g').set({
@@ -85,7 +90,7 @@ void main() {
         groupRideRepositoryProvider
             .overrideWithValue(GroupRideRepository.withFirestore(fs)),
         currentUserProvider.overrideWithValue(_User(uid)),
-        rideRecordingProvider.overrideWith((ref) => _Recorder()),
+        rideRecordingProvider.overrideWith((ref) => _Recorder(position)),
         groupRideLocationConsentProvider.overrideWith((ref) => {'g'}),
       ],
       child: MaterialApp.router(
@@ -98,6 +103,17 @@ void main() {
     ));
     await settle(tester);
   }
+
+  testWidgets('before any position, opens where the phone last was',
+      (tester) async {
+    FakeLastKnown.install(14.6, 121);
+    await pumpMap(tester, position: null);
+    final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+    expect(map.mapController!.camera.center, const LatLng(14.6, 121));
+    expect(
+        tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers, isEmpty);
+    await unmount(tester);
+  });
 
   testWidgets('only the creator can remove a rider', (tester) async {
     await pumpMap(tester, uid: 'm');

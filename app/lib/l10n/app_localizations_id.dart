@@ -1781,7 +1781,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'mis. RON 95, isi 12 L, SPBU Jamuna...';
+  String get eGOctane95 => 'mis. RON 95, isi 12 L, SPBU dekat rumah...';
 
   @override
   String get eGUsedMotul => 'mis. Pakai Motul 10W40...';

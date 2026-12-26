@@ -20,6 +20,10 @@ The bare root `/` redirects (302) to `/install`.
   `/r/**` to it (see `firebase.json`); the last path segment is the session
   token (or the rider's handle), which it looks up in Firestore. Its script is
   `live-viewer.js` (plus the pure helpers in `live-viewer-core.js`).
+  - It speaks the browser's language: a text is written once in English
+    (`tr('…')` in the script, `data-tr` in the HTML) and translated in
+    `live-viewer-i18n.js`. `scripts/test/live_viewer_i18n.test.js` fails when a
+    language is missing.
   - These paths get their own Content-Security-Policy in `firebase.json`: no
     inline scripts or `on*=` handlers, scripts only from this site, gstatic,
     unpkg and reCAPTCHA (App Check), connections only to Firebase. Keep page

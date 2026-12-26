@@ -1787,7 +1787,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 't.ex. 95 oktan, tankade 12 L, Jamuna-olja...';
+  String get eGOctane95 => 't.ex. 95 oktan, tankade 12 L, macken hemma...';
 
   @override
   String get eGUsedMotul => 't.ex. använde Motul 10W40...';
@@ -2404,7 +2404,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get eGFzS =>
-      't.ex. ”Kör FZ-S i Dhaka. Tur varje helg. Kaffe & kurvor.”';
+      't.ex. ”Kör FZ-S i Göteborg. Tur varje helg. Kaffe & kurvor.”';
 
   @override
   String get saveBio => 'Spara presentation';
@@ -3423,7 +3423,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get routeName => 'Ruttens namn';
 
   @override
-  String get eGDhakaMawa => 't.ex. Dhaka – Mawa, morgontur';
+  String get eGDhakaMawa => 't.ex. Göteborg – Marstrand, morgontur';
 
   @override
   String get giveRouteName => 'Ge rutten ett namn';

@@ -1789,7 +1789,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'जैसे ऑक्टेन 95, 12L भरवाया, Jamuna oil...';
+  String get eGOctane95 => 'जैसे ऑक्टेन 95, 12L भरवाया, घर के पास वाला पंप...';
 
   @override
   String get eGUsedMotul => 'जैसे Motul 10W40 डाला...';

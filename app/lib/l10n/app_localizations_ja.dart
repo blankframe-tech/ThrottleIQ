@@ -1732,7 +1732,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => '例：オクタン95、12L給油、Jamuna oil...';
+  String get eGOctane95 => '例：オクタン95、12L給油、近所のスタンド...';
 
   @override
   String get eGUsedMotul => '例：Motul 10W40を使用...';
@@ -3306,7 +3306,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routeName => 'ルート名';
 
   @override
-  String get eGDhakaMawa => '例：Dhaka～Mawa 朝活ルート';
+  String get eGDhakaMawa => '例：東京～箱根 朝活ルート';
 
   @override
   String get giveRouteName => 'ルート名を入力してください';

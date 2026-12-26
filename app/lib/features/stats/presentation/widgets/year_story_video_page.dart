@@ -37,12 +37,14 @@ class YearStoryVideoPage extends StatefulWidget {
     required this.review,
     required this.pages,
     required this.onBusy,
+    required this.inBangladesh,
     this.bikeName,
     this.encoder = const YearVideoEncoder(),
   });
 
   final YearInReview review;
   final String? bikeName;
+  final bool inBangladesh;
 
   /// The pages to film, in order (not including this one).
   final List<StorySlide> pages;
@@ -357,6 +359,7 @@ class _YearStoryVideoPageState extends State<YearStoryVideoPage> {
                   slide: filming,
                   review: widget.review,
                   bikeName: widget.bikeName,
+                  inBangladesh: widget.inBangladesh,
                   t: _filmT,
                 ),
               ),
