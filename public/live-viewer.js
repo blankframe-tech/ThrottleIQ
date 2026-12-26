@@ -32,7 +32,8 @@ const RECAPTCHA_SITE_KEY = "6Lc02wouAAAAAODWyLB-gVj-oZqnmZv4uVHlYlqB";
 // can call showError() before the file has finished.
 const I18N = window.LiveViewerI18n;
 const LANG = I18N ? I18N.pickLanguage(navigator.language) : 'en';
-const MPH = !!I18N && I18N.usesMph(navigator.language);
+const MPH = !!I18N && I18N.usesMph(
+  navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone);
 const tr = (en, vars = {}) => ((I18N && I18N.STRINGS[en] && I18N.STRINGS[en][LANG]) || en)
   .replace(/\{(\w+)\}/g, (_, name) => vars[name]);
 // Western digits, as in the app; this page has always used Bangla ones in Bangla.

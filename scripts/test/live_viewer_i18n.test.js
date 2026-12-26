@@ -51,8 +51,9 @@ test('pickLanguage and usesMph', () => {
   assert.equal(i18n.pickLanguage('pt'), 'pt');
   assert.equal(i18n.pickLanguage('fil-PH'), 'en');
   assert.equal(i18n.pickLanguage(undefined), 'en');
-  for (const tag of ['en-US', 'en-GB', 'en-gb']) assert.equal(i18n.usesMph(tag), true, tag);
-  for (const tag of ['en', 'en-IN', 'es-US', 'bn-BD', undefined]) assert.equal(i18n.usesMph(tag), false, tag);
+  for (const [tag, zone] of [['en-US', 'America/Chicago'], ['en-US', 'Pacific/Honolulu'], ['en-gb', 'Europe/London']]) assert.equal(i18n.usesMph(tag, zone), true, tag);
+  for (const zone of ['Asia/Dhaka', 'Europe/Berlin', undefined]) assert.equal(i18n.usesMph('en-US', zone), false, zone);
+  for (const tag of ['en', 'en-IN', 'es-US', 'bn-BD', undefined]) assert.equal(i18n.usesMph(tag, 'America/Chicago'), false, tag);
 });
 
 // The page opened with no link in its address, which ends in showError().

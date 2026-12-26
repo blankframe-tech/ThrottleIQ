@@ -22,9 +22,11 @@
     return LANGUAGES.includes(code) ? code : 'en';
   }
 
-  /// Road signs in the US and the UK are in miles.
-  function usesMph(tag) {
-    return /^en-(us|gb)$/i.test(tag || '');
+  /// Road signs in the US and the UK are in miles. The time zone has to agree,
+  /// because phones all over the world are set to en-US.
+  function usesMph(tag, timeZone) {
+    return /^en-(us|gb)$/i.test(tag || '') &&
+      /^(America\/|US\/|Pacific\/Honolulu$|Europe\/(London|Belfast)$)/.test(timeZone || '');
   }
 
   const STRINGS = {
