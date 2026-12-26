@@ -12,7 +12,8 @@ void main() {
   });
 
   test('an older message carries its date, and the year when it differs', () {
-    final sameYear = chatMessageTime(DateTime(2026, 12, 1, 17, 30), en, now: now);
+    final sameYear =
+        chatMessageTime(DateTime(2026, 12, 1, 17, 30), en, now: now);
     expect(sameYear, contains('1 Dec'));
     expect(sameYear, isNot(contains('2026')));
     expect(chatMessageTime(DateTime(2025, 12, 22, 17, 30), en, now: now),

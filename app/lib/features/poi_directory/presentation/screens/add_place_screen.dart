@@ -582,8 +582,8 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 inputFormatters: const [CodePointLimit(100)],
                 keyboardType: TextInputType.phone,
                 style: TextStyle(color: context.palette.textPrimary),
-                decoration: InputDecoration(
-                    labelText: context.l10n.phoneOptional),
+                decoration:
+                    InputDecoration(labelText: context.l10n.phoneOptional),
               ),
               const SizedBox(height: 12),
               TextFormField(

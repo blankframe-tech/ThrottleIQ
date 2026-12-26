@@ -107,7 +107,8 @@ void main() async {
 
     // After Firebase, so a failure is reported; before the app, and so cloud
     // sync, starts: see loadCurrency.
-    final (imperial, currency) = await (loadUnitChoice(), loadCurrency()).wait;
+    final imperial = await loadUnitChoice();
+    final currency = await loadCurrency();
 
     // Home-screen widgets: fire-and-forget. Every call inside is no-op safe, so
     // a missing widget extension or launcher never delays or breaks startup.

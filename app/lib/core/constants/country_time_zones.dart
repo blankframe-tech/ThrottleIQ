@@ -10,11 +10,14 @@ const countryTimeZones = <String, String>{
   'AL': 'Europe/Tirane',
   'AM': 'Asia/Yerevan',
   'AO': 'Africa/Luanda',
-  'AQ': 'Antarctica/Casey Antarctica/Davis Antarctica/DumontDUrville Antarctica/Mawson Antarctica/McMurdo Antarctica/Palmer Antarctica/Rothera Antarctica/Syowa Antarctica/Troll Antarctica/Vostok',
-  'AR': 'America/Argentina/Buenos_Aires America/Argentina/Catamarca America/Argentina/ComodRivadavia America/Argentina/Cordoba America/Argentina/Jujuy America/Argentina/La_Rioja America/Argentina/Mendoza America/Argentina/Rio_Gallegos America/Argentina/Salta America/Argentina/San_Juan America/Argentina/San_Luis America/Argentina/Tucuman America/Argentina/Ushuaia America/Buenos_Aires America/Catamarca America/Cordoba America/Jujuy America/Mendoza America/Rosario',
+  'AQ':
+      'Antarctica/Casey Antarctica/Davis Antarctica/DumontDUrville Antarctica/Mawson Antarctica/McMurdo Antarctica/Palmer Antarctica/Rothera Antarctica/Syowa Antarctica/Troll Antarctica/Vostok',
+  'AR':
+      'America/Argentina/Buenos_Aires America/Argentina/Catamarca America/Argentina/ComodRivadavia America/Argentina/Cordoba America/Argentina/Jujuy America/Argentina/La_Rioja America/Argentina/Mendoza America/Argentina/Rio_Gallegos America/Argentina/Salta America/Argentina/San_Juan America/Argentina/San_Luis America/Argentina/Tucuman America/Argentina/Ushuaia America/Buenos_Aires America/Catamarca America/Cordoba America/Jujuy America/Mendoza America/Rosario',
   'AS': 'Pacific/Pago_Pago Pacific/Samoa US/Samoa',
   'AT': 'Europe/Vienna',
-  'AU': 'Antarctica/Macquarie Australia/ACT Australia/Adelaide Australia/Brisbane Australia/Broken_Hill Australia/Canberra Australia/Currie Australia/Darwin Australia/Eucla Australia/Hobart Australia/LHI Australia/Lindeman Australia/Lord_Howe Australia/Melbourne Australia/NSW Australia/North Australia/Perth Australia/Queensland Australia/South Australia/Sydney Australia/Tasmania Australia/Victoria Australia/West Australia/Yancowinna',
+  'AU':
+      'Antarctica/Macquarie Australia/ACT Australia/Adelaide Australia/Brisbane Australia/Broken_Hill Australia/Canberra Australia/Currie Australia/Darwin Australia/Eucla Australia/Hobart Australia/LHI Australia/Lindeman Australia/Lord_Howe Australia/Melbourne Australia/NSW Australia/North Australia/Perth Australia/Queensland Australia/South Australia/Sydney Australia/Tasmania Australia/Victoria Australia/West Australia/Yancowinna',
   'AW': 'America/Aruba',
   'AX': 'Europe/Mariehamn',
   'AZ': 'Asia/Baku',
@@ -32,13 +35,15 @@ const countryTimeZones = <String, String>{
   'BN': 'Asia/Brunei',
   'BO': 'America/La_Paz',
   'BQ': 'America/Kralendijk',
-  'BR': 'America/Araguaina America/Bahia America/Belem America/Boa_Vista America/Campo_Grande America/Cuiaba America/Eirunepe America/Fortaleza America/Maceio America/Manaus America/Noronha America/Porto_Acre America/Porto_Velho America/Recife America/Rio_Branco America/Santarem America/Sao_Paulo Brazil/Acre Brazil/DeNoronha Brazil/East Brazil/West',
+  'BR':
+      'America/Araguaina America/Bahia America/Belem America/Boa_Vista America/Campo_Grande America/Cuiaba America/Eirunepe America/Fortaleza America/Maceio America/Manaus America/Noronha America/Porto_Acre America/Porto_Velho America/Recife America/Rio_Branco America/Santarem America/Sao_Paulo Brazil/Acre Brazil/DeNoronha Brazil/East Brazil/West',
   'BS': 'America/Nassau',
   'BT': 'Asia/Thimbu Asia/Thimphu',
   'BW': 'Africa/Gaborone',
   'BY': 'Europe/Minsk',
   'BZ': 'America/Belize',
-  'CA': 'America/Atikokan America/Blanc-Sablon America/Cambridge_Bay America/Creston America/Dawson America/Dawson_Creek America/Edmonton America/Fort_Nelson America/Glace_Bay America/Goose_Bay America/Halifax America/Inuvik America/Iqaluit America/Moncton America/Montreal America/Nipigon America/Pangnirtung America/Rainy_River America/Rankin_Inlet America/Regina America/Resolute America/St_Johns America/Swift_Current America/Thunder_Bay America/Toronto America/Vancouver America/Whitehorse America/Winnipeg America/Yellowknife Canada/Atlantic Canada/Central Canada/Eastern Canada/Mountain Canada/Newfoundland Canada/Pacific Canada/Saskatchewan Canada/Yukon',
+  'CA':
+      'America/Atikokan America/Blanc-Sablon America/Cambridge_Bay America/Creston America/Dawson America/Dawson_Creek America/Edmonton America/Fort_Nelson America/Glace_Bay America/Goose_Bay America/Halifax America/Inuvik America/Iqaluit America/Moncton America/Montreal America/Nipigon America/Pangnirtung America/Rainy_River America/Rankin_Inlet America/Regina America/Resolute America/St_Johns America/Swift_Current America/Thunder_Bay America/Toronto America/Vancouver America/Whitehorse America/Winnipeg America/Yellowknife Canada/Atlantic Canada/Central Canada/Eastern Canada/Mountain Canada/Newfoundland Canada/Pacific Canada/Saskatchewan Canada/Yukon',
   'CC': 'Indian/Cocos',
   'CD': 'Africa/Kinshasa Africa/Lubumbashi',
   'CF': 'Africa/Bangui',
@@ -46,9 +51,11 @@ const countryTimeZones = <String, String>{
   'CH': 'Europe/Zurich',
   'CI': 'Africa/Abidjan Africa/Timbuktu',
   'CK': 'Pacific/Rarotonga',
-  'CL': 'America/Coyhaique America/Punta_Arenas America/Santiago Chile/Continental Chile/EasterIsland Pacific/Easter',
+  'CL':
+      'America/Coyhaique America/Punta_Arenas America/Santiago Chile/Continental Chile/EasterIsland Pacific/Easter',
   'CM': 'Africa/Douala',
-  'CN': 'Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Kashgar Asia/Shanghai Asia/Urumqi',
+  'CN':
+      'Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Kashgar Asia/Shanghai Asia/Urumqi',
   'CO': 'America/Bogota',
   'CR': 'America/Costa_Rica',
   'CU': 'America/Havana',
@@ -84,7 +91,8 @@ const countryTimeZones = <String, String>{
   'GG': 'Europe/Guernsey',
   'GH': 'Africa/Accra',
   'GI': 'Europe/Gibraltar',
-  'GL': 'America/Danmarkshavn America/Godthab America/Nuuk America/Scoresbysund America/Thule',
+  'GL':
+      'America/Danmarkshavn America/Godthab America/Nuuk America/Scoresbysund America/Thule',
   'GM': 'Africa/Banjul',
   'GN': 'Africa/Conakry',
   'GP': 'America/Guadeloupe',
@@ -100,7 +108,8 @@ const countryTimeZones = <String, String>{
   'HR': 'Europe/Zagreb',
   'HT': 'America/Port-au-Prince',
   'HU': 'Europe/Budapest',
-  'ID': 'Asia/Jakarta Asia/Jayapura Asia/Makassar Asia/Pontianak Asia/Ujung_Pandang',
+  'ID':
+      'Asia/Jakarta Asia/Jayapura Asia/Makassar Asia/Pontianak Asia/Ujung_Pandang',
   'IE': 'Europe/Dublin',
   'IL': 'Asia/Jerusalem Asia/Tel_Aviv',
   'IM': 'Europe/Isle_of_Man',
@@ -124,7 +133,8 @@ const countryTimeZones = <String, String>{
   'KR': 'Asia/Seoul',
   'KW': 'Asia/Kuwait',
   'KY': 'America/Cayman',
-  'KZ': 'Asia/Almaty Asia/Aqtau Asia/Aqtobe Asia/Atyrau Asia/Oral Asia/Qostanay Asia/Qyzylorda',
+  'KZ':
+      'Asia/Almaty Asia/Aqtau Asia/Aqtobe Asia/Atyrau Asia/Oral Asia/Qostanay Asia/Qyzylorda',
   'LA': 'Asia/Vientiane',
   'LB': 'Asia/Beirut',
   'LC': 'America/St_Lucia',
@@ -156,7 +166,8 @@ const countryTimeZones = <String, String>{
   'MU': 'Indian/Mauritius',
   'MV': 'Indian/Maldives',
   'MW': 'Africa/Blantyre',
-  'MX': 'America/Bahia_Banderas America/Cancun America/Chihuahua America/Ciudad_Juarez America/Ensenada America/Hermosillo America/Matamoros America/Mazatlan America/Merida America/Mexico_City America/Monterrey America/Ojinaga America/Santa_Isabel America/Tijuana Mexico/BajaNorte Mexico/BajaSur Mexico/General',
+  'MX':
+      'America/Bahia_Banderas America/Cancun America/Chihuahua America/Ciudad_Juarez America/Ensenada America/Hermosillo America/Matamoros America/Mazatlan America/Merida America/Mexico_City America/Monterrey America/Ojinaga America/Santa_Isabel America/Tijuana Mexico/BajaNorte Mexico/BajaSur Mexico/General',
   'MY': 'Asia/Kuala_Lumpur Asia/Kuching',
   'MZ': 'Africa/Maputo',
   'NA': 'Africa/Windhoek',
@@ -190,7 +201,8 @@ const countryTimeZones = <String, String>{
   'RE': 'Indian/Reunion',
   'RO': 'Europe/Bucharest',
   'RS': 'Europe/Belgrade',
-  'RU': 'Asia/Anadyr Asia/Barnaul Asia/Chita Asia/Irkutsk Asia/Kamchatka Asia/Khandyga Asia/Krasnoyarsk Asia/Magadan Asia/Novokuznetsk Asia/Novosibirsk Asia/Omsk Asia/Sakhalin Asia/Srednekolymsk Asia/Tomsk Asia/Ust-Nera Asia/Vladivostok Asia/Yakutsk Asia/Yekaterinburg Europe/Astrakhan Europe/Kaliningrad Europe/Kirov Europe/Moscow Europe/Samara Europe/Saratov Europe/Ulyanovsk Europe/Volgograd',
+  'RU':
+      'Asia/Anadyr Asia/Barnaul Asia/Chita Asia/Irkutsk Asia/Kamchatka Asia/Khandyga Asia/Krasnoyarsk Asia/Magadan Asia/Novokuznetsk Asia/Novosibirsk Asia/Omsk Asia/Sakhalin Asia/Srednekolymsk Asia/Tomsk Asia/Ust-Nera Asia/Vladivostok Asia/Yakutsk Asia/Yekaterinburg Europe/Astrakhan Europe/Kaliningrad Europe/Kirov Europe/Moscow Europe/Samara Europe/Saratov Europe/Ulyanovsk Europe/Volgograd',
   'RW': 'Africa/Kigali',
   'SA': 'Asia/Riyadh',
   'SB': 'Pacific/Guadalcanal Pacific/Ponape',
@@ -229,10 +241,12 @@ const countryTimeZones = <String, String>{
   'TV': 'Pacific/Funafuti',
   'TW': 'Asia/Taipei',
   'TZ': 'Africa/Dar_es_Salaam',
-  'UA': 'Europe/Kiev Europe/Kyiv Europe/Simferopol Europe/Uzhgorod Europe/Zaporozhye',
+  'UA':
+      'Europe/Kiev Europe/Kyiv Europe/Simferopol Europe/Uzhgorod Europe/Zaporozhye',
   'UG': 'Africa/Kampala',
   'UM': 'Pacific/Midway Pacific/Wake',
-  'US': 'America/Adak America/Anchorage America/Atka America/Boise America/Chicago America/Denver America/Detroit America/Fort_Wayne America/Indiana/Indianapolis America/Indiana/Knox America/Indiana/Marengo America/Indiana/Petersburg America/Indiana/Tell_City America/Indiana/Vevay America/Indiana/Vincennes America/Indiana/Winamac America/Indianapolis America/Juneau America/Kentucky/Louisville America/Kentucky/Monticello America/Knox_IN America/Los_Angeles America/Louisville America/Menominee America/Metlakatla America/New_York America/Nome America/North_Dakota/Beulah America/North_Dakota/Center America/North_Dakota/New_Salem America/Phoenix America/Shiprock America/Sitka America/Yakutat Pacific/Honolulu Pacific/Johnston US/Alaska US/Aleutian US/Arizona US/Central US/East-Indiana US/Eastern US/Hawaii US/Indiana-Starke US/Michigan US/Mountain US/Pacific',
+  'US':
+      'America/Adak America/Anchorage America/Atka America/Boise America/Chicago America/Denver America/Detroit America/Fort_Wayne America/Indiana/Indianapolis America/Indiana/Knox America/Indiana/Marengo America/Indiana/Petersburg America/Indiana/Tell_City America/Indiana/Vevay America/Indiana/Vincennes America/Indiana/Winamac America/Indianapolis America/Juneau America/Kentucky/Louisville America/Kentucky/Monticello America/Knox_IN America/Los_Angeles America/Louisville America/Menominee America/Metlakatla America/New_York America/Nome America/North_Dakota/Beulah America/North_Dakota/Center America/North_Dakota/New_Salem America/Phoenix America/Shiprock America/Sitka America/Yakutat Pacific/Honolulu Pacific/Johnston US/Alaska US/Aleutian US/Arizona US/Central US/East-Indiana US/Eastern US/Hawaii US/Indiana-Starke US/Michigan US/Mountain US/Pacific',
   'UY': 'America/Montevideo',
   'UZ': 'Asia/Samarkand Asia/Tashkent',
   'VA': 'Europe/Vatican',

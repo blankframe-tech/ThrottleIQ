@@ -86,7 +86,8 @@ void main() {
     expect(result!.miles, isFalse);
   });
 
-  testWidgets('Bangla dates have Bangla months and Western digits', (tester) async {
+  testWidgets('Bangla dates have Bangla months and Western digits',
+      (tester) async {
     late String short, long;
     await tester.pumpWidget(_app(
       const Locale('bn'),

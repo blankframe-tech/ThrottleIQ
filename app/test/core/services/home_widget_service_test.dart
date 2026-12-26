@@ -831,7 +831,8 @@ void main() {
         startTime: DateTime(2026, 12, 5, 9),
         distanceM: 5000,
       );
-      expect(formatLastRideSummary(noDur, _en, imperial: true), '3.1 mi · 5 Dec');
+      expect(
+          formatLastRideSummary(noDur, _en, imperial: true), '3.1 mi · 5 Dec');
     });
   });
 
@@ -876,7 +877,8 @@ void main() {
         maxSpeedMs: 25,
         peakLateralG: 0.68,
       );
-      final snap = computeAnalyticsWidgetSnapshot([older, newer], _en, now: now);
+      final snap =
+          computeAnalyticsWidgetSnapshot([older, newer], _en, now: now);
       expect(snap.rideCount, 2);
       expect(snap.weeklyKm, closeTo(60, 1e-9));
       expect(snap.monthlyKm, closeTo(60, 1e-9));
@@ -917,7 +919,8 @@ void main() {
             liters: 5,
             totalCost: 650),
       ];
-      final snap = computeFuelWidgetSnapshot(logs, _en, now: now, recentLimit: 2);
+      final snap =
+          computeFuelWidgetSnapshot(logs, _en, now: now, recentLimit: 2);
       expect(snap.monthSpend, closeTo(1300, 1e-9));
       expect(snap.monthLiters, closeTo(10, 1e-9));
       expect(snap.summary.avgKmPerLiter, closeTo(45, 1e-9));

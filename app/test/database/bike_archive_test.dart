@@ -34,7 +34,8 @@ void main() {
     await db.close();
   });
 
-  Future<void> seedBike(String id, {bool active = false}) => db.insert('bikes', {
+  Future<void> seedBike(String id, {bool active = false}) =>
+      db.insert('bikes', {
         'id': id,
         'user_id': 'alice',
         'brand': 'Yamaha',
@@ -46,7 +47,8 @@ void main() {
         'created_at': '2026-01-01T00:00:00.000',
       });
 
-  Future<void> seedLog(String id, String bikeId) => db.insert('maintenance_logs', {
+  Future<void> seedLog(String id, String bikeId) =>
+      db.insert('maintenance_logs', {
         'id': id,
         'bike_id': bikeId,
         'service_type': 'oil',
@@ -132,16 +134,18 @@ void main() {
       await db.update(
           'bikes',
           {
-            'archived_at':
-                now.subtract(kArchiveRetention + const Duration(days: 1)).toIso8601String()
+            'archived_at': now
+                .subtract(kArchiveRetention + const Duration(days: 1))
+                .toIso8601String()
           },
           where: 'id = ?',
           whereArgs: ['old']);
       await db.update(
           'bikes',
           {
-            'archived_at':
-                now.subtract(kArchiveRetention - const Duration(days: 1)).toIso8601String()
+            'archived_at': now
+                .subtract(kArchiveRetention - const Duration(days: 1))
+                .toIso8601String()
           },
           where: 'id = ?',
           whereArgs: ['recent']);
@@ -209,7 +213,8 @@ void main() {
     });
   });
 
-  test('archive aborts before touching the bike if shared rides fail', () async {
+  test('archive aborts before touching the bike if shared rides fail',
+      () async {
     await seedBike('b1');
     final service = BikeArchiveService(
       deleteSharedRides: (uid, bikeId) async => throw StateError('offline'),
@@ -233,12 +238,20 @@ void main() {
           archived INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)
       ''');
       await old.insert('bikes', {
-        'id': 'a', 'user_id': 'u', 'brand': 'x', 'model': 'y',
-        'archived': 1, 'created_at': '2026-01-01'
+        'id': 'a',
+        'user_id': 'u',
+        'brand': 'x',
+        'model': 'y',
+        'archived': 1,
+        'created_at': '2026-01-01'
       });
       await old.insert('bikes', {
-        'id': 'b', 'user_id': 'u', 'brand': 'x', 'model': 'y',
-        'archived': 0, 'created_at': '2026-01-01'
+        'id': 'b',
+        'user_id': 'u',
+        'brand': 'x',
+        'model': 'y',
+        'archived': 0,
+        'created_at': '2026-01-01'
       });
 
       await DatabaseHelper.instance.upgradeSchemaForTesting(old, 23, 24);
@@ -256,9 +269,15 @@ void main() {
     test('daysUntilPurge counts down and floors at zero', () {
       final archivedAt = DateTime(2026, 7, 10);
       final b = BikeModel.fromMap({
-        'id': 'b', 'user_id': 'u', 'brand': 'x', 'model': 'y',
-        'is_active': 0, 'total_distance_m': 0, 'ride_count': 0,
-        'archived': 1, 'archived_at': archivedAt.toIso8601String(),
+        'id': 'b',
+        'user_id': 'u',
+        'brand': 'x',
+        'model': 'y',
+        'is_active': 0,
+        'total_distance_m': 0,
+        'ride_count': 0,
+        'archived': 1,
+        'archived_at': archivedAt.toIso8601String(),
         'created_at': '2026-01-01T00:00:00.000',
       });
       expect(b.daysUntilPurge(archivedAt), kArchiveRetention.inDays);

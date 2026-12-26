@@ -55,8 +55,17 @@ void main() {
     });
     test('rejects junk and non-finite', () {
       for (final s in [
-        'NaN', 'Infinity', '-Infinity', '', 'abc', '-5x', 'a5',
-        '1,2,3', '1.2.3', '5.', '1e5'
+        'NaN',
+        'Infinity',
+        '-Infinity',
+        '',
+        'abc',
+        '-5x',
+        'a5',
+        '1,2,3',
+        '1.2.3',
+        '5.',
+        '1e5'
       ]) {
         expect(parseLocalizedNumber(s), isNull, reason: s);
       }
