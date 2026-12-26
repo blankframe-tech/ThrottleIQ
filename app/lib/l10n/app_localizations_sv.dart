@@ -2210,7 +2210,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'När du arkiverar hojen döljs den i garaget och när du väljer hoj. Turerna finns kvar i din historik och statistik, och du kan avarkivera den när som helst.';
+      'När du arkiverar hojen döljs den i garaget och när du väljer hoj. Efter 90 dagar raderas hojen och alla dess turer och loggar permanent. Fram till dess kan du avarkivera den.';
 
   @override
   String get deleteBikeAllIts => 'Radera hojen och alla dess turer';
@@ -2517,7 +2517,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'Alla som öppnar din länk måste ange det här. Använd minst 12 tecken och dela det bara med personer du litar på. När du väljer ett nytt lösenord slutar det gamla gälla.';
+      'Alla som öppnar din länk måste ange det här. Använd minst 12 tecken och dela det bara med personer du litar på. När du väljer ett nytt lösenord slutar det gamla gälla. Du syns live från och med nästa tur.';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'Använd minst 12 tecken.';
@@ -6352,7 +6352,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike är arkiverad. Den raderas permanent $date, om tre månader. Fram till dess kan du avarkivera den, ladda ned en kopia av dess data eller radera den direkt.';
+    return '$bike är arkiverad. Den $date, om tre månader, raderas hojen och alla dess turer och loggar permanent. Fram till dess kan du avarkivera den, ladda ned en kopia av dess data eller radera den direkt.';
   }
 
   @override
@@ -7848,7 +7848,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalFamily => 'Dela turer live med familjen';
 
   @override
-  String get goalFamilyDesc => 'En lösenordsskyddad länk som visar var du är';
+  String get goalFamilyDesc =>
+      'Välj ett lösenord under Inställningar > Avancerat så får du en länk som visar var du är';
 
   @override
   String get goalConnect => 'Få kontakt med förare';

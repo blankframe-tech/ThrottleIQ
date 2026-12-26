@@ -317,6 +317,15 @@ class _VoteRepo extends Fake implements RideShareRepository {
   Future<void> vote(String rideId, String userId, int value) async {}
 }
 
+class _OfflineVoteRepo extends _VoteRepo {
+  @override
+  Future<void> vote(String rideId, String userId, int value) async =>
+      throw FirebaseException(
+          plugin: 'cloud_firestore',
+          code: 'unavailable',
+          message: 'The service is currently unavailable.');
+}
+
 class _FakeUser extends Fake implements User {
   @override
   String get uid => 'commenter_1';
@@ -525,5 +534,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('3'), findsOneWidget);
+  });
+
+  testWidgets('a vote that fails offline says so without Firebase text',
+      (tester) async {
+    RideShareRepository.instanceForTest = _OfflineVoteRepo();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentUserProvider.overrideWithValue(_FakeUser()),
+          sharedRideProvider(testRide.id).overrideWith((ref) async => testRide),
+          rideFeedNotifierProvider
+              .overrideWith((ref) => RideFeedNotifier.seeded(ref, const [])),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SharedRideDetailScreen(rideId: testRide.id),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final upvote = find.byTooltip('Upvote');
+    await tester.ensureVisible(upvote);
+    await tester.tap(upvote);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining("You're offline"), findsOneWidget);
+    expect(find.textContaining('cloud_firestore'), findsNothing);
   });
 }

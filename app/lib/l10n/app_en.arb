@@ -2989,7 +2989,7 @@
       }
     }
   },
-  "archivingHidesThisBike": "Archiving hides this bike from your garage and bike pickers. Its rides stay in your history and stats, and you can unarchive it any time.",
+  "archivingHidesThisBike": "Archiving hides this bike from your garage and bike pickers. After 90 days, the bike and all its rides and logs are permanently deleted. You can unarchive it until then.",
   "@archivingHidesThisBike": {
     "description": "Text in bike_detail_screen."
   },
@@ -3417,7 +3417,7 @@
   "@publicLiveLinkPasswordTitle": {
     "description": "Dialog title for setting the password of the /r/@handle link."
   },
-  "publicLiveLinkPasswordBody": "Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off.",
+  "publicLiveLinkPasswordBody": "Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off. Your rides show up live from the next one you start.",
   "@publicLiveLinkPasswordBody": {
     "description": "Dialog body explaining the /r/@handle link password."
   },
@@ -8746,7 +8746,7 @@
   "@bikeArchivedTitle": {
     "description": "Title of the notice shown after archiving a bike."
   },
-  "bikeArchivedBody": "{bike} is archived. It will be permanently deleted on {date}, three months from now. Until then you can unarchive it, download a copy of its data, or delete it now.",
+  "bikeArchivedBody": "{bike} is archived. On {date}, three months from now, the bike and all its rides and logs will be permanently deleted. Until then you can unarchive it, download a copy of its data, or delete it now.",
   "@bikeArchivedBody": {
     "description": "Body of the notice shown after archiving a bike. {date} is formatted like '8 Oct 2026'.",
     "placeholders": {
@@ -10614,7 +10614,7 @@
   "@goalMaintenanceDesc": {"description": "Goal picker locked checkbox description for maintenance."},
   "goalFamily": "Share rides live with family",
   "@goalFamily": {"description": "Goal picker locked checkbox title for family live sharing."},
-  "goalFamilyDesc": "A password link that shows where you are",
+  "goalFamilyDesc": "Set a password in Settings > Advanced to get a link that shows where you are",
   "@goalFamilyDesc": {"description": "Goal picker locked checkbox description for family live sharing."},
   "goalConnect": "Connect with riders",
   "@goalConnect": {"description": "Goal picker checkbox title for full community features."},

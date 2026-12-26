@@ -82,6 +82,27 @@ void main() {
     expect(_tile(tester, 'goal_local').onChanged, isNotNull);
   });
 
+  testWidgets('family sharing is not promised: needs tracking and a password',
+      (tester) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: _wrap(child: ModuleGoalsPicker(onSubmit: (_) {})),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Maintenance only.
+    expect(find.text(_en.goalAlwaysIncluded), findsOneWidget);
+    expect(_en.goalFamilyDesc,
+        contains('${_en.settingsTitle} > ${_en.advancedSettingsTitle}'));
+    await _tapKey(tester, 'goal_tracking');
+    expect(_tile(tester, 'goal_family').value, isFalse);
+  });
+
   testWidgets('(b) untick Connect enables Help', (tester) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);

@@ -183,9 +183,9 @@ class _ModuleGoalsPickerState extends ConsumerState<ModuleGoalsPicker> {
             key: const Key('goal_family'),
             title: l10n.goalFamily,
             description: l10n.goalFamilyDesc,
-            value: true,
+            // Follows tracking: there is nothing to share without rides.
+            value: _goals.tracking,
             onChanged: null,
-            alwaysIncluded: true,
           ),
           _tile(
             key: const Key('goal_connect'),

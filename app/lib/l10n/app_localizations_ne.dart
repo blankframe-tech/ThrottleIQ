@@ -2198,7 +2198,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'आर्काइभ गरेपछि यो बाइक ग्यारेज र बाइक छान्ने सूचीमा देखिँदैन। यसका राइड हिस्ट्री र तथ्यांकमा रहन्छन्, र जुनसुकै बेला फर्काउन सक्नुहुन्छ।';
+      'आर्काइभ गरेपछि यो बाइक ग्यारेज र बाइक छान्ने सूचीमा देखिँदैन। 90 दिनपछि बाइक, यसका सबै राइड र लग सधैँका लागि मेटिन्छन्। त्यतिन्जेल फर्काउन सक्नुहुन्छ।';
 
   @override
   String get deleteBikeAllIts => 'बाइक र यसका सबै राइड मेटाउनुहोस्';
@@ -2505,7 +2505,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'तपाईंको लिंक खोल्नेले यो हाल्नुपर्छ। कम्तीमा 12 क्यारेक्टर राख्नुहोस् र भरोसा लाग्नेलाई मात्र दिनुहोस्। नयाँ पासवर्डले पुरानोलाई बन्द गर्छ।';
+      'तपाईंको लिंक खोल्नेले यो हाल्नुपर्छ। कम्तीमा 12 क्यारेक्टर राख्नुहोस् र भरोसा लाग्नेलाई मात्र दिनुहोस्। नयाँ पासवर्डले पुरानोलाई बन्द गर्छ। लाइभ राइड अर्को राइडदेखि देखिन्छ।';
 
   @override
   String get publicLiveLinkPasswordTooShort =>
@@ -6311,7 +6311,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike आर्काइभ भयो। यो आजबाट तीन महिनापछि, $date मा सधैँका लागि मेटिनेछ। त्यतिन्जेल आर्काइभबाट फर्काउन, डाटाको कपी डाउनलोड गर्न वा अहिले नै मेटाउन सक्नुहुन्छ।';
+    return '$bike आर्काइभ भयो। आजबाट तीन महिनापछि, $date मा बाइक, यसका सबै राइड र लग सधैँका लागि मेटिनेछन्। त्यतिन्जेल आर्काइभबाट फर्काउन, डाटाको कपी डाउनलोड गर्न वा अहिले नै मेटाउन सक्नुहुन्छ।';
   }
 
   @override
@@ -7800,7 +7800,8 @@ class AppLocalizationsNe extends AppLocalizations {
   String get goalFamily => 'परिवारसँग राइड लाइभ सेयर गर्ने';
 
   @override
-  String get goalFamilyDesc => 'तपाईं कहाँ हुनुहुन्छ देखाउने पासवर्ड लिंक';
+  String get goalFamilyDesc =>
+      'सेटिङ > एडभान्समा पासवर्ड राखेपछि तपाईं कहाँ हुनुहुन्छ देखाउने लिंक पाइन्छ';
 
   @override
   String get goalConnect => 'राइडरहरूसँग जोडिने';

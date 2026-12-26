@@ -9,6 +9,7 @@ import '../../../../core/services/cloudinary_upload_service.dart'
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../data/repositories/ride_share_repository.dart';
 import '../../domain/entities/shared_ride_entity.dart';
@@ -87,7 +88,8 @@ class _EditSharedRideSheetState extends State<EditSharedRideSheet> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = context.l10n.couldNotSaveChanges(e);
+        _error = context.l10n
+            .couldNotSaveChanges(mapFirestoreError(e, context.l10n));
       });
     }
   }

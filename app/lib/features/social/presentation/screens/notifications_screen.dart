@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/utils/extensions/datetime_extensions.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
@@ -178,7 +179,7 @@ class _NotificationTileState extends ConsumerState<_NotificationTile> {
           GroupRideJoinFailure.alreadyEnded =>
             context.l10n.joinRideAlreadyEnded,
           GroupRideJoinFailure.removed => context.l10n.joinRideRemoved,
-          _ => context.l10n.couldntJoinRide(e),
+          _ => context.l10n.couldntJoinRide(mapFirestoreError(e, context.l10n)),
         })));
       return;
     }

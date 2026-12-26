@@ -2143,7 +2143,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'アーカイブすると、ガレージとバイクの選択画面に表示されなくなります。ライドは履歴と統計に残り、いつでもアーカイブを解除できます。';
+      'アーカイブすると、ガレージとバイクの選択画面に表示されなくなります。90日後に、このバイクとすべてのライド、記録が完全に削除されます。それまではアーカイブを解除できます。';
 
   @override
   String get deleteBikeAllIts => 'バイクとすべてのライドを削除';
@@ -2445,7 +2445,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'リンクを開く人は、このパスワードの入力が必要です。12文字以上にして、信頼できる人にだけ教えてください。新しいパスワードを設定すると、古いものは使えなくなります。';
+      'リンクを開く人は、このパスワードの入力が必要です。12文字以上にして、信頼できる人にだけ教えてください。新しいパスワードを設定すると、古いものは使えなくなります。ライブ表示は次のライドから始まります。';
 
   @override
   String get publicLiveLinkPasswordTooShort => '12文字以上にしてください。';
@@ -6135,7 +6135,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bikeをアーカイブしました。3か月後の$dateに完全に削除されます。それまでは、アーカイブの解除、データのダウンロード、今すぐの削除ができます。';
+    return '$bikeをアーカイブしました。3か月後の$dateに、このバイクとすべてのライド、記録が完全に削除されます。それまでは、アーカイブの解除、データのダウンロード、今すぐの削除ができます。';
   }
 
   @override
@@ -7563,7 +7563,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get goalFamily => '家族にライドをライブ共有';
 
   @override
-  String get goalFamilyDesc => '居場所がわかるパスワード付きリンク';
+  String get goalFamilyDesc => '「設定」>「詳細設定」でパスワードを決めると、居場所がわかるリンクを使えます';
 
   @override
   String get goalConnect => 'ライダーとつながる';

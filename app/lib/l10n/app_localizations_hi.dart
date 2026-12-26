@@ -2211,7 +2211,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'आर्काइव करने से यह बाइक आपके गैराज और बाइक चुनने वाली लिस्ट से छिप जाती है। इसकी राइड्स आपकी हिस्ट्री और आँकड़ों में रहती हैं, और आप इसे कभी भी आर्काइव से निकाल सकते हैं।';
+      'आर्काइव करने से यह बाइक आपके गैराज और बाइक चुनने वाली लिस्ट से छिप जाती है। 90 दिन बाद बाइक, उसकी सभी राइड्स और लॉग हमेशा के लिए डिलीट हो जाते हैं। तब तक आप इसे आर्काइव से निकाल सकते हैं।';
 
   @override
   String get deleteBikeAllIts => 'बाइक और उसकी सभी राइड्स डिलीट करें';
@@ -2517,7 +2517,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'आपका लिंक खोलने वाले को यह पासवर्ड डालना होगा। कम से कम 12 कैरेक्टर रखें और सिर्फ़ भरोसे वाले लोगों को बताएँ। नया पासवर्ड डालने पर पुराना बंद हो जाता है।';
+      'आपका लिंक खोलने वाले को यह पासवर्ड डालना होगा। कम से कम 12 कैरेक्टर रखें और सिर्फ़ भरोसे वाले लोगों को बताएँ। नया पासवर्ड डालने पर पुराना बंद हो जाता है। लाइव राइड आपकी अगली राइड से दिखेगी।';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'कम से कम 12 कैरेक्टर डालें।';
@@ -6347,7 +6347,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike आर्काइव हो गई है। यह आज से तीन महीने बाद, $date को हमेशा के लिए डिलीट हो जाएगी। तब तक आप इसे आर्काइव से निकाल सकते हैं, इसके डेटा की कॉपी डाउनलोड कर सकते हैं, या इसे अभी डिलीट कर सकते हैं।';
+    return '$bike आर्काइव हो गई है। आज से तीन महीने बाद, $date को यह बाइक, इसकी सभी राइड्स और लॉग हमेशा के लिए डिलीट हो जाएँगे। तब तक आप इसे आर्काइव से निकाल सकते हैं, इसके डेटा की कॉपी डाउनलोड कर सकते हैं, या इसे अभी डिलीट कर सकते हैं।';
   }
 
   @override
@@ -7843,7 +7843,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get goalFamily => 'परिवार के साथ राइड लाइव शेयर करें';
 
   @override
-  String get goalFamilyDesc => 'पासवर्ड वाला लिंक, जो दिखाता है कि आप कहाँ हैं';
+  String get goalFamilyDesc =>
+      'सेटिंग्स > एडवांस में पासवर्ड सेट करें और ऐसा लिंक पाएँ जो दिखाता है कि आप कहाँ हैं';
 
   @override
   String get goalConnect => 'राइडर्स से जुड़ें';

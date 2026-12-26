@@ -278,7 +278,7 @@ function watchHandleLink(key) {
 
       if (detachSession) detachSession();
       watchedToken = token;
-      detachSession = watchLiveSession(token, { permanent: true });
+      detachSession = watchLiveSession(token, { permanent: true, pointer });
     },
     (error) => {
       console.error('Live pointer error:', error);
@@ -297,7 +297,7 @@ function watchHandleLink(key) {
 /// while it says yes does this also listen to the ~1 Hz Realtime Database
 /// channel, live_shares/{token}/location, and the marker follows
 /// whichever of the two positions is newer (LiveViewerCore.pickFreshest).
-function watchLiveSession(token, { permanent } = { permanent: false }) {
+function watchLiveSession(token, { permanent, pointer } = { permanent: false }) {
   let lastUpdateTime = Date.now();
   let updateWarningShown = false;
 
@@ -325,11 +325,11 @@ function watchLiveSession(token, { permanent } = { permanent: false }) {
 
   const render = () => updateUI(session, rtLocation, realtime);
 
-  const notLive = (tokenMessage) => {
+  const notLive = (tokenMessage, seen = pointer) => {
     session = null;
     realtime.pause();
     if (permanent) {
-      showIdle();
+      showIdle(seen);
     } else {
       showError(tokenMessage);
       document.getElementById('viewer').classList.add('hidden');
@@ -362,13 +362,19 @@ function watchLiveSession(token, { permanent } = { permanent: false }) {
       // Belt and braces for the permanent link. The pointer is cleared
       // when a ride ends, so normally we never get here on a finished
       // session — but a phone that dies, loses data or is force-killed
-      // mid-ride never runs that cleanup, and a permanent link must not
-      // become a frozen "last seen here" beacon because of it.
+      // mid-ride never runs that cleanup. Its last position is what this
+      // link is for, but shown as "last seen" with its time, never as live.
       if (permanent) {
         const updatedAt = toDate(data.updatedAt);
         const stale = updatedAt && (Date.now() - updatedAt.getTime()) > STALE_OFFLINE_MS;
-        if (data.active === false || data.status === 'completed' || stale) {
+        if (data.active === false || data.status === 'completed') {
           notLive();
+          return;
+        }
+        if (stale) {
+          notLive(null, typeof data.lastLat === 'number'
+            ? { lastLat: data.lastLat, lastLng: data.lastLng, lastSeenAt: data.updatedAt, midRide: true }
+            : pointer);
           return;
         }
       }
@@ -685,7 +691,8 @@ function renderInstallCta(which) {
 /// screen, and clears the map so a later ride doesn't inherit the
 /// previous one's trail.
 /// [pointer], when it carries one, adds where the rider's phone was last
-/// seen: the end of the last ride.
+/// seen: the end of the last ride, or (`midRide`) where a phone that is
+/// paused or has gone silent last reported from.
 function showIdle(pointer) {
   document.getElementById('loading').classList.add('hidden');
   document.getElementById('error').classList.add('hidden');
@@ -705,8 +712,9 @@ function showIdle(pointer) {
     document.getElementById('idleTitle').textContent =
       tr('Last seen {when}', { when: at.toLocaleString(LANG === 'bn' ? 'bn-BD' : [], DATE_OPTIONS) });
     const where = `${pointer.lastLat.toFixed(5)}, ${pointer.lastLng.toFixed(5)}`;
-    document.getElementById('idleSubtitle').textContent = tr(
-      'At {where}, when their last ride ended. This updates by itself when they ride again.', { where });
+    document.getElementById('idleSubtitle').textContent = pointer.midRide
+      ? tr('At {where}, during a ride. Their phone has sent nothing since: it may be paused, out of signal or switched off. This updates by itself when it reports again.', { where })
+      : tr('At {where}, when their last ride ended. This updates by itself when they ride again.', { where });
     link.href = `https://www.google.com/maps/search/?api=1&query=${pointer.lastLat},${pointer.lastLng}`;
   }
   if (trail) trail.setLatLngs([]);

@@ -2219,7 +2219,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'Ein archiviertes Bike taucht nicht mehr in deiner Garage und der Bike-Auswahl auf. Seine Fahrten bleiben in Verlauf und Statistik, und du kannst es jederzeit wiederherstellen.';
+      'Ein archiviertes Bike taucht nicht mehr in deiner Garage und der Bike-Auswahl auf. Nach 90 Tagen werden das Bike und alle seine Fahrten und Einträge endgültig gelöscht. Bis dahin kannst du es wiederherstellen.';
 
   @override
   String get deleteBikeAllIts => 'Bike samt allen Fahrten löschen';
@@ -2525,7 +2525,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'Wer deinen Link öffnet, muss dieses Passwort eingeben. Nimm mindestens 12 Zeichen und gib es nur Leuten, denen du vertraust. Mit einem neuen Passwort gilt das alte nicht mehr.';
+      'Wer deinen Link öffnet, muss dieses Passwort eingeben. Nimm mindestens 12 Zeichen und gib es nur Leuten, denen du vertraust. Mit einem neuen Passwort gilt das alte nicht mehr. Live zu sehen bist du ab deiner nächsten Fahrt.';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'Nimm mindestens 12 Zeichen.';
@@ -6386,7 +6386,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike ist archiviert. Am $date, also in drei Monaten, wird es endgültig gelöscht. Bis dahin kannst du es wiederherstellen, eine Kopie seiner Daten herunterladen oder es sofort löschen.';
+    return '$bike ist archiviert. Am $date, also in drei Monaten, werden das Bike und alle seine Fahrten und Einträge endgültig gelöscht. Bis dahin kannst du es wiederherstellen, eine Kopie seiner Daten herunterladen oder es sofort löschen.';
   }
 
   @override
@@ -7892,7 +7892,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goalFamily => 'Fahrten live mit der Familie teilen';
 
   @override
-  String get goalFamilyDesc => 'Ein Link mit Passwort, der zeigt, wo du bist';
+  String get goalFamilyDesc =>
+      'Leg unter Einstellungen > Erweitert ein Passwort fest, dann bekommst du einen Link, der zeigt, wo du bist';
 
   @override
   String get goalConnect => 'Mit Fahrern vernetzen';

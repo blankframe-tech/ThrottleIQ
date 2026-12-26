@@ -2209,7 +2209,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'Archiveren verbergt deze motor in je garage en keuzelijsten. De ritten blijven in je geschiedenis en statistieken, en je kunt de motor altijd terugzetten.';
+      'Archiveren verbergt deze motor in je garage en keuzelijsten. Na 90 dagen worden de motor en al zijn ritten en logs definitief verwijderd. Tot die tijd kun je hem terugzetten.';
 
   @override
   String get deleteBikeAllIts => 'Motor en alle ritten verwijderen';
@@ -2517,7 +2517,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'Iedereen die je link opent, moet dit invullen. Gebruik minstens 12 tekens en deel het alleen met mensen die je vertrouwt. Met een nieuw wachtwoord werkt het oude niet meer.';
+      'Iedereen die je link opent, moet dit invullen. Gebruik minstens 12 tekens en deel het alleen met mensen die je vertrouwt. Met een nieuw wachtwoord werkt het oude niet meer. Je bent live te volgen vanaf je volgende rit.';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'Gebruik minstens 12 tekens.';
@@ -6360,7 +6360,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike is gearchiveerd en wordt definitief verwijderd op $date, over drie maanden. Tot dan kun je de motor terugzetten, een kopie van de gegevens downloaden of hem nu verwijderen.';
+    return '$bike is gearchiveerd. Op $date, over drie maanden, worden de motor en al zijn ritten en logs definitief verwijderd. Tot dan kun je de motor terugzetten, een kopie van de gegevens downloaden of hem nu verwijderen.';
   }
 
   @override
@@ -7861,7 +7861,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalFamilyDesc =>
-      'Een link met wachtwoord die laat zien waar je bent';
+      'Stel een wachtwoord in bij Instellingen > Geavanceerd voor een link die laat zien waar je bent';
 
   @override
   String get goalConnect => 'Contact met rijders';

@@ -57,7 +57,7 @@ test('pickLanguage and usesMph', () => {
 });
 
 // The page opened with no link in its address, which ends in showError().
-function openPage(language, { withI18n = true } = {}) {
+function openPage(language, { withI18n = true, timeZone = 'Asia/Dhaka' } = {}) {
   const elements = {};
   const element = (textContent = '') => ({
     textContent, style: {}, classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {},
@@ -68,6 +68,7 @@ function openPage(language, { withI18n = true } = {}) {
   const page = vm.createContext({
     window,
     navigator: { language },
+    Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone }) }) },
     URLSearchParams,
     console,
     document: {
@@ -100,14 +101,15 @@ test('English when the language is unknown or the words did not load', () => {
   assert.equal(openPage('bn-BD', { withI18n: false }).elements.error.textContent, BAD_LINK);
 });
 
-test('speed is in mph for en-US and en-GB, km/h elsewhere', () => {
-  const show = (language) => {
-    const { page, elements } = openPage(language);
+test('speed is in mph for en-US and en-GB at home, km/h elsewhere', () => {
+  const show = (language, timeZone) => {
+    const { page, elements } = openPage(language, { timeZone });
     page.updateUI({ speedMs: 10, status: 'riding' }, null, null);
     return [elements.speed.textContent, elements.speedUnit?.textContent];
   };
-  assert.deepEqual(show('en-US'), ['22.4', 'mph']);
-  assert.deepEqual(show('en-GB'), ['22.4', 'mph']);
+  assert.deepEqual(show('en-US', 'America/New_York'), ['22.4', 'mph']);
+  assert.deepEqual(show('en-GB', 'Europe/London'), ['22.4', 'mph']);
+  assert.deepEqual(show('en-US', 'Asia/Dhaka'), ['36.0', undefined]);
   // The unit in the HTML, km/h, is left alone.
   assert.deepEqual(show('bn-BD'), ['36.0', undefined]);
   assert.deepEqual(show('en-IN'), ['36.0', undefined]);

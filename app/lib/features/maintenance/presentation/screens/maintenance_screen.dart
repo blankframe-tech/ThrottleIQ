@@ -9,6 +9,7 @@ import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/app_modules.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/domain/entities/bike_entity.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -329,7 +330,9 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotOpenForum(e))),
+        SnackBar(
+            content: Text(context.l10n
+                .couldNotOpenForum(mapFirestoreError(e, context.l10n)))),
       );
     }
   }

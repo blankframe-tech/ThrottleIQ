@@ -68,8 +68,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   final Future<void> Function(String uid)? _beforeDeleteAccount;
 
   /// Runs once the Auth account is gone: clears what the account left in
-  /// device caches (Firestore's offline cache, the live-link key). Failures
-  /// are reported, never thrown: the account is already deleted.
+  /// device caches (Firestore's offline cache). Failures are reported, never
+  /// thrown: the account is already deleted.
   final Future<void> Function()? _afterDeleteAccount;
 
   /// Upper bound on [_beforeSignOut] so an offline phone can still sign out.
@@ -89,6 +89,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   Future<void> _seedProfile() async {
     final user = _auth.currentUser;
     if (user == null) return;
+    // A new phone or a reinstall picks up the account's password link.
+    unawaited(PublicLiveLinkSetting.sync(uid: user.uid));
     try {
       await _profiles.ensureProfile(user);
       await _ensureUsername(user);
@@ -304,8 +306,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   /// 2. Firebase Auth account
   /// 3. Local SQLite database records (rides, bikes, maintenance, etc.)
   /// 4. Google Sign-In session
-  /// 5. Device caches: Firestore's offline cache and the live-link key
-  ///    ([afterDeleteAccount])
+  /// 5. Device caches: Firestore's offline cache ([afterDeleteAccount])
   ///
   /// The rest of the cloud data is deleted by hand on request (privacy.html
   /// §9; `functions/src/account-erasure.ts` needs the Blaze plan).
@@ -399,13 +400,12 @@ final authNotifierProvider =
         ref.read(rideRecordingProvider.notifier).stopLiveSharing(),
     beforeDeleteAccount: (uid) async {
       final db = ref.read(firestoreProvider);
-      await PublicLiveLinkSetting.disable(firestore: db);
+      await PublicLiveLinkSetting.disable(uid: uid, firestore: db);
       await eraseAccountCloudData(db, uid,
           deleteSharedRide:
               ref.read(rideShareRepositoryProvider).deleteSharedRide);
     },
     afterDeleteAccount: () async {
-      await PublicLiveLinkSetting.forget();
       // Firestore's offline cache keeps the deleted account's docs (medical
       // card, rides) on the phone. clearPersistence needs a terminated
       // instance; the next Firestore call starts a fresh one.

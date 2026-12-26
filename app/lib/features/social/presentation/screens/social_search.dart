@@ -201,7 +201,9 @@ class _OpenBrandForumTileState extends State<_OpenBrandForumTile> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotOpenForum(e))),
+        SnackBar(
+            content: Text(context.l10n
+                .couldNotOpenForum(mapFirestoreError(e, context.l10n)))),
       );
     } finally {
       if (mounted) setState(() => _resolving = false);
