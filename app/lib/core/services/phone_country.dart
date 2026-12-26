@@ -16,14 +16,14 @@ Future<String?> phoneCountry() async {
     network = await _channel
         .invokeMethod<String>('networkCountry')
         .timeout(const Duration(seconds: 1));
-  } catch (_) {
+  } on Exception {
     // iPhone, or a tablet with no radio: the time zone decides.
   }
   if (network != null && network.length == 2) return network.toUpperCase();
   try {
     return countryOfTimeZone(await FlutterTimezone.getLocalTimezone()
         .timeout(const Duration(seconds: 1)));
-  } catch (_) {
+  } on Exception {
     return null;
   }
 }

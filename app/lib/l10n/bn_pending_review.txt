@@ -690,9 +690,6 @@ shareRideCodeCopied
 shareRideCodeMessage
 tapView
 # batch: beta jam labels
-jamLabelStart
-jamLabelRelease
-jamLabelBetaTag
 # batch: auto-tracking daily summary
 notifDigestRideTime
 notifDigestNotRecorded
@@ -1197,8 +1194,6 @@ tourCockpitShareTitle
 tourCockpitShareBody
 tourCockpitSafetyTitle
 tourCockpitSafetyBody
-tourCockpitJamTitle
-tourCockpitJamBody
 tourAutoTitle
 tourAutoSubtitle
 tourAutoLocation
