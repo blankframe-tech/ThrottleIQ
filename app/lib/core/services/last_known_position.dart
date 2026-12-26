@@ -12,7 +12,7 @@ Future<LatLng?> lastKnownPosition() async {
   try {
     final fix = await Geolocator.getLastKnownPosition();
     return fix == null ? null : LatLng(fix.latitude, fix.longitude);
-  } catch (_) {
+  } on Exception {
     return null;
   }
 }

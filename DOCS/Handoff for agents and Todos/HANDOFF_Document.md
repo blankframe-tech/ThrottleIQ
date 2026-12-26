@@ -1,6 +1,6 @@
 # ThrottleIQ — Handoff Document
 
-_Last updated: 2026-12-22._
+_Last updated: 2026-12-26._
 
 **Branches (2026-10-25):**
 - `main` and `mayabi` are the only long-lived branches (`experimental` is gone from `origin`). On 2026-10-25 every lane, `worktree-agent-*`, `fix/reads-104`, `integration/agent-rooms-2026-10-22` and `indriyo` branch was merged into `main` (or already in it) and deleted locally and on `origin`.
@@ -33,7 +33,7 @@ _Last updated: 2026-12-22._
 - **`1.0.0+49` (2026-12-22; same code as +48, whose versionCode Play had already used):** telemetry extras (§136, schema v34), trimmed Android keep rules (101.B5; a release APK only launched to sign-in on an emulator, so check Google sign-in, sync and notifications on an Android phone before promoting it), and the open Dependabot updates (mockito 5.8.1 left out: it does not resolve with this Flutter SDK). AAB and EN/BN notes: `app/build/app/outputs/bundle/release/`; the Play upload is manual.
 
 - **`deploy.sh` guard:** the AAB step aborts if `APP_CHECK_DEBUG` is among the build defines; the AAB is for Play Console (Play Integrity) and only the iPhone run uses the debug token (without it App Attest fails on the personal team and Firestore reads are `permission-denied`).
-- **Latest release:** `v1.0.0-build50` (`1.0.0+50`, 2026-12-23) on GitHub; build 50 submitted to Google Play the same day.
+- **Latest release:** `v1.0.0-build54` (`1.0.0+54`, 2026-12-26) on GitHub. Build 53 is live on Google Play in 177 countries (checked 2026-12-26).
 - **Earlier release, for reference:** `beta-v4.16.0` (`1.0.0-beta.4.16.0+41`, 2026-11-26) on GitHub, notes only, tagged at the bump commit `0e7d603a` (release PR #244). Ships Simple mode (#240–#243) and the Maintenance Records screen and quick-sheet fixes. AAB +41 signed with the upload key (versionCode 41 checked in the merged manifest), notes (EN + BN) in `app/build/app/outputs/bundle/release/release-notes-41.md`; **not uploaded to Play yet** (manual). Installed on the iPhone (debug provider). +40 (2026-11-12) was built but never released; its Crashlytics fixes ship in +41. Android ships through Google Play only: the install page https://throttleiqfb.web.app/install/ has only the Play invite flow. No release carries an APK or AAB any more (all removed 2026-10-24).
 - **`config/app.minBuild = 35`** (set 2026-11-01 with App Check enforcement). Builds 27–34 see the update screen; builds 26 and older have no gate. From build 38 the gate is live (a snapshot listener), so raising `minBuild` reaches riders with the app open, and its button opens Google Play on Android.
 - **Old update link:** builds 27-29 link `https://blankframe.tech/ThrottleIQ/install`, which reaches the install page only through a redirect page in the landing-page repo (`throttle-iq/old-install-link.html`). Keep that page while those builds exist.
@@ -81,7 +81,7 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
   - Swipe the app away mid-ride: the restored ride must include the missing minutes (B5). Repeat on a Xiaomi or realme with default settings (OEM guide).
   - Ride-start permission flow (B4); minimize and the ride-in-progress strip; the phone-placement pill.
   - Route navigation records the ride (§78.21): turn banner at real corners, off-route at 100 m, closing the banner leaves recording on.
-  - GPS-speed fallback (§49), gyro heading (§78.12), and the jam buttons "I'm in a jam" / "Jam released".
+  - GPS-speed fallback (§49), gyro heading (§78.12).
 - **Crash detection (shadow mode):** `ImpactDetector` at 50 Hz on a mount and in a pocket, the battery cost of 50 Hz (§78.1), and the "Did you fall?" card.
 - **Off-road mode (2026-11-20, #239):** cockpit icon chip (`rideTerrainProvider`, session-only, reset each ride start) sets `ImpactDetector.offRoad`: ask bar 5 g (`impactAskThresholdOffRoad`, uncalibrated), a landing after free fall needs the bike lying down (`_rotationHeld`) to reach tier 1, tier 2 needs `_rotationHeld`. Stamped as `features.terrain = offRoad`. New answer "No, a jump or landing" = label `jump` (rules deployed 2026-12-09). Merged in PR #253; the chip sits inside the cockpit's `if (!simple)`. Open: tune the 5 g bar from jump-ride labels (`crash_stats.js` counts `jump` as a false question).
 - **Offline:** in airplane mode, end a ride (must finish at once), share with a photo (must return quickly and post once when back online), and kill and reopen mid-ride (§25, §26). The quota strip has only been seen in tests.
@@ -193,6 +193,15 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 - **No paid tier,** and no revenue model.
 
 ## Recent sessions (newest first)
+
+### 2026-12-26: build 54 (riders outside Bangladesh, name search, skills review)
+
+- **Country and language:** `phoneCountry()` (mobile network, then time zone) picks the Emergency number (`emergency_numbers.dart`), the first currency (`core/services/currency.dart`, amounts are relabelled and never converted) and the first km/mi choice (`unit_choice.dart`). Print money with `money()` / `moneyRate()`, dates with `l10n.shortDate` and friends (`app_dates.dart`), odometers with `parseLocalizedDistance`.
+- **Riders:** search by name (`nameSearch` on `users`, backfilled for all profiles; run `scripts/oneoff/backfill_name_search.js` again once most riders have build 54), readable default usernames, and joining a group ride starts the rider's own recording.
+- **Removed:** the beta "I'm in a jam" button. The `jamLabels` rules and its account deletion stay, because builds up to 53 still write it.
+- **Two phones on one account:** deletions reach the other phone through `users/{uid}/private/deletedRows`, an unarchived bike stays, and settings backups merge. Not yet tried on two real phones.
+- **Live link:** its key is kept in `users/{uid}/private/liveLink`, so it can be closed after a reinstall. The web viewer speaks all 18 languages.
+- **Not checked on a phone:** the maps' start position without GPS, Urdu layout, push to talk with a sliding thumb, widgets with long month names.
 
 - **DOCS tidy, 2026-12-22 (uncommitted):** back to six folders plus local-only `private/` (map: `DOCS/README.md`). Posters, marketing kit, partnerships, private videos and the old ignored-file mirror moved to `../throttle_iq_assets/`, next to the repo (not git). Older entries below may name the old paths.
 ### 2026-12-19: Maintenance overhaul (plan phases 1–6)
