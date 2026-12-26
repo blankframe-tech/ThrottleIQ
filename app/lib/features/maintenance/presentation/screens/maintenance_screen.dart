@@ -131,6 +131,7 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
           leading: context.canPop()
               ? IconButton(
                   icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed: () => context.pop(),
                 )
               : null,
@@ -368,6 +369,7 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
       leading: context.canPop()
           ? IconButton(
               icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               onPressed: () => context.pop(),
             )
           : null,

@@ -1096,6 +1096,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String get hasntJoinedYet => 'এখনো যোগ দেননি';
 
   @override
+  String get groupRideNoPosition => 'এখনো পজিশন পাওয়া যায়নি';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'পজিশন কখনকার জানা নেই';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return '$ago দেখা গেছে';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'ম্যাপে সবাইকে দেখান';
+
+  @override
   String you(Object userName) {
     return '$userName (আপনি)';
   }
@@ -8246,6 +8260,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'এইমাত্র';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count সেকেন্ড আগে';
+  }
 
   @override
   String timeAgoMinutes(String count) {

@@ -271,6 +271,29 @@ void main() {
     });
   }
 
+  testWidgets('larger text never makes a step smaller, and still grows it',
+      (tester) async {
+    // Drawn size of the second step's body text.
+    Future<double> size(double scale) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(textScale: scale));
+      await _settle(tester);
+      await _tap(tester, 'tour-next');
+      final body = find.text(onboardingSlides(_en)[1].subtitle);
+      return tester.getRect(body).width /
+          tester.getSize(body).width *
+          MediaQuery.textScalerOf(tester.element(body)).scale(13);
+    }
+
+    await _setSize(tester, const Size(360, 640));
+    final small = await size(1);
+    expect(small, lessThan(13)); // fitted down already
+    expect(await size(1.3), greaterThanOrEqualTo(small));
+
+    await _setSize(tester, const Size(412, 915));
+    expect(await size(1.3), greaterThan(await size(1)));
+  });
+
   testWidgets('animates between steps with motion enabled', (tester) async {
     await _setSize(tester, const Size(390, 844));
     await tester.pumpWidget(_app(reduceMotion: false));

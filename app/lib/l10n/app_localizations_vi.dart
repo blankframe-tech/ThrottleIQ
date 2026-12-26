@@ -1091,6 +1091,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get hasntJoinedYet => 'Chưa tham gia';
 
   @override
+  String get groupRideNoPosition => 'chưa có vị trí';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'không rõ vị trí từ lúc nào';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return 'thấy lần cuối $ago';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'Xem mọi người trên bản đồ';
+
+  @override
   String you(Object userName) {
     return '$userName (bạn)';
   }
@@ -8281,6 +8295,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'vừa xong';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count giây trước';
+  }
 
   @override
   String timeAgoMinutes(String count) {

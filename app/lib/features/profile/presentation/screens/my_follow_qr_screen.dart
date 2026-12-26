@@ -14,6 +14,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../social/presentation/providers/follow_link_providers.dart';
 import '../providers/profile_providers.dart';
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 /// "My QR code": the signed-in rider's follow link as a QR. Another rider
 /// scans it — with ThrottleIQ's own scanner or their phone camera — and
@@ -174,7 +175,7 @@ class _MyFollowQrScreenState extends ConsumerState<MyFollowQrScreen> {
                                 fontWeight: FontWeight.w700,
                                 color: context.palette.ink)),
                         if (me.username != null)
-                          Text('@${me.username}',
+                          LtrText('@${me.username}',
                               style: TextStyle(
                                   fontSize: 13, color: context.palette.ink)),
                       ],

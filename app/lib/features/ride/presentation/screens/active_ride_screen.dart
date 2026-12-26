@@ -1088,55 +1088,60 @@ class _GForceBar extends StatelessWidget {
             ? context.palette.secondary
             : context.palette.success;
 
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    // Ltr like the other gauges: the fill doesn't mirror, so the labels mustn't.
+    return Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
           children: [
-            Text(context.l10n.brakeCaps,
-                style: AppTypography.cockpitLabel(context, letterSpacing: 0.5)),
-            Text(
-              '${gForce.abs().toStringAsFixed(2)}g',
-              style: AppTypography.cockpitValue(context,
-                  color: color, weight: FontWeight.w600),
-            ),
-            Text(context.l10n.accelCaps,
-                style: AppTypography.cockpitLabel(context, letterSpacing: 0.5)),
-          ],
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LayoutBuilder(
-            builder: (context, constraints) => Stack(
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(height: 6, color: context.palette.border),
-                // Center marker
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                        width: 2,
-                        height: 6,
-                        color: context.palette.textTertiary),
-                  ),
+                Text(context.l10n.brakeCaps,
+                    style: AppTypography.cockpitLabel(context,
+                        letterSpacing: 0.5)),
+                Text(
+                  '${gForce.abs().toStringAsFixed(2)}g',
+                  style: AppTypography.cockpitValue(context,
+                      color: color, weight: FontWeight.w600),
                 ),
-                // Fill from center
-                Positioned(
-                  key: const Key('gforce_fill'),
-                  left: math.min(fraction, 0.5) * constraints.maxWidth,
-                  width: (fraction - 0.5).abs() * constraints.maxWidth,
-                  top: 0,
-                  bottom: 0,
-                  child: Container(color: color),
-                ),
+                Text(context.l10n.accelCaps,
+                    style: AppTypography.cockpitLabel(context,
+                        letterSpacing: 0.5)),
               ],
             ),
-          ),
-        ),
-      ],
-    );
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Stack(
+                  children: [
+                    Container(height: 6, color: context.palette.border),
+                    // Center marker
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: Container(
+                            width: 2,
+                            height: 6,
+                            color: context.palette.textTertiary),
+                      ),
+                    ),
+                    // Fill from center
+                    Positioned(
+                      key: const Key('gforce_fill'),
+                      left: math.min(fraction, 0.5) * constraints.maxWidth,
+                      width: (fraction - 0.5).abs() * constraints.maxWidth,
+                      top: 0,
+                      bottom: 0,
+                      child: Container(color: color),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ));
   }
 }
 

@@ -1101,6 +1101,20 @@ class AppLocalizationsTa extends AppLocalizations {
   String get hasntJoinedYet => 'இன்னும் சேரவில்லை';
 
   @override
+  String get groupRideNoPosition => 'லொகேஷன் இன்னும் வரவில்லை';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'லொகேஷன் நேரம் தெரியவில்லை';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return '$ago பார்த்தது';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'எல்லோரையும் மேப்பில் காட்டு';
+
+  @override
   String you(Object userName) {
     return '$userName (நீங்கள்)';
   }
@@ -8400,6 +8414,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'இப்போதுதான்';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count வினாடி முன்';
+  }
 
   @override
   String timeAgoMinutes(String count) {

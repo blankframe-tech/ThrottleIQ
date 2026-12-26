@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../profile/presentation/providers/profile_providers.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 /// A shared ride's author as `@username`. The ride doc only snapshots the
 /// rider's full name, so the handle is read from their profile (one cached
@@ -20,10 +21,11 @@ class RiderHandle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider(uid));
     final username = profile.valueOrNull?.username;
-    final text = (username != null && username.isNotEmpty)
-        ? '@$username'
-        : (profile.isLoading ? '' : fallback);
-    return Text(text,
+    if (username != null && username.isNotEmpty) {
+      return LtrText('@$username',
+          maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    }
+    return Text(profile.isLoading ? '' : fallback,
         maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
   }
 }

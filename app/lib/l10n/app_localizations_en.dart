@@ -1095,6 +1095,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hasntJoinedYet => 'Hasn\'t joined yet';
 
   @override
+  String get groupRideNoPosition => 'no position yet';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'position age unknown';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return 'last seen $ago';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'Show everyone on the map';
+
+  @override
   String you(Object userName) {
     return '$userName (you)';
   }
@@ -8320,6 +8334,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'just now';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '${count}s ago';
+  }
 
   @override
   String timeAgoMinutes(String count) {

@@ -15,6 +15,7 @@ import '../../domain/entities/chat_entity.dart';
 import '../providers/chat_providers.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/i18n/app_dates.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 class ChatListScreen extends ConsumerWidget {
   const ChatListScreen({super.key});
@@ -375,7 +376,7 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
                               fontWeight: FontWeight.w600,
                               color: context.palette.textPrimary)),
                       subtitle: rider.username != null
-                          ? Text('@${rider.username}',
+                          ? LtrText('@${rider.username}',
                               style: TextStyle(
                                   color: context.palette.textSecondary,
                                   fontSize: 13))

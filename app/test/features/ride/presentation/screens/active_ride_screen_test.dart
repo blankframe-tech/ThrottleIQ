@@ -311,6 +311,23 @@ void main() {
     expect(fill.width, greaterThan(0));
   });
 
+  testWidgets('in Urdu the G bar still fills towards the matching label',
+      (tester) async {
+    const locale = Locale('ur');
+    final l10n = lookupAppLocalizations(locale);
+    await pump(
+        tester,
+        const RideRecordingState(
+            status: RecordingStatus.active,
+            imuAxisCalibrated: true,
+            sensorAccelMs2: 3),
+        locale: locale);
+    final fill = tester.getCenter(find.byKey(const Key('gforce_fill'))).dx;
+    final accel = tester.getCenter(find.text(l10n.accelCaps)).dx;
+    final brake = tester.getCenter(find.text(l10n.brakeCaps)).dx;
+    expect((fill - accel).abs(), lessThan((fill - brake).abs()));
+  });
+
   group('the top bar', () {
     // Indriyo on, so its mirror button would show in the full app.
     const prefs = {'indriyo_enabled': true};

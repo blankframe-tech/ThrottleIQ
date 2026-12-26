@@ -2086,6 +2086,30 @@ abstract class AppLocalizations {
   /// **'Hasn\'t joined yet'**
   String get hasntJoinedYet;
 
+  /// Group ride member row: this rider's phone hasn't shared a position.
+  ///
+  /// In en, this message translates to:
+  /// **'no position yet'**
+  String get groupRideNoPosition;
+
+  /// Group ride member row: a position is shown but nobody knows how old it is.
+  ///
+  /// In en, this message translates to:
+  /// **'position age unknown'**
+  String get groupRidePositionAgeUnknown;
+
+  /// Group ride member row: how old the rider's position is. ago is a whole phrase such as '3m ago' (timeAgoSeconds, timeAgoMinutes, timeAgoHours).
+  ///
+  /// In en, this message translates to:
+  /// **'last seen {ago}'**
+  String groupRideLastSeen(String ago);
+
+  /// Tooltip and spoken name of the round button on the group ride map that zooms to fit every rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everyone on the map'**
+  String get groupRideShowEveryone;
+
   /// Text in group_ride_map_screen.
   ///
   /// In en, this message translates to:
@@ -14089,6 +14113,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'just now'**
   String get timeAgoJustNow;
+
+  /// Age of a rider's position on the group ride map, under a minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}s ago'**
+  String timeAgoSeconds(String count);
 
   /// pre-launch audit 2026-12-22
   ///

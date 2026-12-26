@@ -1063,6 +1063,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hasntJoinedYet => 'まだ参加していません';
 
   @override
+  String get groupRideNoPosition => '現在地はまだありません';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'いつの位置か不明';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return '$agoに確認';
+  }
+
+  @override
+  String get groupRideShowEveryone => '全員を地図に表示';
+
+  @override
   String you(Object userName) {
     return '$userName（あなた）';
   }
@@ -8041,6 +8055,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'たった今';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count秒前';
+  }
 
   @override
   String timeAgoMinutes(String count) {

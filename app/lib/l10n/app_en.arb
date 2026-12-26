@@ -1435,6 +1435,27 @@
   "@hasntJoinedYet": {
     "description": "Text in group_ride_map_screen."
   },
+  "groupRideNoPosition": "no position yet",
+  "@groupRideNoPosition": {
+    "description": "Group ride member row: this rider's phone hasn't shared a position."
+  },
+  "groupRidePositionAgeUnknown": "position age unknown",
+  "@groupRidePositionAgeUnknown": {
+    "description": "Group ride member row: a position is shown but nobody knows how old it is."
+  },
+  "groupRideLastSeen": "last seen {ago}",
+  "@groupRideLastSeen": {
+    "description": "Group ride member row: how old the rider's position is. ago is a whole phrase such as '3m ago' (timeAgoSeconds, timeAgoMinutes, timeAgoHours).",
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "groupRideShowEveryone": "Show everyone on the map",
+  "@groupRideShowEveryone": {
+    "description": "Tooltip and spoken name of the round button on the group ride map that zooms to fit every rider."
+  },
   "you": "{userName} (you)",
   "@you": {
     "description": "Text in group_ride_map_screen.",
@@ -10910,6 +10931,8 @@
   "@bugReportSendTo": {"description": "pre-launch audit 2026-12-22", "placeholders": {"email": {"type": "String"}}},
   "timeAgoJustNow": "just now",
   "@timeAgoJustNow": {"description": "pre-launch audit 2026-12-22"},
+  "timeAgoSeconds": "{count}s ago",
+  "@timeAgoSeconds": {"description": "Age of a rider's position on the group ride map, under a minute.", "placeholders": {"count": {"type": "String"}}},
   "timeAgoMinutes": "{count}m ago",
   "@timeAgoMinutes": {"description": "pre-launch audit 2026-12-22", "placeholders": {"count": {"type": "String"}}},
   "timeAgoHours": "{count}h ago",

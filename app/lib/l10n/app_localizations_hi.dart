@@ -1098,6 +1098,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get hasntJoinedYet => 'अभी नहीं जुड़े';
 
   @override
+  String get groupRideNoPosition => 'अभी लोकेशन नहीं मिली';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'लोकेशन कब की है, पता नहीं';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return '$ago दिखे';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'मैप पर सभी को दिखाएँ';
+
+  @override
   String you(Object userName) {
     return '$userName (आप)';
   }
@@ -8334,6 +8348,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'अभी-अभी';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count सेकंड पहले';
+  }
 
   @override
   String timeAgoMinutes(String count) {

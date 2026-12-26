@@ -1087,6 +1087,20 @@ class AppLocalizationsTh extends AppLocalizations {
   String get hasntJoinedYet => 'ยังไม่ได้เข้าร่วม';
 
   @override
+  String get groupRideNoPosition => 'ยังไม่มีตำแหน่ง';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'ไม่ทราบเวลาของตำแหน่ง';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return 'เห็นล่าสุด $ago';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'ดูทุกคนบนแผนที่';
+
+  @override
   String you(Object userName) {
     return '$userName (คุณ)';
   }
@@ -8208,6 +8222,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'เมื่อกี้';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count วินาทีก่อน';
+  }
 
   @override
   String timeAgoMinutes(String count) {

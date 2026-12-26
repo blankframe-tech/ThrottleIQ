@@ -59,6 +59,7 @@ import '../../../chat/presentation/providers/chat_providers.dart';
 /// [canSeeBikes] / [UserProfileEntity.bikesVisibility].
 import '../../../moderation/presentation/widgets/report_bottom_sheet.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 class UserProfileScreen extends ConsumerWidget {
   /// The rider to show. Null → the signed-in rider's own profile.
@@ -213,7 +214,7 @@ class _ProfileBody extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                         color: context.palette.textPrimary)),
                 if (profile.username != null)
-                  Text('@${profile.username}',
+                  LtrText('@${profile.username}',
                       style: TextStyle(
                           fontSize: 14, color: context.palette.textSecondary)),
                 // bestName above already prefers the nickname, so only show

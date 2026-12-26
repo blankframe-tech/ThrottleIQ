@@ -32,6 +32,7 @@ import '../widgets/share_group_ride_code_sheet.dart';
 import '../../../../shared/widgets/app_tile_layer.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/utilities/group_ride_broadcast_gate.dart';
 
 /// The shared live map for a group ride: every member as a differently
@@ -126,6 +127,13 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
   /// and a release during them must not leave it recording.
   bool _micHeld = false;
   bool _micStarting = false;
+
+  /// The finger holding the talk button; a second one can't end the clip.
+  int? _talkPointer;
+
+  /// A clip started by a screen reader has no finger to lift, so leaving the
+  /// app ends it.
+  late final AppLifecycleListener _lifecycle;
   bool _isSendingVoiceNote = false;
   bool _isPlayingVoiceNote = false;
   bool _voiceNotesMuted = false;
@@ -143,6 +151,10 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
   void initState() {
     super.initState();
     _screenOpenedAt = DateTime.now();
+    _lifecycle = AppLifecycleListener(onHide: () {
+      _talkPointer = null;
+      _onMicUp();
+    });
     // Provider mutation and permission prompts both have to wait until after
     // the first frame — neither is legal from initState.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -699,7 +711,31 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
 
   void _onMicUp() {
     _micHeld = false;
+    // The pointer-up still arrives after the screen is gone; dispose() has
+    // stopped the recorder by then.
+    if (!mounted) return;
     unawaited(_stopRecordingVoiceNoteAndSend());
+  }
+
+  void _onTalkPointerDown(PointerDownEvent event) {
+    if (_talkPointer != null) return;
+    _talkPointer = event.pointer;
+    unawaited(_onMicDown());
+  }
+
+  void _onTalkPointerEnd(PointerEvent event) {
+    if (event.pointer != _talkPointer) return;
+    _talkPointer = null;
+    _onMicUp();
+  }
+
+  /// A screen reader can't hold, so its double-tap starts and the next sends.
+  void _toggleTalk() {
+    if (_isRecordingVoiceNote || _micStarting) {
+      _onMicUp();
+    } else {
+      unawaited(_onMicDown());
+    }
   }
 
   /// Starts recording on press-down. Mirrors this screen's other permission
@@ -769,7 +805,7 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
     }
   }
 
-  /// Stops on release (or on the gesture being cancelled) and sends the
+  /// Stops on release (or on the touch being cancelled) and sends the
   /// clip. A clip under 800ms is treated as an accidental tap — released
   /// and discarded with no error shown, never uploaded.
   Future<void> _stopRecordingVoiceNoteAndSend() async {
@@ -835,6 +871,7 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _broadcastTimer?.cancel();
     _staleTicker?.cancel();
     _heartbeatTimer?.cancel();
@@ -1044,6 +1081,7 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
                             bottom: 12,
                             child: FloatingActionButton.small(
                               heroTag: 'group-ride-fit',
+                              tooltip: context.l10n.groupRideShowEveryone,
                               onPressed: () => _fitToMembers(members),
                               backgroundColor: context.palette.surface,
                               child: Icon(Icons.center_focus_strong,
@@ -1073,9 +1111,9 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
     final label = _isRecordingVoiceNote
         ? context.l10n.recordingReleaseSend
         : busy
-            ? 'Sending…'
-            : _isPlayingVoiceNote
-                ? context.l10n.playing(_playingVoiceNoteSender ?? 'voice note')
+            ? context.l10n.sending
+            : _playingVoiceNoteSender != null
+                ? context.l10n.playing(_playingVoiceNoteSender!)
                 : context.l10n.holdTalk;
     final accent = _isRecordingVoiceNote
         ? context.palette.danger
@@ -1092,41 +1130,51 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
         child: Row(
           children: [
             Expanded(
-              child: GestureDetector(
-                onTapDown: (_) => unawaited(_onMicDown()),
-                onTapUp: (_) => _onMicUp(),
-                onTapCancel: _onMicUp,
-                child: Container(
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(context.shape.radiusLg),
-                    border: Border.all(color: accent),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (busy)
-                        SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: accent),
-                        )
-                      else
-                        Icon(
-                          _isRecordingVoiceNote ? Icons.mic : Icons.mic_none,
-                          color: accent,
-                          size: 20,
+              child: Semantics(
+                button: true, onTap: _toggleTalk,
+                // Listener, like HoldToStartButton: a tap recognizer gives up
+                // when the thumb slides, cutting the clip mid-sentence.
+                child: Listener(
+                  onPointerDown: _onTalkPointerDown,
+                  onPointerUp: _onTalkPointerEnd,
+                  onPointerCancel: _onTalkPointerEnd,
+                  child: Container(
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.1),
+                      borderRadius:
+                          BorderRadius.circular(context.shape.radiusLg),
+                      border: Border.all(color: accent),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (busy)
+                          SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: accent),
+                          )
+                        else
+                          Icon(
+                            _isRecordingVoiceNote ? Icons.mic : Icons.mic_none,
+                            color: accent,
+                            size: 20,
+                          ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600, color: accent),
+                          ),
                         ),
-                      const SizedBox(width: 8),
-                      Text(
-                        label,
-                        style: TextStyle(
-                            fontWeight: FontWeight.w600, color: accent),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1237,14 +1285,16 @@ class _MemberView {
 
   /// Human "last seen" text. Never claims a position is current when it
   /// isn't: no timestamp at all reads as "position age unknown", not "now".
-  String get lastSeenLabel {
-    if (position == null) return 'no position yet';
+  String lastSeenLabel(AppLocalizations l10n) {
+    if (position == null) return l10n.groupRideNoPosition;
     final a = age;
-    if (a == null) return 'position age unknown';
-    if (a.inSeconds < 10) return 'live';
-    if (a.inSeconds < 60) return 'last seen ${a.inSeconds}s ago';
-    if (a.inMinutes < 60) return 'last seen ${a.inMinutes}m ago';
-    return 'last seen ${a.inHours}h ago';
+    if (a == null) return l10n.groupRidePositionAgeUnknown;
+    if (a.inSeconds < 10) return l10n.feedLiveBadge;
+    return l10n.groupRideLastSeen(a.inSeconds < 60
+        ? l10n.timeAgoSeconds('${a.inSeconds}')
+        : a.inMinutes < 60
+            ? l10n.timeAgoMinutes('${a.inMinutes}')
+            : l10n.timeAgoHours('${a.inHours}'));
   }
 }
 
@@ -1378,9 +1428,7 @@ class _MemberRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final subtitle = view.isPending
         ? context.l10n.hasntJoinedYet
-        : view.isDeclined
-            ? 'Declined'
-            : view.lastSeenLabel;
+        : view.lastSeenLabel(context.l10n);
 
     return InkWell(
       onLongPress: onLongPress,
@@ -1425,7 +1473,7 @@ class _MemberRow extends StatelessWidget {
               subtitle,
               style: TextStyle(
                 fontSize: 12,
-                color: (!view.isPending && !view.isDeclined && view.isStale)
+                color: (!view.isPending && view.isStale)
                     ? context.palette.attention
                     : context.palette.textTertiary,
               ),
