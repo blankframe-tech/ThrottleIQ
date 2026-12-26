@@ -2945,6 +2945,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get openSettings => 'Buka Pengaturan';
 
   @override
+  String get placesCommunityNote =>
+      'Peta ini dibuat oleh rider seperti kamu. Makin banyak rider di sekitarmu menambah tempat, makin lengkap petanya. Tahu bengkel bagus? Tambahkan.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Riding lebih seru bareng teman. Ajak teman riding kamu.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'Aku rekam ride pakai ThrottleIQ. Pasang juga, yuk riding bareng: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'Belum ada tempat di sekitar sini';
 
   @override
@@ -5092,15 +5105,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get loadOlderMessages => 'Muat pesan lama';
 
   @override
-  String get jamLabelStart => 'Lagi kena macet';
-
-  @override
-  String get jamLabelRelease => 'Lepas dari macet';
-
-  @override
-  String get jamLabelBetaTag => 'BETA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes mnt riding';
   }
@@ -6433,13 +6437,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Dapat peringatan soal kecepatan berlebih, rem mendadak, dan kelelahan. ThrottleIQ belum mendeteksi kecelakaan dan belum menghubungi siapa pun untukmu.';
-
-  @override
-  String get tourCockpitJamTitle => 'Tandai kemacetan';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Ketuk \"Lagi kena macet\" saat terjebak dan \"Lepas dari macet\" saat sudah lancar, untuk bantu melatih deteksi macet.';
 
   @override
   String get tourAutoTitle => 'Pelacakan otomatis';

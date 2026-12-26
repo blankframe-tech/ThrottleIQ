@@ -2984,6 +2984,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get openSettings => 'Apri impostazioni';
 
   @override
+  String get placesCommunityNote =>
+      'Questa mappa la fanno motociclisti come te. Più luoghi aggiunge chi gira nella tua zona, più diventa utile. Conosci una buona officina? Aggiungila.';
+
+  @override
+  String get inviteFriendsNote =>
+      'In moto con gli amici è più bello. Invita le persone con cui giri.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'Registro i miei giri in moto con ThrottleIQ. Scaricala e vieni a girare con me: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'Ancora nessun luogo nelle vicinanze';
 
   @override
@@ -5149,15 +5162,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get loadOlderMessages => 'Carica messaggi precedenti';
 
   @override
-  String get jamLabelStart => 'Sono nel traffico';
-
-  @override
-  String get jamLabelRelease => 'Traffico finito';
-
-  @override
-  String get jamLabelBetaTag => 'BETA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes min in sella';
   }
@@ -6516,13 +6520,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Ricevi avvisi per velocità oltre il limite, frenate brusche e stanchezza. ThrottleIQ per ora non rileva gli incidenti e non contatta nessuno al posto tuo.';
-
-  @override
-  String get tourCockpitJamTitle => 'Segnala il traffico';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Tocca \"Sono nel traffico\" quando resti bloccato e \"Traffico finito\" quando si libera, per aiutare a migliorare il rilevamento del traffico.';
 
   @override
   String get tourAutoTitle => 'Rilevamento automatico';

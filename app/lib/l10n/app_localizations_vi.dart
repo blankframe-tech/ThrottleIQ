@@ -2940,6 +2940,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get openSettings => 'Mở Cài đặt';
 
   @override
+  String get placesCommunityNote =>
+      'Bản đồ này do các biker như bạn cùng làm. Càng nhiều biker quanh bạn thêm địa điểm, bản đồ càng hữu ích. Biết tiệm sửa xe nào tốt? Thêm vào nhé.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Đi cùng bạn bè vui hơn. Hãy mời những người hay chạy xe cùng bạn.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'Mình ghi lại các chuyến đi bằng ThrottleIQ. Tải về rồi đi cùng mình nhé: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'Chưa có địa điểm nào gần đây';
 
   @override
@@ -5085,15 +5098,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loadOlderMessages => 'Tải tin nhắn cũ hơn';
 
   @override
-  String get jamLabelStart => 'Tôi đang kẹt xe';
-
-  @override
-  String get jamLabelRelease => 'Hết kẹt xe';
-
-  @override
-  String get jamLabelBetaTag => 'BETA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes phút chạy xe';
   }
@@ -6424,13 +6428,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Nhận cảnh báo quá tốc độ, phanh gấp và mệt mỏi. ThrottleIQ hiện chưa có khả năng phát hiện tai nạn và chưa thể liên hệ với ai thay bạn.';
-
-  @override
-  String get tourCockpitJamTitle => 'Đánh dấu kẹt xe';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Chạm \"Tôi đang kẹt xe\" khi bị kẹt và \"Hết kẹt xe\" khi đường thông, để giúp huấn luyện tính năng nhận diện kẹt xe.';
 
   @override
   String get tourAutoTitle => 'Tự động ghi';

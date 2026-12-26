@@ -20,7 +20,6 @@ import 'onboarding_manifest.dart';
 import 'onboarding_tour_provider.dart';
 import '../widgets/onboarding_slide_page.dart';
 import '../widgets/tour_floating_banner.dart';
-import '../../../ride/presentation/providers/jam_label_provider.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/utils/parse_localized_number.dart';
@@ -553,7 +552,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget _buildTour() {
     final slides = onboardingSlides(
       context.l10n,
-      showJamLabelling: ref.watch(canLabelJamsProvider),
       modules: ref.watch(appModulesProvider),
     );
     // A module turned off on a "Show me" trip to Settings shrinks the list

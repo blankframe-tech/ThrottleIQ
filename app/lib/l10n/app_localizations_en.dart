@@ -2957,6 +2957,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openSettings => 'Open Settings';
 
   @override
+  String get placesCommunityNote =>
+      'This map is built by riders like you. The more riders near you add places, the better it gets. Know a good garage? Add it.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Riding is better with friends. Invite the people you ride with.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'I record my rides with ThrottleIQ. Get it and ride with me: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'No places nearby yet';
 
   @override
@@ -5116,15 +5129,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadOlderMessages => 'Load older messages';
 
   @override
-  String get jamLabelStart => 'I\'m in a jam';
-
-  @override
-  String get jamLabelRelease => 'Jam released';
-
-  @override
-  String get jamLabelBetaTag => 'BETA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes min riding';
   }
@@ -6469,13 +6473,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Get warned about overspeed, hard braking and fatigue. ThrottleIQ does not detect crashes or contact anyone for you yet.';
-
-  @override
-  String get tourCockpitJamTitle => 'Label traffic jams';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Tap \"I\'m in a jam\" when you get stuck and \"Jam released\" when it clears, to help train jam detection.';
 
   @override
   String get tourAutoTitle => 'Auto tracking';

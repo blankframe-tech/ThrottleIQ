@@ -190,3 +190,7 @@ DOCS/private/
 # Ride recordings carry home locations: never commit them (public repo).
 DOCS/**/*.gpx
 DOCS/**/thisweek/ride_*/
+
+# Local agent and its work list
+.claude/agents/globalizer.md
+.claude/globalizer/

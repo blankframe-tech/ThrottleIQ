@@ -2974,6 +2974,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get openSettings => 'Abrir Ajustes';
 
   @override
+  String get placesCommunityNote =>
+      'Este mapa é feito por motociclistas como você. Quanto mais gente perto de você adicionar lugares, melhor ele fica. Conhece uma boa oficina? Adicione.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Rodar com amigos é melhor. Convide quem anda de moto com você.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'Registro meus rolês de moto com o ThrottleIQ. Baixe e venha rodar comigo: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'Nenhum lugar por perto ainda';
 
   @override
@@ -5138,15 +5151,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get loadOlderMessages => 'Carregar mensagens antigas';
 
   @override
-  String get jamLabelStart => 'Preso no trânsito';
-
-  @override
-  String get jamLabelRelease => 'Trânsito liberado';
-
-  @override
-  String get jamLabelBetaTag => 'BETA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes min rodando';
   }
@@ -6504,13 +6508,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Receba avisos de excesso de velocidade, freada brusca e fadiga. O ThrottleIQ ainda não detecta acidentes nem entra em contato com ninguém por você.';
-
-  @override
-  String get tourCockpitJamTitle => 'Marque engarrafamentos';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Toque em \"Preso no trânsito\" quando parar e em \"Trânsito liberado\" quando andar, para ajudar a treinar a detecção de engarrafamento.';
 
   @override
   String get tourAutoTitle => 'Detecção automática';

@@ -2957,6 +2957,19 @@ class AppLocalizationsUr extends AppLocalizations {
   String get openSettings => 'سیٹنگز کھولیں';
 
   @override
+  String get placesCommunityNote =>
+      'یہ نقشہ آپ جیسے رائیڈرز بناتے ہیں۔ آپ کے آس پاس کے رائیڈرز جتنی زیادہ جگہیں شامل کریں گے، یہ اتنا ہی بہتر ہوگا۔ کوئی اچھی ورکشاپ جانتے ہیں؟ شامل کر دیں۔';
+
+  @override
+  String get inviteFriendsNote =>
+      'دوستوں کے ساتھ رائیڈ کا مزہ ہی اور ہے۔ جن کے ساتھ بائیک چلاتے ہیں، انہیں بلائیں۔';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'میری رائیڈز ThrottleIQ میں ریکارڈ ہوتی ہیں۔ ڈاؤن لوڈ کریں اور ساتھ چلیں: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'آس پاس ابھی کوئی جگہ نہیں';
 
   @override
@@ -5109,15 +5122,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get loadOlderMessages => 'پرانے میسجز لوڈ کریں';
 
   @override
-  String get jamLabelStart => 'میں جام میں ہوں';
-
-  @override
-  String get jamLabelRelease => 'جام کھل گیا';
-
-  @override
-  String get jamLabelBetaTag => 'آزمائشی';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes منٹ رائیڈنگ';
   }
@@ -6465,13 +6469,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'اوور اسپیڈ، سخت بریک اور تھکاوٹ پر وارننگ ملتی ہے۔ ThrottleIQ ابھی نہ حادثے کا پتا لگاتا ہے، نہ آپ کی طرف سے کسی سے رابطہ کرتا ہے۔';
-
-  @override
-  String get tourCockpitJamTitle => 'ٹریفک جام پر نشان لگائیں';
-
-  @override
-  String get tourCockpitJamBody =>
-      'پھنس جائیں تو \"میں جام میں ہوں\" اور کھل جائے تو \"جام کھل گیا\" پر ٹیپ کریں، اس سے جام پہچاننا بہتر ہوتا ہے۔';
 
   @override
   String get tourAutoTitle => 'آٹو ٹریکنگ';

@@ -187,7 +187,6 @@ class _PointerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final shape = context.shape;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -211,26 +210,6 @@ class _PointerTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (pointer.isBeta) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(shape.radiusSm),
-                        border: Border.all(color: palette.textSecondary),
-                      ),
-                      child: Text(
-                        context.l10n.jamLabelBetaTag,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.6,
-                          color: palette.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
               const SizedBox(height: 4),

@@ -2964,6 +2964,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get openSettings => 'Instellingen openen';
 
   @override
+  String get placesCommunityNote =>
+      'Deze kaart wordt gemaakt door rijders zoals jij. Hoe meer rijders bij jou in de buurt plekken toevoegen, hoe beter hij wordt. Ken je een goede werkplaats? Voeg hem toe.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Samen rijden is leuker. Nodig de mensen uit met wie je rijdt.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'Ik leg mijn ritten vast met ThrottleIQ. Download het en rijd mee: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'Nog geen plekken in de buurt';
 
   @override
@@ -5124,15 +5137,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get loadOlderMessages => 'Oudere berichten laden';
 
   @override
-  String get jamLabelStart => 'Ik sta in de file';
-
-  @override
-  String get jamLabelRelease => 'File voorbij';
-
-  @override
-  String get jamLabelBetaTag => 'BÈTA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes min gereden';
   }
@@ -6486,13 +6490,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Krijg een waarschuwing bij te hard rijden, hard remmen en vermoeidheid. ThrottleIQ detecteert nog geen crashes en neemt voor jou nog met niemand contact op.';
-
-  @override
-  String get tourCockpitJamTitle => 'Files aangeven';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Tik op \"Ik sta in de file\" als je vaststaat en op \"File voorbij\" als het weer rijdt. Zo help je de fileherkenning trainen.';
 
   @override
   String get tourAutoTitle => 'Autotracking';

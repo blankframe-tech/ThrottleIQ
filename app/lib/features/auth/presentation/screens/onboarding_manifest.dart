@@ -65,7 +65,6 @@ class SlidePointer {
     required this.description,
     required this.icon,
     this.at,
-    this.isBeta = false,
   });
 
   /// 1-based index badge (1, 2, 3…).
@@ -83,9 +82,6 @@ class SlidePointer {
   /// Where the element sits on the step's screenshot, as fractions of its
   /// width and height. Null when the element isn't on that screen.
   final Offset? at;
-
-  /// Beta-only control, shown with a BETA tag.
-  final bool isBeta;
 }
 
 /// A single step of the feature tour.
@@ -139,10 +135,6 @@ const int kOnboardingSlideCount = 9;
 /// (Maintenance last: it is its own tab when ride tracking is off), then the
 /// community tabs.
 ///
-/// [showJamLabelling] adds the beta "I'm in a jam" callout to the cockpit
-/// step; pass `canLabelJamsProvider` so only riders who actually see that
-/// control on the live ride screen are told about it.
-///
 /// [modules] is the rider's Settings → Your ThrottleIQ choice: steps for a
 /// module they turned off are left out and the rest skip callouts about it,
 /// so the tour shows only the app they kept.
@@ -153,7 +145,6 @@ const int kOnboardingSlideCount = 9;
 ///   3. The manifest version must be bumped whenever this list changes.
 List<OnboardingSlide> onboardingSlides(
   AppLocalizations l10n, {
-  bool showJamLabelling = false,
   AppModules modules = const AppModules(),
 }) =>
     [
@@ -224,14 +215,6 @@ List<OnboardingSlide> onboardingSlides(
               description: l10n.tourCockpitSafetyBody,
               icon: Icons.health_and_safety_outlined,
             ),
-            if (showJamLabelling)
-              SlidePointer(
-                number: 4,
-                title: l10n.tourCockpitJamTitle,
-                description: l10n.tourCockpitJamBody,
-                icon: Icons.traffic_outlined,
-                isBeta: true,
-              ),
           ],
         ),
 

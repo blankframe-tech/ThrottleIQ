@@ -3992,6 +3992,12 @@
   "@openSettings": {
     "description": "Text in places_list_screen."
   },
+  "placesCommunityNote": "This map is built by riders like you. The more riders near you add places, the better it gets. Know a good garage? Add it.",
+  "@placesCommunityNote": {"description": "Places tab with nothing nearby: why it is empty, and what the rider can do about it."},
+  "inviteFriendsNote": "Riding is better with friends. Invite the people you ride with.",
+  "@inviteFriendsNote": {"description": "Above the Invite friends button on an empty feed."},
+  "inviteFriendsMessage": "I record my rides with ThrottleIQ. Get it and ride with me: {url}",
+  "@inviteFriendsMessage": {"description": "Text the rider sends a friend. url is the Google Play link.", "placeholders": {"url": {"type": "String"}}},
   "noPlacesNearbyYet": "No places nearby yet",
   "@noPlacesNearbyYet": {
     "description": "Text in places_list_screen."
@@ -7093,18 +7099,6 @@
   "@loadOlderMessages": {
     "description": "Chat room: fetch earlier messages."
   },
-  "jamLabelStart": "I'm in a jam",
-  "@jamLabelStart": {
-    "description": "Beta-only active ride button: rider marks that they are stuck in traffic now."
-  },
-  "jamLabelRelease": "Jam released",
-  "@jamLabelRelease": {
-    "description": "Beta-only active ride button: rider marks that the traffic jam has cleared. Followed by a mm:ss timer."
-  },
-  "jamLabelBetaTag": "BETA",
-  "@jamLabelBetaTag": {
-    "description": "Small tag on beta-only controls."
-  },
   "notifDigestRideTime": " \u00b7 {minutes} min riding",
   "@notifDigestRideTime": {
     "description": "Appended to the day-end summary notification: total ride time today, jam stops included.",
@@ -8942,14 +8936,6 @@
   "tourCockpitSafetyBody": "Get warned about overspeed, hard braking and fatigue. ThrottleIQ does not detect crashes or contact anyone for you yet.",
   "@tourCockpitSafetyBody": {
     "description": "Feature tour, live ride step: explains ride alerts and that crashes are not detected."
-  },
-  "tourCockpitJamTitle": "Label traffic jams",
-  "@tourCockpitJamTitle": {
-    "description": "Feature tour, live ride step: callout about the beta jam-labelling buttons (only shown to beta testers)."
-  },
-  "tourCockpitJamBody": "Tap \"I'm in a jam\" when you get stuck and \"Jam released\" when it clears, to help train jam detection.",
-  "@tourCockpitJamBody": {
-    "description": "Feature tour, live ride step: explains the beta jam-labelling buttons."
   },
   "tourAutoTitle": "Auto tracking",
   "@tourAutoTitle": {

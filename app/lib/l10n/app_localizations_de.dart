@@ -2971,6 +2971,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get openSettings => 'Einstellungen öffnen';
 
   @override
+  String get placesCommunityNote =>
+      'Diese Karte entsteht durch Fahrer wie dich. Je mehr Leute in deiner Gegend Orte eintragen, desto besser wird sie. Du kennst eine gute Werkstatt? Trag sie ein.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Mit Freunden fährt es sich besser. Lade die Leute ein, mit denen du fährst.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'Ich zeichne meine Touren mit ThrottleIQ auf. Hol es dir und fahr mit: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'Noch keine Orte in der Nähe';
 
   @override
@@ -5146,15 +5159,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loadOlderMessages => 'Ältere Nachrichten laden';
 
   @override
-  String get jamLabelStart => 'Stehe im Stau';
-
-  @override
-  String get jamLabelRelease => 'Stau vorbei';
-
-  @override
-  String get jamLabelBetaTag => 'BETA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes min gefahren';
   }
@@ -6511,13 +6515,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Du wirst bei zu hohem Tempo, hartem Bremsen und Müdigkeit gewarnt. ThrottleIQ erkennt noch keine Unfälle und kontaktiert auch niemanden für dich.';
-
-  @override
-  String get tourCockpitJamTitle => 'Staus markieren';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Tippe auf „Stehe im Stau“, wenn du feststeckst, und auf „Stau vorbei“, wenn es weitergeht. So hilfst du, die Stauerkennung zu trainieren.';
 
   @override
   String get tourAutoTitle => 'Auto-Tracking';

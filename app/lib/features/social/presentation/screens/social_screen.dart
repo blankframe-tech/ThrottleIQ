@@ -28,6 +28,7 @@ import '../widgets/follow_button.dart';
 import '../widgets/shared_ride_feed_card.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../shared/widgets/invite_friends_button.dart';
 
 part 'social_search.dart';
 part 'social_feed_tab.dart';

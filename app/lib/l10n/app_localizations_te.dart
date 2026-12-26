@@ -2966,6 +2966,19 @@ class AppLocalizationsTe extends AppLocalizations {
   String get openSettings => 'సెట్టింగ్స్ తెరువు';
 
   @override
+  String get placesCommunityNote =>
+      'ఈ మ్యాప్‌ను మీలాంటి రైడర్లే తయారు చేస్తారు. మీ దగ్గరి రైడర్లు ఎన్ని ప్లేస్‌లు జోడిస్తే ఇది అంత బాగుంటుంది. మంచి మెకానిక్ షాప్ తెలుసా? జోడించండి.';
+
+  @override
+  String get inviteFriendsNote =>
+      'ఫ్రెండ్స్‌తో రైడ్ ఇంకా బాగుంటుంది. మీతో రైడ్ చేసేవాళ్లను పిలవండి.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'నా రైడ్‌లను ThrottleIQలో రికార్డ్ చేస్తాను. డౌన్‌లోడ్ చేసుకుని నాతో రైడ్ చేయండి: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'దగ్గర్లో ఇంకా ప్లేస్‌లు లేవు';
 
   @override
@@ -5129,15 +5142,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get loadOlderMessages => 'పాత మెసేజ్‌లు లోడ్ చేయి';
 
   @override
-  String get jamLabelStart => 'జామ్‌లో ఉన్నా';
-
-  @override
-  String get jamLabelRelease => 'జామ్ క్లియర్';
-
-  @override
-  String get jamLabelBetaTag => 'బీటా';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes నిమి రైడింగ్';
   }
@@ -6488,13 +6492,6 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'ఓవర్‌స్పీడ్, సడన్ బ్రేక్, అలసట గురించి వార్నింగ్ వస్తుంది. ThrottleIQ ఇంకా యాక్సిడెంట్‌లను గుర్తించదు, మీ తరఫున ఎవరినీ సంప్రదించదు.';
-
-  @override
-  String get tourCockpitJamTitle => 'ట్రాఫిక్ జామ్‌లను గుర్తు పెట్టండి';
-
-  @override
-  String get tourCockpitJamBody =>
-      'జామ్ గుర్తింపును మెరుగుపరచడానికి సాయంగా, ఇరుక్కున్నప్పుడు \"జామ్‌లో ఉన్నా\", క్లియర్ అయ్యాక \"జామ్ క్లియర్\" నొక్కండి.';
 
   @override
   String get tourAutoTitle => 'ఆటో ట్రాకింగ్';

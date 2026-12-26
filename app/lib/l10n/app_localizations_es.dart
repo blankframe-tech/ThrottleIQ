@@ -2975,6 +2975,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openSettings => 'Abrir Ajustes';
 
   @override
+  String get placesCommunityNote =>
+      'Este mapa lo hacen motociclistas como tú. Cuantos más lugares agreguen cerca de ti, mejor será. ¿Conoces un buen taller? Agrégalo.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Rodar con amigos es mejor. Invita a la gente con la que sales en moto.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'Registro mis salidas en moto con ThrottleIQ. Descárgala y rueda conmigo: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'Aún no hay lugares cerca';
 
   @override
@@ -5141,15 +5154,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loadOlderMessages => 'Cargar mensajes anteriores';
 
   @override
-  String get jamLabelStart => 'Estoy en un atasco';
-
-  @override
-  String get jamLabelRelease => 'Atasco superado';
-
-  @override
-  String get jamLabelBetaTag => 'BETA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes min de viaje';
   }
@@ -6505,13 +6509,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Recibe avisos por exceso de velocidad, frenadas bruscas y fatiga. ThrottleIQ todavía no detecta accidentes ni contacta a nadie por ti.';
-
-  @override
-  String get tourCockpitJamTitle => 'Marca los atascos';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Toca \"Estoy en un atasco\" cuando te quedes parado y \"Atasco superado\" cuando se despeje, para ayudar a entrenar la detección de atascos.';
 
   @override
   String get tourAutoTitle => 'Detección automática';

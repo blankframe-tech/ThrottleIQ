@@ -734,9 +734,8 @@ service cloud.firestore {
           allow read, write: if request.auth.uid == uid;
         }
 
-        // Beta jam labels ("I'm in a jam" / "Jam released"), written only by
-        // internal testers gated in the app (beta_testers.dart). Owner-only
-        // like the track they're analysed against.
+        // Beta jam labels, dropped in build 54: older builds still write them,
+        // and account deletion clears them. Owner-only like the track.
         match /jamLabels/{labelId} {
           allow read, write: if request.auth.uid == uid;
         }

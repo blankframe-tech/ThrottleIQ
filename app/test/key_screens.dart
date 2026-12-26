@@ -20,7 +20,6 @@ import 'package:throttleiq/features/auth/presentation/screens/register_screen.da
 import 'package:throttleiq/features/poi_directory/domain/entities/place_entity.dart';
 import 'package:throttleiq/features/profile/presentation/screens/advanced_settings_screen.dart';
 import 'package:throttleiq/features/ride/domain/entities/ride_entity.dart';
-import 'package:throttleiq/features/ride/presentation/providers/jam_label_provider.dart';
 import 'package:throttleiq/features/ride/presentation/providers/live_ride_places_provider.dart';
 import 'package:throttleiq/features/ride/presentation/providers/ride_recording_provider.dart';
 import 'package:throttleiq/features/ride/presentation/screens/active_ride_screen.dart';
@@ -273,7 +272,6 @@ Future<void> pumpKeyScreen(
     overrides: [
       rideRecordingProvider.overrideWith((ref) => _FakeRecorder(recording)),
       liveRidePlacesProvider.overrideWith((ref) => _NoPlaces()),
-      canLabelJamsProvider.overrideWithValue(false),
       authNotifierProvider.overrideWith((ref) => _FakeAuth()),
       firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
       rideDetailProvider.overrideWith((ref, id) async => _done),

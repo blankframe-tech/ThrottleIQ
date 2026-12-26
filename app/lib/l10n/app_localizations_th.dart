@@ -2917,6 +2917,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get openSettings => 'เปิดการตั้งค่า';
 
   @override
+  String get placesCommunityNote =>
+      'แผนที่นี้สร้างโดยไบค์เกอร์อย่างคุณ ยิ่งคนแถวนี้เพิ่มสถานที่มาก แผนที่ก็ยิ่งดี รู้จักอู่ดีๆ ไหม เพิ่มเลย';
+
+  @override
+  String get inviteFriendsNote =>
+      'ขี่กับเพื่อนสนุกกว่า ชวนคนที่ขี่ด้วยกันมาเลย';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'ฉันบันทึกทริปด้วย ThrottleIQ โหลดแล้วมาขี่ด้วยกัน: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'ยังไม่มีสถานที่ใกล้เคียง';
 
   @override
@@ -5045,15 +5058,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get loadOlderMessages => 'โหลดข้อความเก่า';
 
   @override
-  String get jamLabelStart => 'รถติดอยู่';
-
-  @override
-  String get jamLabelRelease => 'หายติดแล้ว';
-
-  @override
-  String get jamLabelBetaTag => 'เบต้า';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · ขี่ $minutes นาที';
   }
@@ -6371,13 +6375,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'เตือนเมื่อความเร็วเกิน เบรกกะทันหัน และเหนื่อยล้า ตอนนี้ ThrottleIQ ยังตรวจจับอุบัติเหตุหรือติดต่อใครแทนคุณไม่ได้';
-
-  @override
-  String get tourCockpitJamTitle => 'ช่วยระบุช่วงรถติด';
-
-  @override
-  String get tourCockpitJamBody =>
-      'แตะ \"รถติดอยู่\" เมื่อติดอยู่กับที่ และ \"หายติดแล้ว\" เมื่อรถเริ่มไหล เพื่อช่วยฝึกระบบตรวจจับรถติด';
 
   @override
   String get tourAutoTitle => 'ติดตามอัตโนมัติ';

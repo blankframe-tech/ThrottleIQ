@@ -8,6 +8,7 @@ import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../shared/widgets/invite_friends_button.dart';
 import '../../domain/entities/place_entity.dart';
 import '../../domain/places_query.dart';
 import '../../domain/wide_search.dart';
@@ -517,7 +518,8 @@ class _PlacesExplorer extends ConsumerWidget {
                   content = PlacesStatusPanel(
                     icon: Icons.travel_explore_outlined,
                     title: l10n.placesScanOsmTitle,
-                    body: wideNote ?? l10n.placesScanOsmBody,
+                    body: '${wideNote ?? l10n.placesScanOsmBody}\n\n'
+                        '${l10n.placesCommunityNote}',
                     actions: [
                       ElevatedButton.icon(
                         onPressed: importing ? null : onImport,
@@ -551,6 +553,7 @@ class _PlacesExplorer extends ConsumerWidget {
                         icon: const Icon(Icons.add, size: 18),
                         label: Text(l10n.addPlaceLower),
                       ),
+                      const InviteFriendsButton(),
                     ],
                   );
                 } else if (hits.isEmpty) {

@@ -128,6 +128,9 @@ class _SimpleBikeNearbyState extends ConsumerState<SimpleBikeNearby> {
           Text(title, style: Theme.of(context).textTheme.titleSmall),
           ..._list(context, l10n, nearest(category)),
         ],
+        if (nearest(PlaceCategory.garage).isEmpty)
+          Text(l10n.placesCommunityNote,
+              style: TextStyle(color: context.palette.textSecondary)),
       ],
     );
   }

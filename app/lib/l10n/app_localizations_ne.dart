@@ -2945,6 +2945,19 @@ class AppLocalizationsNe extends AppLocalizations {
   String get openSettings => 'सेटिङ खोल्नुहोस्';
 
   @override
+  String get placesCommunityNote =>
+      'यो म्याप तपाईंजस्तै राइडरले बनाएका हुन्। वरपरका राइडरले जति धेरै ठाउँ थप्छन्, यो त्यति राम्रो हुन्छ। राम्रो वर्कशप थाहा छ? थपिदिनुहोस्।';
+
+  @override
+  String get inviteFriendsNote =>
+      'साथीहरूसँग राइड झन् रमाइलो हुन्छ। सँगै चलाउने साथीलाई बोलाउनुहोस्।';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'म ThrottleIQ मा राइड रेकर्ड गर्छु। डाउनलोड गर्नुहोस्, सँगै चलाऔं: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'वरपर अहिले कुनै ठाउँ छैन';
 
   @override
@@ -5095,15 +5108,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get loadOlderMessages => 'पुराना म्यासेज लोड गर्नुहोस्';
 
   @override
-  String get jamLabelStart => 'म जाममा छु';
-
-  @override
-  String get jamLabelRelease => 'जाम खुल्यो';
-
-  @override
-  String get jamLabelBetaTag => 'बिटा';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes मिनेट राइड';
   }
@@ -6436,13 +6440,6 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'ओभरस्पिड, हार्ड ब्रेक र थकानमा चेतावनी पाउनुहोस्। ThrottleIQ ले अहिले दुर्घटना पत्ता लगाउँदैन र तपाईंका लागि कसैलाई सम्पर्क पनि गर्दैन।';
-
-  @override
-  String get tourCockpitJamTitle => 'जामको चिनो लगाउनुहोस्';
-
-  @override
-  String get tourCockpitJamBody =>
-      'जाममा पर्दा \"म जाममा छु\" र खुलेपछि \"जाम खुल्यो\" थिच्नुहोस्, यसले एपलाई जाम चिन्न सिकाउन सघाउँछ।';
 
   @override
   String get tourAutoTitle => 'अटो ट्र्याकिङ';

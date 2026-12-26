@@ -2961,6 +2961,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get openSettings => 'Öppna inställningar';
 
   @override
+  String get placesCommunityNote =>
+      'Den här kartan görs av förare som du. Ju fler i närheten som lägger till platser, desto bättre blir den. Vet du en bra verkstad? Lägg till den.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Det är roligare att köra med vänner. Bjud in dem du brukar köra med.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'Jag spelar in mina turer med ThrottleIQ. Skaffa den och kör med mig: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'Inga platser i närheten ännu';
 
   @override
@@ -5119,15 +5132,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get loadOlderMessages => 'Läs in äldre meddelanden';
 
   @override
-  String get jamLabelStart => 'Jag sitter i kö';
-
-  @override
-  String get jamLabelRelease => 'Kön har släppt';
-
-  @override
-  String get jamLabelBetaTag => 'BETA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes min körning';
   }
@@ -6478,13 +6482,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Få varningar om för hög fart, hårdbromsning och trötthet. ThrottleIQ upptäcker ännu inte krascher och kontaktar ingen åt dig.';
-
-  @override
-  String get tourCockpitJamTitle => 'Markera köer';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Tryck på ”Jag sitter i kö” när du fastnar och ”Kön har släppt” när det lossnar, så hjälper du till att träna köigenkänningen.';
 
   @override
   String get tourAutoTitle => 'Autospårning';

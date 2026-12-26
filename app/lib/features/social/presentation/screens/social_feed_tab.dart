@@ -179,6 +179,13 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                               style: TextStyle(
                                   color: context.palette.textSecondary,
                                   fontSize: 16)),
+                          const SizedBox(height: 8),
+                          Text(context.l10n.inviteFriendsNote,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  color: context.palette.textSecondary)),
+                          const SizedBox(height: 12),
+                          const InviteFriendsButton(),
                           if (canLoadOlder)
                             _FeedFooter(
                               isLoading: feed.isLoadingMore,

@@ -11,7 +11,6 @@ import 'package:throttleiq/features/auth/presentation/screens/onboarding_manifes
 import 'package:throttleiq/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:throttleiq/features/auth/presentation/widgets/onboarding_slide_page.dart';
 import 'package:throttleiq/features/auth/presentation/widgets/tour_floating_banner.dart';
-import 'package:throttleiq/features/ride/presentation/providers/jam_label_provider.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
 
@@ -24,7 +23,6 @@ final _en = AppLocalizationsEn();
 Widget _app({
   AppAppearance appearance = AppAppearance.defaultAppearance,
   Locale locale = const Locale('en'),
-  bool jam = false,
   bool reduceMotion = true,
   double textScale = 1,
 }) {
@@ -64,7 +62,6 @@ Widget _app({
   return ProviderScope(
     overrides: [
       currentUserProvider.overrideWith((ref) => null),
-      canLabelJamsProvider.overrideWith((ref) => jam),
     ],
     child: MaterialApp.router(
       theme: AppTheme.build(appearance),
@@ -194,7 +191,6 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         currentUserProvider.overrideWith((ref) => null),
-        canLabelJamsProvider.overrideWith((ref) => false),
       ],
       child: MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -238,23 +234,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('beta riders see the jam-labelling callout on the cockpit step',
-      (tester) async {
-    await _setSize(tester, const Size(390, 844));
-    await tester.pumpWidget(_app(jam: true));
-    await _settle(tester);
-    await _tap(tester, 'tour-next'); // → cockpit
-    expect(find.text(_en.tourCockpitTitle), findsOneWidget);
-    // No scrolling: the step fits on one screen (owner, 2026-10-25).
-    expect(
-        find.descendant(
-            of: find.byKey(const ValueKey('ride_cockpit')),
-            matching: find.byType(Scrollable)),
-        findsNothing);
-    expect(find.text(_en.tourCockpitJamTitle).hitTestable(), findsOneWidget);
-    expect(find.text(_en.jamLabelBetaTag), findsOneWidget);
-  });
-
   testWidgets('renders every step in both themes', (tester) async {
     await _setSize(tester, const Size(390, 844));
     for (final brightness in Brightness.values) {
@@ -278,7 +257,7 @@ void main() {
         'fits a small phone at a large text size without overflow '
         '(${locale.languageCode})', (tester) async {
       await _setSize(tester, const Size(320, 568));
-      await tester.pumpWidget(_app(locale: locale, jam: true, textScale: 1.3));
+      await tester.pumpWidget(_app(locale: locale, textScale: 1.3));
       await _settle(tester);
       final l10n = lookupAppLocalizations(locale);
       for (var i = 0; i < kOnboardingSlideCount; i++) {

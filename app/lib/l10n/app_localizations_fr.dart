@@ -2983,6 +2983,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openSettings => 'Ouvrir les Réglages';
 
   @override
+  String get placesCommunityNote =>
+      'Cette carte est faite par des motards comme toi. Plus il y a de lieux ajoutés près de chez toi, plus elle est utile. Tu connais un bon garage ? Ajoute-le.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Rouler entre amis, c\'est mieux. Invite ceux avec qui tu roules.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'J\'enregistre mes sorties moto avec ThrottleIQ. Installe-la et viens rouler avec moi : $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'Aucun lieu à proximité';
 
   @override
@@ -5154,15 +5167,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loadOlderMessages => 'Charger les anciens messages';
 
   @override
-  String get jamLabelStart => 'Je suis dans un bouchon';
-
-  @override
-  String get jamLabelRelease => 'Sorti du bouchon';
-
-  @override
-  String get jamLabelBetaTag => 'BÊTA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes min de route';
   }
@@ -6517,13 +6521,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Reçois une alerte en cas d\'excès de vitesse, de freinage brusque ou de fatigue. ThrottleIQ ne détecte pas encore les accidents et ne contacte encore personne à ta place.';
-
-  @override
-  String get tourCockpitJamTitle => 'Signale les bouchons';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Touche « Je suis dans un bouchon » quand tu es coincé et « Sorti du bouchon » quand ça se dégage, pour aider à entraîner la détection des bouchons.';
 
   @override
   String get tourAutoTitle => 'Suivi auto';

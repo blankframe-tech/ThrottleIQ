@@ -2931,6 +2931,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get openSettings => 'সেটিংস খুলুন';
 
   @override
+  String get placesCommunityNote =>
+      'এই ম্যাপ আপনার মতো রাইডাররাই বানান। আশপাশের রাইডাররা যত জায়গা যোগ করবেন, এটা তত কাজের হবে। ভালো কোনো গ্যারেজ চেনেন? যোগ করে দিন।';
+
+  @override
+  String get inviteFriendsNote =>
+      'বন্ধুদের সাথে রাইড আরও জমে। যাদের সাথে চালান, তাদের ডাকুন।';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'আমি ThrottleIQ দিয়ে রাইড রেকর্ড করি। নামিয়ে নিন, একসাথে চালাই: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'কাছে এখনো কোনো জায়গা নেই';
 
   @override
@@ -5062,15 +5075,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loadOlderMessages => 'পুরনো মেসেজ লোড করুন';
 
   @override
-  String get jamLabelStart => 'আমি জ্যামে আছি';
-
-  @override
-  String get jamLabelRelease => 'জ্যাম ছেড়েছে';
-
-  @override
-  String get jamLabelBetaTag => 'বেটা';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes মিনিট রাইড';
   }
@@ -6392,13 +6396,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'অতিরিক্ত গতি, হঠাৎ ব্রেক ও ক্লান্তি নিয়ে সতর্কবার্তা পান। ThrottleIQ এখনো দুর্ঘটনা ধরে না বা আপনার হয়ে কাউকে খবর দেয় না।';
-
-  @override
-  String get tourCockpitJamTitle => 'জ্যাম চিহ্নিত করুন';
-
-  @override
-  String get tourCockpitJamBody =>
-      'আটকে গেলে \"আমি জ্যামে আছি\" আর ছাড়লে \"জ্যাম ছেড়েছে\" ট্যাপ করুন; এতে জ্যাম শনাক্তকরণ আরও ভালো হয়।';
 
   @override
   String get tourAutoTitle => 'অটো ট্র্যাকিং';

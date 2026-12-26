@@ -5231,6 +5231,24 @@ abstract class AppLocalizations {
   /// **'Open Settings'**
   String get openSettings;
 
+  /// Places tab with nothing nearby: why it is empty, and what the rider can do about it.
+  ///
+  /// In en, this message translates to:
+  /// **'This map is built by riders like you. The more riders near you add places, the better it gets. Know a good garage? Add it.'**
+  String get placesCommunityNote;
+
+  /// Above the Invite friends button on an empty feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Riding is better with friends. Invite the people you ride with.'**
+  String get inviteFriendsNote;
+
+  /// Text the rider sends a friend. url is the Google Play link.
+  ///
+  /// In en, this message translates to:
+  /// **'I record my rides with ThrottleIQ. Get it and ride with me: {url}'**
+  String inviteFriendsMessage(String url);
+
   /// Text in places_list_screen.
   ///
   /// In en, this message translates to:
@@ -8846,24 +8864,6 @@ abstract class AppLocalizations {
   /// **'Load older messages'**
   String get loadOlderMessages;
 
-  /// Beta-only active ride button: rider marks that they are stuck in traffic now.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m in a jam'**
-  String get jamLabelStart;
-
-  /// Beta-only active ride button: rider marks that the traffic jam has cleared. Followed by a mm:ss timer.
-  ///
-  /// In en, this message translates to:
-  /// **'Jam released'**
-  String get jamLabelRelease;
-
-  /// Small tag on beta-only controls.
-  ///
-  /// In en, this message translates to:
-  /// **'BETA'**
-  String get jamLabelBetaTag;
-
   /// Appended to the day-end summary notification: total ride time today, jam stops included.
   ///
   /// In en, this message translates to:
@@ -10939,18 +10939,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get warned about overspeed, hard braking and fatigue. ThrottleIQ does not detect crashes or contact anyone for you yet.'**
   String get tourCockpitSafetyBody;
-
-  /// Feature tour, live ride step: callout about the beta jam-labelling buttons (only shown to beta testers).
-  ///
-  /// In en, this message translates to:
-  /// **'Label traffic jams'**
-  String get tourCockpitJamTitle;
-
-  /// Feature tour, live ride step: explains the beta jam-labelling buttons.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap \"I\'m in a jam\" when you get stuck and \"Jam released\" when it clears, to help train jam detection.'**
-  String get tourCockpitJamBody;
 
   /// Feature tour, auto tracking step: title.
   ///

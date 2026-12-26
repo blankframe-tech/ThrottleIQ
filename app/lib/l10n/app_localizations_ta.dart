@@ -2987,6 +2987,19 @@ class AppLocalizationsTa extends AppLocalizations {
   String get openSettings => 'செட்டிங்ஸைத் திற';
 
   @override
+  String get placesCommunityNote =>
+      'இந்த மேப்பை உங்களைப் போன்ற ரைடர்களே உருவாக்குகிறார்கள். உங்கள் பகுதி ரைடர்கள் அதிக இடங்களைச் சேர்த்தால், இது இன்னும் பயனுள்ளதாகும். நல்ல மெக்கானிக் ஷாப் தெரியுமா? சேருங்கள்.';
+
+  @override
+  String get inviteFriendsNote =>
+      'நண்பர்களுடன் ரைட் போனால் இன்னும் ஜாலி. உங்களுடன் ஓட்டுபவர்களை அழையுங்கள்.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'என் ரைடுகளை ThrottleIQ-ல் பதிவு செய்கிறேன். டவுன்லோட் செய்து என்னுடன் ஓட்டுங்கள்: $url';
+  }
+
+  @override
   String get noPlacesNearbyYet => 'அருகில் இன்னும் இடங்கள் இல்லை';
 
   @override
@@ -5160,15 +5173,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get loadOlderMessages => 'பழைய மெசேஜ்களை லோட் செய்';
 
   @override
-  String get jamLabelStart => 'ஜாமில் மாட்டினேன்';
-
-  @override
-  String get jamLabelRelease => 'ஜாம் விட்டது';
-
-  @override
-  String get jamLabelBetaTag => 'பீட்டா';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes நிமிடம் ரைடு';
   }
@@ -6526,13 +6530,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'ஓவர்ஸ்பீடு, சடன் பிரேக், களைப்புக்கு எச்சரிக்கை வரும். இப்போதைக்கு ThrottleIQ விபத்தைக் கண்டறியாது, உங்களுக்காக யாரையும் தொடர்புகொள்ளாது.';
-
-  @override
-  String get tourCockpitJamTitle => 'டிராஃபிக் ஜாமைக் குறியுங்கள்';
-
-  @override
-  String get tourCockpitJamBody =>
-      'மாட்டிக்கொண்டால் \"ஜாமில் மாட்டினேன்\", விட்டதும் \"ஜாம் விட்டது\" தட்டுங்கள். ஜாம் கண்டறிதலைப் பயிற்றுவிக்க இது உதவும்.';
 
   @override
   String get tourAutoTitle => 'ஆட்டோ டிராக்கிங்';

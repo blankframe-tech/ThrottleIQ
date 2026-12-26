@@ -2864,6 +2864,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openSettings => '設定を開く';
 
   @override
+  String get placesCommunityNote =>
+      'このマップは、あなたのようなライダーが作っています。近くのライダーがスポットを追加するほど便利になります。いいバイクショップを知っていたら、追加してください。';
+
+  @override
+  String get inviteFriendsNote => '仲間と走ればもっと楽しい。いつも一緒に走る人を招待しましょう。';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'ThrottleIQでライドを記録しています。インストールして一緒に走りましょう：$url';
+  }
+
+  @override
   String get noPlacesNearbyYet => '近くのスポットはまだありません';
 
   @override
@@ -4958,15 +4970,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loadOlderMessages => '以前のメッセージを読み込む';
 
   @override
-  String get jamLabelStart => '渋滞にはまった';
-
-  @override
-  String get jamLabelRelease => '渋滞を抜けた';
-
-  @override
-  String get jamLabelBetaTag => 'ベータ';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · ライド$minutes分';
   }
@@ -6258,13 +6261,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       '速度超過、急ブレーキ、疲労を知らせます。転倒や事故を検知したり、代わりに誰かへ連絡したりする機能はまだありません。';
-
-  @override
-  String get tourCockpitJamTitle => '渋滞を記録';
-
-  @override
-  String get tourCockpitJamBody =>
-      '渋滞で止まったら「渋滞にはまった」、流れ出したら「渋滞を抜けた」をタップ。渋滞検出の改善に役立ちます。';
 
   @override
   String get tourAutoTitle => '自動記録';
