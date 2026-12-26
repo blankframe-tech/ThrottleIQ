@@ -40,6 +40,7 @@ final List<ChartPresentation> fuelPresentations = [
     FuelCharts.fuelLiters,
     title: (l) => l.chartFuelLiters,
     unit: (l) => l.unitLitre,
+    valueKind: ChartUnitKind.volume,
     icon: Icons.water_drop_outlined,
     color: (p) => p.secondary,
     higherIsBetter: null,
@@ -54,6 +55,7 @@ ChartPresentation _monthly(
   FuelMonthlyChart chart, {
   required String Function(AppLocalizations l) title,
   required String Function(AppLocalizations l) unit,
+  ChartUnitKind valueKind = ChartUnitKind.none,
   required IconData icon,
   required Color Function(AppColorPalette p) color,
   required bool? higherIsBetter,
@@ -62,6 +64,7 @@ ChartPresentation _monthly(
       chart: chart,
       title: title,
       unit: unit,
+      valueKind: valueKind,
       icon: icon,
       color: color,
       shape: ChartShape.bars,

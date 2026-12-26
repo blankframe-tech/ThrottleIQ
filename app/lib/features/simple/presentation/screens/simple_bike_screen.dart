@@ -25,6 +25,7 @@ import '../widgets/simple_rides_format.dart';
 import '../widgets/simple_section.dart';
 import '../widgets/simple_settings_button.dart';
 import '../widgets/simple_theme.dart';
+import '../../../maintenance/domain/calculators/fuel_units.dart';
 
 /// Simple mode Bike tab: the maintenance checklist (what's due first, the
 /// rest folded away), fuel history, Find nearby (when Places is on) and the
@@ -203,6 +204,14 @@ class _FuelHistory extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final imperial = ref.watch(maintenanceImperialProvider);
+    String volume(double litres) {
+      final v = FuelUnits.volume(litres, imperial).toStringAsFixed(1);
+      return FuelUnits.gallons(imperial)
+          ? '$v ${l10n.unitGallon}'
+          : l10n.simpleBikeFuelLitres(v);
+    }
+
     final async = ref.watch(fuelLogsProvider(bikeId));
     final logs = [...?async.valueOrNull]
       ..sort((a, b) => b.filledAt.compareTo(a.filledAt));
@@ -244,7 +253,7 @@ class _FuelHistory extends ConsumerWidget {
                 title: Text('৳${simpleAmount(log.totalCost)}',
                     style: Theme.of(context).textTheme.titleMedium),
                 subtitle: Text(
-                    '${longDate(context, log.filledAt)} · ${l10n.simpleBikeFuelLitres(log.liters.toStringAsFixed(1))}'),
+                    '${longDate(context, log.filledAt)} · ${volume(log.liters)}'),
               ),
           ]),
       ],

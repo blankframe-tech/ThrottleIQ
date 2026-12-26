@@ -16,6 +16,8 @@ import '../place_tag_l10n.dart';
 import '../providers/saved_places_provider.dart';
 import 'place_launch_actions.dart';
 import 'place_rating_badges.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 /// The card action row's buttons: 40 dp tall (still a comfortable gloved
 /// target) rather than the theme's full control height, so three fit on a
@@ -59,7 +61,8 @@ class PlaceCard extends ConsumerWidget {
     final subtitle = [
       place.category.localizedName(context.l10n),
       if (distanceKm != null) ...[
-        SpeedFormatter.distanceKm(distanceKm * 1000),
+        SpeedFormatter.distanceKm(distanceKm * 1000,
+            imperial: ref.watch(maintenanceImperialProvider)),
         context.l10n.placeApproxMinutes(approxRideMinutes(distanceKm)),
       ],
     ].join(' · ');

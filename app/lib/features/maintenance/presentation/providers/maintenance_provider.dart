@@ -854,7 +854,8 @@ final maintenanceImperialProvider =
 );
 
 class MaintenanceImperialNotifier extends StateNotifier<bool> {
-  MaintenanceImperialNotifier() : super(false) {
+  /// [initial] is what `loadUnitChoice` found before the first frame.
+  MaintenanceImperialNotifier([super.initial = false]) {
     _load();
   }
 

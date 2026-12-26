@@ -60,6 +60,9 @@ import '../../../maintenance/presentation/widgets/odometer_check_sheet.dart';
 import '../../../maintenance/presentation/widgets/ride_cost_card.dart';
 import '../../../forums/domain/entities/forum_post_entity.dart';
 import '../../../forums/presentation/screens/new_forum_post_screen.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 enum _ExportFormat { json, gpx, csv, kml }
 
@@ -251,6 +254,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     final rideAsync = ref.watch(rideDetailProvider(widget.rideId));
     final rideVal = rideAsync.valueOrNull;
     if (widget.justEnded && rideVal != null && !_odoCheckTriggered) {
@@ -402,8 +406,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                     Expanded(
                       child: MetricCard(
                         title: l10n.maxSpeedStatLabel,
-                        value: ride.maxSpeedKmh.toStringAsFixed(0),
-                        unit: 'km/h',
+                        value: inRiderUnit(ride.maxSpeedKmh, imperial)
+                            .toStringAsFixed(0),
+                        unit: SpeedFormatter.speedUnit(imperial),
                         icon: Icons.speed,
                         accentColor: context.palette.primary,
                       ),
@@ -412,8 +417,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                     Expanded(
                       child: MetricCard(
                         title: l10n.avgSpeedStatLabel,
-                        value: ride.avgSpeedKmh.toStringAsFixed(0),
-                        unit: 'km/h',
+                        value: inRiderUnit(ride.avgSpeedKmh, imperial)
+                            .toStringAsFixed(0),
+                        unit: SpeedFormatter.speedUnit(imperial),
                         icon: Icons.trending_up,
                         accentColor: context.palette.warning,
                       ),
@@ -426,8 +432,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                     Expanded(
                       child: MetricCard(
                         title: l10n.distanceLabel,
-                        value: ride.distanceKm.toStringAsFixed(1),
-                        unit: 'km',
+                        value: inRiderUnit(ride.distanceKm, imperial)
+                            .toStringAsFixed(1),
+                        unit: SpeedFormatter.distanceUnit(imperial),
                         icon: Icons.straighten,
                         accentColor: context.palette.secondary,
                       ),
@@ -740,11 +747,13 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   /// nothing to a motorcyclist (grill §3.3.4). Falls back to elapsed
   /// time for older rides with no moving time recorded.
   Widget _buildPaceCard(AppLocalizations l10n, RideEntity ride) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     final moving = ride.movingSeconds;
     final seconds =
         (moving != null && moving > 0) ? moving : (ride.durationSeconds ?? 0);
-    final avgKmh = (ride.distanceKm > 0 && seconds > 0)
-        ? (ride.distanceKm / (seconds / 3600)).toStringAsFixed(0)
+    final avg = (ride.distanceKm > 0 && seconds > 0)
+        ? inRiderUnit(ride.distanceKm / (seconds / 3600), imperial)
+            .toStringAsFixed(0)
         : '--';
     final stopped = ride.jamSeconds;
     return Container(
@@ -767,7 +776,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                         color: context.palette.textSecondary, fontSize: 13)),
               ),
               const Spacer(),
-              Text('$avgKmh km/h',
+              Text('$avg ${SpeedFormatter.speedUnit(imperial)}',
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: context.palette.textPrimary,
@@ -827,13 +836,15 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
 
   void _openFullScreenMap(RideEntity ride) {
     if (_polyline.isEmpty) return;
+    final distance = SpeedFormatter.km(ride.distanceKm,
+        imperial: ref.read(maintenanceImperialProvider));
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => FullScreenRouteMapScreen(
           polyline: _polyline,
           speedsMs: _speedsMs,
           title: _formatDate(ride.startTime),
-          subtitle: '${ride.distanceKm.toStringAsFixed(1)} km · '
+          subtitle: '$distance · '
               '${SpeedFormatter.durationFromSeconds(ride.durationSeconds ?? 0)}',
           distanceKm: ride.distanceKm,
           durationSeconds: ride.durationSeconds ?? 0,
@@ -1132,6 +1143,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   Widget _buildSpeedOutlierCard(AppLocalizations l10n) {
     final outlier = _speedOutlier;
     if (outlier == null) return const SizedBox.shrink();
+    final imperial = ref.watch(maintenanceImperialProvider);
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(12),
@@ -1156,8 +1168,12 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                         color: context.palette.textPrimary)),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.speedOutlierBody(
-                      outlier.riderKmh.round(), outlier.baselineKmh.round()),
+                  imperial
+                      ? l10n.speedOutlierBodyMph(
+                          inRiderUnit(outlier.riderKmh, true).round(),
+                          inRiderUnit(outlier.baselineKmh, true).round())
+                      : l10n.speedOutlierBody(outlier.riderKmh.round(),
+                          outlier.baselineKmh.round()),
                   style: TextStyle(
                       fontSize: 13, color: context.palette.textSecondary),
                 ),
@@ -1282,8 +1298,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   /// depends on the device having a usable fix).
   Widget _buildSpeedProfileSection(AppLocalizations l10n) {
     if (_speedsMs.length < 2) return const SizedBox.shrink();
-    final speedsKmh = [for (final s in _speedsMs) s * 3.6];
-    final chartValues = downsample(speedsKmh, 60);
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final speeds = [for (final s in _speedsMs) inRiderUnit(s * 3.6, imperial)];
+    final chartValues = downsample(speeds, 60);
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
@@ -1294,7 +1311,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
           RideLineChart(
             values: chartValues,
             color: context.palette.primary,
-            unit: 'km/h',
+            unit: SpeedFormatter.speedUnit(imperial),
             xLabels: [l10n.startPointLabel, l10n.finishPointLabel],
           ),
         ],
@@ -1405,6 +1422,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
   Future<void> _sharePdf(RideEntity ride) async {
     final l10n = context.l10n;
     final analysis = _analysis!;
+    final imperial = ref.read(maintenanceImperialProvider);
     final skills = skillScoresFor(ride, analysis);
     Rect? origin;
     final box =
@@ -1422,13 +1440,22 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
           title: l10n.rideReportTitle,
           subtitle: _formatDate(ride.startTime),
           stats: [
-            (l10n.distanceLabel, '${ride.distanceKm.toStringAsFixed(1)} km'),
+            (
+              l10n.distanceLabel,
+              SpeedFormatter.km(ride.distanceKm, imperial: imperial)
+            ),
             (
               l10n.durationStatLabel,
               SpeedFormatter.durationFromSeconds(ride.durationSeconds ?? 0)
             ),
-            (l10n.avgSpeedStatLabel, '${ride.avgSpeedKmh.round()} km/h'),
-            (l10n.maxSpeedStatLabel, '${ride.maxSpeedKmh.round()} km/h'),
+            (
+              l10n.avgSpeedStatLabel,
+              SpeedFormatter.kmh(ride.avgSpeedKmh, imperial: imperial)
+            ),
+            (
+              l10n.maxSpeedStatLabel,
+              SpeedFormatter.kmh(ride.maxSpeedKmh, imperial: imperial)
+            ),
             (
               l10n.analysisLeanLeftRight,
               '${deg(ride.maxLeanLeftDeg)} / ${deg(ride.maxLeanRightDeg)}'

@@ -1783,3 +1783,15 @@ checkHintCoolant
 checkHintAirFilter
 checkHintOther
 placeAddedOnRideMap
+
+# batch: miles and gallons
+speedOutlierBodyMph
+rideCostEstimateNoteMi
+fuelGallonsLabel
+fuelMilesAgoLabel
+fuelMilesAgoHint
+unitGallon
+fuelPriceHintGallons
+fuelMoneyRequiredGallons
+fuelAvgPriceGallon
+speedBandStoppedMph

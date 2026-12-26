@@ -19,6 +19,8 @@ import '../../../../shared/widgets/error_view.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../maintenance/presentation/widgets/next_due_line.dart';
 import '../../../maintenance/presentation/widgets/odometer_check_sheet.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 /// The Profile tab's root screen (route `/home/profile`).
 ///
@@ -330,7 +332,8 @@ class _BikeCard extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: StatCell(
-                        value: SpeedFormatter.distanceKm(bike.totalDistanceM),
+                        value: SpeedFormatter.distanceKm(bike.totalDistanceM,
+                            imperial: ref.watch(maintenanceImperialProvider)),
                         label: context.l10n.totalLower,
                         valueSize: 18,
                       ),
@@ -401,8 +404,11 @@ class HibernatedBikesSection extends ConsumerWidget {
                 title: Text(bike.displayName),
                 subtitle: Text(
                     [
-                      context.l10n.ridesAndDistance(bike.rideCount,
-                          SpeedFormatter.distanceKm(bike.totalDistanceM)),
+                      context.l10n.ridesAndDistance(
+                          bike.rideCount,
+                          SpeedFormatter.distanceKm(bike.totalDistanceM,
+                              imperial:
+                                  ref.watch(maintenanceImperialProvider))),
                       context.l10n.hibernatedRemindersPaused,
                     ].join(' · '),
                     style: TextStyle(color: context.palette.textSecondary)),
@@ -448,8 +454,11 @@ class _ArchivedBikesSection extends ConsumerWidget {
                 title: Text(bike.displayName),
                 subtitle: Text(
                     [
-                      context.l10n.ridesAndDistance(bike.rideCount,
-                          SpeedFormatter.distanceKm(bike.totalDistanceM)),
+                      context.l10n.ridesAndDistance(
+                          bike.rideCount,
+                          SpeedFormatter.distanceKm(bike.totalDistanceM,
+                              imperial:
+                                  ref.watch(maintenanceImperialProvider))),
                       if (bike.daysUntilPurge() != null)
                         context.l10n.archivedPurgesIn(bike.daysUntilPurge()!),
                     ].join(' · '),

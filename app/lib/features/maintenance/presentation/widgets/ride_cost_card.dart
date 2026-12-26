@@ -7,6 +7,7 @@ import '../providers/maintenance_provider.dart';
 import '../service_type_l10n.dart';
 import 'maintenance_format.dart';
 import 'running_costs_sheet.dart';
+import '../../domain/calculators/fuel_units.dart';
 
 /// "What did this ride cost?" — distance × the bike's running cost per km,
 /// broken down by fuel and each tracked check that has cost data. Given the
@@ -41,6 +42,7 @@ class RideCostCard extends ConsumerWidget {
     if (breakdown == null) return const SizedBox.shrink();
     final l10n = context.l10n;
 
+    final imperial = ref.watch(maintenanceImperialProvider);
     if (breakdown.isEmpty) {
       return EditorialCard(
         radius: context.shape.radiusLg,
@@ -82,8 +84,12 @@ class RideCostCard extends ConsumerWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            l10n.rideCostEstimateNote(distanceKm.toStringAsFixed(1),
-                formatTakaRate(breakdown.costPerKm)),
+            imperial
+                ? l10n.rideCostEstimateNoteMi(
+                    inRiderUnit(distanceKm, true).toStringAsFixed(1),
+                    '৳${formatTakaRate(FuelUnits.costPerKmToPerMile(breakdown.costPerKm))}/${l10n.unitMi}')
+                : l10n.rideCostEstimateNote(distanceKm.toStringAsFixed(1),
+                    formatTakaRate(breakdown.costPerKm)),
             style: TextStyle(fontSize: 11, color: context.palette.textTertiary),
           ),
           if (fuelChange.abs() >= 3)

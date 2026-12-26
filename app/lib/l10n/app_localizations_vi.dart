@@ -182,6 +182,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String speedOutlierBodyMph(int riderMph, int baselineMph) {
+    return 'Bạn đạt $riderMph mph trên một đoạn của chuyến này, trong khi biker ở đây thường đi khoảng $baselineMph mph.';
+  }
+
+  @override
   String get ridingScoreLabel => 'Điểm lái';
 
   @override
@@ -2005,8 +2010,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiện trên thẻ bảo dưỡng để tra nhanh.';
 
   @override
-  String odometerSyncedKm(Object newKm) {
-    return 'Đã đồng bộ ODO thành $newKm km!';
+  String odometerSyncedKm(Object newKm, String unit) {
+    return 'Đã đồng bộ ODO thành $newKm $unit!';
   }
 
   @override
@@ -2040,13 +2045,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get enterValidPositiveNumber => 'Nhập số dương hợp lệ';
 
   @override
-  String kmAddedOfflineRiding(Object delta) {
-    return '+$delta km (đã tính phần chạy không ghi)';
+  String kmAddedOfflineRiding(Object delta, String unit) {
+    return '+$delta $unit (đã tính phần chạy không ghi)';
   }
 
   @override
-  String kmReductionCalibratingBaseline(Object delta) {
-    return 'Giảm $delta km (hiệu chỉnh mốc ban đầu)';
+  String kmReductionCalibratingBaseline(Object delta, String unit) {
+    return 'Giảm $delta $unit (hiệu chỉnh mốc ban đầu)';
   }
 
   @override
@@ -2127,7 +2132,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get replace => 'Thay';
 
   @override
-  String get odometerReadingKm => 'Số ODO (km)';
+  String odometerReadingKm(String unit) {
+    return 'Số ODO ($unit)';
+  }
 
   @override
   String get bikeColor => 'Màu xe';
@@ -4837,8 +4844,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifImOk => 'Tôi ổn';
 
   @override
-  String notifRideDetectedTitle(String km) {
-    return 'Đã nhận diện chuyến đi — $km km';
+  String notifRideDetectedTitle(String km, String unit) {
+    return 'Đã nhận diện chuyến đi — $km $unit';
   }
 
   @override
@@ -4875,13 +4882,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifDigestTap => 'Chạm để xem lại hôm nay.';
 
   @override
-  String notifDigestSummary(int rides, String km) {
+  String notifDigestSummary(int rides, String km, String unit) {
     String _temp0 = intl.Intl.pluralLogic(
       rides,
       locale: localeName,
       other: '$rides chuyến',
     );
-    return '$_temp0, $km km';
+    return '$_temp0, $km $unit';
   }
 
   @override
@@ -5044,6 +5051,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String rideCostEstimateNoteMi(String distance, String rate) {
+    return 'Ước tính · $distance mi với $rate';
+  }
+
+  @override
   String rideCostFuelAdjusted(String change) {
     return 'Xăng $change so với bình thường (do giao thông & tốc độ chuyến này)';
   }
@@ -5127,8 +5139,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String autoSummaryStats(String km, int minutes, int jamMinutes) {
-    return '$km km · $minutes phút chạy xe · $jamMinutes phút dừng vì kẹt xe';
+  String autoSummaryStats(String km, int minutes, int jamMinutes, String unit) {
+    return '$km $unit · $minutes phút chạy xe · $jamMinutes phút dừng vì kẹt xe';
   }
 
   @override
@@ -6687,14 +6699,28 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fuelLitersLabel => 'Lít';
 
   @override
+  String get fuelGallonsLabel => 'Gallon';
+
+  @override
   String get fuelKmAgoLabel => 'Đã đổ cách đây bao nhiêu km? (không bắt buộc)';
+
+  @override
+  String get fuelMilesAgoLabel =>
+      'Đã đổ cách đây bao nhiêu dặm? (không bắt buộc)';
 
   @override
   String get fuelKmAgoHint =>
       'Quên ghi? Nhập số km đã chạy từ lúc đó, ODO sẽ được lùi lại tương ứng.';
 
   @override
+  String get fuelMilesAgoHint =>
+      'Quên ghi? Nhập số dặm đã chạy từ lúc đó, ODO sẽ được lùi lại tương ứng.';
+
+  @override
   String get unitLitre => 'L';
+
+  @override
+  String get unitGallon => 'gal';
 
   @override
   String get unitKmPerLitre => 'km/L';
@@ -6764,11 +6790,16 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nhập hai trong ba số: lít, tổng tiền và giá mỗi lít; số còn lại được tự tính.';
 
   @override
+  String get fuelPriceHintGallons =>
+      'Nhập hai trong ba số: gallon, tổng tiền và giá mỗi gallon; số còn lại được tự tính.';
+
+  @override
   String get fuelFullTankLabel => 'Đổ đầy bình';
 
   @override
-  String get fuelFullTankHint =>
-      'Cần để tính km/L. Tắt nếu chỉ đổ thêm một phần.';
+  String fuelFullTankHint(String unit) {
+    return 'Cần để tính $unit. Tắt nếu chỉ đổ thêm một phần.';
+  }
 
   @override
   String get fuelStationLabel => 'Cây xăng (không bắt buộc)';
@@ -6799,6 +6830,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fuelMoneyRequired => 'Nhập tổng tiền hoặc giá mỗi lít';
 
   @override
+  String get fuelMoneyRequiredGallons => 'Nhập tổng tiền hoặc giá mỗi gallon';
+
+  @override
   String get fuelOdometerBelowEarlier =>
       'Thấp hơn ODO của lần đổ xăng trước đó';
 
@@ -6813,17 +6847,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fuelEmptyTitle => 'Chưa ghi lần đổ xăng nào';
 
   @override
-  String get fuelEmptyBody =>
-      'Ghi mỗi lần đổ xăng để xem km/L thực và tiền xăng.';
+  String fuelEmptyBody(String unit) {
+    return 'Ghi mỗi lần đổ xăng để xem $unit thực và tiền xăng.';
+  }
 
   @override
   String get fuelPartial => 'Một phần';
 
   @override
-  String get fuelAvgEfficiency => 'km/L TB';
+  String fuelAvgEfficiency(String unit) {
+    return '$unit TB';
+  }
 
   @override
-  String get fuelLastEfficiency => 'km/L gần nhất';
+  String fuelLastEfficiency(String unit) {
+    return '$unit gần nhất';
+  }
 
   @override
   String get fuelTotalSpent => 'Tiền xăng';
@@ -6832,10 +6871,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fuelTotalLiters => 'Lít';
 
   @override
-  String get fuelCostPerKm => 'Chi phí mỗi km';
+  String fuelCostPerKm(String unit) {
+    return 'Chi phí mỗi $unit';
+  }
 
   @override
   String get fuelAvgPrice => 'Giá TB/L';
+
+  @override
+  String get fuelAvgPriceGallon => 'Giá TB/gal';
 
   @override
   String fuelFillCount(int count) {
@@ -6848,15 +6892,18 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get fuelNeedTwoFull => 'km/L sẽ hiện sau hai lần đổ đầy bình.';
+  String fuelNeedTwoFull(String unit) {
+    return '$unit sẽ hiện sau hai lần đổ đầy bình.';
+  }
 
   @override
-  String get fuelCardNone =>
-      'Chưa có lần đổ xăng nào. Hãy ghi một lần để theo dõi km/L.';
+  String fuelCardNone(String unit) {
+    return 'Chưa có lần đổ xăng nào. Hãy ghi một lần để theo dõi $unit.';
+  }
 
   @override
-  String fuelCardSummary(String efficiency, String date) {
-    return 'TB $efficiency km/L · đổ gần nhất $date';
+  String fuelCardSummary(String efficiency, String date, String unit) {
+    return 'TB $efficiency $unit · đổ gần nhất $date';
   }
 
   @override
@@ -7183,11 +7230,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get simpleBikeNearbyGarage => 'Thợ sửa xe';
 
   @override
-  String get simpleBikeNearbyNone => 'Không tìm thấy trong 15 km.';
+  String simpleBikeNearbyNone(String distance) {
+    return 'Không tìm thấy trong $distance.';
+  }
 
   @override
-  String simpleBikeNearbyDistance(String km) {
-    return 'cách $km km';
+  String simpleBikeNearbyDistance(String km, String unit) {
+    return 'cách $km $unit';
   }
 
   @override
@@ -7249,29 +7298,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get simpleHomeThisMonth => 'Tháng này';
 
   @override
-  String get simpleHomeKmRidden => 'km đã đi';
+  String simpleHomeKmRidden(String unit) {
+    return '$unit đã đi';
+  }
 
   @override
   String get simpleHomeFuelSpent => 'tiền xăng';
 
   @override
-  String simpleHomeMileageGood(String kmpl) {
-    return 'Tiêu hao $kmpl km/L · tốt';
+  String simpleHomeMileageGood(String kmpl, String unit) {
+    return 'Tiêu hao $kmpl $unit · tốt';
   }
 
   @override
-  String simpleHomeMileageOkay(String kmpl) {
-    return 'Tiêu hao $kmpl km/L · tạm ổn';
+  String simpleHomeMileageOkay(String kmpl, String unit) {
+    return 'Tiêu hao $kmpl $unit · tạm ổn';
   }
 
   @override
-  String simpleHomeMileageLow(String kmpl) {
-    return 'Tiêu hao $kmpl km/L · hao xăng hơn bình thường';
+  String simpleHomeMileageLow(String kmpl, String unit) {
+    return 'Tiêu hao $kmpl $unit · hao xăng hơn bình thường';
   }
 
   @override
-  String simpleHomeMileageAverage(String kmpl) {
-    return 'Bình thường của bạn: $kmpl km/L';
+  String simpleHomeMileageAverage(String kmpl, String unit) {
+    return 'Bình thường của bạn: $kmpl $unit';
   }
 
   @override
@@ -7279,8 +7330,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mức tiêu hao: chưa đủ dữ liệu. Đổ đầy bình hai lần để xem.';
 
   @override
-  String simpleHomeMileageFirst(String kmpl) {
-    return 'Tiêu hao $kmpl km/L · cần thêm một lần đầy bình để đánh giá';
+  String simpleHomeMileageFirst(String kmpl, String unit) {
+    return 'Tiêu hao $kmpl $unit · cần thêm một lần đầy bình để đánh giá';
   }
 
   @override
@@ -8026,13 +8077,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get speedBandStopped => 'Đứng yên (dưới 5 km/h)';
 
   @override
-  String get speedBandUrban => 'Trong phố (5–50)';
+  String get speedBandStoppedMph => 'Đứng yên (dưới 3 mph)';
 
   @override
-  String get speedBandBrisk => 'Khá nhanh (50–90)';
+  String speedBandUrban(int from, int to) {
+    return 'Trong phố ($from–$to)';
+  }
 
   @override
-  String get speedBandHighway => 'Nhanh (90+)';
+  String speedBandBrisk(int from, int to) {
+    return 'Khá nhanh ($from–$to)';
+  }
+
+  @override
+  String speedBandHighway(int from) {
+    return 'Nhanh ($from+)';
+  }
 
   @override
   String get analysisCornersTitle => 'Khúc cua (ước tính)';
@@ -8044,7 +8104,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get analysisCornersLeftRight => 'Trái / phải';
 
   @override
-  String get analysisCornersPerKm => 'Khúc cua mỗi km';
+  String analysisCornersPerKm(String unit) {
+    return 'Khúc cua mỗi $unit';
+  }
 
   @override
   String get analysisLeaningShare =>
@@ -8075,7 +8137,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get skillSpeed => 'Giữ đúng tốc độ';
 
   @override
-  String get analysisPer100Title => 'Số lần mỗi 100 km';
+  String analysisPer100Title(String unit) {
+    return 'Số lần mỗi 100 $unit';
+  }
 
   @override
   String get analysisClimbTitle => 'Leo dốc';

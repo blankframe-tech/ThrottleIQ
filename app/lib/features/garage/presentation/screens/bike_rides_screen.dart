@@ -11,6 +11,8 @@ import '../../../ride/data/gpx_ride_importer.dart';
 import '../../../ride/presentation/providers/ride_recording_provider.dart';
 import '../../domain/entities/bike_entity.dart';
 import '../providers/garage_provider.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 /// "Rides on this bike": the ride list and GPX import that used to sit on
 /// bike detail. Reached from the bike's Maintenance page (#313).
@@ -20,6 +22,7 @@ class BikeRidesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     final bikes = ref.watch(allBikesProvider).valueOrNull ??
         ref.watch(garageProvider).valueOrNull ??
         [];
@@ -88,7 +91,7 @@ class BikeRidesScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${SpeedFormatter.distanceKm(ride.distanceM)} · ${SpeedFormatter.durationFromSeconds(ride.durationSeconds ?? 0)}',
+                              '${SpeedFormatter.distanceKm(ride.distanceM, imperial: imperial)} · ${SpeedFormatter.durationFromSeconds(ride.durationSeconds ?? 0)}',
                               style: TextStyle(
                                   fontSize: 13,
                                   color: context.palette.textSecondary),
@@ -97,7 +100,8 @@ class BikeRidesScreen extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        '${ride.maxSpeedKmh.toStringAsFixed(0)} km/h',
+                        SpeedFormatter.kmh(ride.maxSpeedKmh,
+                            imperial: imperial),
                         style: TextStyle(
                             fontSize: 13,
                             color: context.palette.primaryHighlight,
@@ -129,8 +133,9 @@ class BikeRidesScreen extends ConsumerWidget {
       }
       final ride = await GpxRideImporter().importGpx(
           userId: bike.userId, bikeId: bike.id, gpx: await file.readAsString());
-      message =
-          l10n.gpxImportedMessage(SpeedFormatter.distanceKm(ride.distanceM));
+      message = l10n.gpxImportedMessage(SpeedFormatter.distanceKm(
+          ride.distanceM,
+          imperial: ref.read(maintenanceImperialProvider)));
       ref.invalidate(rideHistoryProvider(bike.id));
       ref.invalidate(garageProvider);
       ref.invalidate(allBikesProvider);

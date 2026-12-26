@@ -60,6 +60,8 @@ import '../../../chat/presentation/providers/chat_providers.dart';
 /// [canSeeBikes] / [UserProfileEntity.bikesVisibility].
 import '../../../moderation/presentation/widgets/report_bottom_sheet.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 class UserProfileScreen extends ConsumerWidget {
   /// The rider to show. Null → the signed-in rider's own profile.
@@ -336,8 +338,9 @@ class _ProfileBody extends ConsumerWidget {
             children: [
               Expanded(
                 child: _StatCard(
-                  value:
-                      SpeedFormatter.distanceKm(profile.totalDistanceKm * 1000),
+                  value: SpeedFormatter.distanceKm(
+                      profile.totalDistanceKm * 1000,
+                      imperial: ref.watch(maintenanceImperialProvider)),
                   label: context.l10n.totalDistanceLower,
                 ),
               ),
@@ -356,8 +359,9 @@ class _ProfileBody extends ConsumerWidget {
               children: [
                 Expanded(
                   child: _StatCard(
-                    value:
-                        SpeedFormatter.distanceKm(profile.longestRideKm * 1000),
+                    value: SpeedFormatter.distanceKm(
+                        profile.longestRideKm * 1000,
+                        imperial: ref.watch(maintenanceImperialProvider)),
                     label: context.l10n.longestRideStat,
                   ),
                 ),
@@ -503,7 +507,9 @@ class _GarageSection extends ConsumerWidget {
                           Text(
                             [
                               if (bike.cc != null) '${bike.cc}cc',
-                              SpeedFormatter.distanceKm(bike.totalDistanceM),
+                              SpeedFormatter.distanceKm(bike.totalDistanceM,
+                                  imperial:
+                                      ref.watch(maintenanceImperialProvider)),
                             ].join(' · '),
                             style: TextStyle(
                                 fontSize: 12,

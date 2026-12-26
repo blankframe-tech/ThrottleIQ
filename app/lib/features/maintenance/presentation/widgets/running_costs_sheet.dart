@@ -65,12 +65,10 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
     _seededImperial = imperial;
     final price = running.fuelPricePerLitre;
     final kmpl = running.kmPerLitre;
-    _priceCtrl.text = _fmt(price == null
-        ? null
-        : (imperial ? FuelUnits.pricePerLitreToPerGallon(price) : price));
-    _mileageCtrl.text = _fmt(kmpl == null
-        ? null
-        : (imperial ? FuelUnits.kmPerLitreToMpg(kmpl) : kmpl));
+    _priceCtrl.text =
+        _fmt(price == null ? null : FuelUnits.pricePerVolume(price, imperial));
+    _mileageCtrl.text =
+        _fmt(kmpl == null ? null : FuelUnits.efficiency(kmpl, imperial));
   }
 
   Future<void> _saveFuel(bool imperial) async {
@@ -80,7 +78,9 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
     await ref.read(bikeRunningCostProvider(widget.bikeId).notifier).save(
           fuelPricePerLitre: price == null
               ? null
-              : (imperial ? FuelUnits.pricePerGallonToPerLitre(price) : price),
+              : (FuelUnits.gallons(imperial)
+                  ? FuelUnits.pricePerGallonToPerLitre(price)
+                  : price),
           kmPerLitre: mileage == null
               ? null
               : (imperial ? FuelUnits.mpgToKmPerLitre(mileage) : mileage),
@@ -181,7 +181,7 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
                       _edited = true;
                     }),
                     decoration: InputDecoration(
-                      labelText: imperial
+                      labelText: FuelUnits.gallons(imperial)
                           ? l10n.maintFuelPricePerGallon
                           : l10n.maintFuelPricePerLitre,
                       prefixText: '৳ ',

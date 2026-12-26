@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
 import 'package:throttleiq/features/garage/presentation/providers/garage_provider.dart';
 import 'package:throttleiq/features/maintenance/domain/entities/fuel_log.dart';
+import 'package:throttleiq/features/maintenance/domain/calculators/fuel_units.dart';
 import 'package:throttleiq/features/maintenance/presentation/providers/fuel_provider.dart';
+import 'package:throttleiq/features/maintenance/presentation/providers/maintenance_provider.dart';
 import 'package:throttleiq/features/maintenance/presentation/screens/add_fuel_log_screen.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 
@@ -61,7 +63,9 @@ void main() {
   late _Logs logs;
 
   Future<void> pump(WidgetTester tester,
-      {List<FuelLogEntity> existing = const [], String? logId}) async {
+      {List<FuelLogEntity> existing = const [],
+      String? logId,
+      bool imperial = false}) async {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -82,6 +86,8 @@ void main() {
         garageProvider.overrideWith(_Garage.new),
         allBikesProvider.overrideWith((ref) async => [_bike]),
         fuelLogsProvider.overrideWith(() => logs),
+        maintenanceImperialProvider
+            .overrideWith((ref) => MaintenanceImperialNotifier(imperial)),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -106,6 +112,53 @@ void main() {
     await tester.tap(find.byKey(const Key('fuelSave')));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('US: typed in miles and gallons, saved in km and litres',
+      (tester) async {
+    await pump(tester, imperial: true);
+    expect(text(tester, 'fuelOdometer'), '7671');
+    expect(find.text('Gallons'), findsOneWidget);
+    expect(find.text('Price per gallon'), findsOneWidget);
+    expect(find.text('Filled how many miles ago? (optional)'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('fuelLiters')), '2');
+    await tester.enterText(find.byKey(const Key('fuelPrice')), '4');
+    await tester.pump();
+    expect(text(tester, 'fuelTotal'), '8');
+    await tapSave(tester);
+    final (d, _) = logs.saved.single;
+    // The untouched prefill keeps the exact reading.
+    expect(d.odometerKm, 12345);
+    expect(d.liters, closeTo(7.5708, 0.001));
+    expect(d.totalCost, 8);
+    expect(d.pricePerLiter, closeTo(1.0567, 0.001));
+  });
+
+  testWidgets('US: saving an untouched fill-up changes no number',
+      (tester) async {
+    await pump(tester,
+        imperial: true, existing: [_log('f1', _now, 12345)], logId: 'f1');
+    await tapSave(tester);
+    final (d, _) = logs.saved.single;
+    expect((d.odometerKm, d.liters, d.totalCost, d.pricePerLiter),
+        (12345, 6, 780, 130));
+  });
+
+  testWidgets('UK: miles, but litres', (tester) async {
+    FuelUnits.uk = true;
+    addTearDown(() => FuelUnits.uk = false);
+    await pump(tester, imperial: true);
+    expect(find.text('Odometer (mi) *'), findsOneWidget);
+    expect(find.text('Litres'), findsOneWidget);
+    expect(find.text('Price per litre'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('fuelOdometer')), '8000');
+    await tester.enterText(find.byKey(const Key('fuelLiters')), '5');
+    await tester.enterText(find.byKey(const Key('fuelTotal')), '7');
+    await tester.pump();
+    await tapSave(tester);
+    final (d, _) = logs.saved.single;
+    expect(d.liters, 5);
+    expect(d.odometerKm, closeTo(12874.75, 0.1));
+  });
 
   testWidgets('prefills the odometer from the bike', (tester) async {
     await pump(tester);

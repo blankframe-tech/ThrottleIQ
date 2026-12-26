@@ -31,6 +31,9 @@ import '../../../social/presentation/providers/group_ride_providers.dart';
 import '../providers/parking_pin_provider.dart';
 import '../widgets/ride_actions_menu.dart';
 import '../../../profile/presentation/providers/speed_alert_provider.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 /// Hosted live-share viewer (Firebase Hosting rewrites /live/** to the viewer).
 const _liveShareBaseUrl = 'https://throttleiqfb.web.app/live';
@@ -341,7 +344,8 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
   /// destructive choice is the one that has to be reached for.
   Future<void> _cancelRide() async {
     final rideState = ref.read(rideRecordingProvider);
-    final distance = SpeedFormatter.distanceKm(rideState.distanceM);
+    final distance = SpeedFormatter.distanceKm(rideState.distanceM,
+        imperial: ref.read(maintenanceImperialProvider));
     final duration = SpeedFormatter.durationFromDuration(rideState.elapsed);
 
     final confirmed = await showDialog<bool>(
@@ -742,7 +746,8 @@ class _SpeedPanel extends ConsumerWidget {
         )));
     final simple = ref.watch(appModulesProvider.select((m) => m.simple));
 
-    final speedKmh = s.currentSpeedMs * 3.6;
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final speed = inRiderUnit(s.currentSpeedMs * 3.6, imperial);
     final accel = s.sensorAccelMs2;
     final avgSpeedKmh = s.movingSeconds > 0
         ? (s.distanceM / s.movingSeconds) * 3.6
@@ -779,7 +784,7 @@ class _SpeedPanel extends ConsumerWidget {
                 // feel slow," and tightening the GPS settings alone
                 // still leaves discrete jumps between real fixes.
                 TweenAnimationBuilder<double>(
-                  tween: Tween(begin: speedKmh, end: speedKmh),
+                  tween: Tween(begin: speed, end: speed),
                   duration: const Duration(milliseconds: 450),
                   curve: Curves.easeOut,
                   builder: (context, value, child) => Text(
@@ -788,7 +793,8 @@ class _SpeedPanel extends ConsumerWidget {
                         weight: FontWeight.w700, letterSpacing: -3, height: 1),
                   ),
                 ),
-                Text('km/h', style: AppTypography.cockpitLabel(context)),
+                Text(SpeedFormatter.speedUnit(imperial),
+                    style: AppTypography.cockpitLabel(context)),
                 const SizedBox(height: 10),
                 // Wraps at large text sizes instead of overflowing (#48).
                 Wrap(
@@ -798,10 +804,12 @@ class _SpeedPanel extends ConsumerWidget {
                   children: [
                     _RideStat(
                         label: context.l10n.distanceLabel,
-                        value: SpeedFormatter.distanceKm(s.distanceM)),
+                        value: SpeedFormatter.distanceKm(s.distanceM,
+                            imperial: imperial)),
                     _RideStat(
                         label: context.l10n.avgSpeed,
-                        value: '${avgSpeedKmh.toStringAsFixed(0)} km/h'),
+                        value: SpeedFormatter.kmh(avgSpeedKmh,
+                            imperial: imperial)),
                     if (s.confidence > 0)
                       _RideStat(
                           label: context.l10n.confidence,

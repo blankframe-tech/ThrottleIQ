@@ -9,9 +9,13 @@ import '../../../../core/utils/error_reporter.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../domain/calculators/fuel_economy.dart';
+import '../../domain/calculators/fuel_units.dart';
 import '../../domain/entities/fuel_log.dart';
 import '../providers/fuel_provider.dart';
+import '../providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 import '../widgets/forecast_text.dart';
+import '../widgets/maintenance_format.dart';
 
 /// Add or edit one fuel fill-up. The odometer is prefilled from the bike
 /// and can be set back by "km ago" for a fill the rider forgot to log; the
@@ -59,6 +63,16 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
   /// The prefilled odometer that "km ago" counts back from.
   double _baseOdo = 0;
   bool _loaded = false;
+
+  /// The km/mi choice when the form was filled. The fields hold the rider's
+  /// units (miles, and gallons outside the UK); saving converts to metric.
+  bool _imperial = false;
+  bool get _gallons => FuelUnits.gallons(_imperial);
+
+  /// What the fields were prefilled from, so a number the rider on miles
+  /// leaves alone is saved as it was, not rounded through the conversion.
+  ({String text, double km})? _odoPrefill;
+  ({String liters, String total, FuelLogEntity log})? _fuelPrefill;
   bool _saving = false;
 
   bool get _editing => widget.logId != null;
@@ -94,15 +108,21 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
             .valueOrNull
             ?.where((b) => b.id == widget.bikeId)
             .firstOrNull;
+    _imperial = ref.read(maintenanceImperialProvider);
     if (_editing) {
       final log = logs.where((l) => l.id == widget.logId).firstOrNull;
       if (log == null) return;
       _loaded = true;
       _filledAt = log.filledAt;
-      _odometerCtrl.text = _num(log.odometerKm, decimals: 1);
-      _litersCtrl.text = _num(log.liters);
+      _odometerCtrl.text =
+          _num(inRiderUnit(log.odometerKm, _imperial), decimals: 1);
+      _odoPrefill = (text: _odometerCtrl.text, km: log.odometerKm);
+      _litersCtrl.text = _num(FuelUnits.volume(log.liters, _imperial));
       _totalCtrl.text = _num(log.totalCost);
-      _priceCtrl.text = _num(log.pricePerLiter);
+      _priceCtrl.text =
+          _num(FuelUnits.pricePerVolume(log.pricePerLiter, _imperial));
+      _fuelPrefill =
+          (liters: _litersCtrl.text, total: _totalCtrl.text, log: log);
       _fullTank = log.fullTank;
       _stationCtrl.text = log.station ?? '';
       _noteCtrl.text = log.note ?? '';
@@ -116,12 +136,14 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
     for (final l in logs) {
       if (l.odometerKm > odo) odo = l.odometerKm;
     }
-    _baseOdo = odo;
-    _odometerCtrl.text = odo.toStringAsFixed(0);
+    _baseOdo = inRiderUnit(odo, _imperial);
+    _odometerCtrl.text = _baseOdo.toStringAsFixed(0);
+    _odoPrefill = (text: _odometerCtrl.text, km: odo);
     // Most riders use the same pump at the same price.
     final last = logs.firstOrNull;
     if (last != null) {
-      _priceCtrl.text = _num(last.pricePerLiter);
+      _priceCtrl.text =
+          _num(FuelUnits.pricePerVolume(last.pricePerLiter, _imperial));
       _typed.add(_Field.price);
       _stationCtrl.text = last.station ?? '';
     }
@@ -133,7 +155,17 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
         _Field.price => _priceCtrl,
       };
 
-  /// The fill-up from the two typed fields, at full precision.
+  /// The odometer field in km.
+  double _odoKm(double typed) {
+    if (!_imperial) return typed;
+    final prefill = _odoPrefill;
+    return prefill != null && _odometerCtrl.text == prefill.text
+        ? prefill.km
+        : typed / kmToMi;
+  }
+
+  /// The fill-up from the two typed fields, at full precision, in the
+  /// fields' own units.
   ({double liters, double totalCost, double pricePerLiter})? _fill() {
     double? typed(_Field f) =>
         _typed.contains(f) ? parseLocalizedNumber(_ctrl(f).text) : null;
@@ -161,6 +193,27 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
     }
   }
 
+  /// [_fill] in litres.
+  ({double liters, double totalCost, double pricePerLiter})? _fillInLitres() {
+    final fill = _fill();
+    if (fill == null || !_gallons) return fill;
+    final prefill = _fuelPrefill;
+    if (prefill != null &&
+        _litersCtrl.text == prefill.liters &&
+        _totalCtrl.text == prefill.total) {
+      return (
+        liters: prefill.log.liters,
+        totalCost: prefill.log.totalCost,
+        pricePerLiter: prefill.log.pricePerLiter
+      );
+    }
+    return (
+      liters: fill.liters * FuelUnits.litresPerUsGallon,
+      totalCost: fill.totalCost,
+      pricePerLiter: FuelUnits.pricePerGallonToPerLitre(fill.pricePerLiter)
+    );
+  }
+
   /// "Filled N km ago": sets the odometer back from the prefilled reading.
   void _onKmAgo(String v) {
     final ago = parseLocalizedNumber(v, min: 0, max: _baseOdo);
@@ -173,7 +226,7 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
     final n = parseLocalizedNumber(v, min: 0, max: 2000000);
     if (n == null) return l10n.invalidNumber;
     return switch (fillOdometerConflict(
-        odometerKm: n,
+        odometerKm: _odoKm(n),
         filledAt: _filledAt,
         others: logs,
         excludeId: widget.logId)) {
@@ -187,7 +240,9 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
     final l10n = context.l10n;
     final total = _totalCtrl.text.trim();
     final price = _priceCtrl.text.trim();
-    if (total.isEmpty && price.isEmpty) return l10n.fuelMoneyRequired;
+    if (total.isEmpty && price.isEmpty) {
+      return _gallons ? l10n.fuelMoneyRequiredGallons : l10n.fuelMoneyRequired;
+    }
     if (v == null || v.trim().isEmpty) return null;
     return parseLocalizedNumber(v, min: 0, max: 10000000) == null
         ? l10n.invalidNumber
@@ -211,7 +266,7 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final l10n = context.l10n;
-    final fill = _fill();
+    final fill = _fillInLitres();
     if (fill == null) return;
     setState(() => _saving = true);
     final messenger = ScaffoldMessenger.of(context);
@@ -219,7 +274,7 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
       await ref.read(fuelLogsProvider(widget.bikeId).notifier).save(
             FuelLogDraft(
               filledAt: _filledAt,
-              odometerKm: parseLocalizedNumber(_odometerCtrl.text)!,
+              odometerKm: _odoKm(parseLocalizedNumber(_odometerCtrl.text)!),
               liters: fill.liters,
               totalCost: fill.totalCost,
               pricePerLiter: fill.pricePerLiter,
@@ -315,7 +370,9 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
                     controller: _odometerCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: l10n.odometerKm),
+                    decoration: InputDecoration(
+                        labelText:
+                            _imperial ? l10n.odometerMi : l10n.odometerKm),
                     onChanged: (_) => _kmAgoCtrl.clear(),
                     validator: (v) => _odometerError(v, logs),
                   ),
@@ -341,10 +398,13 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: l10n.fuelKmAgoLabel,
-                  helperText: l10n.fuelKmAgoHint,
+                  labelText:
+                      _imperial ? l10n.fuelMilesAgoLabel : l10n.fuelKmAgoLabel,
+                  helperText:
+                      _imperial ? l10n.fuelMilesAgoHint : l10n.fuelKmAgoHint,
                   helperMaxLines: 2,
-                  suffixText: l10n.unitDistanceKm,
+                  suffixText:
+                      _imperial ? l10n.unitDistanceMi : l10n.unitDistanceKm,
                 ),
                 onChanged: (v) => setState(() => _onKmAgo(v)),
                 validator: (v) => v == null ||
@@ -361,7 +421,9 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                  labelText: l10n.fuelLitersLabel, suffixText: l10n.unitLitre),
+                  labelText:
+                      _gallons ? l10n.fuelGallonsLabel : l10n.fuelLitersLabel,
+                  suffixText: _gallons ? l10n.unitGallon : l10n.unitLitre),
               onChanged: (v) => setState(() => _onTyped(_Field.liters, v)),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return l10n.requiredField;
@@ -393,7 +455,9 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                        labelText: l10n.fuelPricePerLiterLabel,
+                        labelText: _gallons
+                            ? l10n.maintFuelPricePerGallon
+                            : l10n.fuelPricePerLiterLabel,
                         prefixText: '৳ '),
                     onChanged: (v) => setState(() => _onTyped(_Field.price, v)),
                     validator: _moneyError,
@@ -403,7 +467,8 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
             ),
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(l10n.fuelPriceHint,
+              child: Text(
+                  _gallons ? l10n.fuelPriceHintGallons : l10n.fuelPriceHint,
                   style: TextStyle(
                       fontSize: 11.5, color: context.palette.textSecondary)),
             ),
@@ -414,7 +479,8 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
               value: _fullTank,
               onChanged: (v) => setState(() => _fullTank = v),
               title: Text(l10n.fuelFullTankLabel),
-              subtitle: Text(l10n.fuelFullTankHint,
+              subtitle: Text(
+                  l10n.fuelFullTankHint(efficiencyUnitLabel(l10n, _imperial)),
                   style: TextStyle(
                       fontSize: 12, color: context.palette.textSecondary)),
             ),

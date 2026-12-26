@@ -1,17 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/formatters/speed_formatter.dart';
 import '../../domain/calculators/cornering_estimator.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 /// Play/pause and a scrubber that walk [position] through a finished ride's
 /// local track points; the summary map draws a marker at that index.
 ///
 /// Lean and G, when given, are replayed estimates (see ride_analysis.dart).
-class RideReplayControls extends StatefulWidget {
+class RideReplayControls extends ConsumerStatefulWidget {
   /// One entry per track point, m/s.
   final List<double> speedsMs;
 
@@ -33,10 +36,10 @@ class RideReplayControls extends StatefulWidget {
   static const tick = Duration(milliseconds: 50);
 
   @override
-  State<RideReplayControls> createState() => _RideReplayControlsState();
+  ConsumerState<RideReplayControls> createState() => _RideReplayControlsState();
 }
 
-class _RideReplayControlsState extends State<RideReplayControls> {
+class _RideReplayControlsState extends ConsumerState<RideReplayControls> {
   Timer? _timer;
 
   int get _last => widget.speedsMs.length - 1;
@@ -75,6 +78,7 @@ class _RideReplayControlsState extends State<RideReplayControls> {
   Widget build(BuildContext context) {
     final playing = _timer != null;
     final l10n = context.l10n;
+    final imperial = ref.watch(maintenanceImperialProvider);
     return ValueListenableBuilder<int?>(
       valueListenable: widget.position,
       builder: (context, index, _) {
@@ -94,8 +98,9 @@ class _RideReplayControlsState extends State<RideReplayControls> {
                 key: const Key('ride_replay_scrubber'),
                 value: i.toDouble(),
                 max: _last.toDouble(),
-                semanticFormatterCallback: (_) =>
-                    SpeedFormatter.fromMs(widget.speedsMs[i]),
+                semanticFormatterCallback: (_) => SpeedFormatter.fromMs(
+                    widget.speedsMs[i],
+                    imperial: imperial),
                 onChanged: (v) {
                   _pause();
                   widget.position.value = v.round();
@@ -105,7 +110,7 @@ class _RideReplayControlsState extends State<RideReplayControls> {
             SizedBox(
               width: 72,
               child: Text(
-                SpeedFormatter.fromMs(widget.speedsMs[i]),
+                SpeedFormatter.fromMs(widget.speedsMs[i], imperial: imperial),
                 textAlign: TextAlign.end,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,

@@ -15,6 +15,8 @@ import '../../../maintenance/presentation/providers/maintenance_provider.dart';
 import '../../domain/calculators/ride_analysis.dart';
 import '../../domain/calculators/speed_segments.dart';
 import '../../domain/entities/ride_entity.dart';
+import '../../../maintenance/domain/calculators/fuel_units.dart';
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 /// Cornering, speed mix, skill radar and traffic cost for a finished ride.
 /// Anything the ride didn't measure is left out, not shown as zero.
@@ -28,6 +30,11 @@ class RideAnalysisSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final distance = inRiderUnit(ride.distanceKm, imperial);
+    final distanceUnit = distanceUnitLabel(l10n, imperial);
+    // The speed bands' edges, 5, 50 and 90 km/h.
+    final (low, mid, high) = imperial ? (3, 31, 56) : (5, 50, 90);
     final skills = skillScoresFor(ride, analysis);
     final axes = <(String, int)>[
       if (skills.braking != null) (l10n.skillBraking, skills.braking!),
@@ -70,10 +77,13 @@ class RideAnalysisSection extends ConsumerWidget {
         if (analysis.bandSeconds.values.any((s) => s > 0))
           _card(context, l10n.analysisSpeedMixTitle, [
             for (final (band, label) in [
-              (SpeedBand.idle, l10n.speedBandStopped),
-              (SpeedBand.normal, l10n.speedBandUrban),
-              (SpeedBand.brisk, l10n.speedBandBrisk),
-              (SpeedBand.hard, l10n.speedBandHighway),
+              (
+                SpeedBand.idle,
+                imperial ? l10n.speedBandStoppedMph : l10n.speedBandStopped
+              ),
+              (SpeedBand.normal, l10n.speedBandUrban(low, mid)),
+              (SpeedBand.brisk, l10n.speedBandBrisk(mid, high)),
+              (SpeedBand.hard, l10n.speedBandHighway(high)),
             ]) ...[
               _row(context, label,
                   '${pct(analysis.timeShare(band))} · ${pct(analysis.distanceShare(band))}'),
@@ -87,8 +97,8 @@ class RideAnalysisSection extends ConsumerWidget {
             _row(context, l10n.analysisCornersLeftRight,
                 '${corners.left} / ${corners.right}'),
             if (ride.distanceKm >= 1)
-              _row(context, l10n.analysisCornersPerKm,
-                  (corners.total / ride.distanceKm).toStringAsFixed(1)),
+              _row(context, l10n.analysisCornersPerKm(distanceUnit),
+                  (corners.total / distance).toStringAsFixed(1)),
             _row(context, l10n.analysisLeaningShare, pct(corners.leaningShare)),
             _row(context, l10n.analysisLongestTurn,
                 SpeedFormatter.durationFromSeconds(corners.longest.inSeconds)),
@@ -101,10 +111,15 @@ class RideAnalysisSection extends ConsumerWidget {
             for (final (label, score) in axes) _row(context, label, '$score'),
           ]),
         if (ride.distanceM >= 1000)
-          _card(context, l10n.analysisPer100Title, [
+          _card(context, l10n.analysisPer100Title(distanceUnit), [
             for (final (label, count) in harsh)
-              _row(context, label,
-                  per100Km(count, ride.distanceM)!.toStringAsFixed(1)),
+              _row(
+                  context,
+                  label,
+                  (imperial
+                          ? count / distance * 100
+                          : per100Km(count, ride.distanceM)!)
+                      .toStringAsFixed(1)),
           ]),
         if (analysis.maxGradePercent != null &&
             analysis.climbRateMPerMin != null)
@@ -137,8 +152,11 @@ class RideAnalysisSection extends ConsumerWidget {
         ?.fuelPricePerLitre;
     final litres = jam / 3600 * idleLitresPerHour(cc);
     final l10n = context.l10n;
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final gallons = FuelUnits.gallons(imperial);
     return _card(context, l10n.analysisJamCostTitle, [
-      _row(context, l10n.analysisJamFuel, '${litres.toStringAsFixed(2)} L'),
+      _row(context, l10n.analysisJamFuel,
+          '${FuelUnits.volume(litres, imperial).toStringAsFixed(2)} ${gallons ? l10n.unitGallon : 'L'}'),
       if (price != null)
         _row(context, l10n.analysisJamMoney, '৳${(litres * price).round()}'),
     ]);

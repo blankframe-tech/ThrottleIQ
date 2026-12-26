@@ -5,6 +5,9 @@ import '../../../../core/i18n/l10n_context.dart';
 import '../../domain/indriyo_models.dart';
 import '../../data/mjpeg_stream_service.dart';
 import '../providers/indriyo_provider.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 /// The Indriyo Digital Rearview Mirror HUD for ThrottleIQ.
 /// Displays live video with peripheral warning borders (Amber / Flashing Red),
@@ -226,7 +229,10 @@ class _IndriyoMirrorHudState extends ConsumerState<IndriyoMirrorHud>
                       Row(
                         children: [
                           Text(
-                            '${widget.currentSpeedKmh.toStringAsFixed(0)} KM/H',
+                            SpeedFormatter.kmh(widget.currentSpeedKmh,
+                                    imperial:
+                                        ref.watch(maintenanceImperialProvider))
+                                .toUpperCase(),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w900,

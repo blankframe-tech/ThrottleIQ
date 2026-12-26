@@ -23,6 +23,10 @@ import '../widgets/simple_section.dart';
 import '../widgets/simple_settings_button.dart';
 import '../widgets/simple_start_ride_button.dart';
 import '../widgets/simple_theme.dart';
+import '../../../maintenance/domain/calculators/fuel_units.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 /// Simple mode Home tab (#241), laid out like the full app's Record screen:
 /// the bike's photo, this month's km and fuel spend under it, the mileage
@@ -73,6 +77,7 @@ class _HomeBody extends ConsumerWidget {
         ref.watch(appModulesProvider.select((m) => m.rideTracking));
     final rides = ref.watch(rideHistoryProvider(bike.id)).valueOrNull;
     final fills = ref.watch(fuelLogsProvider(bike.id)).valueOrNull;
+    final imperial = ref.watch(maintenanceImperialProvider);
     final now = DateTime.now();
     final from = DateTime(now.year, now.month);
     final to = DateTime(now.year, now.month + 1);
@@ -108,8 +113,11 @@ class _HomeBody extends ConsumerWidget {
                 if (rideTracking)
                   SimpleStatTile(
                     key: const Key('simple_home_km'),
-                    value: rides == null ? _noValue : simpleAmount(km),
-                    label: l10n.simpleHomeKmRidden,
+                    value: rides == null
+                        ? _noValue
+                        : simpleAmount(inRiderUnit(km, imperial)),
+                    label: l10n
+                        .simpleHomeKmRidden(distanceUnitLabel(l10n, imperial)),
                   ),
                 SimpleStatTile(
                   key: const Key('simple_home_taka'),
@@ -136,12 +144,12 @@ class _HomeBody extends ConsumerWidget {
 }
 
 /// The mileage verdict as a card row, or why there isn't one yet.
-class _MileageCard extends StatelessWidget {
+class _MileageCard extends ConsumerWidget {
   final List<FuelLogEntity> fills;
   const _MileageCard({required this.fills});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final palette = context.palette;
     if (fills.isEmpty) {
@@ -157,19 +165,28 @@ class _MileageCard extends StatelessWidget {
       );
     }
     final reading = mileageVerdict(fills);
-    String n(double v) => v.toStringAsFixed(v >= 10 ? 0 : 1);
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final unit = efficiencyUnitLabel(l10n, imperial);
+    String n(double kmpl) {
+      final v = FuelUnits.efficiency(kmpl, imperial);
+      return v.toStringAsFixed(v >= 10 ? 0 : 1);
+    }
+
     final last = reading.lastKmPerLiter;
     final avg = reading.avgKmPerLiter;
     final (text, color) = switch (reading.verdict) {
       MileageVerdict.notEnoughData => (l10n.simpleHomeMileageNotEnough, null),
-      MileageVerdict.firstOnly => (l10n.simpleHomeMileageFirst(n(last!)), null),
+      MileageVerdict.firstOnly => (
+          l10n.simpleHomeMileageFirst(n(last!), unit),
+          null
+        ),
       MileageVerdict.good => (
-          l10n.simpleHomeMileageGood(n(last!)),
+          l10n.simpleHomeMileageGood(n(last!), unit),
           palette.success
         ),
-      MileageVerdict.okay => (l10n.simpleHomeMileageOkay(n(last!)), null),
+      MileageVerdict.okay => (l10n.simpleHomeMileageOkay(n(last!), unit), null),
       MileageVerdict.low => (
-          l10n.simpleHomeMileageLow(n(last!)),
+          l10n.simpleHomeMileageLow(n(last!), unit),
           palette.attention
         ),
     };
@@ -185,7 +202,7 @@ class _MileageCard extends StatelessWidget {
                 .titleMedium
                 ?.copyWith(color: color ?? palette.textPrimary)),
         if (reading.verdict case MileageVerdict.okay || MileageVerdict.low)
-          Text(l10n.simpleHomeMileageAverage(n(avg!)),
+          Text(l10n.simpleHomeMileageAverage(n(avg!), unit),
               style: TextStyle(color: palette.textSecondary)),
       ],
     );

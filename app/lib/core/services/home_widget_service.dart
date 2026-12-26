@@ -33,6 +33,7 @@ import '../../features/ride/data/models/ride_model.dart';
 import '../../features/ride/domain/entities/ride_entity.dart';
 import '../../features/stats/domain/charts/activity_pattern_charts.dart';
 import '../utils/rider_stats.dart';
+import 'unit_choice.dart';
 
 final homeWidgetServiceProvider = Provider<HomeWidgetService>((ref) {
   return HomeWidgetService.instance;
@@ -378,14 +379,15 @@ String formatFuelEfficiency(double? kmPerLiter, {bool imperial = false}) {
 
 /// Fuel volume formatted as `4.2 L` or `1.1 gal`.
 String formatFuelVolume(double liters, {bool imperial = false}) {
+  final gallons = FuelUnits.gallons(imperial);
   if (liters.isNaN || liters.isInfinite || liters <= 0) {
-    return imperial ? '0 gal' : '0 L';
+    return gallons ? '0 gal' : '0 L';
   }
-  final v = imperial ? liters / FuelUnits.litresPerUsGallon : liters;
+  final v = FuelUnits.volume(liters, imperial);
   final s = v.toStringAsFixed(v >= 10 ? 1 : 2);
   final trimmed =
       s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
-  return '$trimmed ${imperial ? 'gal' : 'L'}';
+  return '$trimmed ${gallons ? 'gal' : 'L'}';
 }
 
 /// Compact taka string (`৳0`, `৳8.5`, `৳1,450`).
@@ -1473,6 +1475,7 @@ class HomeWidgetService {
   /// on their next refresh (app start, ride save, maintenance change).
   Future<(AppLocalizations, bool)> _displayPrefs() async {
     final prefs = await SharedPreferences.getInstance();
+    readUkFuel(prefs);
     return (
       await savedL10n(),
       prefs.getBool(kMaintenanceImperialPrefKey) ?? false,
