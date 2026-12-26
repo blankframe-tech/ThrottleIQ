@@ -314,11 +314,12 @@ class MaintenanceConfigNotifier
     ];
   }
 
-  Future<void> saveConfigs(List<MaintenanceConfigEntity> configs) async {
+  Future<void> saveConfigs(List<MaintenanceConfigEntity> configs,
+      {String? removed}) async {
     final bikeId = arg;
     final maps = configs.map(MaintenanceConfigModel.toMap).toList();
     await _configDao.saveConfigsForBike(bikeId, maps);
-    queueMaintenanceSettingsBackup(ref, bikeId);
+    queueMaintenanceSettingsBackup(ref, bikeId, removed: removed);
     ref.invalidateSelf();
     ref.invalidate(isMaintenanceCustomizedProvider(bikeId));
     _afterMaintenanceChange();
@@ -362,7 +363,8 @@ class MaintenanceConfigNotifier
 
   Future<void> removeCustomCheck(String key) async {
     final current = await future;
-    await saveConfigs(current.where((c) => c.key != key).toList());
+    await saveConfigs(current.where((c) => c.key != key).toList(),
+        removed: key);
   }
 
   /// "Set last done" for a check with no log: where it counts from.
@@ -424,12 +426,15 @@ Future<void> advanceOdometer(Ref ref, String bikeId,
 /// Backs a bike's maintenance settings up to the cloud after a local save
 /// (issues §88.2). Fire-and-forget: the outbox has it on disk before this
 /// returns, and delivery never blocks the settings UI.
-void queueMaintenanceSettingsBackup(Ref ref, String bikeId) {
+///
+/// [removed]: the check or paper this save deleted.
+void queueMaintenanceSettingsBackup(Ref ref, String bikeId, {String? removed}) {
   final user = ref.read(currentUserProvider);
   if (user == null) return;
   unawaited(ref
       .read(outboxServiceProvider)
-      .enqueueMaintenanceSettings(uid: user.uid, bikeId: bikeId)
+      .enqueueMaintenanceSettings(
+          uid: user.uid, bikeId: bikeId, removed: removed)
       .catchError((Object e, StackTrace st) {
     reportNonFatal(e, st,
         reason: 'Maintenance: settings outbox enqueue failed');
@@ -690,7 +695,7 @@ class PaperworkNotifier
 
   Future<void> remove(PaperworkKind kind) async {
     await _profileDao.deletePaperwork(arg, kind.name);
-    queueMaintenanceSettingsBackup(ref, arg);
+    queueMaintenanceSettingsBackup(ref, arg, removed: kind.name);
     ref.invalidateSelf();
     MaintenanceAlerts.instance.scheduleEvaluate();
   }
