@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "Spritkosten pro Monat",
   "chartFuelEfficiency": "Verbrauch",
   "chartFuelCostPerKm": "Spritkosten pro km",
+  "chartFuelGallons": "Gallonen pro Monat",
   "chartFuelLiters": "Liter pro Monat",
   "fuelChartEmptyHint": "Trag Tankstopps ein, um das zu sehen",
   "analyticsColMonth": "Monat",

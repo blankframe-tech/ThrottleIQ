@@ -6902,6 +6902,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chartFuelCostPerKm => 'ค่าน้ำมันต่อ km';
 
   @override
+  String get chartFuelGallons => 'แกลลอนต่อเดือน';
+
+  @override
   String get chartFuelLiters => 'ลิตรต่อเดือน';
 
   @override

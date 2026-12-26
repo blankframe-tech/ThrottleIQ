@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "மாத பெட்ரோல் செலவு",
   "chartFuelEfficiency": "மைலேஜ்",
   "chartFuelCostPerKm": "km-க்கு பெட்ரோல் செலவு",
+  "chartFuelGallons": "மாத கேலன்",
   "chartFuelLiters": "மாத லிட்டர்",
   "fuelChartEmptyHint": "இதைப் பார்க்க ஃபில்-அப்களைப் பதிவு செய்யுங்கள்",
   "analyticsColMonth": "மாதம்",

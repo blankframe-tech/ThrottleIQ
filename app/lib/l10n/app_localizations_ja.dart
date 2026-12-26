@@ -6760,6 +6760,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chartFuelCostPerKm => '1 kmのガソリン代';
 
   @override
+  String get chartFuelGallons => '月ごとの給油量（ガロン）';
+
+  @override
   String get chartFuelLiters => '月ごとの給油量（L）';
 
   @override

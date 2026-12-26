@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
@@ -22,7 +23,6 @@ import '../maintenance_l10n.dart';
 import '../providers/bike_notes_provider.dart';
 import '../providers/maintenance_provider.dart';
 import '../service_type_l10n.dart';
-import 'forecast_text.dart';
 import 'maintenance_format.dart';
 import 'odometer_sync_sheet.dart';
 import 'reset_maintenance_log_sheet.dart';
@@ -356,7 +356,7 @@ Future<void> exportServiceRecord(
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     final total =
         totalSpend(logs) + notes.fold<double>(0, (a, n) => a + n.cost!);
-    String fmtDate(DateTime d) => longDate(context, d);
+    String fmtDate(DateTime d) => l10n.longDate(d);
     final font = pw.Font.ttf(
         await rootBundle.load('assets/fonts/NotoSansBengali-Variable.ttf'));
     final uid = ref.read(currentUserProvider)?.uid;

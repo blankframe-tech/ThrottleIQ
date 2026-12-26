@@ -6926,6 +6926,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get chartFuelCostPerKm => 'প্রতি কিমি জ্বালানি খরচ';
 
   @override
+  String get chartFuelGallons => 'মাসিক গ্যালন';
+
+  @override
   String get chartFuelLiters => 'মাসিক লিটার';
 
   @override

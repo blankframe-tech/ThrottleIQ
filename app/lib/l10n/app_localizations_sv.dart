@@ -7015,6 +7015,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get chartFuelCostPerKm => 'Bränslekostnad per km';
 
   @override
+  String get chartFuelGallons => 'Gallon per månad';
+
+  @override
   String get chartFuelLiters => 'Liter per månad';
 
   @override

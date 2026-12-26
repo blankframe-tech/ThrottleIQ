@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "Biaya bensin per bulan",
   "chartFuelEfficiency": "Konsumsi BBM",
   "chartFuelCostPerKm": "Biaya bensin per km",
+  "chartFuelGallons": "Galon per bulan",
   "chartFuelLiters": "Liter per bulan",
   "fuelChartEmptyHint": "Catat isi bensin untuk melihat ini",
   "analyticsColMonth": "Bulan",

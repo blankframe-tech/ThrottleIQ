@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "Bränslekostnad per månad",
   "chartFuelEfficiency": "Bränsleekonomi",
   "chartFuelCostPerKm": "Bränslekostnad per km",
+  "chartFuelGallons": "Gallon per månad",
   "chartFuelLiters": "Liter per månad",
   "fuelChartEmptyHint": "Logga tankningar för att se det här",
   "analyticsColMonth": "Månad",

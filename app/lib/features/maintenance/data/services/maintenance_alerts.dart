@@ -353,8 +353,9 @@ String remainingText(CheckForecast f, AppLocalizations l10n, DateTime now,
     {bool imperial = false}) {
   String km(double v) => distLabelLong(v.abs(), imperial);
   if (f.status == ReminderStatus.overdue) {
-    if (f.kmLeft != null && f.kmLeft! <= 0)
+    if (f.kmLeft != null && f.kmLeft! <= 0) {
       return l10n.maintOverKm(km(f.kmLeft!));
+    }
     if (f.daysLeft != null && f.daysLeft! < 0) {
       return l10n.maintOverDays(-f.daysLeft!);
     }

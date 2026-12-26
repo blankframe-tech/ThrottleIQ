@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:throttleiq/core/services/app_update_gate.dart'
@@ -51,6 +52,7 @@ Widget _harness(Future<RiderStatsSummary> Function() load,
         List<BikeEntity> bikes = const []}) =>
     ProviderScope(
       overrides: [
+        phoneCountryProvider.overrideWith((ref) => 'BD'),
         riderStatsProvider.overrideWith((ref) => load()),
         allBikesProvider.overrideWith((ref) async => bikes),
       ],
@@ -108,6 +110,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        phoneCountryProvider.overrideWith((ref) => 'BD'),
         riderStatsProvider.overrideWith((ref) async => _stats(all: [
               _ride(DateTime(2026, 5, 1), 42),
               _ride(DateTime(2027, 1, 1), 3),
@@ -314,6 +317,7 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        phoneCountryProvider.overrideWith((ref) => 'BD'),
         riderStatsProvider.overrideWith((ref) async => _stats()),
         allBikesProvider.overrideWith((ref) async => []),
       ],

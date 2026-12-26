@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "Spesa benzina al mese",
   "chartFuelEfficiency": "Consumo",
   "chartFuelCostPerKm": "Costo benzina per km",
+  "chartFuelGallons": "Galloni al mese",
   "chartFuelLiters": "Litri al mese",
   "fuelChartEmptyHint": "Segna i rifornimenti per vederlo",
   "analyticsColMonth": "Mese",

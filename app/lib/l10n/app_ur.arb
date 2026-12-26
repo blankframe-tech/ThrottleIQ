@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "ماہانہ پیٹرول کا خرچہ",
   "chartFuelEfficiency": "پیٹرول ایوریج",
   "chartFuelCostPerKm": "فی km پیٹرول کا خرچہ",
+  "chartFuelGallons": "ماہانہ گیلن",
   "chartFuelLiters": "ماہانہ لیٹر",
   "fuelChartEmptyHint": "یہ دیکھنے کے لیے پیٹرول درج کریں",
   "analyticsColMonth": "مہینہ",

@@ -344,18 +344,18 @@ class RideDao {
   /// like [BikeDao.moveRideStats].
   ///
   /// [deletedElsewhereAt] applies a deletion made on another phone at that
-  /// time: the bike's own synced row already carries the subtraction, so
-  /// nothing comes off the bike here.
+  /// time. A synced bike row already carries the subtraction, so nothing
+  /// comes off it here; one with unsynced changes would overwrite that copy,
+  /// so it needs the subtraction too.
   Future<void> deleteWithTombstone(String id,
       {String? userId, String? deletedElsewhereAt}) async {
     final db = await DatabaseHelper.instance.database;
     await db.transaction((txn) async {
-      final rows = deletedElsewhereAt != null
-          ? const <Map<String, Object?>>[]
-          : await txn.query('rides',
-              columns: ['bike_id', 'distance_m'],
-              where: "id = ? AND status = 'completed'",
-              whereArgs: [id]);
+      final rows = await txn.query('rides',
+          columns: ['bike_id', 'distance_m'],
+          where: "id = ? AND status = 'completed'"
+              '${deletedElsewhereAt == null ? '' : ' AND bike_id IN (SELECT id FROM bikes WHERE synced = 0)'}',
+          whereArgs: [id]);
       if (rows.isNotEmpty) {
         await txn.rawUpdate('''
           UPDATE bikes SET

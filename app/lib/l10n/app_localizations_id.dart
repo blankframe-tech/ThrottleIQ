@@ -6968,6 +6968,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get chartFuelCostPerKm => 'Biaya bensin per km';
 
   @override
+  String get chartFuelGallons => 'Galon per bulan';
+
+  @override
   String get chartFuelLiters => 'Liter per bulan';
 
   @override

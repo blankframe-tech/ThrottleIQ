@@ -9648,6 +9648,10 @@
   "@chartFuelCostPerKm": {
     "description": "Analytics chart title: fuel money per km."
   },
+  "chartFuelGallons": "Gallons per month",
+  "@chartFuelGallons": {
+    "description": "Title of the monthly fuel chart for riders who buy US gallons."
+  },
   "chartFuelLiters": "Litres per month",
   "@chartFuelLiters": {
     "description": "Analytics chart title: fuel litres per month."

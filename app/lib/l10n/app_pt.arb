@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "Gasto com combustível por mês",
   "chartFuelEfficiency": "Consumo de combustível",
   "chartFuelCostPerKm": "Custo de combustível por km",
+  "chartFuelGallons": "Galões por mês",
   "chartFuelLiters": "Litros por mês",
   "fuelChartEmptyHint": "Registre abastecimentos para ver isto",
   "analyticsColMonth": "Mês",

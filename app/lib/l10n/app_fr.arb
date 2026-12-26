@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "Dépenses carburant par mois",
   "chartFuelEfficiency": "Conso (km/L)",
   "chartFuelCostPerKm": "Coût carburant par km",
+  "chartFuelGallons": "Gallons par mois",
   "chartFuelLiters": "Litres par mois",
   "fuelChartEmptyHint": "Note tes pleins pour voir ceci",
   "analyticsColMonth": "Mois",

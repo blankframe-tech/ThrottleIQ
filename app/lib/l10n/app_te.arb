@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "నెలకు పెట్రోల్ ఖర్చు",
   "chartFuelEfficiency": "మైలేజ్",
   "chartFuelCostPerKm": "ప్రతి km పెట్రోల్ ఖర్చు",
+  "chartFuelGallons": "నెలకు గ్యాలన్లు",
   "chartFuelLiters": "నెలకు లీటర్లు",
   "fuelChartEmptyHint": "ఇది చూడటానికి పెట్రోల్ ఫిల్లింగ్‌లు ఎంట్రీ చేయండి",
   "analyticsColMonth": "నెల",

@@ -1799,3 +1799,4 @@ speedBandStoppedMph
 # Money in the rider's own currency (2026-12-26)
 currencyTitle
 currencyHint
+chartFuelGallons

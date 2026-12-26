@@ -6957,6 +6957,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chartFuelCostPerKm => 'Tiền xăng mỗi km';
 
   @override
+  String get chartFuelGallons => 'Số gallon mỗi tháng';
+
+  @override
   String get chartFuelLiters => 'Số lít mỗi tháng';
 
   @override

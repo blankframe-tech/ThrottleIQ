@@ -11810,6 +11810,12 @@ abstract class AppLocalizations {
   /// **'Fuel cost per km'**
   String get chartFuelCostPerKm;
 
+  /// Title of the monthly fuel chart for riders who buy US gallons.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallons per month'**
+  String get chartFuelGallons;
+
   /// Analytics chart title: fuel litres per month.
   ///
   /// In en, this message translates to:

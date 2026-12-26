@@ -9,6 +9,7 @@ import 'package:throttleiq/core/cloud/cloud_repository.dart';
 import 'package:throttleiq/core/cloud/firestore_quota.dart';
 import 'package:throttleiq/core/cloud/outbox_service.dart';
 import 'package:throttleiq/core/cloud/sync_manager.dart';
+import 'package:throttleiq/core/database/daos/bike_dao.dart';
 import 'package:throttleiq/core/database/daos/fuel_log_dao.dart';
 import 'package:throttleiq/core/database/daos/maintenance_dao.dart';
 import 'package:throttleiq/core/database/daos/outbox_dao.dart';
@@ -265,8 +266,78 @@ void main() {
       await managerFor(_PublishFails(fs)).sync();
 
       expect(await RideDao().pendingRemoteDeletions('u1'), ['r1']);
-      // The rest of the pass still ran.
-      expect((await fs.doc('users/u1/bikes/b1').get()).exists, isTrue);
+      // Nor does the bike's lower total go ahead of the news.
+      expect((await fs.doc('users/u1/bikes/b1').get()).exists, isFalse);
+      expect((await localBike('b1'))['synced'], 0);
+    });
+
+    test('a ride deleted here comes off a total the other phone raised since',
+        () async {
+      await insert('bikes', bike('b1', active: 1));
+      await insert('rides', ride('r1'));
+      await fs.doc('users/u1/rides/r1').set(ride('r1'));
+      await RideDao().deleteWithTombstone('r1', userId: 'u1');
+      // The other phone rode 5 km after that and synced first.
+      await fs.doc('users/u1/bikes/b1').set({
+        ...bike('b1',
+            active: 1, metres: 1005000, updatedAt: '2099-01-01T00:00:00.000Z'),
+        'ride_count': 11,
+      });
+
+      await managerFor(repo).sync();
+
+      final cloudBike = (await fs.doc('users/u1/bikes/b1').get()).data()!;
+      expect(cloudBike['total_distance_m'], 905000);
+      expect(cloudBike['ride_count'], 10);
+      expect((await localBike('b1'))['total_distance_m'], 905000);
+
+      // Told again, as the other phone does after removing its copy.
+      await fs.doc('users/u1/rides/r1').set(ride('r1'));
+      await db.update('deleted_rides', {'synced': 0});
+      await db.update('bikes', {'updated_at': t0});
+      await repo.publishDeletions('u1', {
+        'rides': ['r1']
+      });
+      expect(
+          (await fs.doc('users/u1/bikes/b1').get()).data()!['total_distance_m'],
+          905000);
+    });
+
+    test('a ride deleted elsewhere comes off a bike with unsynced changes',
+        () async {
+      await insert('bikes', bike('b1', active: 1));
+      await insert('rides', ride('r1'));
+      await db.update('bikes', {'synced': 0, 'total_distance_m': 1005000.0});
+      await fs
+          .doc('users/u1/bikes/b1')
+          .set(bike('b1', active: 1, metres: 900000, updatedAt: t1));
+      await fs.doc(deletedRows).set({
+        'rides': {'r1': t1}
+      });
+
+      await managerFor(repo).sync();
+
+      expect((await localBike('b1'))['total_distance_m'], 905000);
+      expect(
+          (await fs.doc('users/u1/bikes/b1').get()).data()!['total_distance_m'],
+          905000);
+    });
+
+    test("a deleted bike's fill-ups are not announced, a single one is",
+        () async {
+      await insert('bikes', bike('b1', active: 1));
+      await insert('bikes', bike('b2'));
+      await insert('fuel_logs', fill('f1'));
+      await insert('fuel_logs', {...fill('f2'), 'bike_id': 'b2'});
+      await fs.doc('users/u1/fuelLogs/f1').set(fill('f1'));
+      await BikeDao().delete('b1');
+      await FuelLogDao().deleteWithTombstone(['f2'], userId: 'u1');
+
+      await managerFor(repo).sync();
+
+      final told = (await fs.doc(deletedRows).get()).data()!;
+      expect((told['fuelLogs'] as Map).keys, ['f2']);
+      expect((await fs.doc('users/u1/fuelLogs/f1').get()).exists, isFalse);
     });
   });
 

@@ -98,6 +98,16 @@ class FuelLogDao {
     return rows.map((r) => r['id'] as String).toList();
   }
 
+  /// [ids] without the fill-ups that went with a deleted bike: that bike
+  /// stays on the rider's other phones, and so does its fuel history.
+  Future<List<String>> withoutDeletedBikes(List<String> ids) async {
+    final db = await DatabaseHelper.instance.database;
+    final rows = await db.rawQuery('SELECT id FROM deleted_fuel_logs WHERE '
+        'deleted_at IN (SELECT deleted_at FROM deleted_bikes)');
+    final gone = {for (final r in rows) r['id']};
+    return ids.where((id) => !gone.contains(id)).toList();
+  }
+
   Future<void> markDeletionSynced(String id) async {
     final db = await DatabaseHelper.instance.database;
     await db.update('deleted_fuel_logs', {'synced': 1},

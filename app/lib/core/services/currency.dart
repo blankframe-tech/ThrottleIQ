@@ -51,7 +51,9 @@ Future<String> loadCurrency({
             .any((l) => l.countryCode == 'BD');
     final currency = usage['has_money'] == 1 || (inUse && setToBangladesh)
         ? kTaka
-        : currencyOfCountry(await country()) ?? kTaka;
+        : currencyOfCountry(await country());
+    // An unknown country saves nothing: asked again at the next start.
+    if (currency == null) return kTaka;
     await prefs.setString(kCurrencyPrefKey, currency);
     return currency;
   } catch (e, st) {

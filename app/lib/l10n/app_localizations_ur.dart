@@ -7001,6 +7001,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get chartFuelCostPerKm => 'فی km پیٹرول کا خرچہ';
 
   @override
+  String get chartFuelGallons => 'ماہانہ گیلن';
+
+  @override
   String get chartFuelLiters => 'ماہانہ لیٹر';
 
   @override

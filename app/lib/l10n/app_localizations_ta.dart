@@ -7068,6 +7068,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get chartFuelCostPerKm => 'km-க்கு பெட்ரோல் செலவு';
 
   @override
+  String get chartFuelGallons => 'மாத கேலன்';
+
+  @override
   String get chartFuelLiters => 'மாத லிட்டர்';
 
   @override

@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "Brandstofkosten per maand",
   "chartFuelEfficiency": "Verbruik",
   "chartFuelCostPerKm": "Brandstofkosten per km",
+  "chartFuelGallons": "Gallons per maand",
   "chartFuelLiters": "Liters per maand",
   "fuelChartEmptyHint": "Log tankbeurten om dit te zien",
   "analyticsColMonth": "Maand",

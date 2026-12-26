@@ -7023,6 +7023,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get chartFuelCostPerKm => 'ప్రతి km పెట్రోల్ ఖర్చు';
 
   @override
+  String get chartFuelGallons => 'నెలకు గ్యాలన్లు';
+
+  @override
   String get chartFuelLiters => 'నెలకు లీటర్లు';
 
   @override

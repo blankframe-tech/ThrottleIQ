@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "हर महीने पेट्रोल का खर्च",
   "chartFuelEfficiency": "माइलेज",
   "chartFuelCostPerKm": "प्रति km पेट्रोल का खर्च",
+  "chartFuelGallons": "हर महीने गैलन",
   "chartFuelLiters": "हर महीने लीटर",
   "fuelChartEmptyHint": "इसे देखने के लिए पेट्रोल लॉग करें",
   "analyticsColMonth": "महीना",

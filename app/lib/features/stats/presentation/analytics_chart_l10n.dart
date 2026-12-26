@@ -299,11 +299,15 @@ class ChartPresentation {
   });
 
   /// The title the rider reads: [title], except fuel cost per distance, which
-  /// says "per mile" for a rider on miles.
+  /// says "per mile" for a rider on miles, and litres for one on US gallons.
   String titleOf(AppLocalizations l10n, {bool imperial = false}) =>
-      imperial && valueKind == ChartUnitKind.costPerDistance
-          ? l10n.chartFuelCostPerMile
-          : title(l10n);
+      switch (valueKind) {
+        ChartUnitKind.costPerDistance when imperial =>
+          l10n.chartFuelCostPerMile,
+        ChartUnitKind.volume when FuelUnits.gallons(imperial) =>
+          l10n.chartFuelGallons,
+        _ => title(l10n),
+      };
 
   /// The unit the rider reads: [unit], or its imperial twin.
   String unitOf(AppLocalizations l10n, {bool imperial = false}) {

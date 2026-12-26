@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "月ごとのガソリン代",
   "chartFuelEfficiency": "燃費",
   "chartFuelCostPerKm": "1 kmのガソリン代",
+  "chartFuelGallons": "月ごとの給油量（ガロン）",
   "chartFuelLiters": "月ごとの給油量（L）",
   "fuelChartEmptyHint": "給油を記録すると表示されます",
   "analyticsColMonth": "月",

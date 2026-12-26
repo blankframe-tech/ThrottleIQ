@@ -104,6 +104,8 @@ void main() {
 
   test('unknown country is taka', () async {
     expect(await load(null), 'BDT');
+    // Not saved, so the next start can still find the country.
+    expect(await load('PH'), 'PHP');
   });
 
   test('an app in use without amounts follows the country', () async {

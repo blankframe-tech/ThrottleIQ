@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
@@ -167,14 +168,64 @@ class CloudRepository {
             r['id'] as String: DatabaseHelper.toUtcIso(r['deleted_at']),
       };
     }
+    final rides = out.remove('rides');
+    for (final MapEntry(key: id, value: at) in {...?rides}.entries) {
+      await _publishRideDeletion(uid, id, at);
+    }
     if (out.isEmpty) return;
     await _deletedRowsRef(uid).set(out, SetOptions(merge: true));
   }
 
+  /// Lists ride [id] as deleted. When the cloud bike is a newer edit than
+  /// this phone's, its total still counts the ride and is about to replace
+  /// the one here, so the ride comes off the cloud bike too, in the same
+  /// transaction. A ride already listed did that, and one that never reached
+  /// the cloud was never in another phone's total.
+  Future<void> _publishRideDeletion(String uid, String id, Object? at) async {
+    final db = await DatabaseHelper.instance.database;
+    final user = _firestore.collection('users').doc(uid);
+    await _firestore.runTransaction((tx) async {
+      final listed = (await tx.get(_deletedRowsRef(uid))).data()?['rides'];
+      if (listed is Map && listed.containsKey(id)) return;
+      final ride = (await tx.get(user.collection('rides').doc(id))).data();
+      if (ride?['status'] == 'completed' && ride?['bike_id'] is String) {
+        final mine = await db.query('bikes',
+            columns: ['updated_at'],
+            where: 'id = ?',
+            whereArgs: [ride!['bike_id']]);
+        final bikeRef = user.collection('bikes').doc(ride['bike_id'] as String);
+        final bike = (await tx.get(bikeRef)).data();
+        if (mine.isNotEmpty && LastWriterWins.remoteIsNewer(bike, mine.first)) {
+          double less(String key, num by) =>
+              math.max(0, ((bike![key] as num?) ?? 0).toDouble() - by);
+          tx.update(bikeRef, {
+            'total_distance_m':
+                less('total_distance_m', (ride['distance_m'] as num?) ?? 0),
+            'ride_count': less('ride_count', 1).toInt(),
+            // Just past the copy it corrects: phones holding that one take
+            // this, and any later edit still wins.
+            'updated_at': LastWriterWins.stamp(bike!['updated_at'])!
+                .toUtc()
+                .add(const Duration(milliseconds: 1))
+                .toIso8601String(),
+            'syncedAt': FieldValue.serverTimestamp(),
+          });
+        }
+      }
+      tx.set(
+          _deletedRowsRef(uid),
+          {
+            'rides': {id: at}
+          },
+          SetOptions(merge: true));
+    });
+  }
+
   /// Removes the rides, service logs and fill-ups the rider deleted on
-  /// another phone. Bike totals are not touched: the bike's own row carries
-  /// that change. A row edited after the deletion stays. Returns whether
-  /// anything was removed.
+  /// another phone. The bike's cloud copy already carries a ride's
+  /// subtraction; [RideDao.deleteWithTombstone] repeats it only on a bike row
+  /// that is about to overwrite that copy. A row edited after the deletion
+  /// stays. Returns whether anything was removed.
   ///
   /// Each removal leaves a pending tombstone, so this phone deletes the cloud
   /// doc again in case an older copy was uploaded in between.

@@ -7044,6 +7044,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chartFuelCostPerKm => 'Gasto de gasolina por km';
 
   @override
+  String get chartFuelGallons => 'Galones por mes';
+
+  @override
   String get chartFuelLiters => 'Litros por mes';
 
   @override

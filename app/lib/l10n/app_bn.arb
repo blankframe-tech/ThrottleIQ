@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "মাসিক জ্বালানি খরচ",
   "chartFuelEfficiency": "জ্বালানি দক্ষতা",
   "chartFuelCostPerKm": "প্রতি কিমি জ্বালানি খরচ",
+  "chartFuelGallons": "মাসিক গ্যালন",
   "chartFuelLiters": "মাসিক লিটার",
   "fuelChartEmptyHint": "এটি দেখতে জ্বালানির ফিল-আপ লগ করুন",
   "analyticsColMonth": "মাস",

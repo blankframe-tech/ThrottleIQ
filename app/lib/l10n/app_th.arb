@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "ค่าน้ำมันต่อเดือน",
   "chartFuelEfficiency": "อัตราสิ้นเปลือง",
   "chartFuelCostPerKm": "ค่าน้ำมันต่อ km",
+  "chartFuelGallons": "แกลลอนต่อเดือน",
   "chartFuelLiters": "ลิตรต่อเดือน",
   "fuelChartEmptyHint": "บันทึกการเติมน้ำมันเพื่อดูกราฟนี้",
   "analyticsColMonth": "เดือน",

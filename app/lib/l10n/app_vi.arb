@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "Tiền xăng mỗi tháng",
   "chartFuelEfficiency": "Mức tiêu hao",
   "chartFuelCostPerKm": "Tiền xăng mỗi km",
+  "chartFuelGallons": "Số gallon mỗi tháng",
   "chartFuelLiters": "Số lít mỗi tháng",
   "fuelChartEmptyHint": "Ghi các lần đổ xăng để xem mục này",
   "analyticsColMonth": "Tháng",

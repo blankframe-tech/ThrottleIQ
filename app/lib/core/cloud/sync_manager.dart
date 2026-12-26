@@ -618,13 +618,15 @@ class SyncManager {
         await _cloudRepository.publishDeletions(uid, {
           'rides': rideDeletes,
           'maintenance': logDeletes,
-          'fuelLogs': fuelDeletes,
+          'fuelLogs': await FuelLogDao().withoutDeletedBikes(fuelDeletes),
         });
       } catch (e, stack) {
         // Deleting the docs now would mark these done with the other phones
         // never told. The tombstones stay pending for the next pass.
         reportSilently(e, stack,
             where: 'sync.publishDeletions', onceKey: 'publishDeletions');
+        // Nor may a bike's lower total go ahead of the ride it lost.
+        if (rideDeletes.isNotEmpty) unsyncedBikes.clear();
         rideDeletes = logDeletes = fuelDeletes = const [];
       }
 

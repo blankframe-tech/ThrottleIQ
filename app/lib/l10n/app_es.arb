@@ -1946,6 +1946,7 @@
   "chartFuelSpend": "Gasto en gasolina por mes",
   "chartFuelEfficiency": "Rendimiento de gasolina",
   "chartFuelCostPerKm": "Gasto de gasolina por km",
+  "chartFuelGallons": "Galones por mes",
   "chartFuelLiters": "Litros por mes",
   "fuelChartEmptyHint": "Registra cargas de gasolina para ver esto",
   "analyticsColMonth": "Mes",

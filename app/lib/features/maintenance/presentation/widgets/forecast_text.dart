@@ -33,8 +33,9 @@ String rowRemainingText(CheckForecast f, AppLocalizations l10n, bool imperial) {
   final km = f.kmLeft;
   final days = f.daysLeft;
   if (f.status == ReminderStatus.overdue) {
-    if (km != null && km <= 0)
+    if (km != null && km <= 0) {
       return l10n.rowOverBy(distLabelLong(-km, imperial));
+    }
     if (days != null && days < 0) return l10n.rowOverDays(-days);
   }
   if (days == 0) return l10n.maintDueToday;
