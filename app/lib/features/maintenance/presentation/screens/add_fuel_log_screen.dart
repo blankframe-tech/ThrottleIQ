@@ -163,14 +163,15 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
 
   /// "Filled N km ago": sets the odometer back from the prefilled reading.
   void _onKmAgo(String v) {
-    final ago = parseLocalizedNumber(v, min: 0, max: _baseOdo);
+    final ago = parseLocalizedDistance(v, context.l10n.localeName,
+        min: 0, max: _baseOdo);
     _odometerCtrl.text = (_baseOdo - (ago ?? 0)).toStringAsFixed(0);
   }
 
   String? _odometerError(String? v, List<FuelLogEntity> logs) {
     final l10n = context.l10n;
     if (v == null || v.trim().isEmpty) return l10n.requiredField;
-    final n = parseLocalizedNumber(v, min: 0, max: 2000000);
+    final n = parseLocalizedDistance(v, l10n.localeName, min: 0, max: 2000000);
     if (n == null) return l10n.invalidNumber;
     return switch (fillOdometerConflict(
         odometerKm: n,
@@ -219,7 +220,8 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
       await ref.read(fuelLogsProvider(widget.bikeId).notifier).save(
             FuelLogDraft(
               filledAt: _filledAt,
-              odometerKm: parseLocalizedNumber(_odometerCtrl.text)!,
+              odometerKm:
+                  parseLocalizedDistance(_odometerCtrl.text, l10n.localeName)!,
               liters: fill.liters,
               totalCost: fill.totalCost,
               pricePerLiter: fill.pricePerLiter,
@@ -349,7 +351,9 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
                 onChanged: (v) => setState(() => _onKmAgo(v)),
                 validator: (v) => v == null ||
                         v.trim().isEmpty ||
-                        parseLocalizedNumber(v, min: 0, max: _baseOdo) != null
+                        parseLocalizedDistance(v, l10n.localeName,
+                                min: 0, max: _baseOdo) !=
+                            null
                     ? null
                     : l10n.invalidNumber,
               ),

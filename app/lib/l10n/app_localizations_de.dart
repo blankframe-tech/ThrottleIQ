@@ -5604,6 +5604,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Trag Kfz-Steuer, Versicherung und andere Papiere ein, dann wirst du erinnert, bevor sie ablaufen.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Trag Kfz-Steuer, Versicherung und andere Papiere ein, dann wirst du erinnert, bevor sie ablaufen.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Abgelaufen am $date';
   }
@@ -5622,6 +5626,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get paperworkFitness => 'HU (TÜV)';
 
   @override
+  String get paperworkInspection => 'HU (TÜV)';
+
+  @override
   String get paperworkInsurance => 'Versicherung';
 
   @override
@@ -5629,6 +5636,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Zulassung';
+
+  @override
+  String get paperworkRoadTax => 'Kfz-Steuer';
 
   @override
   String get paperworkTaxToken => 'Kfz-Steuer';

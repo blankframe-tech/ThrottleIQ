@@ -9476,6 +9476,12 @@ abstract class AppLocalizations {
   /// **'Add your tax token, insurance and other papers to be reminded before they expire.'**
   String get paperworkEmpty;
 
+  /// paperworkEmpty for a phone outside Bangladesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your road tax, insurance and other papers to be reminded before they expire.'**
+  String get paperworkEmptyAbroad;
+
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
@@ -9500,6 +9506,12 @@ abstract class AppLocalizations {
   /// **'Fitness certificate'**
   String get paperworkFitness;
 
+  /// The paperworkFitness document, for a phone outside Bangladesh: the periodic roadworthiness test.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle inspection'**
+  String get paperworkInspection;
+
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
@@ -9517,6 +9529,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Registration'**
   String get paperworkRegistration;
+
+  /// The paperworkTaxToken document, for a phone outside Bangladesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Road tax'**
+  String get paperworkRoadTax;
 
   /// Maintenance redesign (issues §95).
   ///

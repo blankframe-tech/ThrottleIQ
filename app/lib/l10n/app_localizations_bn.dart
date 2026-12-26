@@ -5516,6 +5516,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'ট্যাক্স টোকেন, ইন্সুরেন্স ও অন্য কাগজ যোগ করুন, মেয়াদ শেষের আগে মনে করিয়ে দেওয়া হবে।';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'ট্যাক্স টোকেন, ইন্সুরেন্স ও অন্য কাগজ যোগ করুন, মেয়াদ শেষের আগে মনে করিয়ে দেওয়া হবে।';
+
+  @override
   String paperworkExpiredOn(String date) {
     return '$date-এ মেয়াদ শেষ হয়েছে';
   }
@@ -5534,6 +5538,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get paperworkFitness => 'ফিটনেস সার্টিফিকেট';
 
   @override
+  String get paperworkInspection => 'ফিটনেস সার্টিফিকেট';
+
+  @override
   String get paperworkInsurance => 'ইন্সুরেন্স';
 
   @override
@@ -5541,6 +5548,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'রেজিস্ট্রেশন';
+
+  @override
+  String get paperworkRoadTax => 'ট্যাক্স টোকেন';
 
   @override
   String get paperworkTaxToken => 'ট্যাক্স টোকেন';

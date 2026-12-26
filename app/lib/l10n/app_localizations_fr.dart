@@ -5611,6 +5611,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajoute ta vignette, ton assurance et tes autres papiers pour qu\'on te prévienne avant leur expiration.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Ajoute ta vignette, ton assurance et tes autres papiers pour qu\'on te prévienne avant leur expiration.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Expiré le $date';
   }
@@ -5629,6 +5633,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paperworkFitness => 'Contrôle technique';
 
   @override
+  String get paperworkInspection => 'Contrôle technique';
+
+  @override
   String get paperworkInsurance => 'Assurance';
 
   @override
@@ -5636,6 +5643,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Carte grise';
+
+  @override
+  String get paperworkRoadTax => 'Vignette';
 
   @override
   String get paperworkTaxToken => 'Vignette';

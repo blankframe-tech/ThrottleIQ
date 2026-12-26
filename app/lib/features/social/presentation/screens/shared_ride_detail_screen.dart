@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/utils/error_reporter.dart';
@@ -32,7 +31,7 @@ import '../widgets/rider_handle.dart';
 import '../widgets/shared_ride_list_card.dart';
 import '../../../../shared/widgets/app_tile_layer.dart';
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../shared/widgets/pending_upload_label.dart';
 
 class SharedRideDetailScreen extends ConsumerStatefulWidget {
@@ -627,7 +626,7 @@ class _SharedRideDetailScreenState
               ),
               const SizedBox(height: 4),
               Text(
-                DateFormat('d MMM y', kNumericLocale).format(ride.rideDate),
+                context.l10n.longDate(ride.rideDate),
                 style: TextStyle(
                     fontSize: 11, color: context.palette.textTertiary),
               ),
@@ -996,9 +995,8 @@ class _SharedRideDetailScreenState
                               ),
                             ),
                             Text(
-                                DateFormat('d MMM', kNumericLocale).format(
-                                    displayTime(
-                                        comment.createdAt, comment.writtenAt)),
+                                context.l10n.shortDate(displayTime(
+                                    comment.createdAt, comment.writtenAt)),
                                 style: TextStyle(
                                     color: context.palette.textTertiary,
                                     fontSize: 11)),

@@ -169,6 +169,7 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
+    final language = context.l10n.localeName;
 
     String? savedImagePath = _imagePath;
     final uid = ref.read(currentUserProvider)?.uid;
@@ -199,7 +200,7 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
         return;
       }
       final text = _odometerCtrl.text.trim();
-      final enteredOdo = parseLocalizedNumber(text);
+      final enteredOdo = parseLocalizedDistance(text, language);
       final unchanged = text == _odoPrefill?.trim();
       await ref.read(garageProvider.notifier).updateBike(
             existing.copyWith(
@@ -221,7 +222,7 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
           );
       if (mounted) context.pop();
     } else {
-      final enteredOdo = parseLocalizedNumber(_odometerCtrl.text);
+      final enteredOdo = parseLocalizedDistance(_odometerCtrl.text, language);
       final newBikeId = await ref.read(garageProvider.notifier).addBike(
             brand: _brandCtrl.text.trim(),
             model: _modelCtrl.text.trim(),
@@ -418,7 +419,8 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
                     hintText: '12000'),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
-                  final o = parseLocalizedNumber(v, min: 0, max: 2000000);
+                  final o = parseLocalizedDistance(v, context.l10n.localeName,
+                      min: 0, max: 2000000);
                   if (o == null) return context.l10n.invalidNumber;
                   // On edit the field is the dashboard reading, which can't
                   // be below the km GPS already tracked (0.5 km slack for

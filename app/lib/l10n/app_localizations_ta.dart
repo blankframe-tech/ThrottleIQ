@@ -5618,6 +5618,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'காலாவதி ஆகும் முன் ரிமைண்டர் வர ரோடு டாக்ஸ், இன்சூரன்ஸ், மற்ற பேப்பர்களைச் சேருங்கள்.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'காலாவதி ஆகும் முன் ரிமைண்டர் வர ரோடு டாக்ஸ், இன்சூரன்ஸ், மற்ற பேப்பர்களைச் சேருங்கள்.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return '$date அன்று காலாவதி ஆனது';
   }
@@ -5636,6 +5640,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get paperworkFitness => 'ஃபிட்னஸ் (FC)';
 
   @override
+  String get paperworkInspection => 'ஃபிட்னஸ் (FC)';
+
+  @override
   String get paperworkInsurance => 'இன்சூரன்ஸ்';
 
   @override
@@ -5643,6 +5650,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'பதிவு (RC)';
+
+  @override
+  String get paperworkRoadTax => 'ரோடு டாக்ஸ்';
 
   @override
   String get paperworkTaxToken => 'ரோடு டாக்ஸ்';

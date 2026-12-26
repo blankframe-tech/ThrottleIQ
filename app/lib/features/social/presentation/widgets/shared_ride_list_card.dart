@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/formatters/speed_formatter.dart';
@@ -53,7 +54,7 @@ class SharedRideListCard extends StatelessWidget {
             ],
           ),
           Text(
-            '${_formatDate(ride.rideDate)} · ${ride.distanceKm.toStringAsFixed(1)} km · '
+            '${context.l10n.longDate(ride.rideDate)} · ${ride.distanceKm.toStringAsFixed(1)} km · '
             '${SpeedFormatter.durationFromSeconds(ride.durationSeconds)}',
             style:
                 TextStyle(fontSize: 12, color: context.palette.textSecondary),
@@ -79,23 +80,5 @@ class SharedRideListCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _formatDate(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec'
-    ];
-    return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }
 }

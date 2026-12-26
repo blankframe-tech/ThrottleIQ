@@ -5393,6 +5393,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paperworkEmpty => '納税証明書や保険などの書類を追加すると、期限が切れる前にお知らせします。';
 
   @override
+  String get paperworkEmptyAbroad => '納税証明書や保険などの書類を追加すると、期限が切れる前にお知らせします。';
+
+  @override
   String paperworkExpiredOn(String date) {
     return '$dateに期限切れ';
   }
@@ -5411,6 +5414,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paperworkFitness => '車検証・届出済証';
 
   @override
+  String get paperworkInspection => '車検証・届出済証';
+
+  @override
   String get paperworkInsurance => '保険';
 
   @override
@@ -5418,6 +5424,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paperworkRegistration => '車両登録';
+
+  @override
+  String get paperworkRoadTax => '納税証明書';
 
   @override
   String get paperworkTaxToken => '納税証明書';

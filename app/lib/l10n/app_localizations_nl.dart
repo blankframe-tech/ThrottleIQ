@@ -5580,6 +5580,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voeg je wegenbelasting, verzekering en andere papieren toe en krijg een herinnering voordat ze verlopen.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Voeg je wegenbelasting, verzekering en andere papieren toe en krijg een herinnering voordat ze verlopen.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Verlopen op $date';
   }
@@ -5598,6 +5602,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get paperworkFitness => 'Keuringsbewijs';
 
   @override
+  String get paperworkInspection => 'Keuringsbewijs';
+
+  @override
   String get paperworkInsurance => 'Verzekering';
 
   @override
@@ -5605,6 +5612,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Kentekenbewijs';
+
+  @override
+  String get paperworkRoadTax => 'Wegenbelasting';
 
   @override
   String get paperworkTaxToken => 'Wegenbelasting';

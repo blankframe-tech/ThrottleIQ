@@ -7743,6 +7743,10 @@
   "@paperworkEmpty": {
     "description": "Maintenance redesign (issues \u00a795)."
   },
+  "paperworkEmptyAbroad": "Add your road tax, insurance and other papers to be reminded before they expire.",
+  "@paperworkEmptyAbroad": {
+    "description": "paperworkEmpty for a phone outside Bangladesh."
+  },
   "paperworkExpiredOn": "Expired on {date}",
   "@paperworkExpiredOn": {
     "description": "Maintenance redesign (issues \u00a795).",
@@ -7777,6 +7781,10 @@
   "@paperworkFitness": {
     "description": "Maintenance redesign (issues \u00a795)."
   },
+  "paperworkInspection": "Vehicle inspection",
+  "@paperworkInspection": {
+    "description": "The paperworkFitness document, for a phone outside Bangladesh: the periodic roadworthiness test."
+  },
   "paperworkInsurance": "Insurance",
   "@paperworkInsurance": {
     "description": "Maintenance redesign (issues \u00a795)."
@@ -7788,6 +7796,10 @@
   "paperworkRegistration": "Registration",
   "@paperworkRegistration": {
     "description": "Maintenance redesign (issues \u00a795)."
+  },
+  "paperworkRoadTax": "Road tax",
+  "@paperworkRoadTax": {
+    "description": "The paperworkTaxToken document, for a phone outside Bangladesh."
   },
   "paperworkTaxToken": "Tax token",
   "@paperworkTaxToken": {

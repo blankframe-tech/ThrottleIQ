@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/i18n/app_dates.dart';
 import '../../domain/charts/activity_pattern_charts.dart';
 import '../../domain/ride_analytics.dart';
 import '../analytics_chart_l10n.dart';
@@ -27,8 +28,8 @@ final List<ChartPresentation> activityPatternPresentations = [
     color: (p) => p.secondary,
     shape: ChartShape.bars,
     needsNonZero: true,
-    axisLabel: (p) => p.bucket!.toString(),
-    pointLabel: (p) => hourLabel(p.bucket!),
+    axisLabel: (p, _) => p.bucket!.toString(),
+    pointLabel: (p, _) => hourLabel(p.bucket!),
     labelledIndices: (n, detailed) =>
         detailed ? {0, 3, 6, 9, 12, 15, 18, 21} : {0, 6, 12, 18},
     table: (t, points) =>
@@ -44,11 +45,11 @@ final List<ChartPresentation> activityPatternPresentations = [
     color: (p) => p.secondary,
     shape: ChartShape.bars,
     needsNonZero: true,
-    axisLabel: (p) => weekdayLabel(p.bucket!).substring(0, 1),
-    pointLabel: (p) => weekdayLabel(p.bucket!),
+    axisLabel: (p, l) => l.weekdayLetter(dateOnWeekday(p.bucket!)),
+    pointLabel: (p, l) => l.shortWeekday(dateOnWeekday(p.bucket!)),
     labelledIndices: (n, _) => {for (var i = 0; i < n; i++) i},
-    table: (t, points) =>
-        _bucketTable(t, points, t.l10n.analyticsColDay, weekdayLabel),
+    table: (t, points) => _bucketTable(t, points, t.l10n.analyticsColDay,
+        (day) => t.l10n.shortWeekday(dateOnWeekday(day))),
     wordInsight: _word,
   ),
   ChartPresentation(
@@ -61,8 +62,8 @@ final List<ChartPresentation> activityPatternPresentations = [
     shape: ChartShape.bars,
     needsNonZero: true,
     higherIsBetter: true,
-    axisLabel: (p) => p.bucket!.toString(),
-    pointLabel: (p) => hourLabel(p.bucket!),
+    axisLabel: (p, _) => p.bucket!.toString(),
+    pointLabel: (p, _) => hourLabel(p.bucket!),
     labelledIndices: (n, detailed) =>
         detailed ? {0, 3, 6, 9, 12, 15, 18, 21} : {0, 6, 12, 18},
     table: _speedByHourTable,
@@ -89,7 +90,8 @@ String? _word(InsightWording w, AnalyticsInsight i) {
     return l10n.insightPeakHour(hourLabel((i.value ?? 0).round()));
   }
   if (i.kind == peakWeekdayInsight) {
-    return l10n.insightPeakWeekday(weekdayLabel((i.value ?? 1).round()));
+    return l10n.insightPeakWeekday(
+        l10n.shortWeekday(dateOnWeekday((i.value ?? 1).round())));
   }
   return null;
 }
@@ -106,7 +108,7 @@ ChartTable _calendarTable(ChartTableContext t, List<AnalyticsPoint> points) {
     displayRows: [
       for (final p in ridden.reversed)
         [
-          longDate(p.date!),
+          t.l10n.longDate(p.date!),
           (p.secondary ?? 0).toStringAsFixed(0),
           formatAnalyticsNumber(p.value),
         ],

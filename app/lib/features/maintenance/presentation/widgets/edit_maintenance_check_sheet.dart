@@ -196,11 +196,14 @@ class _EditMaintenanceCheckSheetState
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final c = widget.config;
-    final intervalVal = parseLocalizedNumber(_intervalCtrl.text.trim()) ?? 0;
+    final intervalVal = parseLocalizedDistance(
+            _intervalCtrl.text.trim(), context.l10n.localeName) ??
+        0;
     final daysVal = parseLocalizedInt(_daysCtrl.text.trim());
     final days = (daysVal != null && daysVal > 0) ? daysVal : null;
     if (intervalVal <= 0 && days == null) return;
-    final warnKm = parseLocalizedNumber(_warnKmCtrl.text.trim());
+    final warnKm = parseLocalizedDistance(
+        _warnKmCtrl.text.trim(), context.l10n.localeName);
     final warnDays = parseLocalizedInt(_warnDaysCtrl.text.trim());
 
     final trimmedNotes = _notesCtrl.text.trim();
@@ -399,7 +402,8 @@ class _EditMaintenanceCheckSheetState
                   fillColor: context.palette.surfaceVariant,
                 ),
                 validator: (v) {
-                  final n = parseLocalizedNumber((v ?? '').trim());
+                  final n = parseLocalizedDistance(
+                      (v ?? '').trim(), context.l10n.localeName);
                   final d = parseLocalizedInt(_daysCtrl.text.trim());
                   final hasDays = d != null && d > 0;
                   if ((v == null || v.trim().isEmpty) && !hasDays) {

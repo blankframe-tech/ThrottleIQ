@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import 'maintenance_format.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 
-/// "23 Oct": English month names and Western digits in every app language.
+/// "23 Oct", in the app's language.
 String shortDate(BuildContext context, DateTime d) =>
-    DateFormat('d MMM', kNumericLocale).format(d);
+    AppLocalizations.of(context).shortDate(d);
 
 /// "23 Oct 2026", same rule.
 String longDate(BuildContext context, DateTime d) =>
-    DateFormat('d MMM y', kNumericLocale).format(d);
+    AppLocalizations.of(context).longDate(d);
 
 /// When it's due, in words: "in ~6 days", "tomorrow", "today", "overdue".
 /// Empty when it can't be dated (no riding pace, no time limit).

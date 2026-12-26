@@ -5542,6 +5542,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Tambahkan pajak kendaraan, asuransi, dan surat lain supaya diingatkan sebelum masa berlakunya habis.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Tambahkan pajak kendaraan, asuransi, dan surat lain supaya diingatkan sebelum masa berlakunya habis.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Habis pada $date';
   }
@@ -5560,6 +5564,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get paperworkFitness => 'Surat laik jalan';
 
   @override
+  String get paperworkInspection => 'Surat laik jalan';
+
+  @override
   String get paperworkInsurance => 'Asuransi';
 
   @override
@@ -5567,6 +5574,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'STNK';
+
+  @override
+  String get paperworkRoadTax => 'Pajak kendaraan';
 
   @override
   String get paperworkTaxToken => 'Pajak kendaraan';

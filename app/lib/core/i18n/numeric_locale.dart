@@ -17,14 +17,15 @@
 ///    once. So the rule is applied to prose in the ARB files too — the Bangla
 ///    strings are written with ASCII digits on purpose.
 ///
-/// Anything that formats a number or a date for display should pass
-/// [kNumericLocale] rather than relying on the ambient locale. Bangla ARB
+/// Anything that formats a number for display should pass [kNumericLocale]
+/// rather than relying on the ambient locale. Dates go through `app_dates.dart`:
+/// the app language's month and day names, still with 0-9. Bangla ARB
 /// strings should be authored with ASCII digits.
 ///
 /// If this is ever revisited, revisit it *only* for non-safety prose (e.g. a
 /// blog-style article body) and leave instrument readouts alone.
 library;
 
-/// Locale tag used for every user-visible number/date formatter, regardless of
+/// Locale tag used for every user-visible number formatter, regardless of
 /// the UI language. See the library doc comment for why.
 const String kNumericLocale = 'en';

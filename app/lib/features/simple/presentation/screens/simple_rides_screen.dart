@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../shared/widgets/editorial.dart';
@@ -148,8 +147,7 @@ class _RideRow extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    DateFormat('d MMM y · h:mm a', kNumericLocale)
-                        .format(ride.startTime),
+                    '${l10n.longDate(ride.startTime)} · ${l10n.clockTime(ride.startTime)}',
                     style: secondary),
                 Text(simpleRidesKm(ride.distanceKm),
                     style: display(context, 22)),

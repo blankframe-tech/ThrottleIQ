@@ -5598,6 +5598,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Agrega el impuesto de circulación, el seguro y otros papeles para recibir un aviso antes de que venzan.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Agrega el impuesto de circulación, el seguro y otros papeles para recibir un aviso antes de que venzan.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Venció el $date';
   }
@@ -5616,6 +5620,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paperworkFitness => 'Inspección técnica';
 
   @override
+  String get paperworkInspection => 'Inspección técnica';
+
+  @override
   String get paperworkInsurance => 'Seguro';
 
   @override
@@ -5623,6 +5630,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Registro de la moto';
+
+  @override
+  String get paperworkRoadTax => 'Impuesto de circulación';
 
   @override
   String get paperworkTaxToken => 'Impuesto de circulación';

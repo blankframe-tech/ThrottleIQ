@@ -1,12 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:intl/intl.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../constants/sensor_constants.dart';
 import '../i18n/l10n_lookup.dart';
-import '../i18n/numeric_locale.dart';
+import '../i18n/app_dates.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Local notifications: crash escalation, ride-confirmation prompts, and the
@@ -279,8 +278,7 @@ class NotificationService {
     await _plugin.show(
       forgottenRideId,
       l10n.notifForgottenRideTitle,
-      l10n.notifForgottenRideBody(
-          DateFormat.jm(kNumericLocale).format(stoppedAt.toLocal())),
+      l10n.notifForgottenRideBody(l10n.clockTime(stoppedAt.toLocal())),
       NotificationDetails(
         android: AndroidNotificationDetails(
           ridesChannelId,

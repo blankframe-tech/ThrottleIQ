@@ -304,7 +304,8 @@ class _AddMaintenanceLogScreenState
     setState(() => _saving = true);
     final draft = VisitDraft(
       date: _date,
-      odometerKm: _toKm(parseLocalizedNumber(_odometerCtrl.text) ?? 0),
+      odometerKm: _toKm(
+          parseLocalizedDistance(_odometerCtrl.text, l10n.localeName) ?? 0),
       items: items,
       totalCost: parseLocalizedNumber(_costCtrl.text),
       shopName: _shopCtrl.text,
@@ -370,7 +371,9 @@ class _AddMaintenanceLogScreenState
   }
 
   void _adjustOdometer(double delta) {
-    final current = parseLocalizedNumber(_odometerCtrl.text) ?? _baseOdometer;
+    final current =
+        parseLocalizedDistance(_odometerCtrl.text, context.l10n.localeName) ??
+            _baseOdometer;
     setState(() => _odometerCtrl.text =
         (current + delta).clamp(0.0, 999999.0).toStringAsFixed(0));
   }
@@ -389,7 +392,9 @@ class _AddMaintenanceLogScreenState
 
   /// Non-blocking: the rider can still save (odometers get replaced).
   bool _odometerLow(List<MaintenanceEntity> logs) {
-    final n = parseLocalizedNumber(_odometerCtrl.text, min: 0, max: 2000000);
+    final n = parseLocalizedDistance(
+        _odometerCtrl.text, context.l10n.localeName,
+        min: 0, max: 2000000);
     return n != null &&
         odometerBelowEarlierLog(
             odometerKm: _toKm(n),
@@ -664,8 +669,8 @@ class _AddMaintenanceLogScreenState
                         validator: (v) {
                           if (v == null || v.isEmpty) return l10n.requiredField;
                           // Rejects negative, NaN and Infinity (issues §101.R2).
-                          final n =
-                              parseLocalizedNumber(v, min: 0, max: 2000000);
+                          final n = parseLocalizedDistance(v, l10n.localeName,
+                              min: 0, max: 2000000);
                           if (n == null) return l10n.invalidNumber;
                           return null;
                         },

@@ -5570,6 +5570,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add your tax token, insurance and other papers to be reminded before they expire.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Add your road tax, insurance and other papers to be reminded before they expire.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Expired on $date';
   }
@@ -5588,6 +5592,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paperworkFitness => 'Fitness certificate';
 
   @override
+  String get paperworkInspection => 'Vehicle inspection';
+
+  @override
   String get paperworkInsurance => 'Insurance';
 
   @override
@@ -5595,6 +5602,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Registration';
+
+  @override
+  String get paperworkRoadTax => 'Road tax';
 
   @override
   String get paperworkTaxToken => 'Tax token';

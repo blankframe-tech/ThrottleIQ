@@ -5595,6 +5595,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Adicione imposto do veículo, seguro e outros documentos para ser lembrado antes de vencerem.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Adicione imposto do veículo, seguro e outros documentos para ser lembrado antes de vencerem.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Venceu em $date';
   }
@@ -5613,6 +5617,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paperworkFitness => 'Inspeção veicular';
 
   @override
+  String get paperworkInspection => 'Inspeção veicular';
+
+  @override
   String get paperworkInsurance => 'Seguro';
 
   @override
@@ -5620,6 +5627,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Licenciamento';
+
+  @override
+  String get paperworkRoadTax => 'Imposto do veículo';
 
   @override
   String get paperworkTaxToken => 'Imposto do veículo';

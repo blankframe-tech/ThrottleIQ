@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/i18n/app_dates.dart';
 import '../../domain/charts/bike_charts.dart';
 import '../../domain/ride_analytics.dart';
 import '../analytics_chart_l10n.dart';
@@ -14,7 +15,7 @@ final List<ChartPresentation> bikePresentations = [
     icon: Icons.two_wheeler_outlined,
     color: (p) => p.primary,
     shape: ChartShape.ranked,
-    rankLabel: (p, bikeName) => bikeName(p.key),
+    rankLabel: (p, bikeName, _) => bikeName(p.key),
     table: _bikeTable,
     wordInsight: _word,
   ),
@@ -41,7 +42,7 @@ String? _word(InsightWording w, AnalyticsInsight i) {
   if (i.kind == longestRideInsight) {
     return w.l10n.insightLongestRide(
       formatWithUnit(w.display(i.value ?? 0), w.unit),
-      shortDate(i.date!),
+      w.l10n.shortDate(i.date!),
     );
   }
   return null;
@@ -78,7 +79,7 @@ ChartTable _longestTable(ChartTableContext t, List<AnalyticsPoint> points) =>
       headers: [t.l10n.analyticsColDate, t.valueHeader],
       displayRows: [
         for (final p in points)
-          [longDate(p.date!), formatAnalyticsNumber(p.value)],
+          [t.l10n.longDate(p.date!), formatAnalyticsNumber(p.value)],
       ],
       csvRows: [
         for (final p in points) [isoDateTime(p.date!), csvNum(p.value)],

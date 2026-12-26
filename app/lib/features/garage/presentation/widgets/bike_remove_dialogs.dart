@@ -1,29 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../data/bike_archive_service.dart';
 import '../../domain/entities/bike_entity.dart';
 import '../providers/garage_provider.dart';
-
-String _formatDate(DateTime dt) {
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec'
-  ];
-  return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
-}
 
 // Pops with a result rather than popping-then-navigating inline: a
 // Navigator.pop immediately followed by a context.go/push in the same
@@ -74,7 +57,8 @@ Future<void> confirmRemoveBike(
     context: rootContext,
     builder: (dialogContext) => ArchivedNoticeDialog(
       bike: bike,
-      purgeDate: _formatDate(DateTime.now().add(kArchiveRetention)),
+      purgeDate:
+          dialogContext.l10n.longDate(DateTime.now().add(kArchiveRetention)),
       onExport: () => _exportBike(dialogContext, container, bike),
     ),
   );
