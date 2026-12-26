@@ -1,6 +1,6 @@
 # Play listing v1: French (2026-12-26)
 
-> Machine-drafted and machine-reviewed; no native read yet. Not on Play yet.
+> Machine-drafted and machine-reviewed; no native read yet.
 
 Play language: fr-FR. Same claims as `en.md`.
 

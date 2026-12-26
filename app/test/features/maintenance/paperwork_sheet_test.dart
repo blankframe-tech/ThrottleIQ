@@ -22,7 +22,10 @@ void main() {
       expiresOn: DateTime(2027, 6, 1),
     );
     await tester.pumpWidget(ProviderScope(
-      overrides: [paperworkProvider.overrideWith(() => notifier)],
+      overrides: [
+        paperworkProvider.overrideWith(() => notifier),
+        phoneCountryProvider.overrideWith((ref) => 'BD'),
+      ],
       child: MaterialApp(
         theme: AppTheme.build(const AppAppearance()),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

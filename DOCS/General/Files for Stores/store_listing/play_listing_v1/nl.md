@@ -1,6 +1,6 @@
 # Play listing v1: Dutch (2026-12-26)
 
-> Machine-drafted and machine-reviewed; no native read yet. Not on Play yet.
+> Machine-drafted and machine-reviewed; no native read yet.
 
 Play language: nl-NL. Same claims as `en.md`.
 

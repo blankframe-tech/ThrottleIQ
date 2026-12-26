@@ -1,6 +1,6 @@
 # Play listing v1: Indonesian (2026-12-25)
 
-> Machine-drafted and machine-reviewed; no native read yet. Not on Play yet.
+> Machine-drafted and machine-reviewed; no native read yet.
 
 Play language: id. Same claims as `en.md`.
 
