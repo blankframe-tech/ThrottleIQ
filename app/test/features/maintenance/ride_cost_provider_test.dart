@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
@@ -193,7 +192,6 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         rideCostProvider.overrideWith((ref, key) => null),
-        phoneCountryProvider.overrideWith((ref) => 'BD'),
       ],
       child: MaterialApp(
         localizationsDelegates: const [

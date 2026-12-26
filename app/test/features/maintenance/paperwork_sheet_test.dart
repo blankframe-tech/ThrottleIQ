@@ -24,7 +24,6 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         paperworkProvider.overrideWith(() => notifier),
-        phoneCountryProvider.overrideWith((ref) => 'BD'),
       ],
       child: MaterialApp(
         theme: AppTheme.build(const AppAppearance()),

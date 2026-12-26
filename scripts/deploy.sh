@@ -234,6 +234,8 @@ if [ "$SKIP_ANDROID" = false ]; then
   cd "${APP_DIR}"
   flutter build appbundle --release ${TILE_DEFINES[@]+"${TILE_DEFINES[@]}"}
   cd "${REPO_ROOT}"
+  AAB_NAME="app-release-${VERSION_CODE}.aab"
+  mv "${AAB_DIR}/app-release.aab" "${AAB_DIR}/${AAB_NAME}"
 
   if [ -n "$PREV_AAB_COMMIT" ] && git cat-file -e "${PREV_AAB_COMMIT}^{commit}" 2>/dev/null; then
     SINCE="+${PREV_AAB_CODE} (\`${PREV_AAB_COMMIT}\`)"
@@ -253,7 +255,7 @@ if [ "$SKIP_ANDROID" = false ]; then
   cat > "${NOTES_FILE}" <<EOF
 # ThrottleIQ ${PUBSPEC_VERSION%%+*} (versionCode ${VERSION_CODE})
 
-AAB: \`app-release.aab\` (this folder), signed with the upload key, built from \`$(git rev-parse --abbrev-ref HEAD)\` at \`$(git rev-parse --short=8 HEAD)\`.
+AAB: \`${AAB_NAME}\` (this folder), signed with the upload key, built from \`$(git rev-parse --abbrev-ref HEAD)\` at \`$(git rev-parse --short=8 HEAD)\`.
 Changes since ${SINCE}. Paste the block below into Play Console → Release notes. Each language stays under the 500-character limit.
 
 $(node "${REPO_ROOT}/scripts/release_notes.js" "${VERSION_CODE}")
@@ -261,7 +263,11 @@ $(node "${REPO_ROOT}/scripts/release_notes.js" "${VERSION_CODE}")
 ## Commits since ${SINCE}
 ${AAB_LOG}
 EOF
-  echo "✅ AAB built: ${AAB_DIR}/app-release.aab"
+  # Older builds go once this one and its notes exist, so the folder holds one
+  # file to upload. The notes' source stays in play_listing_v1/.
+  find "${AAB_DIR}" -maxdepth 1 -type f \( -name 'app-release-[0-9]*.aab' -o -name 'release-notes-[0-9]*.md' \) \
+    ! -name "${AAB_NAME}" ! -name "release-notes-${VERSION_CODE}.md" -print -delete | sed 's|.*/|   Removed old |'
+  echo "✅ AAB built: ${AAB_DIR}/${AAB_NAME}"
   echo "📝 Release-notes draft: ${NOTES_FILE}"
   if grep -q "^TODO:" "${NOTES_FILE}"; then echo "   Replace its TODOs before the Play upload."; fi
 else
@@ -288,7 +294,8 @@ if [ "$SKIP_IOS" = false ]; then
   # Firestore enforces App Check and team NJ4675FFUX can't use App Attest, so the
   # owner's iPhone runs the debug provider (its token is registered in the
   # console). Never pass this to the AAB above. Drop it after the paid-team switch.
-  flutter run --release -d "${IOS_DEVICE_ID}" --dart-define=APP_CHECK_DEBUG=true ${TILE_DEFINES[@]+"${TILE_DEFINES[@]}"}
+  # --no-resident: return once the app is installed and open.
+  flutter run --release --no-resident -d "${IOS_DEVICE_ID}" --dart-define=APP_CHECK_DEBUG=true ${TILE_DEFINES[@]+"${TILE_DEFINES[@]}"}
   cd "${REPO_ROOT}"
   echo "✅ iOS Release run complete!"
 else

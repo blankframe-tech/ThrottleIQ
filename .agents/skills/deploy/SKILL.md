@@ -48,7 +48,7 @@ bash scripts/deploy.sh
 
 3. **Deploy to connected iPhone**:
    ```bash
-   cd app && flutter run --release --dart-define=APP_CHECK_DEBUG=true -d 00008120-001E5D190A85A01E   # the flag is required: without it App Attest fails on the personal team and every Firestore read is permission-denied. Never use it for the AAB.
+   cd app && flutter run --release --no-resident --dart-define=APP_CHECK_DEBUG=true -d 00008120-001E5D190A85A01E   # the flag is required: without it App Attest fails on the personal team and every Firestore read is permission-denied. Never use it for the AAB.
    ```
 
 4. **Android AAB only (no APK), for Play Console, built WITHOUT `APP_CHECK_DEBUG`** (Play Integrity; `deploy.sh` aborts if the define is present). Only the iPhone run in step 3 uses the debug token. Android installs come only from Google Play; the upload is manual.
@@ -56,11 +56,13 @@ bash scripts/deploy.sh
    cd app && flutter build appbundle --release
    ```
    `deploy.sh` writes `release-notes-<versionCode>.md` beside the AAB (`app/build/app/outputs/bundle/release/`)
-   with the commits since the last AAB build. Before running it, write the user-facing notes in
+   with the commits since the last AAB build, names the AAB `app-release-<versionCode>.aab` and removes older ones.
+   Before running it, see which build is live with `node scripts/play_store.js status`, then write the user-facing notes in
    `DOCS/General/Files for Stores/store_listing/play_listing_v1/release_notes_build<versionCode>.md`: one `<tag>` block per
    app language, each under Play's 500-character limit (`node scripts/release_notes.js <versionCode>` checks and prints
    them). Without that file every language is a TODO. Languages whose listing file says "Not on Play yet" go in a second
-   block; delete that line from the file when the listing goes up. versionCode is the pubspec build number after `+`;
+   block; delete that line from the file when the listing goes up
+   (`node scripts/play_store.js listings` checks every store page with Play, `--commit` sends them). versionCode is the pubspec build number after `+`;
    the `config/app.minBuild` gate compares it, and Play rejects a reused one, so `deploy.sh` stops unless it is
    above the last AAB's.
 
