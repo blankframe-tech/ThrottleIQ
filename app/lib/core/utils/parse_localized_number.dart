@@ -26,8 +26,11 @@ final RegExp _dotGrouped = RegExp(r'^\d{1,3}((\.\d{3})+,\d+|(\.\d{3}){2,})$');
 final RegExp _oneDotGroup = RegExp(r'^[1-9]\d{0,2}\.\d{3}$');
 final RegExp _plain = RegExp(r'^\d+(\.\d+)?$');
 
-double? parseLocalizedNumber(String value, {double? min, double? max}) =>
-    _parse(value, min: min, max: max);
+/// [decimalComma] is for a field that never runs to thousands (litres, a pump
+/// price in euros): '1,659' is 1.659 there.
+double? parseLocalizedNumber(String value,
+        {double? min, double? max, bool decimalComma = false}) =>
+    _parse(value, min: min, max: max, decimalComma: decimalComma);
 
 /// [parseLocalizedNumber] for odometers and distances: '12.000' is twelve
 /// thousand to a rider whose [language] writes it so.
@@ -55,7 +58,10 @@ bool dotGroupsThousands(String language, String? region) {
 }
 
 double? _parse(String value,
-    {double? min, double? max, bool dotGroups = false}) {
+    {double? min,
+    double? max,
+    bool dotGroups = false,
+    bool decimalComma = false}) {
   final buf = StringBuffer();
   for (final c in value.trim().runes) {
     final zero = _zeros.where((z) => c >= z && c <= z + 9).firstOrNull;
@@ -74,12 +80,13 @@ double? _parse(String value,
     negative = true;
     s = s.substring(1);
   }
-  if (_grouped.hasMatch(s)) {
+  final oneComma = !s.contains('.') && ','.allMatches(s).length == 1;
+  if (_grouped.hasMatch(s) && !(decimalComma && oneComma)) {
     s = s.replaceAll(',', '');
   } else if (_dotGrouped.hasMatch(s) ||
       (dotGroups && _oneDotGroup.hasMatch(s))) {
     s = s.replaceAll('.', '').replaceAll(',', '.');
-  } else if (!s.contains('.') && ','.allMatches(s).length == 1) {
+  } else if (oneComma) {
     s = s.replaceAll(',', '.');
   }
   if (!_plain.hasMatch(s)) return null;

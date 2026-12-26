@@ -12,6 +12,7 @@ import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/cloud/sync_manager.dart';
+import 'package:throttleiq/core/constants/ride_prefs_keys.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
 import 'package:throttleiq/core/realtime/realtime_providers.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
@@ -222,6 +223,51 @@ void main() {
       ];
       expect(times, isNotEmpty);
       expect(times.every((t) => !t.isAfter(cutoff!)), isTrue);
+    });
+  });
+
+  // Ten minutes ridden, 45 parked. The clock kept running while parked, and a
+  // parked bike sends no fixes to show it.
+  test('a restored ride cut back loses the parked time too', () async {
+    final t0 = DateTime.now().toUtc().subtract(const Duration(minutes: 55));
+    await db.insert('rides', {
+      'id': 'r1',
+      'user_id': 'u1',
+      'bike_id': 'b1',
+      'start_time': t0.toIso8601String(),
+      'status': 'active',
+      'created_at': t0.toIso8601String(),
+    });
+    for (var s = 0; s <= 600; s += 5) {
+      await db.insert('ride_points', {
+        'ride_id': 'r1',
+        'timestamp': t0.add(Duration(seconds: s)).toIso8601String(),
+        'lat': 23.81 + s * 0.00009,
+        'lng': 90.41,
+        'speed_ms': 10.0,
+        'accuracy_m': 5.0,
+      });
+    }
+    SharedPreferences.setMockInitialValues({
+      RidePrefsKeys.activeRideId: 'r1',
+      RidePrefsKeys.elapsedSeconds: 3300,
+    });
+    final c = ProviderContainer(overrides: [
+      syncManagerProvider.overrideWithValue(_Sync()),
+      currentUserProvider.overrideWithValue(_User()),
+      realtimeServicesProvider
+          .overrideWith((ref) => RealtimeServices.disabled()),
+    ]);
+    addTearDown(c.dispose);
+    final n = c.read(rideRecordingProvider.notifier);
+    await quietly(() async {
+      await n.restoreInterruptedRide();
+      final s = c.read(rideRecordingProvider);
+      expect(s.status, RecordingStatus.paused);
+      expect(s.elapsed.inSeconds, 3300);
+      expect(await n.stopRide(endAt: n.forgottenRideCutoff), 'r1');
+      final ride = (await db.query('rides')).single;
+      expect(ride['duration_s'], 600);
     });
   });
 

@@ -149,7 +149,7 @@ class RideAnalysisSection extends ConsumerWidget {
         .firstOrNull
         ?.cc;
     final price = ref
-        .watch(bikeRunningCostProvider(ride.bikeId))
+        .watch(effectiveRunningCostProvider(ride.bikeId))
         .valueOrNull
         ?.fuelPricePerLitre;
     final litres = jam / 3600 * idleLitresPerHour(cc);

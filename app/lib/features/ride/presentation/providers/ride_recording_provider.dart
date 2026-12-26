@@ -1573,7 +1573,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
       await _tearDownLiveShare();
       await WakelockPlus.disable();
 
-      final cutTail = endAt == null ? null : await _cutRideAt(ride.id, endAt);
+      final cutTime = endAt == null ? null : await _cutRideAt(ride.id, endAt);
 
       // §90.C8: finalize first, recovery marker last. The marker used to be
       // cleared before the row was finalized, so a kill in between left the
@@ -1582,7 +1582,7 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
         ..._buildFinalStats(
           elevation: await _elevationFor(ride.id),
           endTime: endAt,
-          duration: cutTail == null ? null : state.elapsed - cutTail,
+          duration: cutTime,
         ),
         ..._sensorSummary(),
       };
@@ -1716,16 +1716,16 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
   }
 
   /// Drops the fixes after [endAt] and rebuilds the totals from the rest.
-  /// Returns the ride time to take off the clock: up to now while recording,
-  /// up to the last fix once paused (the clock stopped there).
+  /// Returns the ride time that is left. Paused or restored, when the clock
+  /// stopped isn't known (a parked bike sends no fixes), so it comes from the
+  /// kept fixes.
   Future<Duration> _cutRideAt(String rideId, DateTime endAt) async {
-    final clockStop = state.status == RecordingStatus.active
-        ? DateTime.now()
-        : (_lastPoint?.timestamp ?? endAt);
+    final tail = DateTime.now().difference(endAt);
     await _pointDao.deleteAfter(rideId, endAt);
-    _rebuildTotals(await _pointDao.getForRide(rideId));
-    final tail = clockStop.difference(endAt);
-    return tail.isNegative ? Duration.zero : tail;
+    final kept = _rebuildTotals(await _pointDao.getForRide(rideId)).aggregates;
+    return state.status == RecordingStatus.active
+        ? state.elapsed - tail
+        : kept.recordedTime;
   }
 
   Future<void> restoreInterruptedRide() async {

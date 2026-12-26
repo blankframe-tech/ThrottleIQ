@@ -75,8 +75,10 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
   }
 
   Future<void> _saveFuel(bool imperial) async {
-    final price = parseLocalizedNumber(_priceCtrl.text.trim());
-    final mileage = parseLocalizedNumber(_mileageCtrl.text.trim());
+    final price = parseLocalizedNumber(_priceCtrl.text.trim(),
+        decimalComma: pumpPriceDecimalComma(ref.read(currencyProvider)));
+    final mileage =
+        parseLocalizedNumber(_mileageCtrl.text.trim(), decimalComma: true);
     setState(() => _saving = true);
     await ref.read(bikeRunningCostProvider(widget.bikeId).notifier).save(
           fuelPricePerLitre: price == null

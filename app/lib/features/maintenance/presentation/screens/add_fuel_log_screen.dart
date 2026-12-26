@@ -170,11 +170,20 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
         : typed / kmToMi;
   }
 
+  double? _parseField(_Field f, {double? min, double? max}) =>
+      parseLocalizedNumber(_ctrl(f).text,
+          min: min,
+          max: max,
+          decimalComma: switch (f) {
+            _Field.liters => true,
+            _Field.total => false,
+            _Field.price => pumpPriceDecimalComma(ref.read(currencyProvider)),
+          });
+
   /// The fill-up from the two typed fields, at full precision, in the
   /// fields' own units.
   ({double liters, double totalCost, double pricePerLiter})? _fill() {
-    double? typed(_Field f) =>
-        _typed.contains(f) ? parseLocalizedNumber(_ctrl(f).text) : null;
+    double? typed(_Field f) => _typed.contains(f) ? _parseField(f) : null;
     return completeFuelFill(
         liters: typed(_Field.liters),
         totalCost: typed(_Field.total),
@@ -244,15 +253,15 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
     };
   }
 
-  String? _moneyError(String? v) {
+  String? _moneyError(_Field f) {
     final l10n = context.l10n;
     final total = _totalCtrl.text.trim();
     final price = _priceCtrl.text.trim();
     if (total.isEmpty && price.isEmpty) {
       return _gallons ? l10n.fuelMoneyRequiredGallons : l10n.fuelMoneyRequired;
     }
-    if (v == null || v.trim().isEmpty) return null;
-    return parseLocalizedNumber(v, min: 0, max: 10000000) == null
+    if (_ctrl(f).text.trim().isEmpty) return null;
+    return _parseField(f, min: 0, max: 10000000) == null
         ? l10n.invalidNumber
         : null;
   }
@@ -439,7 +448,7 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
               onChanged: (v) => setState(() => _onTyped(_Field.liters, v)),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return l10n.requiredField;
-                final n = parseLocalizedNumber(v, max: 1000);
+                final n = _parseField(_Field.liters, max: 1000);
                 return n == null || n <= 0 ? l10n.invalidNumber : null;
               },
             ),
@@ -457,7 +466,7 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
                         labelText: l10n.fuelTotalCostLabel,
                         prefixText: moneyPrefix),
                     onChanged: (v) => setState(() => _onTyped(_Field.total, v)),
-                    validator: _moneyError,
+                    validator: (_) => _moneyError(_Field.total),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -473,7 +482,7 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
                             : l10n.fuelPricePerLiterLabel,
                         prefixText: moneyPrefix),
                     onChanged: (v) => setState(() => _onTyped(_Field.price, v)),
-                    validator: _moneyError,
+                    validator: (_) => _moneyError(_Field.price),
                   ),
                 ),
               ],

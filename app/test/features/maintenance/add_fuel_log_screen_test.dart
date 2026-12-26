@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:throttleiq/core/services/currency.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
 import 'package:throttleiq/features/garage/presentation/providers/garage_provider.dart';
 import 'package:throttleiq/features/maintenance/domain/entities/fuel_log.dart';
@@ -65,7 +66,8 @@ void main() {
   Future<void> pump(WidgetTester tester,
       {List<FuelLogEntity> existing = const [],
       String? logId,
-      bool imperial = false}) async {
+      bool imperial = false,
+      String currency = 'BDT'}) async {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -86,6 +88,7 @@ void main() {
         garageProvider.overrideWith(_Garage.new),
         allBikesProvider.overrideWith((ref) async => [_bike]),
         fuelLogsProvider.overrideWith(() => logs),
+        currencyProvider.overrideWith((ref) => CurrencyNotifier(currency)),
         maintenanceImperialProvider
             .overrideWith((ref) => MaintenanceImperialNotifier(imperial)),
       ],
@@ -288,5 +291,25 @@ void main() {
     expect(d.filledAt, existing.filledAt);
     expect(d.fullTank, isFalse);
     expect(d.station, 'Meghna');
+  });
+
+  testWidgets('a euro pump price with a decimal comma', (tester) async {
+    await pump(tester, currency: 'EUR');
+    await tester.enterText(find.byKey(const Key('fuelLiters')), '7,543');
+    await tester.enterText(find.byKey(const Key('fuelPrice')), '1,659');
+    await tester.pump();
+    expect(text(tester, 'fuelTotal'), '12.51');
+    await tapSave(tester);
+    final (draft, _) = logs.saved.single;
+    expect(draft.liters, 7.543);
+    expect(draft.pricePerLiter, 1.659);
+  });
+
+  testWidgets('a won pump price keeps its thousands comma', (tester) async {
+    await pump(tester, currency: 'KRW');
+    await tester.enterText(find.byKey(const Key('fuelLiters')), '10');
+    await tester.enterText(find.byKey(const Key('fuelPrice')), '1,659');
+    await tester.pump();
+    expect(text(tester, 'fuelTotal'), '16590');
   });
 }

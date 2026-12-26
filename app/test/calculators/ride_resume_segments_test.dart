@@ -70,4 +70,16 @@ void main() {
     // Cap per leg: 10 · 1 · 1.5 + 25 = 40 m.
     expect(aggregates.distanceM, lessThanOrEqualTo(80));
   });
+
+  test('recorded time leaves out the pause gap, and is zero for one fix', () {
+    final fixes = [
+      fix(0, 0, 10),
+      fix(10, 0.001, 10),
+      fix(1810, 0.2, 12),
+      fix(1820, 0.201, 12),
+    ];
+    expect(rebuildRideAggregates(fixes, segmentStartIndices: {2}).recordedTime,
+        const Duration(seconds: 20));
+    expect(rebuildRideAggregates([fixes.first]).recordedTime, Duration.zero);
+  });
 }

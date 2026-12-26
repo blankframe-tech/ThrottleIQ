@@ -316,6 +316,7 @@ class OutboxService {
     required DateTime rideDate,
     required double distanceKm,
     required int durationSeconds,
+    int? movingSeconds,
     required double maxSpeedKmh,
     required List<LatLng> polyline,
     required String audience,
@@ -342,6 +343,7 @@ class OutboxService {
         'rideDate': rideDate.toIso8601String(),
         'distanceKm': distanceKm,
         'durationSeconds': durationSeconds,
+        'movingSeconds': movingSeconds,
         'maxSpeedKmh': maxSpeedKmh,
         // Flat array of coordinates [lat, lng, lat, lng, ...] reduces outbox
         // JSON row size significantly and eliminates nested list allocations.
@@ -716,6 +718,7 @@ class OutboxService {
                 entry.createdAt,
             distanceKm: dist,
             durationSeconds: dur,
+            movingSeconds: (p['movingSeconds'] as num?)?.toInt(),
             maxSpeedKmh: maxSpd,
             polyline: polyline,
             mapSnapshotUrl: null,

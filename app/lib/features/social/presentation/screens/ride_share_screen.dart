@@ -184,6 +184,7 @@ class _RideShareScreenState extends ConsumerState<RideShareScreen> {
         rideDate: ride.startTime,
         distanceKm: ride.distanceKm,
         durationSeconds: ride.durationSeconds ?? 0,
+        movingSeconds: ride.movingSeconds,
         maxSpeedKmh: ride.maxSpeedKmh,
         polyline: _polyline,
         audience: _audience,

@@ -50,6 +50,14 @@ const _wholeOnly = {
   'AMD', 'COP', 'CRC', 'HUF', 'IDR', 'KHR', 'MNT', 'TZS', 'UZS', //
 };
 
+/// Has decimals, but a litre of fuel can cost over a thousand.
+const _thousandsPerLitre = {'ARS', 'CDF', 'MWK', 'NGN', 'SDG', 'SSP'};
+
+/// Whether '1,659' typed as a price per litre means 1.659 (euros), not one
+/// thousand six hundred and fifty-nine (won).
+bool pumpPriceDecimalComma(String currency) =>
+    currencyDecimals(currency) > 0 && !_thousandsPerLitre.contains(currency);
+
 /// "৳", "₱", "kr".
 String currencySymbol(String currency) =>
     _symbols[currency] ??
@@ -116,10 +124,8 @@ String moneyForPdf(double amount, String currency,
             : currency,
         moneyNumber(amount, currency, taka: taka));
 
-/// A saved amount put back into a form field. Whole taka, as before; cents
-/// are kept elsewhere, or saving the form again would lose them.
-String moneyInput(double amount, String currency) => currency == kTaka
-    ? amount.toStringAsFixed(0)
-    : amount
-        .toStringAsFixed(rateDecimals(currency))
-        .replaceFirst(RegExp(r'\.?0+$'), '');
+/// A saved amount put back into a form field. The decimals stay, or saving
+/// the form again would lose them.
+String moneyInput(double amount, String currency) => amount
+    .toStringAsFixed(rateDecimals(currency))
+    .replaceFirst(RegExp(r'\.?0+$'), '');

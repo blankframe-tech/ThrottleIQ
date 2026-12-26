@@ -507,6 +507,8 @@ service cloud.firestore {
         data.durationSeconds is number && data.durationSeconds > 0 && data.durationSeconds <= 604800 &&
         data.maxSpeedKmh is number && data.maxSpeedKmh >= 0 && data.maxSpeedKmh <= 260 &&
         data.maxSpeedKmh >= avgSpeedKmh - 0.5 &&
+        // Optional (absent on older shares); same bounds as the counts.
+        scoreCountPlausible(data.get('movingSeconds', null), data.durationSeconds) &&
         ridingScoreCountsPlausible(data);
     }
 
@@ -1281,7 +1283,7 @@ service cloud.firestore {
           'mapSnapshotUrl', 'comments', 'createdAt', 'audience',
           'allowedUserIds', 'routeId', 'photoUrls', 'photoUrl', 'caption',
           'upvotes', 'downvotes', 'hardBrakeCount', 'rapidAccelCount',
-          'highJerkCount']) &&
+          'highJerkCount', 'movingSeconds']) &&
         sharedRideRequiredValid(request.resource.data) &&
         sharedRideFieldsValid({}, request.resource.data);
       // Owner can update/delete the ride freely, but may not reassign
@@ -1310,7 +1312,8 @@ service cloud.firestore {
           'rideDate', 'distanceKm', 'durationSeconds', 'maxSpeedKmh',
           'polyline', 'mapSnapshotUrl', 'createdAt', 'audience',
           'allowedUserIds', 'routeId', 'photoUrls', 'photoUrl', 'caption',
-          'hardBrakeCount', 'rapidAccelCount', 'highJerkCount']) &&
+          'hardBrakeCount', 'rapidAccelCount', 'highJerkCount',
+          'movingSeconds']) &&
         sharedRideFieldsValid(resource.data, request.resource.data);
       // Any authenticated user who can see the ride may bump the engagement
       // counters, but cannot touch any other field or set an arbitrary value.

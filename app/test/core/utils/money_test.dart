@@ -26,7 +26,6 @@ void main() {
     expect(money(17.5, 'BDT'), '৳18');
     expect(money(1200, 'BDT', taka: groupThousands), '৳1,200');
     expect(moneyRate(2.6, 'BDT'), '৳2.60');
-    expect(moneyInput(17.5, 'BDT'), '18');
     expect(moneyForPdf(1500, 'BDT'), '৳1500');
   });
 
@@ -41,7 +40,18 @@ void main() {
     expect(moneyRate(1250, 'IDR'), 'Rp 1,250');
   });
 
+  test('a comma in a pump price, by what a litre costs', () {
+    for (final c in ['EUR', 'BRL', 'BDT']) {
+      expect(pumpPriceDecimalComma(c), isTrue, reason: c);
+    }
+    for (final c in ['KRW', 'IDR', 'VND', 'NGN']) {
+      expect(pumpPriceDecimalComma(c), isFalse, reason: c);
+    }
+  });
+
   test('a form field gets back what was typed', () {
+    expect(moneyInput(8.75, 'BDT'), '8.75');
+    expect(moneyInput(1200, 'BDT'), '1200');
     expect(moneyInput(17.5, 'EUR'), '17.5');
     expect(moneyInput(100, 'EUR'), '100');
     expect(moneyInput(0, 'EUR'), '0');

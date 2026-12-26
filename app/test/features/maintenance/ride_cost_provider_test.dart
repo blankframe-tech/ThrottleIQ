@@ -1,6 +1,7 @@
 @Timeout(Duration(seconds: 20))
 library;
 
+import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,12 +10,20 @@ import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
+import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
 import 'package:throttleiq/features/maintenance/domain/calculators/ride_cost_calculator.dart';
+import 'package:throttleiq/features/maintenance/data/models/fuel_log_model.dart';
+import 'package:throttleiq/features/maintenance/domain/entities/fuel_log.dart';
 import 'package:throttleiq/features/maintenance/domain/entities/maintenance_entity.dart';
 import 'package:throttleiq/features/maintenance/presentation/providers/maintenance_provider.dart';
 import 'package:throttleiq/features/maintenance/presentation/widgets/maintenance_settings_section.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
+
+class _User extends Fake implements User {
+  @override
+  String get uid => 'u1';
+}
 
 void main() {
   sqfliteFfiInit();
@@ -80,7 +89,7 @@ void main() {
 
       await c.read(maintenanceConfigProvider('b1').future);
       await c.read(maintenanceProvider('b1').future);
-      await c.read(bikeRunningCostProvider('b1').future);
+      await c.read(effectiveRunningCostProvider('b1').future);
 
       final b = c.read(rideCostProvider(key))!;
       final byType = {for (final l in b.lines) l.serviceType: l};
@@ -111,6 +120,63 @@ void main() {
       final running = await c2.read(bikeRunningCostProvider('b1').future);
       expect(running.fuelPricePerLitre, 130);
       expect(running.kmPerLitre, 40);
+    });
+
+    test('fill-ups stand in for a price and mileage never typed', () async {
+      final now = DateTime.now();
+      Future<void> fill(int daysAgo, double odo, double litres, double price) {
+        final at = now.subtract(Duration(days: daysAgo));
+        return db.insert(
+            'fuel_logs',
+            FuelLogModel.toMap(FuelLogEntity(
+              id: 'f$daysAgo',
+              bikeId: 'b1',
+              filledAt: at,
+              odometerKm: odo,
+              liters: litres,
+              totalCost: litres * price,
+              pricePerLiter: price,
+              createdAt: at,
+              updatedAt: at,
+            )));
+      }
+
+      await fill(300, 10000, 5, 120);
+      await fill(2, 10200, 5, 130); // 40 km/L, latest price 130
+      await db.update('bikes', {'odometer_km': 16000});
+      await db.insert('maintenance_logs', {
+        'id': 'm1',
+        'bike_id': 'b1',
+        'service_type': ServiceType.oilChange.name,
+        'date': now.subtract(const Duration(days: 200)).toIso8601String(),
+        'odometer_km': 12000,
+        'cost': 12000,
+        'created_at': now.toIso8601String(),
+      });
+
+      final c = ProviderContainer(
+          overrides: [currentUserProvider.overrideWithValue(_User())]);
+      addTearDown(c.dispose);
+      final sub = c.listen(effectiveRunningCostProvider('b1'), (_, __) {});
+      addTearDown(sub.close);
+      final running = await c.read(effectiveRunningCostProvider('b1').future);
+      expect(running.fuelPricePerLitre, 130);
+      expect(running.kmPerLitre, closeTo(40, 1e-9));
+
+      final money = await c.read(maintenanceMoneyProvider('b1').future);
+      expect(money.fuelPerKm, closeTo(3.25, 1e-9));
+      // No recorded rides: ৳12,000 over the odometer's 6,000 km.
+      expect(money.maintenancePerKm, closeTo(2, 1e-9));
+
+      // Typed values win, and the form still sees only those.
+      await c
+          .read(bikeRunningCostProvider('b1').notifier)
+          .save(fuelPricePerLitre: 125);
+      final typed = await c.read(effectiveRunningCostProvider('b1').future);
+      expect(typed.fuelPricePerLitre, 125);
+      expect(typed.kmPerLitre, closeTo(40, 1e-9));
+      expect((await c.read(bikeRunningCostProvider('b1').future)).kmPerLitre,
+          isNull);
     });
   });
 
