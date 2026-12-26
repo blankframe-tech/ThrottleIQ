@@ -28,6 +28,26 @@ void main() {
       expect(ride.maxSpeedKmh, closeTo(15.0, 0.01));
     });
 
+    test('averages over moving time, as the ride summary does', () {
+      SharedRideEntity ride(Object? moving, {double max = 45}) =>
+          RideShareModel.fromFirestore({
+            'userId': 'u1',
+            'distanceKm': 10,
+            'durationSeconds': 3600,
+            'maxSpeedKmh': max,
+            if (moving != null) 'movingSeconds': moving,
+          }, 'r1')
+              .toEntity();
+
+      expect(ride(1800).avgSpeedKmh, closeTo(20, 1e-9));
+      expect(ride(null).avgSpeedKmh, closeTo(10, 1e-9), reason: 'older post');
+      expect(ride(1).avgSpeedKmh, closeTo(45, 1e-9), reason: 'capped');
+      for (final junk in [0, -5, 9999, 'x']) {
+        expect(ride(junk).avgSpeedKmh, closeTo(10, 1e-9), reason: '$junk');
+      }
+      expect(ride(1800).copyWith(comments: 1).avgSpeedKmh, closeTo(20, 1e-9));
+    });
+
     test('heals impossible maxSpeedKmh less than avgSpeedKmh', () {
       final ride = SharedRideEntity(
         id: 'r2',
@@ -113,7 +133,8 @@ void main() {
       expect(entity.maxSpeedKmh, closeTo(15.0, 0.01));
     });
 
-    test('constructor guards maxSpeedKmh against being lower than avgSpeedKmh', () {
+    test('constructor guards maxSpeedKmh against being lower than avgSpeedKmh',
+        () {
       final model = RideShareModel(
         id: 'm1',
         userId: 'u1',

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/utils/num_cast.dart';
@@ -28,6 +30,7 @@ class RideShareModel {
   final DateTime rideDate;
   final double distanceKm;
   final int durationSeconds;
+  final int? movingSeconds;
   final double maxSpeedKmh;
   final List<LatLng> polyline;
   final String? mapSnapshotUrl;
@@ -64,6 +67,7 @@ class RideShareModel {
     required this.rideDate,
     required this.distanceKm,
     required this.durationSeconds,
+    this.movingSeconds,
     required double maxSpeedKmh,
     required this.polyline,
     this.mapSnapshotUrl,
@@ -102,6 +106,10 @@ class RideShareModel {
       'rideDate': rideDate,
       'distanceKm': distanceKm,
       'durationSeconds': durationSeconds,
+      // Never above the duration (each is rounded on its own): the rules
+      // refuse that.
+      if (movingSeconds case final m?)
+        'movingSeconds': math.min(m, durationSeconds),
       'maxSpeedKmh': maxSpeedKmh,
       'polyline': polyline
           .map((point) => {'lat': point.latitude, 'lng': point.longitude})
@@ -152,6 +160,7 @@ class RideShareModel {
       rideDate: _parseDate(data['rideDate']),
       distanceKm: (data['distanceKm'] as num?)?.toDouble() ?? 0,
       durationSeconds: (data['durationSeconds'] as num?)?.toInt() ?? 0,
+      movingSeconds: asOrNull<num>(data['movingSeconds'])?.toInt(),
       // The constructor itself runs this through RideSpeedInvariant, so this
       // just needs to hand it the raw stored value.
       maxSpeedKmh: (data['maxSpeedKmh'] as num?)?.toDouble() ?? 0,
@@ -197,6 +206,7 @@ class RideShareModel {
       rideDate: rideDate,
       distanceKm: distanceKm,
       durationSeconds: durationSeconds,
+      movingSeconds: movingSeconds,
       maxSpeedKmh: maxSpeedKmh,
       polyline: polyline,
       mapSnapshotUrl: mapSnapshotUrl,

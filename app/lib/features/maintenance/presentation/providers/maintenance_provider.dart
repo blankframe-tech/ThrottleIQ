@@ -24,6 +24,8 @@ import '../../data/repositories/maintenance_usage_repository.dart';
 import '../../data/services/maintenance_alerts.dart';
 import '../../data/services/receipt_backup_service.dart';
 import 'bike_notes_provider.dart';
+import 'fuel_provider.dart' show fuelLogsProvider;
+import '../../domain/calculators/fuel_economy.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/calculators/maintenance_money.dart';
 import '../../domain/calculators/ride_cost_calculator.dart';
@@ -768,6 +770,23 @@ class BikeRunningCostNotifier
   }
 }
 
+/// [bikeRunningCostProvider] with what the rider didn't type taken from the
+/// fill-ups: the latest price and the measured km/L. For working out costs;
+/// the Running costs form keeps to the typed values.
+final effectiveRunningCostProvider =
+    FutureProvider.family<BikeRunningCostEntity, String>((ref, bikeId) async {
+  final typedF = ref.watch(bikeRunningCostProvider(bikeId).future);
+  final fillsF = ref.watch(fuelLogsProvider(bikeId).future);
+  final typed = await typedF;
+  final fills = await fillsF; // newest first
+  return BikeRunningCostEntity(
+    bikeId: bikeId,
+    fuelPricePerLitre: typed.fuelPricePerLitre ??
+        fills.map((f) => f.pricePerLiter).where((p) => p > 0).firstOrNull,
+    kmPerLitre: typed.kmPerLitre ?? summarizeFuel(fills).avgKmPerLiter,
+  );
+});
+
 /// Running-cost breakdown for [distanceKm] on a bike, combining its tracked
 /// checks, logged service costs and fuel settings. Null until every source
 /// has loaded, so a card never flashes a partial total.
@@ -785,7 +804,8 @@ final rideCostProvider = Provider.family<
     })>((ref, key) {
   final configs = ref.watch(maintenanceConfigProvider(key.bikeId)).valueOrNull;
   final logs = ref.watch(maintenanceProvider(key.bikeId)).valueOrNull;
-  final running = ref.watch(bikeRunningCostProvider(key.bikeId)).valueOrNull;
+  final running =
+      ref.watch(effectiveRunningCostProvider(key.bikeId)).valueOrNull;
   if (configs == null || logs == null || running == null) return null;
 
   var fuelFactor = 1.0;
@@ -826,20 +846,32 @@ final rideCostProvider = Provider.family<
 final maintenanceMoneyProvider =
     FutureProvider.family<MaintenanceMoney, String>((ref, bikeId) async {
   // Every watch before the first await.
-  ref.watch(garageProvider);
+  // allBikesProvider: an archived bike's page shows this card too.
+  final bikesF = ref.watch(allBikesProvider.future);
   final logsF = ref.watch(maintenanceProvider(bikeId).future);
-  final runningF = ref.watch(bikeRunningCostProvider(bikeId).future);
+  final fillsF = ref.watch(fuelLogsProvider(bikeId).future);
+  final runningF = ref.watch(effectiveRunningCostProvider(bikeId).future);
   final notesF = ref.watch(bikeNotesProvider(bikeId).future);
+  final bike = (await bikesF).where((b) => b.id == bikeId).firstOrNull;
   final logs = await logsF;
+  final fills = await fillsF;
   final running = await runningF;
   final notes = await notesF;
   final now = DateTime.now();
-  final distance = await _usageRepo.distanceKmSince(
+  final recorded = await _usageRepo.distanceKmSince(
       bikeId, now.subtract(const Duration(days: 365)));
   return computeMoney(
     logs: logs,
     now: now,
-    distanceKm12m: distance,
+    distanceKm12m: distanceForBills(
+      recordedKm: recorded,
+      odometerKm: bike?.currentOdometerKm,
+      readings: [
+        for (final l in logs) (date: l.date, odometerKm: l.odometerKm),
+        for (final f in fills) (date: f.filledAt, odometerKm: f.odometerKm),
+      ],
+      now: now,
+    ),
     fuelPricePerLitre: running.fuelPricePerLitre,
     kmPerLitre: running.kmPerLitre,
     otherSpend: [

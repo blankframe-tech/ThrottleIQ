@@ -45,6 +45,9 @@ class RideResumeAggregates {
   /// average directly comparable to one recorded in a single sitting.
   final int movingSeconds;
 
+  /// Time the fixes cover with the pauses left out, unlike [span].
+  final Duration recordedTime;
+
   final DateTime? firstFixTime;
   final DateTime? lastFixTime;
 
@@ -56,6 +59,7 @@ class RideResumeAggregates {
     required this.speedSum,
     required this.speedCount,
     required this.movingSeconds,
+    this.recordedTime = Duration.zero,
     required this.firstFixTime,
     required this.lastFixTime,
   });
@@ -169,8 +173,9 @@ RideResumeAggregates rebuildRideAggregates(
 
   final maxSpeedMs = maxSpeedGatedMs > 0 ? maxSpeedGatedMs : maxSpeedAnyMs;
 
-  // Moving time per segment, so a pause gap is never credited.
+  // Time per segment, so a pause gap is never credited.
   var movingSecs = 0;
+  var recordedTime = Duration.zero;
   var segStart = 0;
   for (var i = 1; i <= fixes.length; i++) {
     if (i == fixes.length || segmentStartIndices.contains(i)) {
@@ -184,6 +189,7 @@ RideResumeAggregates rebuildRideAggregates(
                 : _segmentDistance(fixes[j - 1], fixes[j], hasSpeedInfo),
           ),
       ]);
+      recordedTime += fixes[i - 1].time.difference(fixes[segStart].time);
       segStart = i;
     }
   }
@@ -196,6 +202,7 @@ RideResumeAggregates rebuildRideAggregates(
     speedSum: speedSum,
     speedCount: validSpeedCount > 0 ? validSpeedCount : fixes.length,
     movingSeconds: movingSecs,
+    recordedTime: recordedTime,
     firstFixTime: fixes.first.time,
     lastFixTime: fixes.last.time,
   );

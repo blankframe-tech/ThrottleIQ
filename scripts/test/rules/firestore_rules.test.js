@@ -1661,6 +1661,28 @@ test('sharing a ride with negative riding-score counts is denied', async () => {
   );
 });
 
+test('a share may carry its moving time, on create and on re-share', async () => {
+  const ref = doc(dbFor(ALICE), 'rides', 'ride-moving-ok');
+  await assertSucceeds(setDoc(ref, sharedRideData()));
+  await assertSucceeds(setDoc(ref, { movingSeconds: 1800 }, { merge: true }));
+  await assertSucceeds(
+    setDoc(doc(dbFor(ALICE), 'rides', 'ride-moving-new'), sharedRideData({ movingSeconds: 3600 }))
+  );
+});
+
+test('a moving time that is no int, negative or over the duration is denied', async () => {
+  const db = dbFor(ALICE);
+  await assertSucceeds(setDoc(doc(db, 'rides', 'ride-moving-old'), sharedRideData()));
+  for (const movingSeconds of ['1800', 1800.5, -1, 3601]) {
+    await assertFails(
+      setDoc(doc(db, 'rides', 'ride-moving-bad'), sharedRideData({ movingSeconds }))
+    );
+    await assertFails(
+      setDoc(doc(db, 'rides', 'ride-moving-old'), { movingSeconds }, { merge: true })
+    );
+  }
+});
+
 test('sharing a ride with a fabricated 9999 km/h top speed is denied', async () => {
   const db = dbFor(ALICE);
   await assertFails(

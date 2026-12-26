@@ -101,6 +101,7 @@ void main() {
         rideDate: DateTime.parse('2026-09-09T10:00:00Z'),
         distanceKm: 4.0,
         durationSeconds: 956,
+        movingSeconds: 700,
         maxSpeedKmh: 48.5,
         polyline: const [],
         audience: 'public',
@@ -114,6 +115,7 @@ void main() {
       expect(payload['rideId'], 'ride-test-1');
       expect(payload['distanceKm'], 4.0);
       expect(payload['durationSeconds'], 956);
+      expect(payload['movingSeconds'], 700);
       expect(payload['maxSpeedKmh'], 48.5);
     });
 
@@ -199,6 +201,7 @@ void main() {
         rideDate: DateTime.parse('2026-09-09T10:00:00Z'),
         distanceKm: 1,
         durationSeconds: 60,
+        movingSeconds: 45,
         maxSpeedKmh: 30,
         polyline: const [],
         audience: 'followers',
@@ -207,6 +210,7 @@ void main() {
 
       expect(delivered, isTrue);
       expect(repo.sharedPhotoUrls, ['https://cdn/a.jpg', 'https://cdn/c.jpg']);
+      expect(repo.sharedMovingSeconds, 45);
       expect(await dao.all(), isEmpty);
     });
 
@@ -442,6 +446,7 @@ class _FakeOutboxService extends Fake implements OutboxService {}
 class _PhotoRepo extends Fake implements RideShareRepository {
   final uploads = <String>[];
   List<String>? sharedPhotoUrls;
+  int? sharedMovingSeconds;
 
   @override
   Future<String> uploadRidePhoto(String uid, String rideId, File file) async {
@@ -456,6 +461,7 @@ class _PhotoRepo extends Fake implements RideShareRepository {
   dynamic noSuchMethod(Invocation i) {
     if (i.memberName == #shareRide) {
       sharedPhotoUrls = i.namedArguments[#photoUrls] as List<String>;
+      sharedMovingSeconds = i.namedArguments[#movingSeconds] as int?;
       return Future.value('r');
     }
     return super.noSuchMethod(i);

@@ -53,6 +53,15 @@ void main() {
       expect(parseLocalizedNumber('12,5'), 12.5);
       expect(parseLocalizedNumber('12.5'), 12.5);
     });
+    test('a lone comma is a decimal point where thousands never occur', () {
+      double? p(String s) => parseLocalizedNumber(s, decimalComma: true);
+      expect(p('1,659'), 1.659);
+      expect(p('7,543'), 7.543);
+      expect(p('1.659'), 1.659);
+      expect(p('1,234,567'), 1234567);
+      expect(p('1,234.5'), 1234.5);
+      expect(parseLocalizedNumber('1,659'), 1659);
+    });
     test('rejects junk and non-finite', () {
       for (final s in [
         'NaN',

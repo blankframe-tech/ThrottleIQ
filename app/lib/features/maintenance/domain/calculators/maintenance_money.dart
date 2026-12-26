@@ -2,6 +2,8 @@
 /// goes. Pure, like the other calculators here.
 library;
 
+import 'dart:math' as math;
+
 import '../entities/maintenance_entity.dart';
 import '../entities/service_visit.dart';
 
@@ -23,10 +25,10 @@ class MaintenanceMoney {
   /// Spend over the last 365 days.
   final double spend12m;
 
-  /// [spend12m] ÷ km ridden in the same window; null without distance.
+  /// [spend12m] ÷ km ridden in the same window; null with too few km.
   final double? maintenancePerKm;
 
-  /// Fuel ৳/km from the bike's running-cost settings; null if unset.
+  /// Fuel ৳/km, typed or from the fill-ups; null if neither is there.
   final double? fuelPerKm;
   final Map<SpendBucket, double> split;
 
@@ -51,6 +53,29 @@ class OtherSpend {
   final double amount;
   const OtherSpend(this.date, this.amount);
 }
+
+/// Km to spread a year of bills over: the larger of what the app recorded and
+/// how far the odometer moved past the year's lowest [readings], for riders
+/// who log services and fuel but don't record rides.
+double distanceForBills({
+  required double recordedKm,
+  required double? odometerKm,
+  required Iterable<({DateTime date, double odometerKm})> readings,
+  required DateTime now,
+}) {
+  final yearAgo = now.subtract(const Duration(days: 365));
+  var best = recordedKm;
+  for (final r in readings) {
+    if (odometerKm == null || r.odometerKm <= 0) continue;
+    if (!r.date.isAfter(yearAgo)) continue;
+    best = math.max(best, odometerKm - r.odometerKm);
+  }
+  return best;
+}
+
+/// Below this the km are too few for the bills: a ৳3,000 service logged last
+/// week would read as ৳50 per km.
+const _minKmForRate = 500;
 
 const _oilTypes = {ServiceType.oilChange, ServiceType.oilFilter};
 
@@ -114,10 +139,11 @@ MaintenanceMoney computeMoney({
   return MaintenanceMoney(
     monthly: monthly,
     spend12m: spend12m,
-    maintenancePerKm:
-        (distanceKm12m != null && distanceKm12m >= 50 && spend12m > 0)
-            ? spend12m / distanceKm12m
-            : null,
+    maintenancePerKm: (distanceKm12m != null &&
+            distanceKm12m >= _minKmForRate &&
+            spend12m > 0)
+        ? spend12m / distanceKm12m
+        : null,
     fuelPerKm: fuelPerKm,
     split: split,
   );
