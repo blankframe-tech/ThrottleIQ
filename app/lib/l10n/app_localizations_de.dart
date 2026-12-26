@@ -1796,7 +1796,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'z. B. Oktan 95, 12 L getankt, Jamuna-Öl...';
+  String get eGOctane95 =>
+      'z. B. Oktan 95, 12 L getankt, Tankstelle um die Ecke...';
 
   @override
   String get eGUsedMotul => 'z. B. Motul 10W40 verwendet...';
@@ -2410,7 +2411,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eGFzS =>
-      'z. B. „FZ-S-Fahrer aus Dhaka. Wochenendtourer. Kaffee & Kurven.“';
+      'z. B. „FZ-S-Fahrer aus München. Wochenendtourer. Kaffee & Kurven.“';
 
   @override
   String get saveBio => 'Bio speichern';
@@ -3439,7 +3440,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get routeName => 'Name der Route';
 
   @override
-  String get eGDhakaMawa => 'z. B. Dhaka – Mawa am Morgen';
+  String get eGDhakaMawa => 'z. B. München – Tegernsee am Morgen';
 
   @override
   String get giveRouteName => 'Gib der Route einen Namen';

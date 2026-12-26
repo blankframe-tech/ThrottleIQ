@@ -21,6 +21,7 @@ class YearStorySlide extends StatelessWidget {
     required this.slide,
     required this.review,
     required this.t,
+    required this.inBangladesh,
     this.bikeName,
   });
 
@@ -28,6 +29,9 @@ class YearStorySlide extends StatelessWidget {
   final YearInReview review;
   final String? bikeName;
   final double t;
+
+  /// Adds the distance in Dhaka to Cox's Bazar trips.
+  final bool inBangladesh;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +43,12 @@ class YearStorySlide extends StatelessWidget {
     return MediaQuery.withNoTextScaling(
       child: SizedBox.fromSize(
         size: YearCard.size,
-        child: _Page(slide: slide, r: review, bikeName: bikeName, t: t),
+        child: _Page(
+            slide: slide,
+            r: review,
+            bikeName: bikeName,
+            t: t,
+            inBangladesh: inBangladesh),
       ),
     );
   }
@@ -120,12 +129,14 @@ class _Page extends StatelessWidget {
       {required this.slide,
       required this.r,
       required this.bikeName,
-      required this.t});
+      required this.t,
+      required this.inBangladesh});
 
   final StorySlide slide;
   final YearInReview r;
   final String? bikeName;
   final double t;
+  final bool inBangladesh;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +167,7 @@ class _Page extends StatelessWidget {
             else if (r.distanceKm >= _earthKm / 1000)
               l10n.yearStoryEarthShare(
                   _dec.format(r.distanceKm / _earthKm * 100)),
-            if (r.distanceKm >= _coxKm)
+            if (inBangladesh && r.distanceKm >= _coxKm)
               l10n.yearStoryCoxTrips(_dec.format(r.distanceKm / _coxKm)),
           ],
           art: CustomPaint(

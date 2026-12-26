@@ -16,6 +16,7 @@ import '../../../../core/analytics/analytics_service.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/app_update_gate.dart'
     show kYearInReviewInstallUrl;
+import '../../../../core/services/phone_country.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../shared/widgets/android_nav_bar_inset.dart';
 import '../../../../core/utils/error_reporter.dart';
@@ -242,6 +243,7 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final statsAsync = ref.watch(riderStatsProvider);
+    final inBangladesh = ref.watch(phoneCountryProvider).valueOrNull == 'BD';
     final stats = statsAsync.valueOrNull;
     // An older cached summary has no allRides; same fallback as BadgeStats.
     final rides = stats == null
@@ -468,6 +470,7 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
                                             key: ValueKey('$year/video'),
                                             review: review,
                                             bikeName: bikeName,
+                                            inBangladesh: inBangladesh,
                                             pages: slides
                                                 .where((s) =>
                                                     s != StorySlide.video)
@@ -485,6 +488,7 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen>
                                             slide: slide,
                                             review: review,
                                             bikeName: bikeName,
+                                            inBangladesh: inBangladesh,
                                             // The entrance plays in the first 40%.
                                             t: still
                                                 ? 1

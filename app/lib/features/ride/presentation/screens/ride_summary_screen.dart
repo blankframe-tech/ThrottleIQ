@@ -323,9 +323,6 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                     style: TextStyle(color: context.palette.textSecondary)));
           }
 
-          final startCenter = _polyline.isNotEmpty
-              ? _polyline.first
-              : const LatLng(23.8103, 90.4125);
           final score = computeRidingScore(
             hardBrakes: ride.hardBrakeCount,
             rapidAccel: ride.rapidAccelCount,
@@ -516,7 +513,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 // ── Map ──────────────────────────────────────────────────
                 EditorialLabel(l10n.routeSectionLabel),
                 const SizedBox(height: 10),
-                _buildMap(ride, startCenter, l10n),
+                _buildMap(ride, l10n),
                 if (ride.mapSnapshotPath == null &&
                     _polyline.length > 1 &&
                     _speedsMs.length == _polyline.length)
@@ -844,7 +841,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     );
   }
 
-  Widget _buildMap(RideEntity ride, LatLng startCenter, AppLocalizations l10n) {
+  Widget _buildMap(RideEntity ride, AppLocalizations l10n) {
     if (ride.mapSnapshotPath != null) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(context.shape.radiusXl),
@@ -904,7 +901,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
             FlutterMap(
               mapController: _mapController,
               options: MapOptions(
-                initialCenter: startCenter,
+                initialCenter: _polyline.first,
                 initialCameraFit: _polyline.length > 1
                     ? CameraFit.coordinates(
                         coordinates: _polyline,

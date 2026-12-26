@@ -514,7 +514,7 @@
   "costOptional": "خرچہ (اختیاری)",
   "notesOptional": "نوٹس (اختیاری)",
   "configuredSpec": "سیٹ کی ہوئی اسپیک: {specNote}",
-  "eGOctane95": "مثلاً Octane 95، 12L ڈلوایا، Jamuna آئل...",
+  "eGOctane95": "مثلاً Octane 95، 12L ڈلوایا، گھر کے پاس والا پمپ...",
   "eGUsedMotul": "مثلاً Motul 10W40 ڈالا...",
   "insertSpec": "اسپیک ڈالیں: {specNote}",
   "saveServiceLog": "سروس لاگ محفوظ کریں",

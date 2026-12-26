@@ -110,17 +110,15 @@ const OVERPASS_RETRY_BACKOFF_MS = 20000;
  * The OSM tags that mean "petrol pump", "garage" and "parts seller", and which
  * `PlaceCategory` each maps to.
  *
- * The first three rows are exactly what `OverpassService` queries in the app,
+ * The `inApp` rows are exactly what `OverpassService` queries in the app,
  * with the same precedence — that parity is what keeps the two importers'
  * categories consistent for any node either of them can see.
  *
- * The rest are seed-only additions, and they are here because the app's
- * narrower set leaves real gaps in Dhaka specifically:
- *   - `shop=motorcycle_repair` is used interchangeably with
- *     `craft=motorcycle_repair` by Bangladeshi mappers.
+ * The other is a seed-only addition, here because the app's narrower set
+ * leaves a real gap in Dhaka specifically:
  *   - `shop=motorcycle_parts` is the actual tag for a pure parts counter;
  *     `shop=motorcycle` usually means a dealership.
- * Seeding these costs nothing and never produces duplicates: dedup is by OSM
+ * Seeding it costs nothing and never produces duplicates: dedup is by OSM
  * id, so a node the app's importer can't classify is simply one it will never
  * try to re-create.
  *
@@ -130,7 +128,7 @@ const OVERPASS_RETRY_BACKOFF_MS = 20000;
 const TAG_RULES = [
   { key: 'craft', value: 'motorcycle_repair', category: 'garage', inApp: true },
   { key: 'shop', value: 'motorcycle', category: 'parts', inApp: true },
-  { key: 'shop', value: 'motorcycle_repair', category: 'garage', inApp: false },
+  { key: 'shop', value: 'motorcycle_repair', category: 'garage', inApp: true },
   { key: 'shop', value: 'motorcycle_parts', category: 'parts', inApp: false },
   { key: 'amenity', value: 'fuel', category: 'fuel', inApp: true },
 ];

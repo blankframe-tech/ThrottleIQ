@@ -1778,7 +1778,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'vd: RON 95, đổ 12L, nhớt Jamuna...';
+  String get eGOctane95 => 'vd: RON 95, đổ 12L, cây xăng gần nhà...';
 
   @override
   String get eGUsedMotul => 'vd: Dùng nhớt Motul 10W40...';

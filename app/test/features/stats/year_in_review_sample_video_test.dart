@@ -166,6 +166,7 @@ void main() {
       home: Scaffold(
         body: FittedBox(
           child: YearStoryVideoPage(
+            inBangladesh: true,
             review: review,
             bikeName: 'RXS',
             pages: pages,

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/ride/presentation/widgets/ride_actions_menu.dart';
 import 'package:throttleiq/features/ride/presentation/widgets/phone_placement_selector.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:throttleiq/core/services/last_known_position.dart';
 import 'package:throttleiq/features/poi_directory/domain/entities/place_entity.dart';
 import 'package:throttleiq/features/ride/domain/calculators/event_detector.dart';
 import 'package:throttleiq/features/ride/presentation/providers/live_ride_places_provider.dart';
@@ -13,6 +16,8 @@ import 'package:throttleiq/features/ride/presentation/screens/active_ride_screen
 import 'package:throttleiq/l10n/app_localizations.dart';
 import 'package:throttleiq/features/social/domain/entities/group_ride_entity.dart';
 import 'package:throttleiq/features/social/presentation/providers/group_ride_providers.dart';
+
+import '../../../../fake_last_known.dart';
 
 /// The cockpit's controls against a fake recorder (§83.28): pause/resume,
 /// end ride, discard, the crash gate and the idle redirect. The real notifier
@@ -110,6 +115,40 @@ void main() {
   }
 
   const active = RideRecordingState(status: RecordingStatus.active);
+
+  group('the map before the first fix', () {
+    MapCamera camera(WidgetTester tester) => tester
+        .widget<FlutterMap>(find.byType(FlutterMap))
+        .mapController!
+        .camera;
+    int dots(WidgetTester tester) =>
+        tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers.length;
+
+    testWidgets('opens where the phone last was, without a rider dot',
+        (tester) async {
+      FakeLastKnown.install(14.6, 121);
+      await pump(tester, active);
+      expect(camera(tester).center, const LatLng(14.6, 121));
+      expect(camera(tester).zoom, 17);
+      expect(dots(tester), 0);
+    });
+
+    testWidgets('else on the world, and zooms in on the first fix',
+        (tester) async {
+      FakeLastKnown.install(null, null);
+      await pump(tester, active);
+      expect(camera(tester).center, worldViewCenter);
+      expect(camera(tester).zoom, worldViewZoom);
+      expect(dots(tester), 0);
+
+      recorder.state =
+          recorder.state.copyWith(currentPosition: const LatLng(6.5, 3.4));
+      await tester.pumpAndSettle();
+      expect(camera(tester).center, const LatLng(6.5, 3.4));
+      expect(camera(tester).zoom, 17);
+      expect(dots(tester), 1);
+    });
+  });
 
   testWidgets('Pause pauses the ride, then the same button resumes it',
       (tester) async {

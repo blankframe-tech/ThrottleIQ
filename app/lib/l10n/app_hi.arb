@@ -514,7 +514,7 @@
   "costOptional": "खर्च (वैकल्पिक)",
   "notesOptional": "नोट्स (वैकल्पिक)",
   "configuredSpec": "सेट किया स्पेक: {specNote}",
-  "eGOctane95": "जैसे ऑक्टेन 95, 12L भरवाया, Jamuna oil...",
+  "eGOctane95": "जैसे ऑक्टेन 95, 12L भरवाया, घर के पास वाला पंप...",
   "eGUsedMotul": "जैसे Motul 10W40 डाला...",
   "insertSpec": "स्पेक डालें: {specNote}",
   "saveServiceLog": "सर्विस लॉग सेव करें",

@@ -1791,7 +1791,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'ఉదా. Octane 95, 12L ఫిల్లింగ్, Jamuna ఆయిల్...';
+  String get eGOctane95 => 'ఉదా. Octane 95, 12L ఫిల్లింగ్, ఇంటి దగ్గర బంక్...';
 
   @override
   String get eGUsedMotul => 'ఉదా. Motul 10W40 వాడాం...';
@@ -2409,7 +2409,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get eGFzS =>
-      'ఉదా. \"ఢాకా నుంచి FZ-S రైడర్. వీకెండ్ టూరర్. కాఫీ & కార్నర్స్.\"';
+      'ఉదా. \"హైదరాబాద్ నుంచి FZ-S రైడర్. వీకెండ్ టూరర్. కాఫీ & కార్నర్స్.\"';
 
   @override
   String get saveBio => 'బయో సేవ్ చేయి';
@@ -3431,7 +3431,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get routeName => 'రూట్ పేరు';
 
   @override
-  String get eGDhakaMawa => 'ఉదా. ఢాకా – మావా మార్నింగ్ రైడ్';
+  String get eGDhakaMawa => 'ఉదా. హైదరాబాద్ – వికారాబాద్ మార్నింగ్ రైడ్';
 
   @override
   String get giveRouteName => 'రూట్‌కు పేరు పెట్టండి';

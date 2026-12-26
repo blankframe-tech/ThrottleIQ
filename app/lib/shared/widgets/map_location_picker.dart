@@ -13,12 +13,16 @@ import '../../core/i18n/l10n_context.dart';
 /// as the map moves.
 class MapLocationPicker extends StatefulWidget {
   final LatLng initialCenter;
-  final ValueChanged<LatLng> onLocationChanged;
+  final double initialZoom;
+
+  /// The point under the pin, and the zoom it was picked at.
+  final void Function(LatLng center, double zoom) onLocationChanged;
   final double height;
 
   const MapLocationPicker({
     super.key,
     required this.initialCenter,
+    this.initialZoom = 15,
     required this.onLocationChanged,
     this.height = 220,
   });
@@ -40,9 +44,9 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
             FlutterMap(
               options: MapOptions(
                 initialCenter: widget.initialCenter,
-                initialZoom: 15,
+                initialZoom: widget.initialZoom,
                 onPositionChanged: (camera, hasGesture) =>
-                    widget.onLocationChanged(camera.center),
+                    widget.onLocationChanged(camera.center, camera.zoom),
               ),
               children: const [
                 AppTileLayer(),

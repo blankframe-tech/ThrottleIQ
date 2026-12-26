@@ -27,13 +27,20 @@ const FALLBACK_CONFIG = {
 // page's domains. Public by design; Enterprise keys have no secret.
 const RECAPTCHA_SITE_KEY = "6Lc02wouAAAAAODWyLB-gVj-oZqnmZv4uVHlYlqB";
 
-// Bangla for a Bangla-language browser, English for everyone else. Declared up
-// here because bootstrap() can call showError() before the file has finished.
-const BN = /^bn/i.test(navigator.language || '');
-const tr = (en, bn) => (BN ? bn : en);
-if (BN) {
-  document.documentElement.lang = 'bn';
-  document.querySelectorAll('[data-bn]').forEach((el) => { el.textContent = el.dataset.bn; });
+// The browser's language when the app has it, English for everyone else (and
+// when live-viewer-i18n.js did not load). Declared up here because bootstrap()
+// can call showError() before the file has finished.
+const I18N = window.LiveViewerI18n;
+const LANG = I18N ? I18N.pickLanguage(navigator.language) : 'en';
+const MPH = !!I18N && I18N.usesMph(navigator.language);
+const tr = (en, vars = {}) => ((I18N && I18N.STRINGS[en] && I18N.STRINGS[en][LANG]) || en)
+  .replace(/\{(\w+)\}/g, (_, name) => vars[name]);
+// Western digits, as in the app; this page has always used Bangla ones in Bangla.
+const DATE_OPTIONS = LANG === 'bn' ? {} : { numberingSystem: 'latn' };
+if (LANG !== 'en') {
+  document.documentElement.lang = LANG;
+  if (LANG === 'ur') document.documentElement.dir = 'rtl';
+  document.querySelectorAll('[data-tr]').forEach((el) => { el.textContent = tr(el.textContent.trim()); });
 }
 
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.bft.throttleiq&referrer=utm_source%3Dlive';
@@ -93,19 +100,16 @@ async function bootstrap() {
   if (route.mode === 'handle') {
     handle = String(route.value || '').trim().toLowerCase().replace(/^@/, '');
     if (!HANDLE_RE.test(handle)) {
-      showError(tr('That rider link doesn’t look right. Please check it and try again.',
-        'রাইডারের লিংকটি ঠিক নেই। লিংকটি দেখে আবার চেষ্টা করুন।'));
+      showError(tr('That rider link doesn’t look right. Please check it and try again.'));
       return;
     }
   } else if (route.mode === 'token') {
     if (!route.value || route.value.length < 10 || route.value === 'live-viewer.html') {
-      showError(tr('Invalid or missing session token. Please check the share link.',
-        'লিংকটি অসম্পূর্ণ বা ভুল। শেয়ার করা লিংকটি আবার দেখুন।'));
+      showError(tr('Invalid or missing session token. Please check the share link.'));
       return;
     }
   } else {
-    showError(tr('Invalid or missing share link. Please check the link and try again.',
-        'লিংকটি অসম্পূর্ণ বা ভুল। লিংকটি দেখে আবার চেষ্টা করুন।'));
+    showError(tr('Invalid or missing share link. Please check the link and try again.'));
     return;
   }
 
@@ -136,8 +140,7 @@ async function bootstrap() {
     db = firebase.firestore();
     if (useEmulators) db.useEmulator('127.0.0.1', 8080);
   } catch (e) {
-    showError(tr('Could not connect to ThrottleIQ. Please try again later.',
-      'ThrottleIQ-এর সাথে সংযোগ করা যাচ্ছে না। পরে আবার চেষ্টা করুন।'));
+    showError(tr('Could not connect to ThrottleIQ. Please try again later.'));
     return;
   }
 
@@ -156,7 +159,9 @@ async function bootstrap() {
   }
 
   if (route.mode === 'handle') {
-    document.querySelector('.header p').textContent = '@' + handle;
+    const subtitle = document.querySelector('.header p');
+    subtitle.textContent = '@' + handle;
+    subtitle.dir = 'ltr';
     initializePermanentViewer(handle);
   } else {
     initializeViewer(route.value);
@@ -190,8 +195,7 @@ async function initializePermanentViewer(handle) {
     uid = handleDoc.data().uid;
   } catch (error) {
     console.error('Handle lookup failed:', error);
-    showError(tr('Could not look up this rider. Please try again later.',
-      'রাইডারের তথ্য আনা যাচ্ছে না। পরে আবার চেষ্টা করুন।'));
+    showError(tr('Could not look up this rider. Please try again later.'));
     return;
   }
 
@@ -217,16 +221,14 @@ async function initializePermanentViewer(handle) {
     } catch (error) {
       // No network, or App Check refused: says nothing about the password.
       console.error('Password check failed:', error);
-      problem.textContent = tr("Couldn't check. Check your connection and try again.",
-        'যাচাই করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
+      problem.textContent = tr("Couldn't check. Check your connection and try again.");
       problem.classList.remove('hidden');
       return;
     } finally {
       button.disabled = false;
     }
     if (!first.exists) {
-      problem.textContent = tr("Wrong password, or the rider hasn't turned this link on.",
-        'ভুল পাসওয়ার্ড, অথবা রাইডার লিংকটি চালু করেননি।');
+      problem.textContent = tr("Wrong password, or the rider hasn't turned this link on.");
       problem.classList.remove('hidden');
       return;
     }
@@ -236,7 +238,7 @@ async function initializePermanentViewer(handle) {
 }
 
 function noRider() {
-  return tr('No rider found for this link.', 'এই লিংকে কোনো রাইডার পাওয়া যায়নি।');
+  return tr('No rider found for this link.');
 }
 
 /// Must match PublicLiveLinkSetting.linkKey in the app: the doc id is the
@@ -262,8 +264,7 @@ function watchHandleLink(key) {
 
       if (!pointer) {
         if (detachSession) { detachSession(); detachSession = null; }
-        showError(tr('The rider turned this link off or changed its password.',
-          'রাইডার লিংকটি বন্ধ করেছেন অথবা পাসওয়ার্ড বদলেছেন।'));
+        showError(tr('The rider turned this link off or changed its password.'));
         return;
       }
       if (!token) {
@@ -280,8 +281,7 @@ function watchHandleLink(key) {
     },
     (error) => {
       console.error('Live pointer error:', error);
-      showError(tr('Could not check whether this rider is out. Please try again later.',
-        'রাইডার রাইডে আছেন কিনা দেখা যাচ্ছে না। পরে আবার চেষ্টা করুন।'));
+      showError(tr('Could not check whether this rider is out. Please try again later.'));
     }
   );
 }
@@ -339,7 +339,7 @@ function watchLiveSession(token, { permanent } = { permanent: false }) {
   const unsubscribe = db.collection('liveSessions').doc(token).onSnapshot(
     (doc) => {
       if (!doc.exists) {
-        notLive(tr('Session not found or has expired.', 'লিংকটি পাওয়া যায়নি অথবা এর মেয়াদ শেষ।'));
+        notLive(tr('Session not found or has expired.'));
         return;
       }
       const data = doc.data();
@@ -354,7 +354,7 @@ function watchLiveSession(token, { permanent } = { permanent: false }) {
       // so unwrap it via toDate() when it's available.
       const expiresAt = toDate(data.expiresAt);
       if (expiresAt && expiresAt < new Date()) {
-        notLive(tr('This live ride link has expired.', 'এই লাইভ রাইড লিংকের মেয়াদ শেষ।'));
+        notLive(tr('This live ride link has expired.'));
         return;
       }
 
@@ -395,15 +395,12 @@ function watchLiveSession(token, { permanent } = { permanent: false }) {
       // a refused App Check token gives the same code.
       if (error.code === 'permission-denied') {
         clearInterval(staleTimer);
-        notLive(tr(
-          'This ride is no longer being shared. It may have ended, or the rider stopped sharing. Reload to check again.',
-          'এই রাইডটি আর শেয়ার করা হচ্ছে না। রাইড শেষ হয়ে থাকতে পারে, অথবা রাইডার শেয়ার বন্ধ করেছেন। আবার দেখতে পেজটি রিলোড করুন।'));
+        notLive(tr('This ride is no longer being shared. It may have ended, or the rider stopped sharing. Reload to check again.'));
         return;
       }
       session = null;
       realtime.pause();
-      showError(tr('Failed to connect to this ride. Please reload the page.',
-        'রাইডের সাথে সংযোগ করা যাচ্ছে না। পেজটি রিলোড করুন।'));
+      showError(tr('Failed to connect to this ride. Please reload the page.'));
     }
   );
 
@@ -539,8 +536,7 @@ function updateUI(session, rtLocation, realtime) {
   const status = session.status || 'riding';
   const statusBanner = document.getElementById('statusBanner');
   statusBanner.className = `status-banner status-${status}`;
-  const bnStatus = { riding: 'রাইড চলছে', paused: 'বিরতি', crash: 'ক্র্যাশ', completed: 'রাইড শেষ' };
-  statusBanner.textContent = `🏍️ ${tr(status.toUpperCase(), bnStatus[status] || status)}`;
+  statusBanner.textContent = `🏍️ ${tr(status.toUpperCase())}`;
 
   // Position and speed come from whichever channel is fresher; battery
   // and status only ever come from the Firestore doc.
@@ -552,7 +548,8 @@ function updateUI(session, rtLocation, realtime) {
   const speedMs = pos && typeof pos.speedMs === 'number'
     ? pos.speedMs
     : (typeof session.speedMs === 'number' ? session.speedMs : 0);
-  document.getElementById('speed').textContent = (speedMs * 3.6).toFixed(1);
+  document.getElementById('speed').textContent = (speedMs * (MPH ? 2.23694 : 3.6)).toFixed(1);
+  if (MPH) document.getElementById('speedUnit').textContent = 'mph';
 
   const battery = session.batteryPct;
   document.getElementById('battery').textContent = battery != null ? battery : '--';
@@ -599,8 +596,8 @@ function renderFreshness(session, rtLocation, realtime) {
     // (local + .info/serverTimeOffset, which is 0 without RTDB).
     const diffSeconds = Math.max(0, Math.floor((Date.now() + serverTimeOffsetMs - pos.atMs) / 1000));
     lastUpdateEl.textContent = diffSeconds < 60
-      ? tr(`${diffSeconds}s ago`, `${diffSeconds} সেকেন্ড আগে`)
-      : new Date(pos.atMs).toLocaleTimeString();
+      ? tr('{n}s ago', { n: diffSeconds })
+      : new Date(pos.atMs).toLocaleTimeString([], DATE_OPTIONS);
   }
 
   const badge = document.getElementById('transportBadge');
@@ -617,8 +614,7 @@ function renderFreshness(session, rtLocation, realtime) {
     offsetMs: serverTimeOffsetMs,
   });
   badge.className = `transport-badge transport-${state}`;
-  const bnBadge = { realtime: 'লাইভ', delayed: 'প্রতি ১৫ সেকেন্ডে আপডেট', offline: 'সিগন্যালের অপেক্ষায়' };
-  badge.textContent = tr(LiveViewerCore.badgeLabel(state), bnBadge[state]);
+  badge.textContent = tr(LiveViewerCore.badgeLabel(state));
   const stats = realtime && realtime.seqStats();
   badge.title = stats
     ? `Realtime updates received: ${stats.received}, skipped: ${stats.missed}, out of order: ${stats.outOfOrder}`
@@ -670,10 +666,9 @@ function updateMap(lat, lng, status) {
 // ---------------------------------------------------------------------
 function installCtaHtml() {
   return `
-    <h3>${tr('Ride with ThrottleIQ', 'ThrottleIQ নিয়ে রাইড করুন')}</h3>
-    <p>${tr('Record your rides, share your location live, and keep your bike’s service history in one place. Free on Android.',
-      'আপনার রাইড রেকর্ড করুন, লাইভ লোকেশন শেয়ার করুন, আর বাইকের সার্ভিস হিস্ট্রি এক জায়গায় রাখুন। অ্যান্ড্রয়েডে ফ্রি।')}</p>
-    <a class="cta-button" href="${PLAY_URL}" rel="noopener">${tr('▶ Get it on Google Play', '▶ Google Play থেকে ইনস্টল করুন')}</a>
+    <h3>${tr('Ride with ThrottleIQ')}</h3>
+    <p>${tr('Record your rides, share your location live, and keep your bike’s service history in one place. Free on Android.')}</p>
+    <a class="cta-button" href="${PLAY_URL}" rel="noopener">${tr('▶ Get it on Google Play')}</a>
   `;
 }
 
@@ -701,18 +696,16 @@ function showIdle(pointer) {
   link.classList.toggle('hidden', !seen);
   if (!seen) {
     document.getElementById('idleTitle').textContent =
-      tr('Not riding right now', 'এই মুহূর্তে রাইডে নেই');
+      tr('Not riding right now');
     document.getElementById('idleSubtitle').textContent =
-      tr("This link stays live — it'll update by itself the moment they set off.",
-        'লিংকটি চালু থাকবে, রওনা দিলেই নিজে থেকে আপডেট হবে।');
+      tr("This link stays live — it'll update by itself the moment they set off.");
   } else {
     const at = pointer.lastSeenAt.toDate();
     document.getElementById('idleTitle').textContent =
-      tr(`Last seen ${at.toLocaleString()}`, `শেষ দেখা গেছে ${at.toLocaleString('bn-BD')}`);
+      tr('Last seen {when}', { when: at.toLocaleString(LANG === 'bn' ? 'bn-BD' : [], DATE_OPTIONS) });
     const where = `${pointer.lastLat.toFixed(5)}, ${pointer.lastLng.toFixed(5)}`;
     document.getElementById('idleSubtitle').textContent = tr(
-      `At ${where}, when their last ride ended. This updates by itself when they ride again.`,
-      `আগের রাইড শেষ হয়েছিল এখানে: ${where}। আবার রাইড শুরু করলে নিজে থেকে আপডেট হবে।`);
+      'At {where}, when their last ride ended. This updates by itself when they ride again.', { where });
     link.href = `https://www.google.com/maps/search/?api=1&query=${pointer.lastLat},${pointer.lastLng}`;
   }
   if (trail) trail.setLatLngs([]);
@@ -740,9 +733,9 @@ function showError(message) {
 function copyShareLink() {
   const link = window.location.href;
   navigator.clipboard.writeText(link).then(() => {
-    alert(tr('Link copied to clipboard!', 'লিংক কপি হয়েছে!'));
+    alert(tr('Link copied to clipboard!'));
   }).catch(() => {
-    alert(tr('Failed to copy link. Please copy manually: ', 'লিংক কপি হয়নি। নিজে কপি করুন: ') + link);
+    alert(tr('Failed to copy link. Please copy manually: ') + link);
   });
 }
 

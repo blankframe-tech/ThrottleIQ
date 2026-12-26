@@ -32,6 +32,17 @@ void main() {
       expect(candidate!.category, PlaceCategory.garage);
     });
 
+    test('maps shop=motorcycle_repair to PlaceCategory.garage', () {
+      final candidate = service.parseElement({
+        'id': 457,
+        'lat': 14.6,
+        'lon': 121.0,
+        'tags': {'shop': 'motorcycle_repair', 'name': 'Mang Jun Motor'},
+      });
+
+      expect(candidate!.category, PlaceCategory.garage);
+    });
+
     test('maps shop=motorcycle to PlaceCategory.parts', () {
       final candidate = service.parseElement({
         'id': 789,

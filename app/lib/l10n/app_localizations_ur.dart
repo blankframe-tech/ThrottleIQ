@@ -1790,7 +1790,8 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'مثلاً Octane 95، 12L ڈلوایا، Jamuna آئل...';
+  String get eGOctane95 =>
+      'مثلاً Octane 95، 12L ڈلوایا، گھر کے پاس والا پمپ...';
 
   @override
   String get eGUsedMotul => 'مثلاً Motul 10W40 ڈالا...';

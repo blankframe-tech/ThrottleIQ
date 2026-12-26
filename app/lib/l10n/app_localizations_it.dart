@@ -1798,7 +1798,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'es. 95 ottani, rifornimento da 12L, olio Jamuna...';
+  String get eGOctane95 =>
+      'es. 95 ottani, rifornimento da 12L, benzinaio sotto casa...';
 
   @override
   String get eGUsedMotul => 'es. Usato Motul 10W40...';
@@ -2419,7 +2420,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eGFzS =>
-      'es. \"In sella a una FZ-S da Dhaka. Turismo nel weekend. Caffè e curve.\"';
+      'es. \"In sella a una FZ-S da Bologna. Turismo nel weekend. Caffè e curve.\"';
 
   @override
   String get saveBio => 'Salva bio';
@@ -3452,7 +3453,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routeName => 'Nome percorso';
 
   @override
-  String get eGDhakaMawa => 'es. Dhaka – Mawa di mattina';
+  String get eGDhakaMawa => 'es. Bologna – Passo della Futa di mattina';
 
   @override
   String get giveRouteName => 'Dai un nome al percorso';

@@ -1776,7 +1776,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'जस्तै अक्टेन 95, 12L पेट्रोल, Jamuna oil...';
+  String get eGOctane95 => 'जस्तै अक्टेन 95, 12L पेट्रोल, घर नजिकको पम्प...';
 
   @override
   String get eGUsedMotul => 'जस्तै Motul 10W40 हालेको...';

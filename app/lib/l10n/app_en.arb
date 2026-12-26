@@ -2377,7 +2377,7 @@
       }
     }
   },
-  "eGOctane95": "e.g. Octane 95, 12L fill-up, Jamuna oil...",
+  "eGOctane95": "e.g. Octane 95, 12L fill-up, pump near home...",
   "@eGOctane95": {
     "description": "Text in add_maintenance_log_screen."
   },
@@ -3266,7 +3266,7 @@
   "@goodBioGetsMore": {
     "description": "Text in edit_profile_screen."
   },
-  "eGFzS": "e.g. \"FZ-S rider from Dhaka. Weekend tourer. Coffee & corners.\"",
+  "eGFzS": "e.g. \"FZ-S rider. Weekend tourer. Coffee & corners.\"",
   "@eGFzS": {
     "description": "HintText in edit_profile_screen."
   },
@@ -4616,7 +4616,7 @@
   "@routeName": {
     "description": "EditorialLabel in save_route_screen."
   },
-  "eGDhakaMawa": "e.g. Dhaka \u2013 Mawa morning run",
+  "eGDhakaMawa": "e.g. Morning run to the coast",
   "@eGDhakaMawa": {
     "description": "HintText in save_route_screen."
   },
@@ -5360,7 +5360,7 @@
     "placeholders": {
       "name": {
         "type": "String",
-        "example": "Dhaka to Sylhet"
+        "example": "Morning commute"
       }
     }
   },
