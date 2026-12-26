@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -35,6 +36,11 @@ String? countryOfTimeZone(String zone) {
   return null;
 }
 
+/// Stands in for [phoneCountry] in [phoneCountryProvider]; set by
+/// `test/flutter_test_config.dart`.
+@visibleForTesting
+Future<String?> Function()? debugPhoneCountry;
+
 /// Asked again each time a screen that needs it opens: riders cross borders.
-final phoneCountryProvider =
-    FutureProvider.autoDispose<String?>((ref) => phoneCountry());
+final phoneCountryProvider = FutureProvider.autoDispose<String?>(
+    (ref) => (debugPhoneCountry ?? phoneCountry)());

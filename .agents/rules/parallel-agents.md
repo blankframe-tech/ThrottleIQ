@@ -20,6 +20,10 @@ own worktree and branch, and the branches are merged into `main` one at a time. 
 sessions shared one checkout. The first "commit and push all" swept the others' work into `8bdb803`,
 and a repo-wide `dart format` plus a `git checkout -- app` left churn in `main`'s history.
 
+Before creating the worktrees: run `cd app && flutter test test/core` on the commit they branch from,
+and fix what fails. Those are the repo-wide guards, so one failure there comes back in every
+agent's report.
+
 Committing:
 - Stage only the files this session changed, by explicit path. Treat "commit all" as "commit only
   your files". Never `git add -A` / `git add .` while another session may share the tree.
