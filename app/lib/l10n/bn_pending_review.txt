@@ -1765,6 +1765,7 @@ deleteAccountExplain
 bugReportSendTo
 timeAgoJustNow
 timeAgoMinutes
+timeAgoSeconds
 timeAgoHours
 timeAgoDays
 thisIsEbike
@@ -1783,3 +1784,7 @@ checkHintCoolant
 checkHintAirFilter
 checkHintOther
 placeAddedOnRideMap
+groupRideNoPosition
+groupRidePositionAgeUnknown
+groupRideLastSeen
+groupRideShowEveryone

@@ -74,47 +74,53 @@ class _EndRideSheetState extends ConsumerState<EndRideSheet> {
     return Material(
       color: context.palette.surfaceVariant,
       borderRadius: BorderRadius.circular(context.shape.radiusMd),
-      child: InkWell(
-        key: key,
-        borderRadius: BorderRadius.circular(context.shape.radiusMd),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                Icon(icon, color: context.palette.textPrimary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(label,
-                          style: TextStyle(
-                              fontSize: 16,
-                              color: context.palette.textPrimary)),
-                      if (detail != null)
-                        Text(detail,
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: context.palette.textSecondary)),
-                    ],
-                  ),
-                ),
-                // Excluded so the row's InkWell is the only target —
-                // the switch just mirrors state.
-                ExcludeSemantics(
-                  child: IgnorePointer(
-                    child: Switch(
-                      value: value,
-                      activeTrackColor: context.palette.primary,
-                      onChanged: (_) {},
+      child: MergeSemantics(
+        child: Semantics(
+          toggled: value,
+          child: InkWell(
+            key: key,
+            borderRadius: BorderRadius.circular(context.shape.radiusMd),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    Icon(icon, color: context.palette.textPrimary),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(label,
+                              style: TextStyle(
+                                  fontSize: 16,
+                                  color: context.palette.textPrimary)),
+                          if (detail != null)
+                            Text(detail,
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    color: context.palette.textSecondary)),
+                        ],
+                      ),
                     ),
-                  ),
+                    // Excluded so the row's InkWell is the only target —
+                    // the switch just mirrors state.
+                    ExcludeSemantics(
+                      child: IgnorePointer(
+                        child: Switch(
+                          value: value,
+                          activeTrackColor: context.palette.primary,
+                          onChanged: (_) {},
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

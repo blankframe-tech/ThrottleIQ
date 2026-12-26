@@ -15,6 +15,7 @@ import '../../../poi_directory/presentation/widgets/place_launch_actions.dart';
 import '../../../profile/domain/entities/emergency_contact_entity.dart';
 import '../../../profile/presentation/providers/emergency_contacts_provider.dart';
 import '../../../profile/presentation/widgets/settings_emergency_contacts_section.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 /// The SMS app at [phone] with [body] (which gets a Google Maps link to
 /// [lat],[lng]) typed in. The rider still presses send: nothing goes out on
@@ -237,7 +238,7 @@ class _ContactRowState extends ConsumerState<_ContactRow> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(contact.name, style: Theme.of(context).textTheme.titleMedium),
-          Text(contact.phone),
+          LtrText(contact.phone),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

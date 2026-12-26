@@ -1099,6 +1099,20 @@ class AppLocalizationsTe extends AppLocalizations {
   String get hasntJoinedYet => 'ఇంకా చేరలేదు';
 
   @override
+  String get groupRideNoPosition => 'లొకేషన్ ఇంకా రాలేదు';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'లొకేషన్ సమయం తెలియదు';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return '$ago కనిపించారు';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'మ్యాప్‌లో అందరినీ చూపించండి';
+
+  @override
   String you(Object userName) {
     return '$userName (మీరు)';
   }
@@ -8343,6 +8357,11 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'ఇప్పుడే';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count సెకన్ల క్రితం';
+  }
 
   @override
   String timeAgoMinutes(String count) {

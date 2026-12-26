@@ -1096,6 +1096,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get hasntJoinedYet => 'Belum gabung';
 
   @override
+  String get groupRideNoPosition => 'lokasi belum ada';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'waktu lokasi tidak diketahui';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return 'terlihat $ago';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'Tampilkan semua di peta';
+
+  @override
   String you(Object userName) {
     return '$userName (kamu)';
   }
@@ -8278,6 +8292,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'baru saja';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count dtk lalu';
+  }
 
   @override
   String timeAgoMinutes(String count) {

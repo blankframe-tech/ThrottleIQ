@@ -5,6 +5,7 @@ import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/emergency_contacts_provider.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 /// Settings → Emergency contacts: the "not alerted yet" banner, the list,
 /// and the add dialog.
@@ -124,7 +125,7 @@ class SettingsEmergencyContactsSection extends ConsumerWidget {
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
                                           color: context.palette.textPrimary)),
-                                  Text(
+                                  LtrText(
                                       c.email == null
                                           ? c.phone
                                           : '${c.phone} · ${c.email}',

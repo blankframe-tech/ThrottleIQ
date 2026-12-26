@@ -1104,6 +1104,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get hasntJoinedYet => 'Non è ancora nel giro';
 
   @override
+  String get groupRideNoPosition => 'ancora nessuna posizione';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'ora della posizione sconosciuta';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return 'visto $ago';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'Mostra tutti sulla mappa';
+
+  @override
   String you(Object userName) {
     return '$userName (tu)';
   }
@@ -8374,6 +8388,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'proprio ora';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count s fa';
+  }
 
   @override
   String timeAgoMinutes(String count) {

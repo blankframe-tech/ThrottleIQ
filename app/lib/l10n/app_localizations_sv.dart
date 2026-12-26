@@ -1094,6 +1094,20 @@ class AppLocalizationsSv extends AppLocalizations {
   String get hasntJoinedYet => 'Har inte gått med ännu';
 
   @override
+  String get groupRideNoPosition => 'ingen position ännu';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'positionens ålder okänd';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return 'sågs $ago';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'Visa alla på kartan';
+
+  @override
   String you(Object userName) {
     return '$userName (du)';
   }
@@ -8327,6 +8341,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'just nu';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return 'för $count s sedan';
+  }
 
   @override
   String timeAgoMinutes(String count) {

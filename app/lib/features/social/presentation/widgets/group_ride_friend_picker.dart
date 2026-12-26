@@ -10,6 +10,7 @@ import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../profile/domain/entities/user_profile_entity.dart';
 import '../../domain/utilities/group_ride_selection.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 /// Modal sheet that searches riders by @username (or exact email) and lets the
 /// rider pick between [kMinGroupRideFriends] and [kMaxGroupRideFriends] of
@@ -337,7 +338,7 @@ class _RiderPickTile extends StatelessWidget {
                       ),
                     ),
                     if (rider.username != null)
-                      Text(
+                      LtrText(
                         '@${rider.username}',
                         style: TextStyle(
                             fontSize: 12, color: context.palette.textSecondary),
