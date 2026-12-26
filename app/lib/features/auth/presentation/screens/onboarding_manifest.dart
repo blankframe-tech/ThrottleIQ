@@ -24,7 +24,7 @@ import '../../../../l10n/app_localizations.dart';
 ///     (`assets/images/tour_*.jpg`). When that screen's layout changes,
 ///     recapture it (`test/tour_captures.dart`) and re-check every
 ///     [SlidePointer.at].
-const int kOnboardingManifestVersion = 9;
+const int kOnboardingManifestVersion = 10;
 
 /// Every bottom-nav tab, in display order. Mirrors [AppModules.tabs]
 /// (Maintenance is a tab only with ride tracking off), so the guardian can
