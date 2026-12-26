@@ -36,7 +36,7 @@ VIAJES QUE SE GRABAN SIN SEÑAL
 • Un Resumen del año que puedes compartir cuando acaba el año
 
 EN ESPAÑOL
-• Toda la app funciona en español, inglés, bengalí, japonés, indonesio e hindi
+• Toda la app funciona en español, inglés y otros 16 idiomas
 • Widgets para la pantalla de inicio en tu idioma
 
 UBICACIÓN EN TIEMPO REAL PARA TU FAMILIA

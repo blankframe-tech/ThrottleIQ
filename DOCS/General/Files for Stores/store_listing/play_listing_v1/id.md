@@ -36,7 +36,7 @@ RIDE TETAP DIREKAM TANPA SINYAL
 • Cerita kilas balik tahunan yang bisa kamu bagikan di akhir tahun
 
 DALAM BAHASA INDONESIA
-• Seluruh aplikasi tersedia dalam bahasa Indonesia, Inggris, Bengali, Jepang, Hindi, dan Spanyol
+• Seluruh aplikasi tersedia dalam bahasa Indonesia, Inggris, dan 16 bahasa lainnya
 • Widget layar utama dalam bahasamu
 
 LIVE SHARE BUAT KELUARGA

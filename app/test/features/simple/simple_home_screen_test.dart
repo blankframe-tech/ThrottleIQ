@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:throttleiq/core/services/app_modules.dart';
 import 'package:throttleiq/core/theme/app_theme.dart';
 import 'package:throttleiq/core/theme/app_theme_style.dart';
@@ -207,6 +208,7 @@ Future<ProviderContainer> _pump(
   RideRecordingState recording = const RideRecordingState(),
   Locale locale = const Locale('en'),
   double textScale = 1,
+  String? country = 'BD',
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1.0;
@@ -227,6 +229,7 @@ Future<ProviderContainer> _pump(
         : Stream.value(contacts)),
     emergencyContactsNotifierProvider
         .overrideWith((ref) => EmergencyContactsNotifier('u1', _firestore)),
+    phoneCountryProvider.overrideWith((ref) async => country),
     currentPositionProvider.overrideWith((ref) async => _position),
     nearbyPlacesProvider.overrideWith((ref, radius) async => [
           _place('fuel1', PlaceCategory.fuel),
@@ -449,7 +452,26 @@ void main() {
       expect(launcher.urls, ['tel:999']);
     });
 
-    test('the emergency number follows the app language and region', () {
+    testWidgets('the button calls the number of the country the phone is in',
+        (tester) async {
+      final launcher = _Launcher();
+      UrlLauncherPlatform.instance = launcher;
+      await _pump(tester, country: 'US');
+      await tester.tap(_key('simple_home_help'));
+      await tester.pumpAndSettle();
+      await tester.tap(_key('simple_home_call_emergency'));
+      await tester.pumpAndSettle();
+      expect(launcher.urls, ['tel:911']);
+    });
+
+    test('the country beats the language; an unlisted one gets 112', () {
+      expect(emergencyNumberFor('en', region: 'US', country: 'BD'), '999');
+      expect(emergencyNumberFor('bn', country: 'AU'), '000');
+      expect(emergencyNumberFor('en', country: 'JP'), '119');
+      expect(emergencyNumberFor('en', country: 'XX'), '112');
+    });
+
+    test('with no country it follows the app language and region', () {
       const want = {
         'en': '999', 'bn': '999', 'es': '911', 'hi': '112', 'id': '119', //
         'ja': '119', 'de': '112', 'fr': '112', 'it': '112', 'ne': '102',
@@ -460,11 +482,11 @@ void main() {
         expect(emergencyNumberFor(l.languageCode), want[l.languageCode],
             reason: l.languageCode);
       }
-      expect(emergencyNumberFor('es', 'ES'), '112');
-      expect(emergencyNumberFor('es', 'MX'), '911');
-      expect(emergencyNumberFor('pt', 'PT'), '112');
-      expect(emergencyNumberFor('ta', 'LK'), '1990');
-      expect(emergencyNumberFor('en', 'US'), '999');
+      expect(emergencyNumberFor('es', region: 'ES'), '112');
+      expect(emergencyNumberFor('es', region: 'MX'), '911');
+      expect(emergencyNumberFor('pt', region: 'PT'), '112');
+      expect(emergencyNumberFor('ta', region: 'LK'), '1990');
+      expect(emergencyNumberFor('en', region: 'US'), '999');
     });
 
     testWidgets('an old last-known fix is said to be old in the SMS',
