@@ -9,12 +9,15 @@ import '../../../../shared/widgets/editorial.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../domain/calculators/fuel_economy.dart';
+import '../../domain/calculators/fuel_units.dart';
 import '../../domain/entities/fuel_log.dart';
 import '../providers/fuel_provider.dart';
+import '../providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 import '../widgets/forecast_text.dart';
 import '../widgets/maintenance_format.dart';
 
-/// "1.25" / "12.5" — litres with no trailing zeros.
+/// "1.25" / "12.5" — litres (or gallons) with no trailing zeros.
 String formatLiters(double l) {
   final s = l.toStringAsFixed(l >= 10 ? 1 : 2);
   return s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
@@ -87,11 +90,11 @@ class FuelScreen extends ConsumerWidget {
   }
 }
 
-class _Empty extends StatelessWidget {
+class _Empty extends ConsumerWidget {
   const _Empty();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -103,7 +106,9 @@ class _Empty extends StatelessWidget {
             const SizedBox(height: 12),
             Text(context.l10n.fuelEmptyTitle, style: display(context, 18)),
             const SizedBox(height: 6),
-            Text(context.l10n.fuelEmptyBody,
+            Text(
+                context.l10n.fuelEmptyBody(efficiencyUnitLabel(
+                    context.l10n, ref.watch(maintenanceImperialProvider))),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 13, color: context.palette.textSecondary)),
@@ -115,30 +120,37 @@ class _Empty extends StatelessWidget {
 }
 
 /// The fuel headline: average and last km/L, spend, litres, ৳/km, ৳/L.
-class FuelSummaryCard extends StatelessWidget {
+class FuelSummaryCard extends ConsumerWidget {
   final FuelSummary summary;
   const FuelSummaryCard({super.key, required this.summary});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    String kmpl(double? v) => v == null ? '—' : v.toStringAsFixed(1);
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final gallons = FuelUnits.gallons(imperial);
+    final unit = efficiencyUnitLabel(l10n, imperial);
+    String kmpl(double? v) =>
+        v == null ? '—' : FuelUnits.efficiency(v, imperial).toStringAsFixed(1);
     final cells = <(String, String)>[
-      (l10n.fuelAvgEfficiency, kmpl(summary.avgKmPerLiter)),
-      (l10n.fuelLastEfficiency, kmpl(summary.lastKmPerLiter)),
+      (l10n.fuelAvgEfficiency(unit), kmpl(summary.avgKmPerLiter)),
+      (l10n.fuelLastEfficiency(unit), kmpl(summary.lastKmPerLiter)),
       (l10n.fuelTotalSpent, '৳${groupThousands(summary.totalCost)}'),
-      (l10n.fuelTotalLiters, formatLiters(summary.totalLiters)),
       (
-        l10n.fuelCostPerKm,
-        summary.costPerKm == null
-            ? '—'
-            : '৳${formatTakaRate(summary.costPerKm!)}'
+        gallons ? l10n.fuelGallonsLabel : l10n.fuelTotalLiters,
+        formatLiters(FuelUnits.volume(summary.totalLiters, imperial))
       ),
       (
-        l10n.fuelAvgPrice,
+        l10n.fuelCostPerKm(distanceUnitLabel(l10n, imperial)),
+        summary.costPerKm == null
+            ? '—'
+            : '৳${formatTakaRate(imperial ? FuelUnits.costPerKmToPerMile(summary.costPerKm!) : summary.costPerKm!)}'
+      ),
+      (
+        gallons ? l10n.fuelAvgPriceGallon : l10n.fuelAvgPrice,
         summary.avgPricePerLiter == null
             ? '—'
-            : '৳${formatTaka(summary.avgPricePerLiter!)}'
+            : '৳${formatTaka(FuelUnits.pricePerVolume(summary.avgPricePerLiter!, imperial))}'
       ),
     ];
     return EditorialCard(
@@ -178,7 +190,7 @@ class FuelSummaryCard extends StatelessWidget {
           }),
           if (summary.avgKmPerLiter == null) ...[
             const SizedBox(height: 10),
-            Text(l10n.fuelNeedTwoFull,
+            Text(l10n.fuelNeedTwoFull(unit),
                 style: TextStyle(
                     fontSize: 12, color: context.palette.textTertiary)),
           ],
@@ -188,7 +200,7 @@ class FuelSummaryCard extends StatelessWidget {
   }
 }
 
-class FuelLogTile extends StatelessWidget {
+class FuelLogTile extends ConsumerWidget {
   final FuelLogEntity log;
 
   /// km/L of the stretch this fill-up closed, if it closed one.
@@ -203,13 +215,16 @@ class FuelLogTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
-    final litre = context.l10n.unitLitre;
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final volumeUnit = FuelUnits.gallons(imperial)
+        ? context.l10n.unitGallon
+        : context.l10n.unitLitre;
     final details = [
-      '${formatLiters(log.liters)} $litre',
-      '৳${formatTaka(log.pricePerLiter)}/$litre',
-      '${groupThousands(log.odometerKm)} km',
+      '${formatLiters(FuelUnits.volume(log.liters, imperial))} $volumeUnit',
+      '৳${formatTaka(FuelUnits.pricePerVolume(log.pricePerLiter, imperial))}/$volumeUnit',
+      distLabelLong(log.odometerKm, imperial),
       if (log.station != null) log.station!,
     ].join(' · ');
     return EditorialCard(
@@ -257,7 +272,7 @@ class FuelLogTile extends StatelessWidget {
                       color: p.textPrimary)),
               if (kmPerLiter != null)
                 Text(
-                    '${kmPerLiter!.toStringAsFixed(1)} ${context.l10n.unitKmPerLitre}',
+                    '${FuelUnits.efficiency(kmPerLiter!, imperial).toStringAsFixed(1)} ${efficiencyUnitLabel(context.l10n, imperial)}',
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,

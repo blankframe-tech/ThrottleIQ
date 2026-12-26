@@ -4,6 +4,10 @@ import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/sensor_constants.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/speed_alert_provider.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 /// Settings → Advanced: the overspeed alert threshold slider.
 class SettingsOverspeedLimitTile extends ConsumerWidget {
@@ -13,6 +17,12 @@ class SettingsOverspeedLimitTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final limit = ref.watch(overspeedLimitProvider);
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final shown = SpeedFormatter.kmh(limit, imperial: imperial);
+    // Steps of 5 in either unit; the limit itself is always kept in km/h.
+    final (min, max) = imperial
+        ? (40.0, 85.0)
+        : (SensorConstants.minOverspeedKmh, SensorConstants.maxOverspeedKmh);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -48,7 +58,7 @@ class SettingsOverspeedLimitTile extends ConsumerWidget {
                 ),
               ),
               Text(
-                '${limit.round()} km/h',
+                shown,
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 15,
@@ -66,13 +76,15 @@ class SettingsOverspeedLimitTile extends ConsumerWidget {
               thumbColor: context.palette.primary,
             ),
             child: Slider(
-              value: limit,
-              min: SensorConstants.minOverspeedKmh,
-              max: SensorConstants.maxOverspeedKmh,
-              divisions: 16,
-              label: '${limit.round()} km/h',
+              value: inRiderUnit(limit, imperial).clamp(min, max),
+              min: min,
+              max: max,
+              divisions: (max - min) ~/ 5,
+              label: shown,
               onChanged: (val) {
-                ref.read(overspeedLimitProvider.notifier).setLimit(val);
+                ref
+                    .read(overspeedLimitProvider.notifier)
+                    .setLimit(imperial ? val / kmToMi : val);
               },
             ),
           ),

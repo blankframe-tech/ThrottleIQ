@@ -1783,3 +1783,15 @@ groupRideNoPosition
 groupRidePositionAgeUnknown
 groupRideLastSeen
 groupRideShowEveryone
+
+# batch: miles and gallons
+speedOutlierBodyMph
+rideCostEstimateNoteMi
+fuelGallonsLabel
+fuelMilesAgoLabel
+fuelMilesAgoHint
+unitGallon
+fuelPriceHintGallons
+fuelMoneyRequiredGallons
+fuelAvgPriceGallon
+speedBandStoppedMph

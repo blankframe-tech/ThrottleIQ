@@ -184,6 +184,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String speedOutlierBodyMph(int riderMph, int baselineMph) {
+    return 'Du warst auf einem Teil dieser Fahrt $riderMph mph schnell – andere Fahrer sind hier meist mit etwa $baselineMph mph unterwegs.';
+  }
+
+  @override
   String get ridingScoreLabel => 'Fahrscore';
 
   @override
@@ -2038,8 +2043,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Steht zum schnellen Nachsehen auf deiner Wartungskarte.';
 
   @override
-  String odometerSyncedKm(Object newKm) {
-    return 'Kilometerstand auf $newKm km abgeglichen!';
+  String odometerSyncedKm(Object newKm, String unit) {
+    return 'Kilometerstand auf $newKm $unit abgeglichen!';
   }
 
   @override
@@ -2073,13 +2078,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enterValidPositiveNumber => 'Gib eine gültige positive Zahl ein';
 
   @override
-  String kmAddedOfflineRiding(Object delta) {
-    return '+$delta km dazu (Fahrten ohne App mitgezählt)';
+  String kmAddedOfflineRiding(Object delta, String unit) {
+    return '+$delta $unit dazu (Fahrten ohne App mitgezählt)';
   }
 
   @override
-  String kmReductionCalibratingBaseline(Object delta) {
-    return '$delta km weniger (Ausgangswert wird angepasst)';
+  String kmReductionCalibratingBaseline(Object delta, String unit) {
+    return '$delta $unit weniger (Ausgangswert wird angepasst)';
   }
 
   @override
@@ -2160,7 +2165,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get replace => 'Ersetzen';
 
   @override
-  String get odometerReadingKm => 'Kilometerstand (km)';
+  String odometerReadingKm(String unit) {
+    return 'Kilometerstand ($unit)';
+  }
 
   @override
   String get bikeColor => 'Farbe des Bikes';
@@ -4907,8 +4914,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notifImOk => 'Alles okay';
 
   @override
-  String notifRideDetectedTitle(String km) {
-    return 'Fahrt erkannt – $km km';
+  String notifRideDetectedTitle(String km, String unit) {
+    return 'Fahrt erkannt – $km $unit';
   }
 
   @override
@@ -4945,14 +4952,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notifDigestTap => 'Tippe, um deinen Tag zu sehen.';
 
   @override
-  String notifDigestSummary(int rides, String km) {
+  String notifDigestSummary(int rides, String km, String unit) {
     String _temp0 = intl.Intl.pluralLogic(
       rides,
       locale: localeName,
       other: '$rides Fahrten',
       one: '1 Fahrt',
     );
-    return '$_temp0, $km km';
+    return '$_temp0, $km $unit';
   }
 
   @override
@@ -5120,6 +5127,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String rideCostEstimateNoteMi(String distance, String rate) {
+    return 'Schätzung · $distance mi zu $rate';
+  }
+
+  @override
   String rideCostFuelAdjusted(String change) {
     return 'Sprit $change gegenüber deinem üblichen Fahren (Verkehr & Tempo dieser Fahrt)';
   }
@@ -5205,8 +5217,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String autoSummaryStats(String km, int minutes, int jamMinutes) {
-    return '$km km · $minutes min gefahren · $jamMinutes min im Verkehr gestanden';
+  String autoSummaryStats(String km, int minutes, int jamMinutes, String unit) {
+    return '$km $unit · $minutes min gefahren · $jamMinutes min im Verkehr gestanden';
   }
 
   @override
@@ -6799,14 +6811,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fuelLitersLabel => 'Liter';
 
   @override
+  String get fuelGallonsLabel => 'Gallonen';
+
+  @override
   String get fuelKmAgoLabel => 'Vor wie vielen km getankt? (optional)';
+
+  @override
+  String get fuelMilesAgoLabel => 'Vor wie vielen Meilen getankt? (optional)';
 
   @override
   String get fuelKmAgoHint =>
       'Eintragen vergessen? Gib die seitdem gefahrenen km ein, dann wird der Kilometerstand zurückgerechnet.';
 
   @override
+  String get fuelMilesAgoHint =>
+      'Eintragen vergessen? Gib die seitdem gefahrenen Meilen ein, dann wird der Meilenstand zurückgerechnet.';
+
+  @override
   String get unitLitre => 'L';
+
+  @override
+  String get unitGallon => 'gal';
 
   @override
   String get unitKmPerLitre => 'km/L';
@@ -6877,11 +6902,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gib zwei der drei Werte ein: Liter, Gesamtpreis, Preis pro Liter. Der dritte wird berechnet.';
 
   @override
+  String get fuelPriceHintGallons =>
+      'Gib zwei der drei Werte ein: Gallonen, Gesamtpreis, Preis pro Gallone. Der dritte wird berechnet.';
+
+  @override
   String get fuelFullTankLabel => 'Vollgetankt';
 
   @override
-  String get fuelFullTankHint =>
-      'Nötig für km/L. Ausschalten, wenn du nur nachgetankt hast.';
+  String fuelFullTankHint(String unit) {
+    return 'Nötig für $unit. Ausschalten, wenn du nur nachgetankt hast.';
+  }
 
   @override
   String get fuelStationLabel => 'Tankstelle (optional)';
@@ -6914,6 +6944,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gib den Gesamtpreis oder den Preis pro Liter ein';
 
   @override
+  String get fuelMoneyRequiredGallons =>
+      'Gib den Gesamtpreis oder den Preis pro Gallone ein';
+
+  @override
   String get fuelOdometerBelowEarlier =>
       'Niedriger als der Kilometerstand eines früheren Tankstopps';
 
@@ -6929,17 +6963,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fuelEmptyTitle => 'Noch keine Tankstopps eingetragen';
 
   @override
-  String get fuelEmptyBody =>
-      'Trag jeden Tankstopp ein, um deine echten km/L und deine Spritkosten zu sehen.';
+  String fuelEmptyBody(String unit) {
+    return 'Trag jeden Tankstopp ein, um deine echten $unit und deine Spritkosten zu sehen.';
+  }
 
   @override
   String get fuelPartial => 'Teilfüllung';
 
   @override
-  String get fuelAvgEfficiency => 'Ø km/L';
+  String fuelAvgEfficiency(String unit) {
+    return 'Ø $unit';
+  }
 
   @override
-  String get fuelLastEfficiency => 'Letzte km/L';
+  String fuelLastEfficiency(String unit) {
+    return 'Letzte $unit';
+  }
 
   @override
   String get fuelTotalSpent => 'Spritkosten';
@@ -6948,10 +6987,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fuelTotalLiters => 'Liter';
 
   @override
-  String get fuelCostPerKm => 'Kosten pro km';
+  String fuelCostPerKm(String unit) {
+    return 'Kosten pro $unit';
+  }
 
   @override
   String get fuelAvgPrice => 'Ø Preis/L';
+
+  @override
+  String get fuelAvgPriceGallon => 'Ø Preis/gal';
 
   @override
   String fuelFillCount(int count) {
@@ -6965,16 +7009,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get fuelNeedTwoFull =>
-      'km/L siehst du, sobald du zweimal vollgetankt hast.';
+  String fuelNeedTwoFull(String unit) {
+    return '$unit siehst du, sobald du zweimal vollgetankt hast.';
+  }
 
   @override
-  String get fuelCardNone =>
-      'Noch keine Tankstopps. Trag einen ein, um km/L im Blick zu behalten.';
+  String fuelCardNone(String unit) {
+    return 'Noch keine Tankstopps. Trag einen ein, um $unit im Blick zu behalten.';
+  }
 
   @override
-  String fuelCardSummary(String efficiency, String date) {
-    return 'Ø $efficiency km/L · zuletzt getankt $date';
+  String fuelCardSummary(String efficiency, String date, String unit) {
+    return 'Ø $efficiency $unit · zuletzt getankt $date';
   }
 
   @override
@@ -7304,11 +7350,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get simpleBikeNearbyGarage => 'Werkstätten';
 
   @override
-  String get simpleBikeNearbyNone => 'Im Umkreis von 15 km nichts gefunden.';
+  String simpleBikeNearbyNone(String distance) {
+    return 'Im Umkreis von $distance nichts gefunden.';
+  }
 
   @override
-  String simpleBikeNearbyDistance(String km) {
-    return '$km km entfernt';
+  String simpleBikeNearbyDistance(String km, String unit) {
+    return '$km $unit entfernt';
   }
 
   @override
@@ -7370,29 +7418,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get simpleHomeThisMonth => 'Dieser Monat';
 
   @override
-  String get simpleHomeKmRidden => 'km gefahren';
+  String simpleHomeKmRidden(String unit) {
+    return '$unit gefahren';
+  }
 
   @override
   String get simpleHomeFuelSpent => 'für Sprit ausgegeben';
 
   @override
-  String simpleHomeMileageGood(String kmpl) {
-    return 'Verbrauch $kmpl km/L · gut';
+  String simpleHomeMileageGood(String kmpl, String unit) {
+    return 'Verbrauch $kmpl $unit · gut';
   }
 
   @override
-  String simpleHomeMileageOkay(String kmpl) {
-    return 'Verbrauch $kmpl km/L · okay';
+  String simpleHomeMileageOkay(String kmpl, String unit) {
+    return 'Verbrauch $kmpl $unit · okay';
   }
 
   @override
-  String simpleHomeMileageLow(String kmpl) {
-    return 'Verbrauch $kmpl km/L · schlechter als sonst';
+  String simpleHomeMileageLow(String kmpl, String unit) {
+    return 'Verbrauch $kmpl $unit · schlechter als sonst';
   }
 
   @override
-  String simpleHomeMileageAverage(String kmpl) {
-    return 'Bei dir üblich: $kmpl km/L';
+  String simpleHomeMileageAverage(String kmpl, String unit) {
+    return 'Bei dir üblich: $kmpl $unit';
   }
 
   @override
@@ -7400,8 +7450,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Verbrauch: noch zu wenig Daten. Tanke zweimal voll, um ihn zu sehen.';
 
   @override
-  String simpleHomeMileageFirst(String kmpl) {
-    return 'Verbrauch $kmpl km/L · noch einmal volltanken für ein Urteil';
+  String simpleHomeMileageFirst(String kmpl, String unit) {
+    return 'Verbrauch $kmpl $unit · noch einmal volltanken für ein Urteil';
   }
 
   @override
@@ -8154,13 +8204,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speedBandStopped => 'Stand (unter 5 km/h)';
 
   @override
-  String get speedBandUrban => 'Stadt (5–50)';
+  String get speedBandStoppedMph => 'Stand (unter 3 mph)';
 
   @override
-  String get speedBandBrisk => 'Zügig (50–90)';
+  String speedBandUrban(int from, int to) {
+    return 'Stadt ($from–$to)';
+  }
 
   @override
-  String get speedBandHighway => 'Schnell (90+)';
+  String speedBandBrisk(int from, int to) {
+    return 'Zügig ($from–$to)';
+  }
+
+  @override
+  String speedBandHighway(int from) {
+    return 'Schnell ($from+)';
+  }
 
   @override
   String get analysisCornersTitle => 'Kurven (Schätzung)';
@@ -8172,7 +8231,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get analysisCornersLeftRight => 'Links / rechts';
 
   @override
-  String get analysisCornersPerKm => 'Kurven pro km';
+  String analysisCornersPerKm(String unit) {
+    return 'Kurven pro $unit';
+  }
 
   @override
   String get analysisLeaningShare => 'Fahrzeit in Schräglage';
@@ -8202,7 +8263,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get skillSpeed => 'Tempodisziplin';
 
   @override
-  String get analysisPer100Title => 'Ereignisse pro 100 km';
+  String analysisPer100Title(String unit) {
+    return 'Ereignisse pro 100 $unit';
+  }
 
   @override
   String get analysisClimbTitle => 'Bergauf';

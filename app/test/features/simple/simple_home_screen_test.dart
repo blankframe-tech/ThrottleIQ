@@ -355,7 +355,7 @@ void main() {
       _fill('2', _lastMonth.add(const Duration(hours: 1)), 100, 250),
     ]);
     // 100 km on 2 L.
-    expect(find.text(_en.simpleHomeMileageFirst('50')), findsOneWidget);
+    expect(find.text(_en.simpleHomeMileageFirst('50', 'km/L')), findsOneWidget);
     expect(find.text(_en.simpleHomeMileageNotEnough), findsNothing);
   });
 
@@ -387,7 +387,7 @@ void main() {
       _fill('3', _lastMonth.add(const Duration(hours: 2)), 200, 250),
     ]);
     // 100 km on 2 L, twice: 50 km/L, same as usual.
-    expect(find.text(_en.simpleHomeMileageGood('50')), findsOneWidget);
+    expect(find.text(_en.simpleHomeMileageGood('50', 'km/L')), findsOneWidget);
   });
 
   group('Help', () {

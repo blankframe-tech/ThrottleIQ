@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' show Brightness, Color, Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:throttleiq/features/maintenance/domain/calculators/fuel_units.dart';
 import 'package:throttleiq/core/services/home_widget_service.dart';
 import 'package:throttleiq/core/theme/app_theme.dart';
 import 'package:throttleiq/core/theme/app_theme_style.dart';
@@ -797,6 +798,12 @@ void main() {
       expect(formatFuelVolume(4.20), '4.2 L');
       expect(formatFuelVolume(12.56), '12.6 L');
       expect(formatFuelVolume(3.785411784, imperial: true), '1 gal');
+
+      // UK: litres and the larger gallon.
+      FuelUnits.uk = true;
+      addTearDown(() => FuelUnits.uk = false);
+      expect(formatFuelEfficiency(42.5, imperial: true), '120.1 mpg');
+      expect(formatFuelVolume(4.20, imperial: true), '4.2 L');
 
       expect(formatCurrencyCompact(0), '৳0');
       expect(formatCurrencyCompact(double.nan), '৳0');

@@ -28,6 +28,8 @@ import 'year_in_review_screen.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 List<String> _ranks(AppLocalizations l10n) => [
       l10n.rankNewRider,
@@ -224,6 +226,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
     required String rank,
     required double kmIntoLevel,
   }) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     // Level only: the quick stats live in Analytics and the year-in-review
     // banner was dropped (the header button covers it), so History's recent
     // rides show right away.
@@ -317,7 +320,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${kmIntoLevel.toStringAsFixed(0)} / ${_kmPerLevel.toStringAsFixed(0)} km',
+                      '${inRiderUnit(kmIntoLevel, imperial).toStringAsFixed(0)} / ${inRiderUnit(_kmPerLevel, imperial).toStringAsFixed(0)} ${SpeedFormatter.distanceUnit(imperial)}',
                       style: TextStyle(
                         fontSize: 10,
                         color: context.palette.textTertiary,

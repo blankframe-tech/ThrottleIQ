@@ -63,12 +63,19 @@ DateTime dateOnWeekday(int isoWeekday) =>
 
 /// What a plotted number measures when the rider can read it in km or miles.
 /// Data stays metric everywhere; only the display converts.
-enum ChartUnitKind { none, distance, speed, efficiency, costPerDistance }
+enum ChartUnitKind {
+  none,
+  distance,
+  speed,
+  efficiency,
+  costPerDistance,
+  volume,
+}
 
 const double _kmToMi = 1 / FuelUnits.kmPerMile;
 
-/// [metric] (km, km/h, km/L or ৳/km) as the rider reads it: miles, mph, mpg
-/// (US) or ৳/mi when [imperial]. Unchanged for [ChartUnitKind.none].
+/// [metric] (km, km/h, km/L, ৳/km or litres) as the rider reads it: miles,
+/// mph, mpg, ৳/mi or gallons (litres in the UK) when [imperial]. Unchanged for [ChartUnitKind.none].
 double chartDisplayValue(
   ChartUnitKind kind,
   double metric, {
@@ -80,6 +87,7 @@ double chartDisplayValue(
     ChartUnitKind.distance || ChartUnitKind.speed => metric * _kmToMi,
     ChartUnitKind.efficiency => FuelUnits.kmPerLitreToMpg(metric),
     ChartUnitKind.costPerDistance => FuelUnits.costPerKmToPerMile(metric),
+    ChartUnitKind.volume => FuelUnits.volume(metric, imperial),
   };
 }
 
@@ -294,6 +302,8 @@ class ChartPresentation {
       ChartUnitKind.speed => l10n.unitMph,
       ChartUnitKind.efficiency => l10n.unitMpg,
       ChartUnitKind.costPerDistance => '$kCurrencySymbol/${l10n.unitMi}',
+      ChartUnitKind.volume =>
+        FuelUnits.gallons(imperial) ? l10n.unitGallon : unit(l10n),
     };
   }
 

@@ -183,6 +183,11 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
+  String speedOutlierBodyMph(int riderMph, int baselineMph) {
+    return 'ఈ రైడ్‌లో ఒక చోట మీరు $riderMph mph అందుకున్నారు — ఇక్కడ రైడర్లు సాధారణంగా $baselineMph mph దగ్గర వెళ్తారు.';
+  }
+
+  @override
   String get ridingScoreLabel => 'రైడింగ్ స్కోర్';
 
   @override
@@ -2032,8 +2037,8 @@ class AppLocalizationsTe extends AppLocalizations {
       'త్వరగా చూసుకోవడానికి మీ మెయింటెనెన్స్ కార్డులో కనిపిస్తుంది.';
 
   @override
-  String odometerSyncedKm(Object newKm) {
-    return 'ఓడోమీటర్ $newKm kmకి సింక్ అయింది!';
+  String odometerSyncedKm(Object newKm, String unit) {
+    return 'ఓడోమీటర్ $newKm $unitకి సింక్ అయింది!';
   }
 
   @override
@@ -2068,13 +2073,13 @@ class AppLocalizationsTe extends AppLocalizations {
       'సరైన, సున్నా కంటే పెద్ద నంబర్ ఇవ్వండి';
 
   @override
-  String kmAddedOfflineRiding(Object delta) {
-    return '+$delta km జోడించాం (ఆఫ్‌లైన్ రైడింగ్ లెక్కలోకి వచ్చింది)';
+  String kmAddedOfflineRiding(Object delta, String unit) {
+    return '+$delta $unit జోడించాం (ఆఫ్‌లైన్ రైడింగ్ లెక్కలోకి వచ్చింది)';
   }
 
   @override
-  String kmReductionCalibratingBaseline(Object delta) {
-    return '$delta km తగ్గింపు (బేస్‌లైన్ సరిచేస్తోంది)';
+  String kmReductionCalibratingBaseline(Object delta, String unit) {
+    return '$delta $unit తగ్గింపు (బేస్‌లైన్ సరిచేస్తోంది)';
   }
 
   @override
@@ -2156,7 +2161,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get replace => 'మార్చు';
 
   @override
-  String get odometerReadingKm => 'ఓడోమీటర్ రీడింగ్ (km)';
+  String odometerReadingKm(String unit) {
+    return 'ఓడోమీటర్ రీడింగ్ ($unit)';
+  }
 
   @override
   String get bikeColor => 'బైక్ రంగు';
@@ -4889,8 +4896,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get notifImOk => 'నేను బాగున్నాను';
 
   @override
-  String notifRideDetectedTitle(String km) {
-    return 'రైడ్ గుర్తించాం — $km km';
+  String notifRideDetectedTitle(String km, String unit) {
+    return 'రైడ్ గుర్తించాం — $km $unit';
   }
 
   @override
@@ -4927,14 +4934,14 @@ class AppLocalizationsTe extends AppLocalizations {
   String get notifDigestTap => 'మీ రోజు ఎలా సాగిందో చూడటానికి నొక్కండి.';
 
   @override
-  String notifDigestSummary(int rides, String km) {
+  String notifDigestSummary(int rides, String km, String unit) {
     String _temp0 = intl.Intl.pluralLogic(
       rides,
       locale: localeName,
       other: '$rides రైడ్‌లు',
       one: '1 రైడ్',
     );
-    return '$_temp0, $km km';
+    return '$_temp0, $km $unit';
   }
 
   @override
@@ -5102,6 +5109,11 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
+  String rideCostEstimateNoteMi(String distance, String rate) {
+    return 'అంచనా · $distance mi, $rate చొప్పున';
+  }
+
+  @override
   String rideCostFuelAdjusted(String change) {
     return 'మీ మామూలు రైడింగ్‌తో పోలిస్తే పెట్రోల్ $change (ఈ రైడ్ ట్రాఫిక్, స్పీడ్ బట్టి)';
   }
@@ -5187,8 +5199,8 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String autoSummaryStats(String km, int minutes, int jamMinutes) {
-    return '$km km · $minutes నిమి రైడింగ్ · $jamMinutes నిమి ట్రాఫిక్‌లో ఆగారు';
+  String autoSummaryStats(String km, int minutes, int jamMinutes, String unit) {
+    return '$km $unit · $minutes నిమి రైడింగ్ · $jamMinutes నిమి ట్రాఫిక్‌లో ఆగారు';
   }
 
   @override
@@ -6775,14 +6787,28 @@ class AppLocalizationsTe extends AppLocalizations {
   String get fuelLitersLabel => 'లీటర్లు';
 
   @override
+  String get fuelGallonsLabel => 'గ్యాలన్లు';
+
+  @override
   String get fuelKmAgoLabel => 'ఎన్ని km క్రితం కొట్టించారు? (తప్పనిసరి కాదు)';
+
+  @override
+  String get fuelMilesAgoLabel =>
+      'ఎన్ని మైళ్ల క్రితం కొట్టించారు? (తప్పనిసరి కాదు)';
 
   @override
   String get fuelKmAgoHint =>
       'ఎంట్రీ చేయడం మర్చిపోయారా? అప్పటి నుంచి నడిపిన km ఇవ్వండి, ఓడోమీటర్ ఆ మేరకు వెనక్కి సెట్ అవుతుంది.';
 
   @override
+  String get fuelMilesAgoHint =>
+      'ఎంట్రీ చేయడం మర్చిపోయారా? అప్పటి నుంచి నడిపిన మైళ్లు ఇవ్వండి, ఓడోమీటర్ ఆ మేరకు వెనక్కి సెట్ అవుతుంది.';
+
+  @override
   String get unitLitre => 'L';
+
+  @override
+  String get unitGallon => 'gal';
 
   @override
   String get unitKmPerLitre => 'km/L';
@@ -6853,11 +6879,16 @@ class AppLocalizationsTe extends AppLocalizations {
       'లీటర్లు, మొత్తం, లీటర్ ధరలో ఏవైనా రెండు ఇవ్వండి; మూడోది లెక్కిస్తాం.';
 
   @override
+  String get fuelPriceHintGallons =>
+      'గ్యాలన్లు, మొత్తం, గ్యాలన్ ధరలో ఏవైనా రెండు ఇవ్వండి; మూడోది లెక్కిస్తాం.';
+
+  @override
   String get fuelFullTankLabel => 'ఫుల్ ట్యాంక్ చేశారు';
 
   @override
-  String get fuelFullTankHint =>
-      'km/L కోసం అవసరం. కొంచెమే కొట్టిస్తే ఆఫ్ చేయండి.';
+  String fuelFullTankHint(String unit) {
+    return '$unit కోసం అవసరం. కొంచెమే కొట్టిస్తే ఆఫ్ చేయండి.';
+  }
 
   @override
   String get fuelStationLabel => 'బంక్ (తప్పనిసరి కాదు)';
@@ -6887,6 +6918,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get fuelMoneyRequired => 'మొత్తం లేదా లీటర్ ధర ఇవ్వండి';
 
   @override
+  String get fuelMoneyRequiredGallons => 'మొత్తం లేదా గ్యాలన్ ధర ఇవ్వండి';
+
+  @override
   String get fuelOdometerBelowEarlier =>
       'అంతకుముందు ఫిల్లింగ్ ఓడోమీటర్ కంటే తక్కువ';
 
@@ -6901,17 +6935,22 @@ class AppLocalizationsTe extends AppLocalizations {
   String get fuelEmptyTitle => 'ఇంకా ఫిల్లింగ్‌లు ఎంట్రీ చేయలేదు';
 
   @override
-  String get fuelEmptyBody =>
-      'మీ అసలు km/L, పెట్రోల్ ఖర్చు చూడటానికి ప్రతి ఫిల్లింగ్ ఎంట్రీ చేయండి.';
+  String fuelEmptyBody(String unit) {
+    return 'మీ అసలు $unit, పెట్రోల్ ఖర్చు చూడటానికి ప్రతి ఫిల్లింగ్ ఎంట్రీ చేయండి.';
+  }
 
   @override
   String get fuelPartial => 'ఫుల్ కాదు';
 
   @override
-  String get fuelAvgEfficiency => 'సగటు km/L';
+  String fuelAvgEfficiency(String unit) {
+    return 'సగటు $unit';
+  }
 
   @override
-  String get fuelLastEfficiency => 'చివరి km/L';
+  String fuelLastEfficiency(String unit) {
+    return 'చివరి $unit';
+  }
 
   @override
   String get fuelTotalSpent => 'పెట్రోల్ ఖర్చు';
@@ -6920,10 +6959,15 @@ class AppLocalizationsTe extends AppLocalizations {
   String get fuelTotalLiters => 'లీటర్లు';
 
   @override
-  String get fuelCostPerKm => 'ప్రతి km ఖర్చు';
+  String fuelCostPerKm(String unit) {
+    return 'ప్రతి $unit ఖర్చు';
+  }
 
   @override
   String get fuelAvgPrice => 'సగటు ధర/L';
+
+  @override
+  String get fuelAvgPriceGallon => 'సగటు ధర/gal';
 
   @override
   String fuelFillCount(int count) {
@@ -6937,16 +6981,18 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get fuelNeedTwoFull =>
-      'రెండు ఫుల్ ట్యాంక్ ఫిల్లింగ్‌ల తర్వాత km/L కనిపిస్తుంది.';
+  String fuelNeedTwoFull(String unit) {
+    return 'రెండు ఫుల్ ట్యాంక్ ఫిల్లింగ్‌ల తర్వాత $unit కనిపిస్తుంది.';
+  }
 
   @override
-  String get fuelCardNone =>
-      'ఇంకా ఫిల్లింగ్‌లు లేవు. km/L ట్రాక్ చేయడానికి ఒకటి ఎంట్రీ చేయండి.';
+  String fuelCardNone(String unit) {
+    return 'ఇంకా ఫిల్లింగ్‌లు లేవు. $unit ట్రాక్ చేయడానికి ఒకటి ఎంట్రీ చేయండి.';
+  }
 
   @override
-  String fuelCardSummary(String efficiency, String date) {
-    return 'సగటు $efficiency km/L · చివరి ఫిల్లింగ్ $date';
+  String fuelCardSummary(String efficiency, String date, String unit) {
+    return 'సగటు $efficiency $unit · చివరి ఫిల్లింగ్ $date';
   }
 
   @override
@@ -7276,11 +7322,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get simpleBikeNearbyGarage => 'మెకానిక్‌లు';
 
   @override
-  String get simpleBikeNearbyNone => '15 km లోపు ఏవీ దొరకలేదు.';
+  String simpleBikeNearbyNone(String distance) {
+    return '$distance లోపు ఏవీ దొరకలేదు.';
+  }
 
   @override
-  String simpleBikeNearbyDistance(String km) {
-    return '$km km దూరంలో';
+  String simpleBikeNearbyDistance(String km, String unit) {
+    return '$km $unit దూరంలో';
   }
 
   @override
@@ -7342,29 +7390,31 @@ class AppLocalizationsTe extends AppLocalizations {
   String get simpleHomeThisMonth => 'ఈ నెల';
 
   @override
-  String get simpleHomeKmRidden => 'km రైడ్ చేశారు';
+  String simpleHomeKmRidden(String unit) {
+    return '$unit రైడ్ చేశారు';
+  }
 
   @override
   String get simpleHomeFuelSpent => 'పెట్రోల్ ఖర్చు';
 
   @override
-  String simpleHomeMileageGood(String kmpl) {
-    return 'మైలేజ్ $kmpl km/L · బాగుంది';
+  String simpleHomeMileageGood(String kmpl, String unit) {
+    return 'మైలేజ్ $kmpl $unit · బాగుంది';
   }
 
   @override
-  String simpleHomeMileageOkay(String kmpl) {
-    return 'మైలేజ్ $kmpl km/L · పర్వాలేదు';
+  String simpleHomeMileageOkay(String kmpl, String unit) {
+    return 'మైలేజ్ $kmpl $unit · పర్వాలేదు';
   }
 
   @override
-  String simpleHomeMileageLow(String kmpl) {
-    return 'మైలేజ్ $kmpl km/L · మామూలు కంటే తక్కువ';
+  String simpleHomeMileageLow(String kmpl, String unit) {
+    return 'మైలేజ్ $kmpl $unit · మామూలు కంటే తక్కువ';
   }
 
   @override
-  String simpleHomeMileageAverage(String kmpl) {
-    return 'మీ మామూలు మైలేజ్: $kmpl km/L';
+  String simpleHomeMileageAverage(String kmpl, String unit) {
+    return 'మీ మామూలు మైలేజ్: $kmpl $unit';
   }
 
   @override
@@ -7372,8 +7422,8 @@ class AppLocalizationsTe extends AppLocalizations {
       'మైలేజ్: ఇంకా సరిపడా డేటా లేదు. చూడటానికి రెండుసార్లు ఫుల్ ట్యాంక్ చేయండి.';
 
   @override
-  String simpleHomeMileageFirst(String kmpl) {
-    return 'మైలేజ్ $kmpl km/L · అంచనాకు ఇంకో ఫుల్ ట్యాంక్ కావాలి';
+  String simpleHomeMileageFirst(String kmpl, String unit) {
+    return 'మైలేజ్ $kmpl $unit · అంచనాకు ఇంకో ఫుల్ ట్యాంక్ కావాలి';
   }
 
   @override
@@ -8125,13 +8175,22 @@ class AppLocalizationsTe extends AppLocalizations {
   String get speedBandStopped => 'ఆగింది (5 km/h లోపు)';
 
   @override
-  String get speedBandUrban => 'సిటీ (5–50)';
+  String get speedBandStoppedMph => 'ఆగింది (3 mph లోపు)';
 
   @override
-  String get speedBandBrisk => 'వేగం (50–90)';
+  String speedBandUrban(int from, int to) {
+    return 'సిటీ ($from–$to)';
+  }
 
   @override
-  String get speedBandHighway => 'చాలా వేగం (90+)';
+  String speedBandBrisk(int from, int to) {
+    return 'వేగం ($from–$to)';
+  }
+
+  @override
+  String speedBandHighway(int from) {
+    return 'చాలా వేగం ($from+)';
+  }
 
   @override
   String get analysisCornersTitle => 'కార్నర్స్ (అంచనా)';
@@ -8143,7 +8202,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get analysisCornersLeftRight => 'ఎడమ / కుడి';
 
   @override
-  String get analysisCornersPerKm => 'ప్రతి kmకి కార్నర్స్';
+  String analysisCornersPerKm(String unit) {
+    return 'ప్రతి $unitకి కార్నర్స్';
+  }
 
   @override
   String get analysisLeaningShare => 'కదులుతూ లీన్‌లో ఉన్న సమయం';
@@ -8173,7 +8234,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get skillSpeed => 'స్పీడ్ కంట్రోల్';
 
   @override
-  String get analysisPer100Title => 'ప్రతి 100 kmకి ఈవెంట్‌లు';
+  String analysisPer100Title(String unit) {
+    return 'ప్రతి 100 $unitకి ఈవెంట్‌లు';
+  }
 
   @override
   String get analysisClimbTitle => 'ఎత్తు ఎక్కడం';

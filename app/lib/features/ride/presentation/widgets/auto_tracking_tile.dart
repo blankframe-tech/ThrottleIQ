@@ -11,6 +11,9 @@ import '../../domain/calculators/daily_ride_summary.dart';
 import '../providers/daily_ride_summary_provider.dart';
 import 'recording_gate.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 /// Settings control for automatic ride detection.
 ///
@@ -372,14 +375,15 @@ class _TimeField extends StatelessWidget {
 /// The stats lines of one [DailyRideSummary]: distance, ride time and jam
 /// time, plus how many rides weren't recorded. The "Today" row
 /// of the auto-tracking tile.
-class _DailySummaryDetails extends StatelessWidget {
+class _DailySummaryDetails extends ConsumerWidget {
   const _DailySummaryDetails({required this.summary});
 
   final DailyRideSummary summary;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final imperial = ref.watch(maintenanceImperialProvider);
     final style = TextStyle(fontSize: 12, color: context.palette.textSecondary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,9 +391,10 @@ class _DailySummaryDetails extends StatelessWidget {
       children: [
         Text(
           l10n.autoSummaryStats(
-            (summary.distanceM / 1000).toStringAsFixed(1),
+            inRiderUnit(summary.distanceM / 1000, imperial).toStringAsFixed(1),
             summary.rideSeconds ~/ 60,
             summary.jamSeconds ~/ 60,
+            distanceUnitLabel(l10n, imperial),
           ),
           style: style,
         ),

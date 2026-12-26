@@ -33,6 +33,9 @@ import '../../../../shared/widgets/app_tile_layer.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/i18n/app_dates.dart';
 import '../../../../shared/widgets/pending_upload_label.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 class SharedRideDetailScreen extends ConsumerStatefulWidget {
   final String rideId;
@@ -92,13 +95,14 @@ class _SharedRideDetailScreenState
 
   void _openFullScreenMap(List<LatLng> polyline, SharedRideEntity ride) {
     if (polyline.isEmpty) return;
+    final distance = SpeedFormatter.km(ride.distanceKm,
+        imperial: ref.read(maintenanceImperialProvider));
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (ctx) => FullScreenRouteMapScreen(
           polyline: polyline,
           title: ride.bikeName,
-          subtitle:
-              '${ride.userName} · ${ride.distanceKm.toStringAsFixed(1)} km',
+          subtitle: '${ride.userName} · $distance',
           distanceKm: ride.distanceKm,
           durationSeconds: ride.durationSeconds,
           maxSpeedKmh: ride.maxSpeedKmh,
@@ -669,6 +673,7 @@ class _SharedRideDetailScreenState
   }
 
   Widget _buildTelemetrySection(SharedRideEntity ride) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -679,8 +684,9 @@ class _SharedRideDetailScreenState
             Expanded(
               child: MetricCard(
                 title: context.l10n.maxSpeed,
-                value: ride.maxSpeedKmh.toStringAsFixed(1),
-                unit: 'km/h',
+                value:
+                    inRiderUnit(ride.maxSpeedKmh, imperial).toStringAsFixed(1),
+                unit: SpeedFormatter.speedUnit(imperial),
                 icon: Icons.speed,
                 accentColor: context.palette.primary,
               ),
@@ -689,8 +695,9 @@ class _SharedRideDetailScreenState
             Expanded(
               child: MetricCard(
                 title: context.l10n.avgSpeed,
-                value: ride.avgSpeedKmh.toStringAsFixed(1),
-                unit: 'km/h',
+                value:
+                    inRiderUnit(ride.avgSpeedKmh, imperial).toStringAsFixed(1),
+                unit: SpeedFormatter.speedUnit(imperial),
                 icon: Icons.trending_up,
                 accentColor: context.palette.warning,
               ),
@@ -703,8 +710,9 @@ class _SharedRideDetailScreenState
             Expanded(
               child: MetricCard(
                 title: context.l10n.distanceLabel,
-                value: ride.distanceKm.toStringAsFixed(1),
-                unit: 'km',
+                value:
+                    inRiderUnit(ride.distanceKm, imperial).toStringAsFixed(1),
+                unit: SpeedFormatter.distanceUnit(imperial),
                 icon: Icons.straighten,
                 accentColor: context.palette.secondary,
               ),

@@ -442,6 +442,12 @@ abstract class AppLocalizations {
   /// **'You hit {riderKmh} km/h on part of this ride — riders here are usually around {baselineKmh} km/h.'**
   String speedOutlierBody(int riderKmh, int baselineKmh);
 
+  /// speedOutlierBody for a rider on miles; both numbers are whole mph.
+  ///
+  /// In en, this message translates to:
+  /// **'You hit {riderMph} mph on part of this ride — riders here are usually around {baselineMph} mph.'**
+  String speedOutlierBodyMph(int riderMph, int baselineMph);
+
   /// Label on the riding-score card on the ride summary screen.
   ///
   /// In en, this message translates to:
@@ -3620,8 +3626,8 @@ abstract class AppLocalizations {
   /// Text in odometer_sync_sheet.
   ///
   /// In en, this message translates to:
-  /// **'Odometer synced to {newKm} km!'**
-  String odometerSyncedKm(Object newKm);
+  /// **'Odometer synced to {newKm} {unit}!'**
+  String odometerSyncedKm(Object newKm, String unit);
 
   /// Text in odometer_sync_sheet.
   ///
@@ -3680,14 +3686,14 @@ abstract class AppLocalizations {
   /// Text in odometer_sync_sheet.
   ///
   /// In en, this message translates to:
-  /// **'+{delta} km added (offline riding accounted for)'**
-  String kmAddedOfflineRiding(Object delta);
+  /// **'+{delta} {unit} added (offline riding accounted for)'**
+  String kmAddedOfflineRiding(Object delta, String unit);
 
   /// Text in odometer_sync_sheet.
   ///
   /// In en, this message translates to:
-  /// **'{delta} km reduction (calibrating baseline)'**
-  String kmReductionCalibratingBaseline(Object delta);
+  /// **'{delta} {unit} reduction (calibrating baseline)'**
+  String kmReductionCalibratingBaseline(Object delta, String unit);
 
   /// Text in odometer_sync_sheet.
   ///
@@ -3818,8 +3824,8 @@ abstract class AppLocalizations {
   /// LabelText in add_edit_bike_screen.
   ///
   /// In en, this message translates to:
-  /// **'Odometer reading (km)'**
-  String get odometerReadingKm;
+  /// **'Odometer reading ({unit})'**
+  String odometerReadingKm(String unit);
 
   /// Text in add_edit_bike_screen.
   ///
@@ -8465,8 +8471,8 @@ abstract class AppLocalizations {
   /// Notification title after an auto-detected ride ends.
   ///
   /// In en, this message translates to:
-  /// **'Ride detected — {km} km'**
-  String notifRideDetectedTitle(String km);
+  /// **'Ride detected — {km} {unit}'**
+  String notifRideDetectedTitle(String km, String unit);
 
   /// Notification body asking to confirm which bike.
   ///
@@ -8525,8 +8531,8 @@ abstract class AppLocalizations {
   /// Day-end summary: number of rides and distance.
   ///
   /// In en, this message translates to:
-  /// **'{rides, plural, =1{1 ride} other{{rides} rides}}, {km} km'**
-  String notifDigestSummary(int rides, String km);
+  /// **'{rides, plural, =1{1 ride} other{{rides} rides}}, {km} {unit}'**
+  String notifDigestSummary(int rides, String km, String unit);
 
   /// Appended to the day-end summary when detected rides lack a confirmed bike.
   ///
@@ -8792,6 +8798,12 @@ abstract class AppLocalizations {
   /// **'Estimate · {distance} km at ৳{perKm}/km'**
   String rideCostEstimateNote(String distance, String perKm);
 
+  /// rideCostEstimateNote for a rider on miles. {rate} is a formatted amount per mile, like '4.99/mi' with its currency symbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate · {distance} mi at {rate}'**
+  String rideCostEstimateNoteMi(String distance, String rate);
+
   /// Maintenance settings / running cost (ride cost) feature. Under a ride's cost: how much more or less fuel this ride burned than the bike's average km/L, from its stopped time and speed. change is like +18% or −12%.
   ///
   /// In en, this message translates to:
@@ -8915,8 +8927,8 @@ abstract class AppLocalizations {
   /// Auto-tracking daily summary: distance, total ride time and the part of it spent stopped in traffic.
   ///
   /// In en, this message translates to:
-  /// **'{km} km · {minutes} min riding · {jamMinutes} min stopped in traffic'**
-  String autoSummaryStats(String km, int minutes, int jamMinutes);
+  /// **'{km} {unit} · {minutes} min riding · {jamMinutes} min stopped in traffic'**
+  String autoSummaryStats(String km, int minutes, int jamMinutes, String unit);
 
   /// Auto-tracking daily summary: how many of the day's rides were detected in the background rather than recorded by the rider.
   ///
@@ -11426,11 +11438,23 @@ abstract class AppLocalizations {
   /// **'Litres'**
   String get fuelLitersLabel;
 
+  /// Fuel form and fuel summary: US gallons label.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallons'**
+  String get fuelGallonsLabel;
+
   /// Fuel form: optional field to log a forgotten fill-up by the distance ridden since; sets the odometer back.
   ///
   /// In en, this message translates to:
   /// **'Filled how many km ago? (optional)'**
   String get fuelKmAgoLabel;
+
+  /// Fuel form: fuelKmAgoLabel for a rider on miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled how many miles ago? (optional)'**
+  String get fuelMilesAgoLabel;
 
   /// Fuel form: helper text under the km-ago field.
   ///
@@ -11438,11 +11462,23 @@ abstract class AppLocalizations {
   /// **'Forgot to log it? Enter the km ridden since and the odometer is set back.'**
   String get fuelKmAgoHint;
 
+  /// Fuel form: fuelKmAgoHint for a rider on miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot to log it? Enter the miles ridden since and the odometer is set back.'**
+  String get fuelMilesAgoHint;
+
   /// Short unit for litres of fuel, after a number (12.5 L).
   ///
   /// In en, this message translates to:
   /// **'L'**
   String get unitLitre;
+
+  /// Short unit for US gallons of fuel, after a number (3.2 gal).
+  ///
+  /// In en, this message translates to:
+  /// **'gal'**
+  String get unitGallon;
 
   /// Fuel efficiency unit, kilometres per litre.
   ///
@@ -11546,6 +11582,12 @@ abstract class AppLocalizations {
   /// **'Fill any two of litres, total paid and price per litre; the third is worked out.'**
   String get fuelPriceHint;
 
+  /// Fuel form: fuelPriceHint for a rider on US gallons.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill any two of gallons, total paid and price per gallon; the third is worked out.'**
+  String get fuelPriceHintGallons;
+
   /// Fuel form: switch label for a full-tank fill.
   ///
   /// In en, this message translates to:
@@ -11555,8 +11597,8 @@ abstract class AppLocalizations {
   /// Fuel form: explains the full-tank switch.
   ///
   /// In en, this message translates to:
-  /// **'Needed for km/L. Turn off for a partial top-up.'**
-  String get fuelFullTankHint;
+  /// **'Needed for {unit}. Turn off for a partial top-up.'**
+  String fuelFullTankHint(String unit);
 
   /// Fuel form: filling station name field.
   ///
@@ -11612,6 +11654,12 @@ abstract class AppLocalizations {
   /// **'Enter the total or the price per litre'**
   String get fuelMoneyRequired;
 
+  /// Fuel form: fuelMoneyRequired for a rider on US gallons.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the total or the price per gallon'**
+  String get fuelMoneyRequiredGallons;
+
   /// Fuel form: odometer validation, reading would run backwards.
   ///
   /// In en, this message translates to:
@@ -11639,8 +11687,8 @@ abstract class AppLocalizations {
   /// Fuel screen empty state body.
   ///
   /// In en, this message translates to:
-  /// **'Log each fill-up to see your real km/L and fuel spend.'**
-  String get fuelEmptyBody;
+  /// **'Log each fill-up to see your real {unit} and fuel spend.'**
+  String fuelEmptyBody(String unit);
 
   /// Chip on a fill-up that did not fill the tank.
   ///
@@ -11651,14 +11699,14 @@ abstract class AppLocalizations {
   /// Fuel summary: average efficiency label.
   ///
   /// In en, this message translates to:
-  /// **'Avg km/L'**
-  String get fuelAvgEfficiency;
+  /// **'Avg {unit}'**
+  String fuelAvgEfficiency(String unit);
 
   /// Fuel summary: most recent efficiency label.
   ///
   /// In en, this message translates to:
-  /// **'Last km/L'**
-  String get fuelLastEfficiency;
+  /// **'Last {unit}'**
+  String fuelLastEfficiency(String unit);
 
   /// Fuel summary: total amount spent label.
   ///
@@ -11675,14 +11723,20 @@ abstract class AppLocalizations {
   /// Fuel summary: fuel cost per km label.
   ///
   /// In en, this message translates to:
-  /// **'Cost per km'**
-  String get fuelCostPerKm;
+  /// **'Cost per {unit}'**
+  String fuelCostPerKm(String unit);
 
   /// Fuel summary: average price per litre label.
   ///
   /// In en, this message translates to:
   /// **'Avg price/L'**
   String get fuelAvgPrice;
+
+  /// Fuel summary: average price per US gallon label.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg price/gal'**
+  String get fuelAvgPriceGallon;
 
   /// Fuel summary: number of fill-ups logged.
   ///
@@ -11693,20 +11747,20 @@ abstract class AppLocalizations {
   /// Fuel summary: why efficiency is not shown yet.
   ///
   /// In en, this message translates to:
-  /// **'km/L shows up after two full-tank fill-ups.'**
-  String get fuelNeedTwoFull;
+  /// **'{unit} shows up after two full-tank fill-ups.'**
+  String fuelNeedTwoFull(String unit);
 
   /// Bike detail fuel card: nothing logged yet.
   ///
   /// In en, this message translates to:
-  /// **'No fill-ups yet. Log one to track km/L.'**
-  String get fuelCardNone;
+  /// **'No fill-ups yet. Log one to track {unit}.'**
+  String fuelCardNone(String unit);
 
   /// Bike detail fuel card summary. {date} like '8 Oct'.
   ///
   /// In en, this message translates to:
-  /// **'Avg {efficiency} km/L · last fill {date}'**
-  String fuelCardSummary(String efficiency, String date);
+  /// **'Avg {efficiency} {unit} · last fill {date}'**
+  String fuelCardSummary(String efficiency, String date, String unit);
 
   /// Bike detail fuel card when efficiency is not known yet. {date} like '8 Oct'.
   ///
@@ -12239,14 +12293,14 @@ abstract class AppLocalizations {
   /// Simple mode Bike tab when no place of that kind is nearby.
   ///
   /// In en, this message translates to:
-  /// **'None found within 15 km.'**
-  String get simpleBikeNearbyNone;
+  /// **'None found within {distance}.'**
+  String simpleBikeNearbyNone(String distance);
 
   /// Simple mode Bike tab: distance to a nearby place.
   ///
   /// In en, this message translates to:
-  /// **'{km} km away'**
-  String simpleBikeNearbyDistance(String km);
+  /// **'{km} {unit} away'**
+  String simpleBikeNearbyDistance(String km, String unit);
 
   /// Simple mode Bike tab when there is no bike.
   ///
@@ -12353,8 +12407,8 @@ abstract class AppLocalizations {
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'km ridden'**
-  String get simpleHomeKmRidden;
+  /// **'{unit} ridden'**
+  String simpleHomeKmRidden(String unit);
 
   /// Simple mode Home tab (#241).
   ///
@@ -12365,26 +12419,26 @@ abstract class AppLocalizations {
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'Mileage {kmpl} km/L · good'**
-  String simpleHomeMileageGood(String kmpl);
+  /// **'Mileage {kmpl} {unit} · good'**
+  String simpleHomeMileageGood(String kmpl, String unit);
 
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'Mileage {kmpl} km/L · okay'**
-  String simpleHomeMileageOkay(String kmpl);
+  /// **'Mileage {kmpl} {unit} · okay'**
+  String simpleHomeMileageOkay(String kmpl, String unit);
 
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'Mileage {kmpl} km/L · lower than usual'**
-  String simpleHomeMileageLow(String kmpl);
+  /// **'Mileage {kmpl} {unit} · lower than usual'**
+  String simpleHomeMileageLow(String kmpl, String unit);
 
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'Your usual: {kmpl} km/L'**
-  String simpleHomeMileageAverage(String kmpl);
+  /// **'Your usual: {kmpl} {unit}'**
+  String simpleHomeMileageAverage(String kmpl, String unit);
 
   /// Simple mode Home tab (#241).
   ///
@@ -12395,8 +12449,8 @@ abstract class AppLocalizations {
   /// Simple mode Home tab (#241): one measured full-to-full stretch, so a km/L but no good/low verdict yet.
   ///
   /// In en, this message translates to:
-  /// **'Mileage {kmpl} km/L · one more full tank to judge it'**
-  String simpleHomeMileageFirst(String kmpl);
+  /// **'Mileage {kmpl} {unit} · one more full tank to judge it'**
+  String simpleHomeMileageFirst(String kmpl, String unit);
 
   /// Simple mode: tooltip and screen-reader label of the red SOS button in every Simple tab's app bar; opens the call-family sheet.
   ///
@@ -13712,23 +13766,29 @@ abstract class AppLocalizations {
   /// **'Stopped (under 5 km/h)'**
   String get speedBandStopped;
 
+  /// speedBandStopped for a rider on miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped (under 3 mph)'**
+  String get speedBandStoppedMph;
+
   /// ThrottleX benchmark analytics: speedBandUrban
   ///
   /// In en, this message translates to:
-  /// **'Urban (5–50)'**
-  String get speedBandUrban;
+  /// **'Urban ({from}–{to})'**
+  String speedBandUrban(int from, int to);
 
   /// ThrottleX benchmark analytics: speedBandBrisk
   ///
   /// In en, this message translates to:
-  /// **'Brisk (50–90)'**
-  String get speedBandBrisk;
+  /// **'Brisk ({from}–{to})'**
+  String speedBandBrisk(int from, int to);
 
   /// ThrottleX benchmark analytics: speedBandHighway
   ///
   /// In en, this message translates to:
-  /// **'Fast (90+)'**
-  String get speedBandHighway;
+  /// **'Fast ({from}+)'**
+  String speedBandHighway(int from);
 
   /// ThrottleX benchmark analytics: analysisCornersTitle
   ///
@@ -13751,8 +13811,8 @@ abstract class AppLocalizations {
   /// ThrottleX benchmark analytics: analysisCornersPerKm
   ///
   /// In en, this message translates to:
-  /// **'Corners per km'**
-  String get analysisCornersPerKm;
+  /// **'Corners per {unit}'**
+  String analysisCornersPerKm(String unit);
 
   /// ThrottleX benchmark analytics: analysisLeaningShare
   ///
@@ -13811,8 +13871,8 @@ abstract class AppLocalizations {
   /// ThrottleX benchmark analytics: analysisPer100Title
   ///
   /// In en, this message translates to:
-  /// **'Events per 100 km'**
-  String get analysisPer100Title;
+  /// **'Events per 100 {unit}'**
+  String analysisPer100Title(String unit);
 
   /// ThrottleX benchmark analytics: analysisClimbTitle
   ///

@@ -22,6 +22,9 @@ import '../../../../core/utils/error_reporter.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/analytics/analytics_service.dart';
 import '../../../../core/utils/image_pick.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 class AddEditBikeScreen extends ConsumerStatefulWidget {
   final String? bikeId;
@@ -43,6 +46,11 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
   bool _loading = false;
   BikeEntity? _existingBike;
   bool _isEbike = false;
+
+  /// The odometer field is in miles for a rider on miles; saved in km.
+  late final bool _imperial = ref.read(maintenanceImperialProvider);
+  double? _toKm(double? typed) =>
+      typed == null || !_imperial ? typed : typed / kmToMi;
 
   /// What the odometer field was prefilled with, so an untouched field keeps
   /// the stored baseline instead of re-deriving it from a rounded number.
@@ -74,7 +82,8 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
       // The field shows what the dashboard shows (baseline + tracked km);
       // _submit converts it back to a baseline (issues §101.R1).
       _odoPrefill = _existingBike!.odometerKm != null
-          ? _existingBike!.currentOdometerKm.toStringAsFixed(0)
+          ? inRiderUnit(_existingBike!.currentOdometerKm, _imperial)
+              .toStringAsFixed(0)
           : '';
       _odometerCtrl.text = _odoPrefill!;
       _imagePath = _existingBike!.imagePath;
@@ -200,7 +209,7 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
         return;
       }
       final text = _odometerCtrl.text.trim();
-      final enteredOdo = parseLocalizedDistance(text, language);
+      final enteredOdo = _toKm(parseLocalizedDistance(text, language));
       final unchanged = text == _odoPrefill?.trim();
       await ref.read(garageProvider.notifier).updateBike(
             existing.copyWith(
@@ -222,7 +231,8 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
           );
       if (mounted) context.pop();
     } else {
-      final enteredOdo = parseLocalizedDistance(_odometerCtrl.text, language);
+      final enteredOdo =
+          _toKm(parseLocalizedDistance(_odometerCtrl.text, language));
       final newBikeId = await ref.read(garageProvider.notifier).addBike(
             brand: _brandCtrl.text.trim(),
             model: _modelCtrl.text.trim(),
@@ -415,7 +425,8 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
                     const TextInputType.numberWithOptions(decimal: true),
                 style: TextStyle(color: context.palette.textPrimary),
                 decoration: InputDecoration(
-                    labelText: context.l10n.odometerReadingKm,
+                    labelText: context.l10n.odometerReadingKm(
+                        distanceUnitLabel(context.l10n, _imperial)),
                     hintText: '12000'),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
@@ -426,7 +437,8 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
                   // be below the km GPS already tracked (0.5 km slack for
                   // the rounded prefill).
                   final tracked = _existingBike?.totalDistanceKm ?? 0;
-                  if (widget.bikeId != null && o + 0.5 < tracked) {
+                  if (widget.bikeId != null &&
+                      o + 0.5 < inRiderUnit(tracked, _imperial)) {
                     return context.l10n.invalidNumber;
                   }
                   return null;

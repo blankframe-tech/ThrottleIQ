@@ -9,9 +9,6 @@ const simpleRidesDash = '—';
 String simpleAmount(double v) =>
     v < 10 ? v.toStringAsFixed(1) : groupThousands(v);
 
-/// "12.4 km".
-String simpleRidesKm(double km) => '${km.toStringAsFixed(1)} km';
-
 /// "1 h 5 min" / "25 min", or a dash when the time wasn't recorded.
 String simpleRidesDuration(AppLocalizations l10n, int? seconds) {
   if (seconds == null) return simpleRidesDash;

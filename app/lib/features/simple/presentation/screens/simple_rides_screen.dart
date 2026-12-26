@@ -21,6 +21,7 @@ import '../widgets/simple_section.dart';
 import '../widgets/simple_settings_button.dart';
 import '../widgets/simple_start_ride_button.dart';
 import '../widgets/simple_theme.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
 
 /// Simple mode Rides tab: the last 7 days as bars, then every finished ride
 /// as a row (when, km, time, fuel cost). Tap a row for its map and numbers.
@@ -149,7 +150,9 @@ class _RideRow extends ConsumerWidget {
                 Text(
                     '${l10n.longDate(ride.startTime)} · ${l10n.clockTime(ride.startTime)}',
                     style: secondary),
-                Text(simpleRidesKm(ride.distanceKm),
+                Text(
+                    SpeedFormatter.km(ride.distanceKm,
+                        imperial: ref.watch(maintenanceImperialProvider)),
                     style: display(context, 22)),
                 Text(
                   [

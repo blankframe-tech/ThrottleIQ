@@ -236,6 +236,18 @@
       }
     }
   },
+  "speedOutlierBodyMph": "You hit {riderMph} mph on part of this ride — riders here are usually around {baselineMph} mph.",
+  "@speedOutlierBodyMph": {
+    "description": "speedOutlierBody for a rider on miles; both numbers are whole mph.",
+    "placeholders": {
+      "riderMph": {
+        "type": "int"
+      },
+      "baselineMph": {
+        "type": "int"
+      }
+    }
+  },
   "ridingScoreLabel": "Riding score",
   "@ridingScoreLabel": {
     "description": "Label on the riding-score card on the ride summary screen."
@@ -2728,12 +2740,15 @@
   "@visibleMaintenanceCardQuick": {
     "description": "Text in edit_maintenance_check_sheet."
   },
-  "odometerSyncedKm": "Odometer synced to {newKm} km!",
+  "odometerSyncedKm": "Odometer synced to {newKm} {unit}!",
   "@odometerSyncedKm": {
     "description": "Text in odometer_sync_sheet.",
     "placeholders": {
       "newKm": {
         "type": "Object"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
@@ -2778,21 +2793,27 @@
   "@enterValidPositiveNumber": {
     "description": "Text in odometer_sync_sheet."
   },
-  "kmAddedOfflineRiding": "+{delta} km added (offline riding accounted for)",
+  "kmAddedOfflineRiding": "+{delta} {unit} added (offline riding accounted for)",
   "@kmAddedOfflineRiding": {
     "description": "Text in odometer_sync_sheet.",
     "placeholders": {
       "delta": {
         "type": "Object"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
-  "kmReductionCalibratingBaseline": "{delta} km reduction (calibrating baseline)",
+  "kmReductionCalibratingBaseline": "{delta} {unit} reduction (calibrating baseline)",
   "@kmReductionCalibratingBaseline": {
     "description": "Text in odometer_sync_sheet.",
     "placeholders": {
       "delta": {
         "type": "Object"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
@@ -2913,9 +2934,14 @@
   "@replace": {
     "description": "Text in add_edit_bike_screen."
   },
-  "odometerReadingKm": "Odometer reading (km)",
+  "odometerReadingKm": "Odometer reading ({unit})",
   "@odometerReadingKm": {
-    "description": "LabelText in add_edit_bike_screen."
+    "description": "LabelText in add_edit_bike_screen.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
   "bikeColor": "Bike color",
   "@bikeColor": {
@@ -6763,11 +6789,14 @@
   "@notifImOk": {
     "description": "Action button on the crash alert."
   },
-  "notifRideDetectedTitle": "Ride detected \u2014 {km} km",
+  "notifRideDetectedTitle": "Ride detected \u2014 {km} {unit}",
   "@notifRideDetectedTitle": {
     "description": "Notification title after an auto-detected ride ends.",
     "placeholders": {
       "km": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       }
     }
@@ -6814,7 +6843,7 @@
   "@notifDigestTap": {
     "description": "Body of the scheduled day-end trigger notification."
   },
-  "notifDigestSummary": "{rides, plural, =1{1 ride} other{{rides} rides}}, {km} km",
+  "notifDigestSummary": "{rides, plural, =1{1 ride} other{{rides} rides}}, {km} {unit}",
   "@notifDigestSummary": {
     "description": "Day-end summary: number of rides and distance.",
     "placeholders": {
@@ -6822,6 +6851,9 @@
         "type": "int"
       },
       "km": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       }
     }
@@ -7046,6 +7078,18 @@
       }
     }
   },
+  "rideCostEstimateNoteMi": "Estimate · {distance} mi at {rate}",
+  "@rideCostEstimateNoteMi": {
+    "description": "rideCostEstimateNote for a rider on miles. {rate} is a formatted amount per mile, like '4.99/mi' with its currency symbol.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
   "rideCostFuelAdjusted": "Fuel {change} vs your usual riding (this ride's traffic & speed)",
   "@rideCostFuelAdjusted": {
     "description": "Maintenance settings / running cost (ride cost) feature. Under a ride's cost: how much more or less fuel this ride burned than the bike's average km/L, from its stopped time and speed. change is like +18% or \u221212%.",
@@ -7151,7 +7195,7 @@
       }
     }
   },
-  "autoSummaryStats": "{km} km \u00b7 {minutes} min riding \u00b7 {jamMinutes} min stopped in traffic",
+  "autoSummaryStats": "{km} {unit} \u00b7 {minutes} min riding \u00b7 {jamMinutes} min stopped in traffic",
   "@autoSummaryStats": {
     "description": "Auto-tracking daily summary: distance, total ride time and the part of it spent stopped in traffic.",
     "placeholders": {
@@ -7163,6 +7207,9 @@
       },
       "jamMinutes": {
         "type": "int"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
@@ -9266,17 +9313,33 @@
   "@fuelLitersLabel": {
     "description": "Fuel form: litres field label (typed, or worked out from total and price)."
   },
+  "fuelGallonsLabel": "Gallons",
+  "@fuelGallonsLabel": {
+    "description": "Fuel form and fuel summary: US gallons label."
+  },
   "fuelKmAgoLabel": "Filled how many km ago? (optional)",
   "@fuelKmAgoLabel": {
     "description": "Fuel form: optional field to log a forgotten fill-up by the distance ridden since; sets the odometer back."
+  },
+  "fuelMilesAgoLabel": "Filled how many miles ago? (optional)",
+  "@fuelMilesAgoLabel": {
+    "description": "Fuel form: fuelKmAgoLabel for a rider on miles."
   },
   "fuelKmAgoHint": "Forgot to log it? Enter the km ridden since and the odometer is set back.",
   "@fuelKmAgoHint": {
     "description": "Fuel form: helper text under the km-ago field."
   },
+  "fuelMilesAgoHint": "Forgot to log it? Enter the miles ridden since and the odometer is set back.",
+  "@fuelMilesAgoHint": {
+    "description": "Fuel form: fuelKmAgoHint for a rider on miles."
+  },
   "unitLitre": "L",
   "@unitLitre": {
     "description": "Short unit for litres of fuel, after a number (12.5 L)."
+  },
+  "unitGallon": "gal",
+  "@unitGallon": {
+    "description": "Short unit for US gallons of fuel, after a number (3.2 gal)."
   },
   "unitKmPerLitre": "km/L",
   "@unitKmPerLitre": {
@@ -9377,13 +9440,22 @@
   "@fuelPriceHint": {
     "description": "Fuel form: helper text under the money fields."
   },
+  "fuelPriceHintGallons": "Fill any two of gallons, total paid and price per gallon; the third is worked out.",
+  "@fuelPriceHintGallons": {
+    "description": "Fuel form: fuelPriceHint for a rider on US gallons."
+  },
   "fuelFullTankLabel": "Filled to full",
   "@fuelFullTankLabel": {
     "description": "Fuel form: switch label for a full-tank fill."
   },
-  "fuelFullTankHint": "Needed for km/L. Turn off for a partial top-up.",
+  "fuelFullTankHint": "Needed for {unit}. Turn off for a partial top-up.",
   "@fuelFullTankHint": {
-    "description": "Fuel form: explains the full-tank switch."
+    "description": "Fuel form: explains the full-tank switch.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
   "fuelStationLabel": "Station (optional)",
   "@fuelStationLabel": {
@@ -9421,6 +9493,10 @@
   "@fuelMoneyRequired": {
     "description": "Fuel form: validation when neither money field is filled."
   },
+  "fuelMoneyRequiredGallons": "Enter the total or the price per gallon",
+  "@fuelMoneyRequiredGallons": {
+    "description": "Fuel form: fuelMoneyRequired for a rider on US gallons."
+  },
   "fuelOdometerBelowEarlier": "Lower than an earlier fill-up's odometer",
   "@fuelOdometerBelowEarlier": {
     "description": "Fuel form: odometer validation, reading would run backwards."
@@ -9437,21 +9513,36 @@
   "@fuelEmptyTitle": {
     "description": "Fuel screen empty state title."
   },
-  "fuelEmptyBody": "Log each fill-up to see your real km/L and fuel spend.",
+  "fuelEmptyBody": "Log each fill-up to see your real {unit} and fuel spend.",
   "@fuelEmptyBody": {
-    "description": "Fuel screen empty state body."
+    "description": "Fuel screen empty state body.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
   "fuelPartial": "Partial",
   "@fuelPartial": {
     "description": "Chip on a fill-up that did not fill the tank."
   },
-  "fuelAvgEfficiency": "Avg km/L",
+  "fuelAvgEfficiency": "Avg {unit}",
   "@fuelAvgEfficiency": {
-    "description": "Fuel summary: average efficiency label."
+    "description": "Fuel summary: average efficiency label.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
-  "fuelLastEfficiency": "Last km/L",
+  "fuelLastEfficiency": "Last {unit}",
   "@fuelLastEfficiency": {
-    "description": "Fuel summary: most recent efficiency label."
+    "description": "Fuel summary: most recent efficiency label.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
   "fuelTotalSpent": "Fuel spend",
   "@fuelTotalSpent": {
@@ -9461,13 +9552,22 @@
   "@fuelTotalLiters": {
     "description": "Fuel summary: total litres label."
   },
-  "fuelCostPerKm": "Cost per km",
+  "fuelCostPerKm": "Cost per {unit}",
   "@fuelCostPerKm": {
-    "description": "Fuel summary: fuel cost per km label."
+    "description": "Fuel summary: fuel cost per km label.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
   "fuelAvgPrice": "Avg price/L",
   "@fuelAvgPrice": {
     "description": "Fuel summary: average price per litre label."
+  },
+  "fuelAvgPriceGallon": "Avg price/gal",
+  "@fuelAvgPriceGallon": {
+    "description": "Fuel summary: average price per US gallon label."
   },
   "fuelFillCount": "{count, plural, =1{1 fill-up} other{{count} fill-ups}}",
   "@fuelFillCount": {
@@ -9478,15 +9578,25 @@
       }
     }
   },
-  "fuelNeedTwoFull": "km/L shows up after two full-tank fill-ups.",
+  "fuelNeedTwoFull": "{unit} shows up after two full-tank fill-ups.",
   "@fuelNeedTwoFull": {
-    "description": "Fuel summary: why efficiency is not shown yet."
+    "description": "Fuel summary: why efficiency is not shown yet.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
-  "fuelCardNone": "No fill-ups yet. Log one to track km/L.",
+  "fuelCardNone": "No fill-ups yet. Log one to track {unit}.",
   "@fuelCardNone": {
-    "description": "Bike detail fuel card: nothing logged yet."
+    "description": "Bike detail fuel card: nothing logged yet.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
-  "fuelCardSummary": "Avg {efficiency} km/L · last fill {date}",
+  "fuelCardSummary": "Avg {efficiency} {unit} · last fill {date}",
   "@fuelCardSummary": {
     "description": "Bike detail fuel card summary. {date} like '8 Oct'.",
     "placeholders": {
@@ -9494,6 +9604,9 @@
         "type": "String"
       },
       "date": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       }
     }
@@ -9930,15 +10043,23 @@
   "@simpleBikeNearbyGarage": {
     "description": "Simple mode Bike tab: nearby mechanics heading."
   },
-  "simpleBikeNearbyNone": "None found within 15 km.",
+  "simpleBikeNearbyNone": "None found within {distance}.",
   "@simpleBikeNearbyNone": {
-    "description": "Simple mode Bike tab when no place of that kind is nearby."
+    "description": "Simple mode Bike tab when no place of that kind is nearby.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
   },
-  "simpleBikeNearbyDistance": "{km} km away",
+  "simpleBikeNearbyDistance": "{km} {unit} away",
   "@simpleBikeNearbyDistance": {
     "description": "Simple mode Bike tab: distance to a nearby place.",
     "placeholders": {
       "km": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       }
     }
@@ -10011,46 +10132,63 @@
   "@simpleHomeThisMonth": {
     "description": "Simple mode Home tab (#241)."
   },
-  "simpleHomeKmRidden": "km ridden",
+  "simpleHomeKmRidden": "{unit} ridden",
   "@simpleHomeKmRidden": {
-    "description": "Simple mode Home tab (#241)."
+    "description": "Simple mode Home tab (#241).",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   },
   "simpleHomeFuelSpent": "spent on fuel",
   "@simpleHomeFuelSpent": {
     "description": "Simple mode Home tab (#241)."
   },
-  "simpleHomeMileageGood": "Mileage {kmpl} km/L · good",
+  "simpleHomeMileageGood": "Mileage {kmpl} {unit} · good",
   "@simpleHomeMileageGood": {
     "description": "Simple mode Home tab (#241).",
     "placeholders": {
       "kmpl": {
         "type": "String"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
-  "simpleHomeMileageOkay": "Mileage {kmpl} km/L · okay",
+  "simpleHomeMileageOkay": "Mileage {kmpl} {unit} · okay",
   "@simpleHomeMileageOkay": {
     "description": "Simple mode Home tab (#241).",
     "placeholders": {
       "kmpl": {
         "type": "String"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
-  "simpleHomeMileageLow": "Mileage {kmpl} km/L · lower than usual",
+  "simpleHomeMileageLow": "Mileage {kmpl} {unit} · lower than usual",
   "@simpleHomeMileageLow": {
     "description": "Simple mode Home tab (#241).",
     "placeholders": {
       "kmpl": {
         "type": "String"
+      },
+      "unit": {
+        "type": "String"
       }
     }
   },
-  "simpleHomeMileageAverage": "Your usual: {kmpl} km/L",
+  "simpleHomeMileageAverage": "Your usual: {kmpl} {unit}",
   "@simpleHomeMileageAverage": {
     "description": "Simple mode Home tab (#241).",
     "placeholders": {
       "kmpl": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       }
     }
@@ -10059,11 +10197,14 @@
   "@simpleHomeMileageNotEnough": {
     "description": "Simple mode Home tab (#241)."
   },
-  "simpleHomeMileageFirst": "Mileage {kmpl} km/L · one more full tank to judge it",
+  "simpleHomeMileageFirst": "Mileage {kmpl} {unit} · one more full tank to judge it",
   "@simpleHomeMileageFirst": {
     "description": "Simple mode Home tab (#241): one measured full-to-full stretch, so a km/L but no good/low verdict yet.",
     "placeholders": {
       "kmpl": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       }
     }
@@ -10797,20 +10938,58 @@
   "@analysisSpeedMixTitle": {"description": "ThrottleX benchmark analytics: analysisSpeedMixTitle"},
   "speedBandStopped": "Stopped (under 5 km/h)",
   "@speedBandStopped": {"description": "ThrottleX benchmark analytics: speedBandStopped"},
-  "speedBandUrban": "Urban (5–50)",
-  "@speedBandUrban": {"description": "ThrottleX benchmark analytics: speedBandUrban"},
-  "speedBandBrisk": "Brisk (50–90)",
-  "@speedBandBrisk": {"description": "ThrottleX benchmark analytics: speedBandBrisk"},
-  "speedBandHighway": "Fast (90+)",
-  "@speedBandHighway": {"description": "ThrottleX benchmark analytics: speedBandHighway"},
+  "speedBandStoppedMph": "Stopped (under 3 mph)",
+  "@speedBandStoppedMph": {
+    "description": "speedBandStopped for a rider on miles."
+  },
+  "speedBandUrban": "Urban ({from}–{to})",
+  "@speedBandUrban": {
+    "description": "ThrottleX benchmark analytics: speedBandUrban",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "speedBandBrisk": "Brisk ({from}–{to})",
+  "@speedBandBrisk": {
+    "description": "ThrottleX benchmark analytics: speedBandBrisk",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "speedBandHighway": "Fast ({from}+)",
+  "@speedBandHighway": {
+    "description": "ThrottleX benchmark analytics: speedBandHighway",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      }
+    }
+  },
   "analysisCornersTitle": "Corners (estimate)",
   "@analysisCornersTitle": {"description": "ThrottleX benchmark analytics: analysisCornersTitle"},
   "analysisCornersTotal": "Corners",
   "@analysisCornersTotal": {"description": "ThrottleX benchmark analytics: analysisCornersTotal"},
   "analysisCornersLeftRight": "Left / right",
   "@analysisCornersLeftRight": {"description": "ThrottleX benchmark analytics: analysisCornersLeftRight"},
-  "analysisCornersPerKm": "Corners per km",
-  "@analysisCornersPerKm": {"description": "ThrottleX benchmark analytics: analysisCornersPerKm"},
+  "analysisCornersPerKm": "Corners per {unit}",
+  "@analysisCornersPerKm": {
+    "description": "ThrottleX benchmark analytics: analysisCornersPerKm",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "analysisLeaningShare": "Moving time spent leaning",
   "@analysisLeaningShare": {"description": "ThrottleX benchmark analytics: analysisLeaningShare"},
   "analysisLongestTurn": "Longest turn",
@@ -10829,8 +11008,15 @@
   "@skillPace": {"description": "ThrottleX benchmark analytics: skillPace"},
   "skillSpeed": "Speed discipline",
   "@skillSpeed": {"description": "ThrottleX benchmark analytics: skillSpeed"},
-  "analysisPer100Title": "Events per 100 km",
-  "@analysisPer100Title": {"description": "ThrottleX benchmark analytics: analysisPer100Title"},
+  "analysisPer100Title": "Events per 100 {unit}",
+  "@analysisPer100Title": {
+    "description": "ThrottleX benchmark analytics: analysisPer100Title",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "analysisClimbTitle": "Climbing",
   "@analysisClimbTitle": {"description": "ThrottleX benchmark analytics: analysisClimbTitle"},
   "analysisMaxGrade": "Steepest climb",

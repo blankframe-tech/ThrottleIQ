@@ -11,6 +11,9 @@ import '../../../garage/domain/entities/bike_entity.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/utils/image_pick.dart';
+import '../providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import 'maintenance_format.dart';
 
 class OdometerSyncSheet extends ConsumerStatefulWidget {
   final BikeEntity bike;
@@ -37,10 +40,21 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
   String? _capturedImagePath;
   bool _syncing = false;
 
+  /// The field is in miles for a rider on miles; saved in km.
+  late final bool _imperial = ref.read(maintenanceImperialProvider);
+  late final String _odoPrefill =
+      inRiderUnit(widget.bike.currentOdometerKm, _imperial).toStringAsFixed(0);
+  double? _toKm(double? typed) => typed == null || !_imperial
+      ? typed
+      // Left alone: the exact reading, not one rounded to a mile.
+      : _odometerCtrl.text == _odoPrefill
+          ? widget.bike.currentOdometerKm
+          : typed / kmToMi;
+
   @override
   void initState() {
     super.initState();
-    _odometerCtrl.text = widget.bike.currentOdometerKm.toStringAsFixed(0);
+    _odometerCtrl.text = _odoPrefill;
   }
 
   @override
@@ -74,8 +88,8 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _syncing = true);
 
-    final newKm = parseLocalizedDistance(
-            _odometerCtrl.text.trim(), context.l10n.localeName) ??
+    final newKm = _toKm(parseLocalizedDistance(
+            _odometerCtrl.text.trim(), context.l10n.localeName)) ??
         0.0;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
@@ -110,7 +124,9 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
             Icon(Icons.check_circle, color: palette.success, size: 18),
             const SizedBox(width: 8),
             Text(
-              l10n.odometerSyncedKm(shownKm.toStringAsFixed(0)),
+              l10n.odometerSyncedKm(
+                  inRiderUnit(shownKm, _imperial).toStringAsFixed(0),
+                  distanceUnitLabel(l10n, _imperial)),
               style: TextStyle(color: palette.textPrimary),
             ),
           ],
@@ -122,7 +138,8 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final currentOdo = widget.bike.currentOdometerKm;
+    final currentOdo = inRiderUnit(widget.bike.currentOdometerKm, _imperial);
+    final unit = distanceUnitLabel(context.l10n, _imperial);
     final parsedEntered = parseLocalizedDistance(
             _odometerCtrl.text.trim(), context.l10n.localeName) ??
         currentOdo;
@@ -296,7 +313,8 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
                             style: TextStyle(
                                 fontSize: 12,
                                 color: context.palette.textSecondary)),
-                        Text('${currentOdo.toStringAsFixed(0)} km',
+                        Text(
+                            '${currentOdo.toStringAsFixed(0)} ${_imperial ? 'mi' : 'km'}',
                             style: display(context, 13, letterSpacing: 0)),
                       ],
                     ),
@@ -308,7 +326,7 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
                       decoration: InputDecoration(
                         labelText:
                             context.l10n.physicalInstrumentClusterReading,
-                        suffixText: context.l10n.distanceStatLabel,
+                        suffixText: unit,
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 10),
                         border: OutlineInputBorder(
@@ -327,7 +345,9 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
                         // Can't be below the km GPS has already tracked: the
                         // baseline would go negative (issues §101.R7).
                         if (numVal == null ||
-                            numVal + 0.5 < widget.bike.totalDistanceKm) {
+                            numVal + 0.5 <
+                                inRiderUnit(
+                                    widget.bike.totalDistanceKm, _imperial)) {
                           return context.l10n.enterValidPositiveNumber;
                         }
                         return null;
@@ -349,9 +369,9 @@ class _OdometerSyncSheetState extends ConsumerState<OdometerSyncSheet> {
                         Text(
                           delta >= 0
                               ? context.l10n.kmAddedOfflineRiding(
-                                  delta.toStringAsFixed(0))
+                                  delta.toStringAsFixed(0), unit)
                               : context.l10n.kmReductionCalibratingBaseline(
-                                  delta.abs().toStringAsFixed(0)),
+                                  delta.abs().toStringAsFixed(0), unit),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,

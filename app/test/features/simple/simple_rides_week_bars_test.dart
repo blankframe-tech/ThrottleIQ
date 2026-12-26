@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/ride/domain/entities/ride_entity.dart';
 import 'package:throttleiq/features/simple/presentation/widgets/simple_rides_week_bars.dart';
@@ -37,11 +38,12 @@ void main() {
   });
 
   testWidgets('labels the bars for screen readers', (tester) async {
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SimpleRidesWeekBars(rides: rides, now: now)),
-    ));
+    )));
     expect(
       find.bySemanticsLabel(
           RegExp(r'Fri 7 km, Sat 0 km.*Wed 8 km, Thu 12 km$')),
