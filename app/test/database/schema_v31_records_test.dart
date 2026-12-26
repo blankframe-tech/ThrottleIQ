@@ -115,6 +115,15 @@ void main() {
     'v30 → v31 backfills odometer_at_add_km once and adds receipt_id',
     () async {
       await seedV30();
+      // The v28 trigger every real v30 database has.
+      const stamp = '''
+        CREATE TRIGGER bikes_touch_updated_at AFTER UPDATE ON bikes
+        WHEN NEW.synced = 0 AND NEW.updated_at IS OLD.updated_at
+        BEGIN
+          UPDATE bikes SET updated_at = 'now' WHERE id = NEW.id;
+        END
+      ''';
+      await db.execute(stamp);
       await DatabaseHelper.instance.upgradeSchemaForTesting(db, 30, 31);
 
       final byId = {
@@ -124,6 +133,14 @@ void main() {
       expect(byId['blank']!['odometer_at_add_km'], 0.0);
       expect(byId['overcredited']!['odometer_at_add_km'], 0.0);
       expect(byId['credited']!['synced'], 0);
+      // Not a rider's edit: an idle phone must not beat newer cloud copies.
+      expect(byId['credited']!['updated_at'], '2026-01-01T00:00:00.000Z');
+      // A real edit afterwards is stamped again.
+      await db.update('bikes', {'brand': 'KTM', 'synced': 0},
+          where: "id = 'blank'");
+      expect(
+          (await db.query('bikes', where: "id = 'blank'")).single['updated_at'],
+          isNot('2026-01-01T00:00:00.000Z'));
 
       // Re-running migration does not overwrite already-backfilled values.
       await db.update(

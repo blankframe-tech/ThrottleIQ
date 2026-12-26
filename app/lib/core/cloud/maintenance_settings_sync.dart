@@ -148,6 +148,32 @@ class MaintenanceSettingsSync {
     };
   }
 
+  /// [payload] (from [buildPayload]) plus the checks and papers only the
+  /// [cloud] copy has. Firestore replaces a list whole, so sending just this
+  /// phone's rows dropped what the rider added on another phone. A row both
+  /// have keeps this phone's values. [removed] is the check or paper the rider
+  /// just deleted here, the one row that must not be kept.
+  static Map<String, dynamic> mergeWithCloud(
+    Map<String, dynamic> payload,
+    Map<String, dynamic>? cloud, {
+    String? removed,
+  }) {
+    final out = Map<String, dynamic>.from(payload);
+    const keys = {'configs': 'service_type', 'paperwork': 'kind'};
+    for (final MapEntry(key: field, value: key) in keys.entries) {
+      final local = payload[field];
+      final remote = cloud?[field];
+      if (local is! List || remote is! List) continue;
+      final have = {for (final row in local) (row as Map)[key], removed};
+      out[field] = [
+        ...local,
+        for (final row in remote)
+          if (row is Map && !have.contains(row[key])) row,
+      ];
+    }
+    return out;
+  }
+
   /// Owned bikes that have no config rows or no running-cost row locally,
   /// i.e. the ones a cloud copy could fill in. A missing setup profile alone
   /// doesn't count: a reinstall empties every table at once, and the profile

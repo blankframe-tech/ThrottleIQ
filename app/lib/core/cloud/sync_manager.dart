@@ -441,6 +441,7 @@ class SyncManager {
       // [pullInterval]: a bike edited here uploads as a whole document, so a
       // stale copy would overwrite another phone's distance. An unchanged
       // garage costs one read.
+      var bikesChanged = false;
       if (!_isRecording && (appVisible || !skipDownloads)) {
         await resetPullMarksOnceForV28(uid);
         if (await _pull(
@@ -451,8 +452,20 @@ class SyncManager {
           ({DateTime? since}) =>
               _cloudRepository.downloadBikes(uid, since: since),
         )) {
+          bikesChanged = true;
           _ref?.invalidate(garageProvider);
         }
+      }
+      // Rows deleted on another phone, straight after the bikes: a bike whose
+      // total already dropped must not sit beside the ride that caused it, or
+      // deleting that ride here takes its distance off again.
+      if ((bikesChanged || !skipDownloads) &&
+          await _cloudRepository.applyRemoteDeletions(uid)) {
+        _ref?.invalidate(maintenanceProvider);
+        _ref?.invalidate(fuelLogsProvider);
+        _ref?.invalidate(userFuelLogsProvider);
+        _ref?.invalidate(riderStatsProvider);
+        _ref?.invalidate(rideHistoryProvider);
       }
       if (!skipDownloads) {
         await _resetMaintenanceMarkOnceForV20(uid);
@@ -598,10 +611,27 @@ class SyncManager {
         }
       }
 
+      var rideDeletes = await RideDao().pendingRemoteDeletions(uid);
+      var logDeletes = await MaintenanceDao().pendingRemoteDeletions(uid);
+      var fuelDeletes = await FuelLogDao().pendingRemoteDeletions(uid);
+      try {
+        await _cloudRepository.publishDeletions(uid, {
+          'rides': rideDeletes,
+          'maintenance': logDeletes,
+          'fuelLogs': fuelDeletes,
+        });
+      } catch (e, stack) {
+        // Deleting the docs now would mark these done with the other phones
+        // never told. The tombstones stay pending for the next pass.
+        reportSilently(e, stack,
+            where: 'sync.publishDeletions', onceKey: 'publishDeletions');
+        rideDeletes = logDeletes = fuelDeletes = const [];
+      }
+
       // Same for rides deleted on this device (§90.C10) — a discarded crash
       // ride, uploaded the moment crash detection fired, would otherwise
       // sit in the cloud and come back on every new device.
-      for (final rideId in await RideDao().pendingRemoteDeletions(uid)) {
+      for (final rideId in rideDeletes) {
         try {
           await _cloudRepository.deleteRideRemote(uid, rideId);
           await RideDao().markDeletionSynced(rideId);
@@ -612,7 +642,7 @@ class SyncManager {
 
       // And maintenance logs deleted here (§94.2): without this the
       // download above restored every deleted log on the next full pull.
-      for (final logId in await MaintenanceDao().pendingRemoteDeletions(uid)) {
+      for (final logId in logDeletes) {
         try {
           await _cloudRepository.deleteMaintenanceRemote(uid, logId);
           await MaintenanceDao().markDeletionSynced(logId);
@@ -623,7 +653,7 @@ class SyncManager {
       }
 
       // And fuel fill-ups deleted here, including a deleted bike's.
-      for (final logId in await FuelLogDao().pendingRemoteDeletions(uid)) {
+      for (final logId in fuelDeletes) {
         try {
           await _cloudRepository.deleteFuelLogRemote(uid, logId);
           await FuelLogDao().markDeletionSynced(logId);

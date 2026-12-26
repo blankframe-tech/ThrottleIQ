@@ -51,10 +51,15 @@ class MaintenanceDao {
   /// (§94.2). Any queued upload of them is dropped too, so the outbox can't
   /// re-create a log in Firestore after its remote delete. SyncManager
   /// deletes the remote copies and marks the tombstones synced.
-  Future<void> deleteWithTombstone(List<String> ids, {String? userId}) async {
+  ///
+  /// [deletedElsewhereAt] applies a deletion made on another phone at that
+  /// time. Receipts are left alone then: that phone already removed the ones
+  /// nothing uses, and a log pulled later may still point at this one.
+  Future<void> deleteWithTombstone(List<String> ids,
+      {String? userId, String? deletedElsewhereAt}) async {
     if (ids.isEmpty) return;
     final db = await DatabaseHelper.instance.database;
-    final now = DateTime.now().toIso8601String();
+    final now = deletedElsewhereAt ?? DateTime.now().toIso8601String();
     final refs = await _receiptRefs(db, ids);
     await db.transaction((txn) async {
       for (final id in ids) {
@@ -68,6 +73,7 @@ class MaintenanceDao {
         );
       }
     });
+    if (deletedElsewhereAt != null) return;
     await _cleanupOrphanReceipts(db, refs, userId: userId);
   }
 

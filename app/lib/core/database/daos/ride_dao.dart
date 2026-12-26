@@ -342,13 +342,20 @@ class RideDao {
   /// The rollback is keyed on the row still existing, so a repeat delete or
   /// a tombstone replay finds nothing and subtracts nothing. Floored at zero
   /// like [BikeDao.moveRideStats].
-  Future<void> deleteWithTombstone(String id, {String? userId}) async {
+  ///
+  /// [deletedElsewhereAt] applies a deletion made on another phone at that
+  /// time: the bike's own synced row already carries the subtraction, so
+  /// nothing comes off the bike here.
+  Future<void> deleteWithTombstone(String id,
+      {String? userId, String? deletedElsewhereAt}) async {
     final db = await DatabaseHelper.instance.database;
     await db.transaction((txn) async {
-      final rows = await txn.query('rides',
-          columns: ['bike_id', 'distance_m'],
-          where: "id = ? AND status = 'completed'",
-          whereArgs: [id]);
+      final rows = deletedElsewhereAt != null
+          ? const <Map<String, Object?>>[]
+          : await txn.query('rides',
+              columns: ['bike_id', 'distance_m'],
+              where: "id = ? AND status = 'completed'",
+              whereArgs: [id]);
       if (rows.isNotEmpty) {
         await txn.rawUpdate('''
           UPDATE bikes SET
@@ -371,7 +378,7 @@ class RideDao {
         {
           'id': id,
           'user_id': userId,
-          'deleted_at': DateTime.now().toIso8601String(),
+          'deleted_at': deletedElsewhereAt ?? DateTime.now().toIso8601String(),
           'synced': 0,
         },
         conflictAlgorithm: ConflictAlgorithm.replace,

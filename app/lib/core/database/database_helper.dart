@@ -430,12 +430,16 @@ class DatabaseHelper {
       final creditsExpr = hasCredits
           ? 'COALESCE((SELECT SUM(distance_m) / 1000.0 FROM detection_odometer_credits WHERE bike_id = bikes.id), 0.0)'
           : '0.0';
+      // Not a rider's edit: with the trigger on, an idle phone's old rows
+      // were stamped as edited now and replaced newer cloud copies.
+      await db.execute('DROP TRIGGER IF EXISTS bikes_touch_updated_at');
       await db.rawUpdate('''
         UPDATE bikes
         SET odometer_at_add_km = MAX(0.0, COALESCE(odometer_km, 0.0) - $creditsExpr),
             synced = 0
         WHERE odometer_at_add_km IS NULL
       ''');
+      await db.execute(_touchTriggerSql('bikes'));
     }
     if (oldVersion < 32 && newVersion >= 32) {
       await _addColumnIfMissing(
@@ -477,9 +481,10 @@ class DatabaseHelper {
   /// stats increments, a future DAO method) moves the row's edit time
   /// without each call site having to remember it. Downloads write
   /// `synced = 1`, so a pulled copy keeps the remote stamp.
-  static List<String> _touchTriggersSql() => [
-        for (final t in lwwTables)
-          '''
+  static List<String> _touchTriggersSql() =>
+      [for (final t in lwwTables) _touchTriggerSql(t)];
+
+  static String _touchTriggerSql(String t) => '''
           CREATE TRIGGER IF NOT EXISTS ${t}_touch_updated_at
           AFTER UPDATE ON $t
           WHEN NEW.synced = 0 AND NEW.updated_at IS OLD.updated_at
@@ -487,8 +492,7 @@ class DatabaseHelper {
             UPDATE $t SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
             WHERE id = NEW.id;
           END
-          ''',
-      ];
+          ''';
 
   /// v28: `updated_at` for last-writer-wins sync (C4, CrtiQue_Oct14 B10)
   /// and ride times in UTC (B13). Rewrites values only, never drops a row;

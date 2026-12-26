@@ -148,6 +148,7 @@ void main() {
           removed.add(bikeId);
           return 0;
         },
+        cloudBike: (uid, bikeId) async => null,
       );
       final purged = await service.purgeExpired('alice', now: now);
 
@@ -165,9 +166,42 @@ void main() {
       await db.update('bikes', {'archived_at': '2020-01-01T00:00:00.000'});
       final service = BikeArchiveService(
         deleteSharedRides: (uid, bikeId) async => throw StateError('offline'),
+        cloudBike: (uid, bikeId) async => null,
       );
       expect(await service.purgeExpired('alice'), 1);
       expect(await db.query('bikes'), isEmpty);
+    });
+
+    test('keeps a bike another phone unarchived, or that cannot be checked',
+        () async {
+      await seedBike('old');
+      await dao.setArchived('old', true);
+      await db.update('bikes', {'archived_at': '2020-01-01T00:00:00.000'});
+      Future<int> purge(
+              Future<Map<String, dynamic>?> Function(String, String) cloud) =>
+          BikeArchiveService(
+            deleteSharedRides: (uid, bikeId) async => fail('not archived'),
+            cloudBike: cloud,
+          ).purgeExpired('alice');
+
+      expect(await purge((_, __) async => {'id': 'old'}), 0);
+      expect(await purge((_, __) async => throw StateError('offline')), 0);
+      // Unarchived and archived again since: the 90 days start over.
+      expect(
+          await purge((_, __) async => {
+                'archived': 1,
+                'archived_at': DateTime.now().toIso8601String(),
+              }),
+          0);
+      expect(await db.query('bikes'), hasLength(1));
+      expect(await db.query('deleted_bikes'), isEmpty);
+
+      final expired = BikeArchiveService(
+        deleteSharedRides: (uid, bikeId) async => 0,
+        cloudBike: (_, __) async =>
+            {'archived': 1, 'archived_at': '2020-01-01T00:00:00.000'},
+      );
+      expect(await expired.purgeExpired('alice'), 1);
     });
   });
 

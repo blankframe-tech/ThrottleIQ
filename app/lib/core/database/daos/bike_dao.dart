@@ -429,6 +429,29 @@ class BikeDao {
     });
   }
 
+  /// Makes sure [userId] has an active bike whenever they have a rideable
+  /// one: a sync can archive or hibernate this phone's active bike, and which
+  /// bike is active is not synced. Same hand-over as [setArchived]. Returns
+  /// whether anything changed.
+  Future<bool> ensureActiveBike(String userId) async {
+    final db = await DatabaseHelper.instance.database;
+    return db.transaction((txn) async {
+      final rideable = await txn.query('bikes',
+          columns: ['id', 'is_active'],
+          where: 'user_id = ? AND $kRideableBike',
+          whereArgs: [userId],
+          orderBy: 'created_at DESC');
+      if (rideable.isEmpty || rideable.any((b) => b['is_active'] == 1)) {
+        return false;
+      }
+      await txn.update('bikes', {'is_active': 0},
+          where: 'user_id = ? AND is_active = 1', whereArgs: [userId]);
+      await txn.update('bikes', {'is_active': 1},
+          where: 'id = ?', whereArgs: [rideable.first['id']]);
+      return true;
+    });
+  }
+
   /// Moves one ride's contribution from one bike to another.
   ///
   /// Needed because auto-detected rides are attributed by guess (see

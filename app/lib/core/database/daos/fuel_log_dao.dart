@@ -54,11 +54,13 @@ class FuelLogDao {
 
   /// Deletes fill-ups locally AND records tombstones, in one transaction.
   /// Any queued upload is dropped too, so the outbox can't re-create a
-  /// fill-up in Firestore after its remote delete.
-  Future<void> deleteWithTombstone(List<String> ids, {String? userId}) async {
+  /// fill-up in Firestore after its remote delete. [deletedElsewhereAt]
+  /// applies a deletion made on another phone at that time.
+  Future<void> deleteWithTombstone(List<String> ids,
+      {String? userId, String? deletedElsewhereAt}) async {
     if (ids.isEmpty) return;
     final db = await DatabaseHelper.instance.database;
-    final now = DateTime.now().toIso8601String();
+    final now = deletedElsewhereAt ?? DateTime.now().toIso8601String();
     await db.transaction((txn) async {
       for (final id in ids) {
         await txn.delete('fuel_logs', where: 'id = ?', whereArgs: [id]);
