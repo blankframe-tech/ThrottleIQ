@@ -301,7 +301,8 @@ class _SetLastDoneSheetState extends ConsumerState<SetLastDoneSheet> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () async {
-                final km = parseLocalizedNumber(_kmCtrl.text.trim(),
+                final km = parseLocalizedDistance(
+                    _kmCtrl.text.trim(), l10n.localeName,
                     min: 0, max: 2000000);
                 if (km == null && _date == null) {
                   Navigator.of(context).pop();

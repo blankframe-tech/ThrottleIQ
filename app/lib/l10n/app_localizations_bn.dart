@@ -183,6 +183,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String speedOutlierBodyMph(int riderMph, int baselineMph) {
+    return 'এই রাইডের একটি অংশে আপনি $riderMph মাইল/ঘণ্টা গতিতে ছিলেন — এখানে রাইডাররা সাধারণত প্রায় $baselineMph মাইল/ঘণ্টা গতিতে চলে।';
+  }
+
+  @override
   String get ridingScoreLabel => 'রাইডিং স্কোর';
 
   @override
@@ -1096,6 +1101,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String get hasntJoinedYet => 'এখনো যোগ দেননি';
 
   @override
+  String get groupRideNoPosition => 'এখনো পজিশন পাওয়া যায়নি';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'পজিশন কখনকার জানা নেই';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return '$ago দেখা গেছে';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'ম্যাপে সবাইকে দেখান';
+
+  @override
   String you(Object userName) {
     return '$userName (আপনি)';
   }
@@ -1338,7 +1357,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return '\"$query\"-এর জন্য কিছু পাওয়া যায়নি।\n@ইউজারনেম, ইমেইল বা ফোরামের নাম দিয়ে চেষ্টা করুন।';
+    return '\"$query\"-এর জন্য কিছু পাওয়া যায়নি।\nনাম, @ইউজারনেম, ইমেইল বা ফোরামের নাম দিয়ে চেষ্টা করুন।';
   }
 
   @override
@@ -1409,7 +1428,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@ইউজারনেম বা ইমেইল';
+  String get usernameEmail => 'নাম, @ইউজারনেম বা ইমেইল';
 
   @override
   String get startGroupRide => 'গ্রুপ রাইড শুরু করুন';
@@ -1420,7 +1439,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => '@ইউজারনেম বা ইমেইল দিয়ে খুঁজুন';
+  String get searchByUsernameEmail => 'নাম, @ইউজারনেম বা ইমেইল দিয়ে খুঁজুন';
 
   @override
   String get noRidersFound => 'কোনো রাইডার পাওয়া যায়নি';
@@ -1620,7 +1639,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      '@ইউজারনেম বা ইমেইল দিয়ে রাইডার খুঁজুন...';
+      'নাম, @ইউজারনেম বা ইমেইল দিয়ে রাইডার খুঁজুন...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -1861,7 +1880,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String total(Object totalCost) {
-    return 'মোট: ৳$totalCost';
+    return 'মোট: $totalCost';
   }
 
   @override
@@ -1978,8 +1997,8 @@ class AppLocalizationsBn extends AppLocalizations {
       'দ্রুত দেখার জন্য আপনার মেইনটেন্যান্স কার্ডে দেখানো হবে।';
 
   @override
-  String odometerSyncedKm(Object newKm) {
-    return 'ওডোমিটার $newKm কিমিতে সিঙ্ক হয়েছে!';
+  String odometerSyncedKm(Object newKm, String unit) {
+    return 'ওডোমিটার $newKm $unitতে সিঙ্ক হয়েছে!';
   }
 
   @override
@@ -2015,13 +2034,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get enterValidPositiveNumber => 'সঠিক ধনাত্মক সংখ্যা দিন';
 
   @override
-  String kmAddedOfflineRiding(Object delta) {
-    return '+$delta কিমি যোগ হয়েছে (অফলাইন রাইড ধরা হয়েছে)';
+  String kmAddedOfflineRiding(Object delta, String unit) {
+    return '+$delta $unit যোগ হয়েছে (অফলাইন রাইড ধরা হয়েছে)';
   }
 
   @override
-  String kmReductionCalibratingBaseline(Object delta) {
-    return '$delta কিমি কমেছে (বেসলাইন ঠিক করা হচ্ছে)';
+  String kmReductionCalibratingBaseline(Object delta, String unit) {
+    return '$delta $unit কমেছে (বেসলাইন ঠিক করা হচ্ছে)';
   }
 
   @override
@@ -2103,7 +2122,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get replace => 'বদলান';
 
   @override
-  String get odometerReadingKm => 'ওডোমিটার রিডিং (কিমি)';
+  String odometerReadingKm(String unit) {
+    return 'ওডোমিটার রিডিং ($unit)';
+  }
 
   @override
   String get bikeColor => 'বাইকের রং';
@@ -2176,7 +2197,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'আর্কাইভ করলে বাইকটি আপনার গ্যারেজ ও বাইক বাছাইয়ের তালিকা থেকে লুকিয়ে যাবে। এর রাইডগুলো আপনার ইতিহাস ও পরিসংখ্যানে থাকবে, আর যেকোনো সময় আর্কাইভ থেকে ফিরিয়ে আনতে পারবেন।';
+      'আর্কাইভ করলে বাইকটি আপনার গ্যারেজ ও বাইক বাছাইয়ের তালিকা থেকে লুকিয়ে যাবে। 90 দিন পর বাইকটি, এর সব রাইড ও লগসহ স্থায়ীভাবে মুছে যাবে। তার আগে পর্যন্ত আর্কাইভ থেকে ফিরিয়ে আনতে পারবেন।';
 
   @override
   String get deleteBikeAllIts => 'বাইক ও এর সব রাইড মুছুন';
@@ -2483,7 +2504,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'আপনার লিংক খুলতে এই পাসওয়ার্ড দিতে হবে। কমপক্ষে 12 অক্ষর দিন, আর শুধু বিশ্বস্ত মানুষদের জানান। নতুন পাসওয়ার্ড দিলে পুরনোটা আর কাজ করবে না।';
+      'আপনার লিংক খুলতে এই পাসওয়ার্ড দিতে হবে। কমপক্ষে 12 অক্ষর দিন, আর শুধু বিশ্বস্ত মানুষদের জানান। নতুন পাসওয়ার্ড দিলে পুরনোটা আর কাজ করবে না। লাইভ রাইড দেখা যাবে আপনার পরের রাইড থেকে।';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'কমপক্ষে 12 অক্ষর দিন।';
@@ -2929,6 +2950,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get openSettings => 'সেটিংস খুলুন';
+
+  @override
+  String get placesCommunityNote =>
+      'এই ম্যাপ আপনার মতো রাইডাররাই বানান। আশপাশের রাইডাররা যত জায়গা যোগ করবেন, এটা তত কাজের হবে। ভালো কোনো গ্যারেজ চেনেন? যোগ করে দিন।';
+
+  @override
+  String get inviteFriendsNote =>
+      'বন্ধুদের সাথে রাইড আরও জমে। যাদের সাথে চালান, তাদের ডাকুন।';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'আমি ThrottleIQ দিয়ে রাইড রেকর্ড করি। নামিয়ে নিন, একসাথে চালাই: $url';
+  }
 
   @override
   String get noPlacesNearbyYet => 'কাছে এখনো কোনো জায়গা নেই';
@@ -4795,8 +4829,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notifImOk => 'আমি ঠিক আছি';
 
   @override
-  String notifRideDetectedTitle(String km) {
-    return 'রাইড শনাক্ত হয়েছে — $km কিমি';
+  String notifRideDetectedTitle(String km, String unit) {
+    return 'রাইড শনাক্ত হয়েছে — $km $unit';
   }
 
   @override
@@ -4833,14 +4867,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notifDigestTap => 'আপনার দিনটি দেখতে ট্যাপ করুন।';
 
   @override
-  String notifDigestSummary(int rides, String km) {
+  String notifDigestSummary(int rides, String km, String unit) {
     String _temp0 = intl.Intl.pluralLogic(
       rides,
       locale: localeName,
       other: '$ridesটি রাইড',
       one: '1টি রাইড',
     );
-    return '$_temp0, $km কিমি';
+    return '$_temp0, $km $unit';
   }
 
   @override
@@ -4945,6 +4979,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get maintDistanceUnits => 'দূরত্বের একক';
 
   @override
+  String get currencyTitle => 'মুদ্রা';
+
+  @override
+  String get currencyHint => 'শুধু চিহ্ন বদলায়, টাকার অঙ্ক বদলায় না।';
+
+  @override
   String get maintRunningCosts => 'চলার খরচ';
 
   @override
@@ -4953,7 +4993,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String maintCostPerUnit(String cost, String unit) {
-    return '≈ প্রতি $unit ৳$cost';
+    return '≈ প্রতি $unit $cost';
   }
 
   @override
@@ -4981,12 +5021,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String maintCostFromHistory(String cost) {
-    return 'লগ করা গড় ৳$cost';
+    return 'লগ করা গড় $cost';
   }
 
   @override
   String maintCostFromTypical(String cost) {
-    return 'সাধারণ ৳$cost';
+    return 'সাধারণ $cost';
   }
 
   @override
@@ -5004,7 +5044,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String rideCostEstimateNote(String distance, String perKm) {
-    return 'অনুমান · $distance কিমি, ৳$perKm/কিমি';
+    return 'অনুমান · $distance কিমি, $perKm/কিমি';
+  }
+
+  @override
+  String rideCostEstimateNoteMi(String distance, String rate) {
+    return 'অনুমান · $distance মাইল, $rate';
   }
 
   @override
@@ -5062,15 +5107,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loadOlderMessages => 'পুরনো মেসেজ লোড করুন';
 
   @override
-  String get jamLabelStart => 'আমি জ্যামে আছি';
-
-  @override
-  String get jamLabelRelease => 'জ্যাম ছেড়েছে';
-
-  @override
-  String get jamLabelBetaTag => 'বেটা';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes মিনিট রাইড';
   }
@@ -5102,8 +5138,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String autoSummaryStats(String km, int minutes, int jamMinutes) {
-    return '$km কিমি · $minutes মিনিট রাইড · $jamMinutes মিনিট জ্যামে থেমে';
+  String autoSummaryStats(String km, int minutes, int jamMinutes, String unit) {
+    return '$km $unit · $minutes মিনিট রাইড · $jamMinutes মিনিট জ্যামে থেমে';
   }
 
   @override
@@ -5512,6 +5548,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'ট্যাক্স টোকেন, ইন্সুরেন্স ও অন্য কাগজ যোগ করুন, মেয়াদ শেষের আগে মনে করিয়ে দেওয়া হবে।';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'ট্যাক্স টোকেন, ইন্সুরেন্স ও অন্য কাগজ যোগ করুন, মেয়াদ শেষের আগে মনে করিয়ে দেওয়া হবে।';
+
+  @override
   String paperworkExpiredOn(String date) {
     return '$date-এ মেয়াদ শেষ হয়েছে';
   }
@@ -5530,6 +5570,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get paperworkFitness => 'ফিটনেস সার্টিফিকেট';
 
   @override
+  String get paperworkInspection => 'ফিটনেস সার্টিফিকেট';
+
+  @override
   String get paperworkInsurance => 'ইন্সুরেন্স';
 
   @override
@@ -5537,6 +5580,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'রেজিস্ট্রেশন';
+
+  @override
+  String get paperworkRoadTax => 'ট্যাক্স টোকেন';
 
   @override
   String get paperworkTaxToken => 'ট্যাক্স টোকেন';
@@ -5747,7 +5793,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String serviceRecordTotal(int count, String total) {
-    return '$countটি ভিজিট · মোট ৳$total';
+    return '$countটি ভিজিট · মোট $total';
   }
 
   @override
@@ -6252,7 +6298,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike আর্কাইভ হয়েছে। তিন মাস পরে, $date তারিখে এটি স্থায়ীভাবে মুছে যাবে। তার আগে আপনি এটি ফিরিয়ে আনতে, এর তথ্যের একটি কপি ডাউনলোড করতে, বা এখনই মুছে ফেলতে পারবেন।';
+    return '$bike আর্কাইভ হয়েছে। তিন মাস পরে, $date তারিখে বাইকটি, এর সব রাইড ও লগসহ স্থায়ীভাবে মুছে যাবে। তার আগে আপনি এটি ফিরিয়ে আনতে, এর তথ্যের একটি কপি ডাউনলোড করতে, বা এখনই মুছে ফেলতে পারবেন।';
   }
 
   @override
@@ -6392,13 +6438,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'অতিরিক্ত গতি, হঠাৎ ব্রেক ও ক্লান্তি নিয়ে সতর্কবার্তা পান। ThrottleIQ এখনো দুর্ঘটনা ধরে না বা আপনার হয়ে কাউকে খবর দেয় না।';
-
-  @override
-  String get tourCockpitJamTitle => 'জ্যাম চিহ্নিত করুন';
-
-  @override
-  String get tourCockpitJamBody =>
-      'আটকে গেলে \"আমি জ্যামে আছি\" আর ছাড়লে \"জ্যাম ছেড়েছে\" ট্যাপ করুন; এতে জ্যাম শনাক্তকরণ আরও ভালো হয়।';
 
   @override
   String get tourAutoTitle => 'অটো ট্র্যাকিং';
@@ -6658,14 +6697,27 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fuelLitersLabel => 'লিটার';
 
   @override
+  String get fuelGallonsLabel => 'গ্যালন';
+
+  @override
   String get fuelKmAgoLabel => 'কত কিমি আগে ভরেছেন? (ঐচ্ছিক)';
+
+  @override
+  String get fuelMilesAgoLabel => 'কত মাইল আগে ভরেছেন? (ঐচ্ছিক)';
 
   @override
   String get fuelKmAgoHint =>
       'লিখতে ভুলে গেছেন? তারপর কত কিমি চালিয়েছেন দিন, ওডোমিটার সেই অনুযায়ী পিছিয়ে যাবে।';
 
   @override
+  String get fuelMilesAgoHint =>
+      'লিখতে ভুলে গেছেন? তারপর কত মাইল চালিয়েছেন দিন, ওডোমিটার সেই অনুযায়ী পিছিয়ে যাবে।';
+
+  @override
   String get unitLitre => 'লি.';
+
+  @override
+  String get unitGallon => 'গ্যালন';
 
   @override
   String get unitKmPerLitre => 'km/L';
@@ -6736,11 +6788,16 @@ class AppLocalizationsBn extends AppLocalizations {
       'লিটার, মোট দাম ও প্রতি লিটারের দাম থেকে যেকোনো দুটি দিন; বাকিটা নিজে থেকে হিসাব হবে।';
 
   @override
+  String get fuelPriceHintGallons =>
+      'গ্যালন, মোট দাম ও প্রতি গ্যালনের দাম থেকে যেকোনো দুটি দিন; বাকিটা নিজে থেকে হিসাব হবে।';
+
+  @override
   String get fuelFullTankLabel => 'ট্যাংক ফুল করা হয়েছে';
 
   @override
-  String get fuelFullTankHint =>
-      'km/L হিসাবের জন্য দরকার। আংশিক ভরলে বন্ধ রাখুন।';
+  String fuelFullTankHint(String unit) {
+    return '$unit হিসাবের জন্য দরকার। আংশিক ভরলে বন্ধ রাখুন।';
+  }
 
   @override
   String get fuelStationLabel => 'পাম্প (ঐচ্ছিক)';
@@ -6770,6 +6827,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fuelMoneyRequired => 'মোট দাম অথবা প্রতি লিটারের দাম দিন';
 
   @override
+  String get fuelMoneyRequiredGallons => 'মোট দাম অথবা প্রতি গ্যালনের দাম দিন';
+
+  @override
   String get fuelOdometerBelowEarlier =>
       'আগের একটি ফিল-আপের ওডোমিটারের চেয়ে কম';
 
@@ -6785,17 +6845,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fuelEmptyTitle => 'এখনো কোনো ফিল-আপ লগ করা হয়নি';
 
   @override
-  String get fuelEmptyBody =>
-      'প্রতিবার তেল নেওয়ার পর লগ করুন, আসল km/L ও জ্বালানি খরচ দেখতে পাবেন।';
+  String fuelEmptyBody(String unit) {
+    return 'প্রতিবার তেল নেওয়ার পর লগ করুন, আসল $unit ও জ্বালানি খরচ দেখতে পাবেন।';
+  }
 
   @override
   String get fuelPartial => 'আংশিক';
 
   @override
-  String get fuelAvgEfficiency => 'গড় km/L';
+  String fuelAvgEfficiency(String unit) {
+    return 'গড় $unit';
+  }
 
   @override
-  String get fuelLastEfficiency => 'শেষ km/L';
+  String fuelLastEfficiency(String unit) {
+    return 'শেষ $unit';
+  }
 
   @override
   String get fuelTotalSpent => 'জ্বালানি খরচ';
@@ -6804,10 +6869,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fuelTotalLiters => 'লিটার';
 
   @override
-  String get fuelCostPerKm => 'প্রতি কিমি খরচ';
+  String fuelCostPerKm(String unit) {
+    return 'প্রতি $unit খরচ';
+  }
 
   @override
   String get fuelAvgPrice => 'গড় দাম/লিটার';
+
+  @override
+  String get fuelAvgPriceGallon => 'গড় দাম/গ্যালন';
 
   @override
   String fuelFillCount(int count) {
@@ -6821,14 +6891,18 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get fuelNeedTwoFull => 'দুইবার ফুল ট্যাংক করার পর km/L দেখা যাবে।';
+  String fuelNeedTwoFull(String unit) {
+    return 'দুইবার ফুল ট্যাংক করার পর $unit দেখা যাবে।';
+  }
 
   @override
-  String get fuelCardNone => 'এখনো কোনো ফিল-আপ নেই। km/L দেখতে একটি লগ করুন।';
+  String fuelCardNone(String unit) {
+    return 'এখনো কোনো ফিল-আপ নেই। $unit দেখতে একটি লগ করুন।';
+  }
 
   @override
-  String fuelCardSummary(String efficiency, String date) {
-    return 'গড় $efficiency km/L · শেষ ফিল $date';
+  String fuelCardSummary(String efficiency, String date, String unit) {
+    return 'গড় $efficiency $unit · শেষ ফিল $date';
   }
 
   @override
@@ -6850,6 +6924,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get chartFuelCostPerKm => 'প্রতি কিমি জ্বালানি খরচ';
+
+  @override
+  String get chartFuelGallons => 'মাসিক গ্যালন';
 
   @override
   String get chartFuelLiters => 'মাসিক লিটার';
@@ -7053,7 +7130,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String simpleRidesFuelCost(String amount) {
-    return 'জ্বালানি প্রায় ৳$amount';
+    return 'জ্বালানি প্রায় $amount';
   }
 
   @override
@@ -7155,11 +7232,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get simpleBikeNearbyGarage => 'মেকানিক';
 
   @override
-  String get simpleBikeNearbyNone => '15 কিমির মধ্যে কিছু পাওয়া যায়নি।';
+  String simpleBikeNearbyNone(String distance) {
+    return '$distanceর মধ্যে কিছু পাওয়া যায়নি।';
+  }
 
   @override
-  String simpleBikeNearbyDistance(String km) {
-    return '$km কিমি দূরে';
+  String simpleBikeNearbyDistance(String km, String unit) {
+    return '$km $unit দূরে';
   }
 
   @override
@@ -7220,29 +7299,31 @@ class AppLocalizationsBn extends AppLocalizations {
   String get simpleHomeThisMonth => 'এই মাসে';
 
   @override
-  String get simpleHomeKmRidden => 'কিমি চালিয়েছেন';
+  String simpleHomeKmRidden(String unit) {
+    return '$unit চালিয়েছেন';
+  }
 
   @override
   String get simpleHomeFuelSpent => 'জ্বালানিতে খরচ';
 
   @override
-  String simpleHomeMileageGood(String kmpl) {
-    return 'মাইলেজ $kmpl km/L · ভালো';
+  String simpleHomeMileageGood(String kmpl, String unit) {
+    return 'মাইলেজ $kmpl $unit · ভালো';
   }
 
   @override
-  String simpleHomeMileageOkay(String kmpl) {
-    return 'মাইলেজ $kmpl km/L · মোটামুটি';
+  String simpleHomeMileageOkay(String kmpl, String unit) {
+    return 'মাইলেজ $kmpl $unit · মোটামুটি';
   }
 
   @override
-  String simpleHomeMileageLow(String kmpl) {
-    return 'মাইলেজ $kmpl km/L · স্বাভাবিকের চেয়ে কম';
+  String simpleHomeMileageLow(String kmpl, String unit) {
+    return 'মাইলেজ $kmpl $unit · স্বাভাবিকের চেয়ে কম';
   }
 
   @override
-  String simpleHomeMileageAverage(String kmpl) {
-    return 'আপনার স্বাভাবিক: $kmpl km/L';
+  String simpleHomeMileageAverage(String kmpl, String unit) {
+    return 'আপনার স্বাভাবিক: $kmpl $unit';
   }
 
   @override
@@ -7250,8 +7331,8 @@ class AppLocalizationsBn extends AppLocalizations {
       'মাইলেজ: এখনও যথেষ্ট তথ্য নেই। দেখতে দুইবার ফুল ট্যাংক তেল নিন।';
 
   @override
-  String simpleHomeMileageFirst(String kmpl) {
-    return 'মাইলেজ $kmpl km/L · যাচাই করতে আরও একবার ফুল ট্যাংক তেল নিন';
+  String simpleHomeMileageFirst(String kmpl, String unit) {
+    return 'মাইলেজ $kmpl $unit · যাচাই করতে আরও একবার ফুল ট্যাংক তেল নিন';
   }
 
   @override
@@ -7622,7 +7703,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'যোগ দিলে গ্রুপ ম্যাপ খোলা থাকা পর্যন্ত $name এবং এই রাইডের সবাই আপনার লাইভ লোকেশন দেখতে পাবে। শুধু পরিচিত রাইডারদের সাথে যোগ দিন।';
+    return 'যোগ দিলে গ্রুপ ম্যাপ খোলা থাকা পর্যন্ত $name এবং এই রাইডের সবাই আপনার লাইভ লোকেশন দেখতে পাবে। শুধু পরিচিত রাইডারদের সাথে যোগ দিন। আপনার নিজের রাইডও রেকর্ড হতে শুরু করবে।';
   }
 
   @override
@@ -7751,7 +7832,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get goalFamilyDesc =>
-      'পাসওয়ার্ডযুক্ত লিংক যা দেখায় আপনি কোথায় আছেন';
+      'সেটিংস > অ্যাডভান্সড থেকে পাসওয়ার্ড দিলে একটি লিংক পাবেন, যা দেখায় আপনি কোথায় আছেন';
 
   @override
   String get goalConnect => 'রাইডারদের সাথে যুক্ত হোন';
@@ -7861,7 +7942,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get bikeNotesTextHint => 'কী মনে রাখতে চান?';
 
   @override
-  String get bikeNotesCostHint => 'খরচ ৳ (ঐচ্ছিক)';
+  String bikeNotesCostHint(String currency) {
+    return 'খরচ $currency (ঐচ্ছিক)';
+  }
 
   @override
   String get bikeNotesPin => 'মেইনটেন্যান্স পাতায় পিন করুন';
@@ -7998,13 +8081,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get speedBandStopped => 'থেমে (5 কিমি/ঘণ্টার নিচে)';
 
   @override
-  String get speedBandUrban => 'শহুরে (5–50)';
+  String get speedBandStoppedMph => 'থেমে (3 মাইল/ঘণ্টার নিচে)';
 
   @override
-  String get speedBandBrisk => 'দ্রুত (50–90)';
+  String speedBandUrban(int from, int to) {
+    return 'শহুরে ($from–$to)';
+  }
 
   @override
-  String get speedBandHighway => 'খুব দ্রুত (90+)';
+  String speedBandBrisk(int from, int to) {
+    return 'দ্রুত ($from–$to)';
+  }
+
+  @override
+  String speedBandHighway(int from) {
+    return 'খুব দ্রুত ($from+)';
+  }
 
   @override
   String get analysisCornersTitle => 'বাঁক (আনুমানিক)';
@@ -8016,7 +8108,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get analysisCornersLeftRight => 'বামে / ডানে';
 
   @override
-  String get analysisCornersPerKm => 'প্রতি কিমিতে বাঁক';
+  String analysisCornersPerKm(String unit) {
+    return 'প্রতি $unitতে বাঁক';
+  }
 
   @override
   String get analysisLeaningShare => 'চলার সময়ে হেলে থাকার অংশ';
@@ -8046,7 +8140,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get skillSpeed => 'গতি শৃঙ্খলা';
 
   @override
-  String get analysisPer100Title => 'প্রতি 100 কিমিতে ঘটনা';
+  String analysisPer100Title(String unit) {
+    return 'প্রতি 100 $unitতে ঘটনা';
+  }
 
   @override
   String get analysisClimbTitle => 'চড়াই';
@@ -8239,6 +8335,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'এইমাত্র';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count সেকেন্ড আগে';
+  }
 
   @override
   String timeAgoMinutes(String count) {

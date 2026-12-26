@@ -28,6 +28,8 @@ import '../widgets/follow_button.dart';
 import '../widgets/shared_ride_feed_card.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../shared/widgets/invite_friends_button.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 part 'social_search.dart';
 part 'social_feed_tab.dart';
@@ -46,12 +48,7 @@ final _riderSearchProvider = FutureProvider.autoDispose
     .family<List<UserProfileEntity>, String>((ref, query) async {
   final q = query.trim();
   if (q.isEmpty) return const [];
-  final repo = ref.watch(profileRepositoryProvider);
-  // An email needs the exact-match query; anything else (with or without a
-  // leading @) is a username prefix. Same rule the old Find-riders sheet used.
-  final looksLikeEmail =
-      q.contains('@') && q.contains('.') && !q.startsWith('@');
-  return looksLikeEmail ? repo.searchByEmail(q) : repo.searchByUsername(q);
+  return ref.watch(profileRepositoryProvider).searchRiders(q);
 });
 
 /// The forum list the AppBar search filters, fetched once and kept for

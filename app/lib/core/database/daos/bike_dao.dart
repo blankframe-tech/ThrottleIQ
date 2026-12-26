@@ -212,7 +212,8 @@ class BikeDao {
             txn, candidateReceipts, rows.first['user_id'] as String?);
       }
       if (archived && deleteFuelLogs) {
-        await _tombstoneFuelLogs(txn, id, rows.first['user_id'] as String?);
+        await _tombstoneFuelLogs(txn, id, rows.first['user_id'] as String?,
+            DateTime.now().toIso8601String());
       }
       if (archived && wasActive) {
         final next = await txn.query('bikes',
@@ -269,13 +270,16 @@ class BikeDao {
   /// transaction re-introduces the same deadlock.
   Future<void> delete(String id) async {
     final db = await DatabaseHelper.instance.database;
+    // Also marks the fill-ups' tombstones as part of this bike's delete, see
+    // [FuelLogDao.withoutDeletedBikes].
+    final now = DateTime.now().toIso8601String();
     await db.transaction((txn) async {
       final owner = await txn.query('bikes',
           columns: ['user_id'], where: 'id = ?', whereArgs: [id]);
       // Fuel logs are tombstoned rather than just dropped, so SyncManager
       // removes their cloud copies too and a full pull can't restore them.
-      await _tombstoneFuelLogs(
-          txn, id, owner.isEmpty ? null : owner.first['user_id'] as String?);
+      await _tombstoneFuelLogs(txn, id,
+          owner.isEmpty ? null : owner.first['user_id'] as String?, now);
       final rides = await txn.query(
         'rides',
         columns: ['id'],
@@ -330,7 +334,7 @@ class BikeDao {
         {
           'id': id,
           'user_id': owner.isEmpty ? null : owner.first['user_id'] as String?,
-          'deleted_at': DateTime.now().toIso8601String(),
+          'deleted_at': now,
           'synced': 0,
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
@@ -375,10 +379,9 @@ class BikeDao {
   /// writing tombstones. Raw statements on the caller's transaction on
   /// purpose — calling FuelLogDao here would deadlock (see [delete]).
   static Future<void> _tombstoneFuelLogs(
-      Transaction txn, String bikeId, String? userId) async {
+      Transaction txn, String bikeId, String? userId, String now) async {
     final logs = await txn.query('fuel_logs',
         columns: ['id'], where: 'bike_id = ?', whereArgs: [bikeId]);
-    final now = DateTime.now().toIso8601String();
     for (final log in logs) {
       final logId = log['id'] as String;
       await txn.delete('fuel_logs', where: 'id = ?', whereArgs: [logId]);
@@ -426,6 +429,29 @@ class BikeDao {
           where: 'user_id = ?', whereArgs: [userId]);
       await txn.update('bikes', {'is_active': 1},
           where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
+  /// Makes sure [userId] has an active bike whenever they have a rideable
+  /// one: a sync can archive or hibernate this phone's active bike, and which
+  /// bike is active is not synced. Same hand-over as [setArchived]. Returns
+  /// whether anything changed.
+  Future<bool> ensureActiveBike(String userId) async {
+    final db = await DatabaseHelper.instance.database;
+    return db.transaction((txn) async {
+      final rideable = await txn.query('bikes',
+          columns: ['id', 'is_active'],
+          where: 'user_id = ? AND $kRideableBike',
+          whereArgs: [userId],
+          orderBy: 'created_at DESC');
+      if (rideable.isEmpty || rideable.any((b) => b['is_active'] == 1)) {
+        return false;
+      }
+      await txn.update('bikes', {'is_active': 0},
+          where: 'user_id = ? AND is_active = 1', whereArgs: [userId]);
+      await txn.update('bikes', {'is_active': 1},
+          where: 'id = ?', whereArgs: [rideable.first['id']]);
+      return true;
     });
   }
 

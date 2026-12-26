@@ -89,6 +89,23 @@ void main() {
     expect(result?.share, isTrue);
   });
 
+  testWidgets('a screen reader hears whether each switch is on',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await openSheet(tester,
+        stoppedAt: DateTime.now().subtract(const Duration(minutes: 47)));
+    row(String key) => tester.getSemantics(find.byKey(Key(key)));
+    expect(row('endRideCutToggle'),
+        isSemantics(isToggled: true, hasTapAction: true));
+    expect(row('endRideCutToggle').label, contains('47 min'));
+    expect(row('endRideShareToggle'),
+        isSemantics(isToggled: false, hasTapAction: true));
+    await tester.tap(find.byKey(const Key('endRideShareToggle')));
+    await tester.pump();
+    expect(row('endRideShareToggle'), isSemantics(isToggled: true));
+    semantics.dispose();
+  });
+
   testWidgets('Keep riding closes with no choice', (tester) async {
     await openSheet(tester);
     await tester.tap(find.text('Keep riding'));

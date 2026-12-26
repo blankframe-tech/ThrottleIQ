@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/services/app_modules.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/repositories/group_ride_repository.dart';
@@ -112,7 +113,9 @@ class _RideModeSelectorState extends ConsumerState<RideModeSelector> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(context.l10n.couldntStartGroupRide(e))),
+          SnackBar(
+              content: Text(context.l10n
+                  .couldntStartGroupRide(mapFirestoreError(e, context.l10n)))),
         );
     }
   }
@@ -121,10 +124,8 @@ class _RideModeSelectorState extends ConsumerState<RideModeSelector> {
     if (_busy) return;
     final groupRideId = await JoinGroupRideByCodeSheet.show(context);
     if (!mounted || groupRideId == null) return;
-    // `push`, not `go` — unlike creating a ride, joining one never starts
-    // this rider's own recording (same as accepting an invite from
-    // Notifications), so there's no redirect race to sidestep.
-    context.push('/group-ride/$groupRideId');
+    // Joining starts this rider's own recording, so `go` as when creating.
+    context.go('/group-ride/$groupRideId?start=1');
   }
 
   @override
@@ -236,41 +237,44 @@ class _ModeSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(context.shape.radiusSm),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? context.palette.primary : Colors.transparent,
+    return Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(context.shape.radiusSm),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon,
-                size: 18,
-                color: selected
-                    ? context.palette.surface
-                    : context.palette.textPrimary),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: selected
-                      ? context.palette.surface
-                      : context.palette.textPrimary,
-                ),
-              ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            decoration: BoxDecoration(
+              color: selected ? context.palette.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(context.shape.radiusSm),
             ),
-          ],
-        ),
-      ),
-    );
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon,
+                    size: 18,
+                    color: selected
+                        ? context.palette.surface
+                        : context.palette.textPrimary),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: selected
+                          ? context.palette.surface
+                          : context.palette.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ));
   }
 }
 

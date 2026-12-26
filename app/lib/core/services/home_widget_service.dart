@@ -9,8 +9,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'currency.dart';
+import '../utils/formatters/money.dart';
 import '../database/daos/bike_dao.dart';
 import '../database/daos/fuel_log_dao.dart';
+import '../i18n/app_dates.dart';
 import '../i18n/l10n_lookup.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
@@ -28,11 +31,12 @@ import '../../features/maintenance/domain/entities/fuel_log.dart';
 import '../../features/maintenance/domain/entities/maintenance_entity.dart';
 import '../../features/maintenance/presentation/maintenance_l10n.dart';
 import '../../features/maintenance/presentation/widgets/maintenance_format.dart'
-    show distLabelLong, formatTakaRate, kMaintenanceImperialPrefKey, kmToMi;
+    show distLabelLong, kMaintenanceImperialPrefKey, kmToMi;
 import '../../features/ride/data/models/ride_model.dart';
 import '../../features/ride/domain/entities/ride_entity.dart';
 import '../../features/stats/domain/charts/activity_pattern_charts.dart';
 import '../utils/rider_stats.dart';
+import 'unit_choice.dart';
 
 final homeWidgetServiceProvider = Provider<HomeWidgetService>((ref) {
   return HomeWidgetService.instance;
@@ -343,25 +347,6 @@ String formatPeakLateralG(double g) {
   return '${g.toStringAsFixed(2)} g';
 }
 
-/// Short date like `18 Dec`, using English month names and Western digits.
-String formatShortWidgetDate(DateTime dt) {
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${dt.day} ${months[dt.month - 1]}';
-}
-
 /// Fuel economy formatted in `km/L` or `mpg`.
 String formatFuelEfficiency(double? kmPerLiter, {bool imperial = false}) {
   if (kmPerLiter == null ||
@@ -378,25 +363,29 @@ String formatFuelEfficiency(double? kmPerLiter, {bool imperial = false}) {
 
 /// Fuel volume formatted as `4.2 L` or `1.1 gal`.
 String formatFuelVolume(double liters, {bool imperial = false}) {
+  final gallons = FuelUnits.gallons(imperial);
   if (liters.isNaN || liters.isInfinite || liters <= 0) {
-    return imperial ? '0 gal' : '0 L';
+    return gallons ? '0 gal' : '0 L';
   }
-  final v = imperial ? liters / FuelUnits.litresPerUsGallon : liters;
+  final v = FuelUnits.volume(liters, imperial);
   final s = v.toStringAsFixed(v >= 10 ? 1 : 2);
   final trimmed =
       s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
-  return '$trimmed ${imperial ? 'gal' : 'L'}';
+  return '$trimmed ${gallons ? 'gal' : 'L'}';
 }
 
-/// Compact taka string (`৳0`, `৳8.5`, `৳1,450`).
-String formatCurrencyCompact(double amount) {
-  if (amount.isNaN || amount.isInfinite || amount < 0.05) return '৳0';
-  if (amount < 10) return '৳${amount.toStringAsFixed(1)}';
-  return '৳${_withThousandsSeparator(amount.round())}';
-}
+/// Compact amount (`৳0`, `৳8.5`, `৳1,450`, `€17.50`).
+String formatCurrencyCompact(double amount, {String currency = kTaka}) =>
+    money(amount.isFinite && amount > 0 ? amount : 0, currency,
+        taka: (v) => v < 0.05
+            ? '0'
+            : v < 10
+                ? v.toStringAsFixed(1)
+                : _withThousandsSeparator(v.round()));
 
 /// Running fuel cost per distance (`৳3.10/km` or `৳4.99/mi`).
-String formatFuelCostPerDistance(double? costPerKm, {bool imperial = false}) {
+String formatFuelCostPerDistance(double? costPerKm,
+    {bool imperial = false, String currency = kTaka}) {
   if (costPerKm == null ||
       costPerKm.isNaN ||
       costPerKm.isInfinite ||
@@ -404,14 +393,15 @@ String formatFuelCostPerDistance(double? costPerKm, {bool imperial = false}) {
     return kWidgetPlaceholderValue;
   }
   final rate = imperial ? FuelUnits.costPerKmToPerMile(costPerKm) : costPerKm;
-  return '৳${formatTakaRate(rate)}/${imperial ? 'mi' : 'km'}';
+  return '${moneyRate(rate, currency)}/${imperial ? 'mi' : 'km'}';
 }
 
 /// One-line summary of the most recent ride (`18.4 km · 32m · 18 Dec`).
-String formatLastRideSummary(RideEntity ride, {bool imperial = false}) {
+String formatLastRideSummary(RideEntity ride, AppLocalizations l10n,
+    {bool imperial = false}) {
   final dist = formatKm(ride.distanceKm, imperial: imperial);
   final dur = ride.durationSeconds;
-  final date = formatShortWidgetDate(ride.startTime);
+  final date = l10n.shortDate(ride.startTime);
   if (dur != null && dur > 0) {
     return '$dist · ${formatDurationCompact(dur)} · $date';
   }
@@ -421,11 +411,11 @@ String formatLastRideSummary(RideEntity ride, {bool imperial = false}) {
 /// Seven-day rolling chart series ending on [now]'s day (6 days ago → today),
 /// serialised as comma-separated labels, 0..1 ratios, and rounded values.
 ({String labels, String ratios, String kms}) computeSevenDayChartData(
-  List<RideEntity> rides, {
+  List<RideEntity> rides,
+  AppLocalizations l10n, {
   DateTime? now,
   bool imperial = false,
 }) {
-  const weekdayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   final t = now ?? DateTime.now();
   final today = DateTime(t.year, t.month, t.day);
   final from = DateTime(today.year, today.month, today.day - 6);
@@ -439,7 +429,7 @@ String formatLastRideSummary(RideEntity ride, {bool imperial = false}) {
   final kms = <String>[];
   for (final p in points) {
     final d = p.date ?? today;
-    labels.add(weekdayLetters[d.weekday - 1]);
+    labels.add(l10n.weekdayLetter(d));
     final v = p.value.isFinite && p.value > 0 ? p.value : 0.0;
     final ratio = peak > 0 ? (v / peak).clamp(0.0, 1.0) : 0.0;
     ratios.add(ratio.toStringAsFixed(2));
@@ -461,9 +451,11 @@ String formatLastRideSummary(RideEntity ride, {bool imperial = false}) {
   String? lastFillLine,
   List<String> recentLines,
 }) computeFuelWidgetSnapshot(
-  List<FuelLogEntity> bikeLogs, {
+  List<FuelLogEntity> bikeLogs,
+  AppLocalizations l10n, {
   DateTime? now,
   bool imperial = false,
+  String currency = kTaka,
   int recentLimit = 3,
 }) {
   if (bikeLogs.isEmpty) {
@@ -491,9 +483,9 @@ String formatLastRideSummary(RideEntity ride, {bool imperial = false}) {
   final efficiencyById = kmPerLiterByFill(sorted);
 
   String formatRow(FuelLogEntity l) {
-    final date = formatShortWidgetDate(l.filledAt);
+    final date = l10n.shortDate(l.filledAt);
     final vol = formatFuelVolume(l.liters, imperial: imperial);
-    final cost = formatCurrencyCompact(l.totalCost);
+    final cost = formatCurrencyCompact(l.totalCost, currency: currency);
     final eff = efficiencyById[l.id];
     if (eff != null && eff.isFinite && eff > 0) {
       return '$date · $vol · $cost · ${formatFuelEfficiency(eff, imperial: imperial)}';
@@ -578,7 +570,8 @@ String _compactCheckDue(
   String dayRatios,
   String dayKms,
 }) computeAnalyticsWidgetSnapshot(
-  List<RideEntity> rides, {
+  List<RideEntity> rides,
+  AppLocalizations l10n, {
   DateTime? now,
   bool imperial = false,
 }) {
@@ -593,7 +586,8 @@ String _compactCheckDue(
     0,
     (m, r) => (r.peakLateralG ?? 0) > m ? r.peakLateralG! : m,
   );
-  final chart = computeSevenDayChartData(rides, now: t, imperial: imperial);
+  final chart =
+      computeSevenDayChartData(rides, l10n, now: t, imperial: imperial);
   return (
     weeklyKm: weeklyDistanceKm(rides, now: t),
     monthlyKm: monthlyDistanceKm(rides, now: t),
@@ -987,7 +981,8 @@ class HomeWidgetService {
   Future<void> publishAnalytics(List<RideEntity> rides) async {
     try {
       final (l10n, imperial) = await _displayPrefs();
-      final snap = computeAnalyticsWidgetSnapshot(rides, imperial: imperial);
+      final snap =
+          computeAnalyticsWidgetSnapshot(rides, l10n, imperial: imperial);
       await Future.wait([
         _save(
             kWidgetKeyMonthlyKm, formatKm(snap.monthlyKm, imperial: imperial)),
@@ -1010,7 +1005,7 @@ class HomeWidgetService {
           kWidgetKeyLastRideSummary,
           snap.lastRide == null
               ? l10n.noRidesYet
-              : formatLastRideSummary(snap.lastRide!, imperial: imperial),
+              : formatLastRideSummary(snap.lastRide!, l10n, imperial: imperial),
         ),
         _save(
           kWidgetKeyLastRideDistance,
@@ -1059,7 +1054,9 @@ class HomeWidgetService {
   }) async {
     try {
       final (l10n, imperial) = await _displayPrefs();
-      final snap = computeFuelWidgetSnapshot(bikeFuelLogs, imperial: imperial);
+      final currency = await savedCurrency();
+      final snap = computeFuelWidgetSnapshot(bikeFuelLogs, l10n,
+          imperial: imperial, currency: currency);
       final hasFills = bikeFuelLogs.isNotEmpty;
       final recent = snap.recentLines;
       await Future.wait([
@@ -1071,12 +1068,14 @@ class HomeWidgetService {
           kWidgetKeyFuelLastKml,
           formatFuelEfficiency(snap.summary.lastKmPerLiter, imperial: imperial),
         ),
-        _save(kWidgetKeyFuelMonthSpend, formatCurrencyCompact(snap.monthSpend)),
+        _save(kWidgetKeyFuelMonthSpend,
+            formatCurrencyCompact(snap.monthSpend, currency: currency)),
         _save(kWidgetKeyFuelMonthLiters,
             formatFuelVolume(snap.monthLiters, imperial: imperial)),
         _save(
           kWidgetKeyFuelCostPerKm,
-          formatFuelCostPerDistance(snap.summary.costPerKm, imperial: imperial),
+          formatFuelCostPerDistance(snap.summary.costPerKm,
+              imperial: imperial, currency: currency),
         ),
         _save(
           kWidgetKeyFuelLastFill,
@@ -1473,6 +1472,7 @@ class HomeWidgetService {
   /// on their next refresh (app start, ride save, maintenance change).
   Future<(AppLocalizations, bool)> _displayPrefs() async {
     final prefs = await SharedPreferences.getInstance();
+    readUkFuel(prefs);
     return (
       await savedL10n(),
       prefs.getBool(kMaintenanceImperialPrefKey) ?? false,

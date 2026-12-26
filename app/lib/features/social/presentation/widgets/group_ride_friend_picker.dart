@@ -10,16 +10,14 @@ import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../profile/domain/entities/user_profile_entity.dart';
 import '../../domain/utilities/group_ride_selection.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 /// Modal sheet that searches riders by @username (or exact email) and lets the
 /// rider pick between [kMinGroupRideFriends] and [kMaxGroupRideFriends] of
 /// them for a group ride.
 ///
-/// Search behaviour is lifted from the existing "Find riders" sheet in
-/// social_screen.dart — same `ProfileRepository.searchByUsername` /
-/// `searchByEmail` split on "does this look like an email", same
-/// filter-yourself-out step — so there's one search idiom in the app rather
-/// than two that drift.
+/// Search is `ProfileRepository.searchRiders`, as everywhere in the app, minus
+/// the rider themselves.
 ///
 /// Pops with the chosen riders, or `null` if the rider backed out. It never
 /// pops with an invalid selection: the confirm button is disabled until
@@ -79,14 +77,9 @@ class _GroupRideFriendPickerSheetState
     }
 
     setState(() => _loading = true);
-    final repo = ProfileRepository();
-    final looksLikeEmail =
-        q.contains('@') && q.contains('.') && !q.startsWith('@');
     List<UserProfileEntity> results;
     try {
-      results = looksLikeEmail
-          ? await repo.searchByEmail(q)
-          : await repo.searchByUsername(q);
+      results = await ProfileRepository().searchRiders(q);
     } catch (e, st) {
       reportSilently(e, st, where: 'groupRide.friendSearch');
       results = const [];
@@ -345,7 +338,7 @@ class _RiderPickTile extends StatelessWidget {
                       ),
                     ),
                     if (rider.username != null)
-                      Text(
+                      LtrText(
                         '@${rider.username}',
                         style: TextStyle(
                             fontSize: 12, color: context.palette.textSecondary),

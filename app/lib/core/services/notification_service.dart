@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:intl/intl.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../constants/sensor_constants.dart';
 import '../i18n/l10n_lookup.dart';
-import '../i18n/numeric_locale.dart';
+import '../i18n/app_dates.dart';
 import '../../l10n/app_localizations.dart';
+import '../../features/maintenance/presentation/widgets/maintenance_format.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Local notifications: crash escalation, ride-confirmation prompts, and the
 /// weekly digest.
@@ -279,8 +280,7 @@ class NotificationService {
     await _plugin.show(
       forgottenRideId,
       l10n.notifForgottenRideTitle,
-      l10n.notifForgottenRideBody(
-          DateFormat.jm(kNumericLocale).format(stoppedAt.toLocal())),
+      l10n.notifForgottenRideBody(l10n.clockTime(stoppedAt.toLocal())),
       NotificationDetails(
         android: AndroidNotificationDetails(
           ridesChannelId,
@@ -292,6 +292,13 @@ class NotificationService {
       ),
     );
   }
+
+  /// The rider's km/mi choice. Read from storage: this also runs in the
+  /// auto-tracking isolate, which has no providers.
+  Future<bool> _imperial() async =>
+      (await SharedPreferences.getInstance())
+          .getBool(kMaintenanceImperialPrefKey) ??
+      false;
 
   /// Asks which bike an auto-detected ride was on, immediately after it ends.
   ///
@@ -306,9 +313,12 @@ class NotificationService {
   }) async {
     await init();
     final l10n = await savedL10n();
+    final imperial = await _imperial();
     await _plugin.show(
       confirmPromptId,
-      l10n.notifRideDetectedTitle(distanceKm.toStringAsFixed(1)),
+      l10n.notifRideDetectedTitle(
+          inRiderUnit(distanceKm, imperial).toStringAsFixed(1),
+          distanceUnitLabel(l10n, imperial)),
       l10n.notifRideDetectedBody(bikeLabel),
       NotificationDetails(
         android: AndroidNotificationDetails(
@@ -352,8 +362,11 @@ class NotificationService {
     await init();
 
     final l10n = await savedL10n();
-    final body = StringBuffer(
-        l10n.notifDigestSummary(rideCount, distanceKm.toStringAsFixed(1)));
+    final imperial = await _imperial();
+    final body = StringBuffer(l10n.notifDigestSummary(
+        rideCount,
+        inRiderUnit(distanceKm, imperial).toStringAsFixed(1),
+        distanceUnitLabel(l10n, imperial)));
     body.write(l10n.notifDigestRideTime(rideMinutes));
     if (notRecordedCount > 0) {
       body.write(l10n.notifDigestNotRecorded(notRecordedCount));

@@ -12,6 +12,12 @@ import '../screens/onboarding_manifest.dart';
 /// text scale — still fits the step without clipping.
 const double kTourCompactHeight = 560;
 
+/// Under this the text column ignores the phone's text size: bigger text wraps
+/// to more lines and is then scaled down to fit, ending up smaller than normal
+/// text. Measured in widget tests, all 18 languages at 1.3x: smaller at 669 dp
+/// (393x873 phone), never smaller at 688 dp (412x892).
+const double kTourLargeTextHeight = 680;
+
 /// Whether the rider asked the OS to cut motion. Read in build, never cached.
 bool _reduceMotion(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -112,59 +118,65 @@ class _OnboardingSlidePageState extends State<OnboardingSlidePage>
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: SizedBox(
-                    width: textWidth,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _staggered(
-                          1,
-                          Text(
-                            slide.location.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.8,
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        _staggered(
-                          1,
-                          Text(
-                            slide.title,
-                            style: AppTypography.display(
-                                context, compact ? 19 : 22,
-                                weight: FontWeight.w800, height: 1.15),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        _staggered(
-                          1,
-                          Text(
-                            slide.subtitle,
-                            style: TextStyle(
-                              fontSize: 13,
-                              height: 1.35,
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: compact ? 10 : 14),
-                        for (var i = 0; i < slide.pointers.length; i++)
+                  child: MediaQuery(
+                    data: MediaQuery.of(context).copyWith(
+                        textScaler: innerHeight < kTourLargeTextHeight
+                            ? TextScaler.noScaling
+                            : null),
+                    child: SizedBox(
+                      width: textWidth,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                           _staggered(
-                            i + 2,
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: _PointerTile(
-                                pointer: slide.pointers[i],
-                                accent: accent,
+                            1,
+                            Text(
+                              slide.location.toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.8,
+                                color: palette.textSecondary,
                               ),
                             ),
                           ),
-                      ],
+                          const SizedBox(height: 4),
+                          _staggered(
+                            1,
+                            Text(
+                              slide.title,
+                              style: AppTypography.display(
+                                  context, compact ? 19 : 22,
+                                  weight: FontWeight.w800, height: 1.15),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          _staggered(
+                            1,
+                            Text(
+                              slide.subtitle,
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.35,
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: compact ? 10 : 14),
+                          for (var i = 0; i < slide.pointers.length; i++)
+                            _staggered(
+                              i + 2,
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _PointerTile(
+                                  pointer: slide.pointers[i],
+                                  accent: accent,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -187,7 +199,6 @@ class _PointerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final shape = context.shape;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -211,26 +222,6 @@ class _PointerTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (pointer.isBeta) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(shape.radiusSm),
-                        border: Border.all(color: palette.textSecondary),
-                      ),
-                      child: Text(
-                        context.l10n.jamLabelBetaTag,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.6,
-                          color: palette.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
               const SizedBox(height: 4),

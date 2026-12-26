@@ -4,9 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/formatters/money.dart';
+import 'currency_sheet.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../garage/domain/entities/bike_entity.dart';
@@ -19,7 +23,6 @@ import '../maintenance_l10n.dart';
 import '../providers/bike_notes_provider.dart';
 import '../providers/maintenance_provider.dart';
 import '../service_type_l10n.dart';
-import 'forecast_text.dart';
 import 'maintenance_format.dart';
 import 'odometer_sync_sheet.dart';
 import 'reset_maintenance_log_sheet.dart';
@@ -37,6 +40,7 @@ class MaintenanceSettingsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final imperial = ref.watch(maintenanceImperialProvider);
+    final currency = ref.watch(currencyProvider);
     final profile = ref.watch(maintenanceProfileProvider(bike.id)).valueOrNull;
     final alertsOn = ref.watch(maintenanceAlertsEnabledProvider);
     final perKm = ref
@@ -52,8 +56,8 @@ class MaintenanceSettingsSection extends ConsumerWidget {
       costSubtitle = l10n.maintRunningCostsEmpty;
     } else {
       final rate = imperial ? FuelUnits.costPerKmToPerMile(perKm) : perKm;
-      costSubtitle =
-          l10n.maintCostPerUnit(formatTakaRate(rate), imperial ? 'mi' : 'km');
+      costSubtitle = l10n.maintCostPerUnit(
+          moneyRate(rate, currency), imperial ? 'mi' : 'km');
     }
 
     return Column(
@@ -146,6 +150,13 @@ class MaintenanceSettingsSection extends ConsumerWidget {
                   onChanged: (v) =>
                       ref.read(maintenanceImperialProvider.notifier).set(v),
                 ),
+              ),
+              const _TileDivider(),
+              _SettingsTile(
+                icon: Icons.currency_exchange,
+                title: '${l10n.currencyTitle}: ${currencyLabel(currency)}',
+                subtitle: l10n.currencyHint,
+                onTap: () => CurrencySheet.show(context),
               ),
             ],
           ),
@@ -329,6 +340,7 @@ Future<void> exportServiceRecord(
     BuildContext context, WidgetRef ref, BikeEntity bike) async {
   final l10n = context.l10n;
   final imperial = ref.read(maintenanceImperialProvider);
+  final currency = ref.read(currencyProvider);
   final messenger = ScaffoldMessenger.of(context);
   try {
     final logs = await ref.read(maintenanceProvider(bike.id).future);
@@ -344,7 +356,7 @@ Future<void> exportServiceRecord(
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     final total =
         totalSpend(logs) + notes.fold<double>(0, (a, n) => a + n.cost!);
-    String fmtDate(DateTime d) => longDate(context, d);
+    String fmtDate(DateTime d) => l10n.longDate(d);
     final font = pw.Font.ttf(
         await rootBundle.load('assets/fonts/NotoSansBengali-Variable.ttf'));
     final uid = ref.read(currentUserProvider)?.uid;
@@ -352,6 +364,7 @@ Future<void> exportServiceRecord(
     final bytes = await buildServiceRecordPdf(
       visits: visits,
       baseFont: font,
+      currency: currency,
       otherRows: [
         for (final n in notes) OtherRecordRow(n.spentAt, n.text, n.cost!),
       ],
@@ -370,8 +383,8 @@ Future<void> exportServiceRecord(
         colWork: l10n.serviceRecordColWork,
         colShop: l10n.serviceRecordColShop,
         colCost: l10n.serviceRecordColCost,
-        totalLine:
-            l10n.serviceRecordTotal(visits.length, groupThousands(total)),
+        totalLine: l10n.serviceRecordTotal(
+            visits.length, moneyForPdf(total, currency, taka: groupThousands)),
         footer: l10n.serviceRecordFooter,
         formatDate: fmtDate,
         formatKm: (km) => distLabelLong(km, imperial),

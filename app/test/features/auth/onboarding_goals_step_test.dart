@@ -8,7 +8,6 @@ import 'package:throttleiq/core/theme/theme_style_provider.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/auth/presentation/screens/onboarding_manifest.dart';
 import 'package:throttleiq/features/auth/presentation/screens/onboarding_screen.dart';
-import 'package:throttleiq/features/ride/presentation/providers/jam_label_provider.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
 
@@ -25,7 +24,6 @@ void main() {
       ProviderScope(
         overrides: [
           currentUserProvider.overrideWith((ref) => null),
-          canLabelJamsProvider.overrideWith((ref) => false),
         ],
         child: MaterialApp(
           theme: AppTheme.build(AppAppearance.defaultAppearance),

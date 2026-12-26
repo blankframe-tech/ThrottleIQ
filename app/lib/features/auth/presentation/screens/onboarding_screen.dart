@@ -11,6 +11,7 @@ import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/bike_catalog.dart';
 import '../../../../shared/widgets/brand_model_field.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
+import '../../../profile/domain/rider_names.dart';
 import '../../../profile/presentation/screens/edit_profile_screen.dart';
 import '../../../profile/presentation/widgets/module_goals_picker.dart';
 import '../providers/auth_provider.dart';
@@ -19,7 +20,6 @@ import 'onboarding_manifest.dart';
 import 'onboarding_tour_provider.dart';
 import '../widgets/onboarding_slide_page.dart';
 import '../widgets/tour_floating_banner.dart';
-import '../../../ride/presentation/providers/jam_label_provider.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/utils/parse_localized_number.dart';
@@ -74,6 +74,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool _loading = false;
   String? _usernameError;
 
+  /// The rider typed their own handle: stop following the name.
+  bool _usernameEdited = false;
+
   /// 0 = name/username form, 1 = add-bike form, 2 = goals picker,
   /// 3+ = tour slide (index 3 → slide 0).
   int _step = 0;
@@ -98,7 +101,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (user != null) {
       // Google and Apple sign-in already know the name.
       _nameCtrl.text = user.displayName ?? '';
-      _usernameCtrl.text = defaultUsername();
+      _usernameCtrl.text = defaultUsername(user.displayName);
     }
   }
 
@@ -128,7 +131,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         // Step 0: claim @handle + set display name
         final notifier = ref.read(authNotifierProvider.notifier);
         try {
-          await notifier.claimUsername(_usernameCtrl.text.trim());
+          final username = _usernameCtrl.text.trim();
+          if (_usernameEdited) {
+            await notifier.claimUsername(username);
+          } else {
+            // Shown on Back, and claimed again as is.
+            _usernameCtrl.text =
+                await notifier.claimSuggestedUsername(username) ?? username;
+            _usernameEdited = true;
+          }
         } on UsernameTakenException {
           setState(() {
             _loading = false;
@@ -452,6 +463,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           controller: _nameCtrl,
           style: TextStyle(color: context.palette.textPrimary),
           textInputAction: TextInputAction.next,
+          onChanged: (name) {
+            if (!_usernameEdited) _usernameCtrl.text = defaultUsername(name);
+          },
           decoration: InputDecoration(
             labelText: context.l10n.fullName,
             hintText: context.l10n.eGRahimHossain,
@@ -462,6 +476,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: 12),
         TextFormField(
           controller: _usernameCtrl,
+          onChanged: (_) => _usernameEdited = true,
           style: TextStyle(color: context.palette.textPrimary),
           decoration: InputDecoration(
             labelText: context.l10n.username,
@@ -537,7 +552,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget _buildTour() {
     final slides = onboardingSlides(
       context.l10n,
-      showJamLabelling: ref.watch(canLabelJamsProvider),
       modules: ref.watch(appModulesProvider),
     );
     // A module turned off on a "Show me" trip to Settings shrinks the list

@@ -183,6 +183,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String speedOutlierBodyMph(int riderMph, int baselineMph) {
+    return 'You hit $riderMph mph on part of this ride — riders here are usually around $baselineMph mph.';
+  }
+
+  @override
   String get ridingScoreLabel => 'Riding score';
 
   @override
@@ -1095,6 +1100,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hasntJoinedYet => 'Hasn\'t joined yet';
 
   @override
+  String get groupRideNoPosition => 'no position yet';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'position age unknown';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return 'last seen $ago';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'Show everyone on the map';
+
+  @override
   String you(Object userName) {
     return '$userName (you)';
   }
@@ -1349,7 +1368,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return 'Nothing found for \"$query\".\nTry a @username, an email, or a forum name.';
+    return 'Nothing found for \"$query\".\nTry a name, a @username, an email, or a forum name.';
   }
 
   @override
@@ -1432,7 +1451,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@username or email';
+  String get usernameEmail => 'Name, @username or email';
 
   @override
   String get startGroupRide => 'Start group ride';
@@ -1443,7 +1462,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => 'Search by @username or email';
+  String get searchByUsernameEmail => 'Search by name, @username or email';
 
   @override
   String get noRidersFound => 'No riders found';
@@ -1654,7 +1673,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sayHi => 'Say hi!';
 
   @override
-  String get searchRiderByUsername => 'Search rider by @username or email...';
+  String get searchRiderByUsername =>
+      'Search rider by name, @username or email...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -1785,7 +1805,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'e.g. Octane 95, 12L fill-up, Jamuna oil...';
+  String get eGOctane95 => 'e.g. Octane 95, 12L fill-up, pump near home...';
 
   @override
   String get eGUsedMotul => 'e.g. Used Motul 10W40...';
@@ -1895,7 +1915,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String total(Object totalCost) {
-    return 'Total: ৳$totalCost';
+    return 'Total: $totalCost';
   }
 
   @override
@@ -2011,8 +2031,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Visible on your maintenance card for quick reference.';
 
   @override
-  String odometerSyncedKm(Object newKm) {
-    return 'Odometer synced to $newKm km!';
+  String odometerSyncedKm(Object newKm, String unit) {
+    return 'Odometer synced to $newKm $unit!';
   }
 
   @override
@@ -2047,13 +2067,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterValidPositiveNumber => 'Enter valid positive number';
 
   @override
-  String kmAddedOfflineRiding(Object delta) {
-    return '+$delta km added (offline riding accounted for)';
+  String kmAddedOfflineRiding(Object delta, String unit) {
+    return '+$delta $unit added (offline riding accounted for)';
   }
 
   @override
-  String kmReductionCalibratingBaseline(Object delta) {
-    return '$delta km reduction (calibrating baseline)';
+  String kmReductionCalibratingBaseline(Object delta, String unit) {
+    return '$delta $unit reduction (calibrating baseline)';
   }
 
   @override
@@ -2134,7 +2154,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get replace => 'Replace';
 
   @override
-  String get odometerReadingKm => 'Odometer reading (km)';
+  String odometerReadingKm(String unit) {
+    return 'Odometer reading ($unit)';
+  }
 
   @override
   String get bikeColor => 'Bike color';
@@ -2206,7 +2228,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'Archiving hides this bike from your garage and bike pickers. Its rides stay in your history and stats, and you can unarchive it any time.';
+      'Archiving hides this bike from your garage and bike pickers. After 90 days, the bike and all its rides and logs are permanently deleted. You can unarchive it until then.';
 
   @override
   String get deleteBikeAllIts => 'Delete bike and all its rides';
@@ -2397,8 +2419,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goodBioGetsMore => 'A good bio gets you more followers.';
 
   @override
-  String get eGFzS =>
-      'e.g. \"FZ-S rider from Dhaka. Weekend tourer. Coffee & corners.\"';
+  String get eGFzS => 'e.g. \"FZ-S rider. Weekend tourer. Coffee & corners.\"';
 
   @override
   String get saveBio => 'Save bio';
@@ -2511,7 +2532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off.';
+      'Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off. Your rides show up live from the next one you start.';
 
   @override
   String get publicLiveLinkPasswordTooShort => 'Use at least 12 characters.';
@@ -2954,6 +2975,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSettings => 'Open Settings';
+
+  @override
+  String get placesCommunityNote =>
+      'This map is built by riders like you. The more riders near you add places, the better it gets. Know a good garage? Add it.';
+
+  @override
+  String get inviteFriendsNote =>
+      'Riding is better with friends. Invite the people you ride with.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'I record my rides with ThrottleIQ. Get it and ride with me: $url';
+  }
 
   @override
   String get noPlacesNearbyYet => 'No places nearby yet';
@@ -3406,7 +3440,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeName => 'Route name';
 
   @override
-  String get eGDhakaMawa => 'e.g. Dhaka – Mawa morning run';
+  String get eGDhakaMawa => 'e.g. Morning run to the coast';
 
   @override
   String get giveRouteName => 'Give the route a name';
@@ -4850,8 +4884,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifImOk => 'I\'m OK';
 
   @override
-  String notifRideDetectedTitle(String km) {
-    return 'Ride detected — $km km';
+  String notifRideDetectedTitle(String km, String unit) {
+    return 'Ride detected — $km $unit';
   }
 
   @override
@@ -4888,14 +4922,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifDigestTap => 'Tap to see your day.';
 
   @override
-  String notifDigestSummary(int rides, String km) {
+  String notifDigestSummary(int rides, String km, String unit) {
     String _temp0 = intl.Intl.pluralLogic(
       rides,
       locale: localeName,
       other: '$rides rides',
       one: '1 ride',
     );
-    return '$_temp0, $km km';
+    return '$_temp0, $km $unit';
   }
 
   @override
@@ -4998,6 +5032,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maintDistanceUnits => 'Distance units';
 
   @override
+  String get currencyTitle => 'Currency';
+
+  @override
+  String get currencyHint =>
+      'Changes the symbol only. Amounts are not converted.';
+
+  @override
   String get maintRunningCosts => 'Running costs';
 
   @override
@@ -5006,7 +5047,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String maintCostPerUnit(String cost, String unit) {
-    return '≈ ৳$cost per $unit';
+    return '≈ $cost per $unit';
   }
 
   @override
@@ -5034,12 +5075,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String maintCostFromHistory(String cost) {
-    return 'avg ৳$cost logged';
+    return 'avg $cost logged';
   }
 
   @override
   String maintCostFromTypical(String cost) {
-    return 'typical ৳$cost';
+    return 'typical $cost';
   }
 
   @override
@@ -5057,7 +5098,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rideCostEstimateNote(String distance, String perKm) {
-    return 'Estimate · $distance km at ৳$perKm/km';
+    return 'Estimate · $distance km at $perKm/km';
+  }
+
+  @override
+  String rideCostEstimateNoteMi(String distance, String rate) {
+    return 'Estimate · $distance mi at $rate';
   }
 
   @override
@@ -5115,15 +5161,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadOlderMessages => 'Load older messages';
 
   @override
-  String get jamLabelStart => 'I\'m in a jam';
-
-  @override
-  String get jamLabelRelease => 'Jam released';
-
-  @override
-  String get jamLabelBetaTag => 'BETA';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes min riding';
   }
@@ -5155,8 +5192,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String autoSummaryStats(String km, int minutes, int jamMinutes) {
-    return '$km km · $minutes min riding · $jamMinutes min stopped in traffic';
+  String autoSummaryStats(String km, int minutes, int jamMinutes, String unit) {
+    return '$km $unit · $minutes min riding · $jamMinutes min stopped in traffic';
   }
 
   @override
@@ -5565,6 +5602,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add your tax token, insurance and other papers to be reminded before they expire.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'Add your road tax, insurance and other papers to be reminded before they expire.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return 'Expired on $date';
   }
@@ -5583,6 +5624,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paperworkFitness => 'Fitness certificate';
 
   @override
+  String get paperworkInspection => 'Vehicle inspection';
+
+  @override
   String get paperworkInsurance => 'Insurance';
 
   @override
@@ -5590,6 +5634,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'Registration';
+
+  @override
+  String get paperworkRoadTax => 'Road tax';
 
   @override
   String get paperworkTaxToken => 'Tax token';
@@ -5806,7 +5853,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count visits',
       one: '1 visit',
     );
-    return '$_temp0 · ৳$total in total';
+    return '$_temp0 · $total in total';
   }
 
   @override
@@ -6328,7 +6375,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike is archived. It will be permanently deleted on $date, three months from now. Until then you can unarchive it, download a copy of its data, or delete it now.';
+    return '$bike is archived. On $date, three months from now, the bike and all its rides and logs will be permanently deleted. Until then you can unarchive it, download a copy of its data, or delete it now.';
   }
 
   @override
@@ -6468,13 +6515,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'Get warned about overspeed, hard braking and fatigue. ThrottleIQ does not detect crashes or contact anyone for you yet.';
-
-  @override
-  String get tourCockpitJamTitle => 'Label traffic jams';
-
-  @override
-  String get tourCockpitJamBody =>
-      'Tap \"I\'m in a jam\" when you get stuck and \"Jam released\" when it clears, to help train jam detection.';
 
   @override
   String get tourAutoTitle => 'Auto tracking';
@@ -6734,14 +6774,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fuelLitersLabel => 'Litres';
 
   @override
+  String get fuelGallonsLabel => 'Gallons';
+
+  @override
   String get fuelKmAgoLabel => 'Filled how many km ago? (optional)';
+
+  @override
+  String get fuelMilesAgoLabel => 'Filled how many miles ago? (optional)';
 
   @override
   String get fuelKmAgoHint =>
       'Forgot to log it? Enter the km ridden since and the odometer is set back.';
 
   @override
+  String get fuelMilesAgoHint =>
+      'Forgot to log it? Enter the miles ridden since and the odometer is set back.';
+
+  @override
   String get unitLitre => 'L';
+
+  @override
+  String get unitGallon => 'gal';
 
   @override
   String get unitKmPerLitre => 'km/L';
@@ -6812,11 +6865,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Fill any two of litres, total paid and price per litre; the third is worked out.';
 
   @override
+  String get fuelPriceHintGallons =>
+      'Fill any two of gallons, total paid and price per gallon; the third is worked out.';
+
+  @override
   String get fuelFullTankLabel => 'Filled to full';
 
   @override
-  String get fuelFullTankHint =>
-      'Needed for km/L. Turn off for a partial top-up.';
+  String fuelFullTankHint(String unit) {
+    return 'Needed for $unit. Turn off for a partial top-up.';
+  }
 
   @override
   String get fuelStationLabel => 'Station (optional)';
@@ -6847,6 +6905,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fuelMoneyRequired => 'Enter the total or the price per litre';
 
   @override
+  String get fuelMoneyRequiredGallons =>
+      'Enter the total or the price per gallon';
+
+  @override
   String get fuelOdometerBelowEarlier =>
       'Lower than an earlier fill-up\'s odometer';
 
@@ -6862,17 +6924,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fuelEmptyTitle => 'No fill-ups logged yet';
 
   @override
-  String get fuelEmptyBody =>
-      'Log each fill-up to see your real km/L and fuel spend.';
+  String fuelEmptyBody(String unit) {
+    return 'Log each fill-up to see your real $unit and fuel spend.';
+  }
 
   @override
   String get fuelPartial => 'Partial';
 
   @override
-  String get fuelAvgEfficiency => 'Avg km/L';
+  String fuelAvgEfficiency(String unit) {
+    return 'Avg $unit';
+  }
 
   @override
-  String get fuelLastEfficiency => 'Last km/L';
+  String fuelLastEfficiency(String unit) {
+    return 'Last $unit';
+  }
 
   @override
   String get fuelTotalSpent => 'Fuel spend';
@@ -6881,10 +6948,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fuelTotalLiters => 'Litres';
 
   @override
-  String get fuelCostPerKm => 'Cost per km';
+  String fuelCostPerKm(String unit) {
+    return 'Cost per $unit';
+  }
 
   @override
   String get fuelAvgPrice => 'Avg price/L';
+
+  @override
+  String get fuelAvgPriceGallon => 'Avg price/gal';
 
   @override
   String fuelFillCount(int count) {
@@ -6898,14 +6970,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fuelNeedTwoFull => 'km/L shows up after two full-tank fill-ups.';
+  String fuelNeedTwoFull(String unit) {
+    return '$unit shows up after two full-tank fill-ups.';
+  }
 
   @override
-  String get fuelCardNone => 'No fill-ups yet. Log one to track km/L.';
+  String fuelCardNone(String unit) {
+    return 'No fill-ups yet. Log one to track $unit.';
+  }
 
   @override
-  String fuelCardSummary(String efficiency, String date) {
-    return 'Avg $efficiency km/L · last fill $date';
+  String fuelCardSummary(String efficiency, String date, String unit) {
+    return 'Avg $efficiency $unit · last fill $date';
   }
 
   @override
@@ -6927,6 +7003,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chartFuelCostPerKm => 'Fuel cost per km';
+
+  @override
+  String get chartFuelGallons => 'Gallons per month';
 
   @override
   String get chartFuelLiters => 'Litres per month';
@@ -7130,7 +7209,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String simpleRidesFuelCost(String amount) {
-    return 'Fuel about ৳$amount';
+    return 'Fuel about $amount';
   }
 
   @override
@@ -7232,11 +7311,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get simpleBikeNearbyGarage => 'Mechanics';
 
   @override
-  String get simpleBikeNearbyNone => 'None found within 15 km.';
+  String simpleBikeNearbyNone(String distance) {
+    return 'None found within $distance.';
+  }
 
   @override
-  String simpleBikeNearbyDistance(String km) {
-    return '$km km away';
+  String simpleBikeNearbyDistance(String km, String unit) {
+    return '$km $unit away';
   }
 
   @override
@@ -7297,29 +7378,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get simpleHomeThisMonth => 'This month';
 
   @override
-  String get simpleHomeKmRidden => 'km ridden';
+  String simpleHomeKmRidden(String unit) {
+    return '$unit ridden';
+  }
 
   @override
   String get simpleHomeFuelSpent => 'spent on fuel';
 
   @override
-  String simpleHomeMileageGood(String kmpl) {
-    return 'Mileage $kmpl km/L · good';
+  String simpleHomeMileageGood(String kmpl, String unit) {
+    return 'Mileage $kmpl $unit · good';
   }
 
   @override
-  String simpleHomeMileageOkay(String kmpl) {
-    return 'Mileage $kmpl km/L · okay';
+  String simpleHomeMileageOkay(String kmpl, String unit) {
+    return 'Mileage $kmpl $unit · okay';
   }
 
   @override
-  String simpleHomeMileageLow(String kmpl) {
-    return 'Mileage $kmpl km/L · lower than usual';
+  String simpleHomeMileageLow(String kmpl, String unit) {
+    return 'Mileage $kmpl $unit · lower than usual';
   }
 
   @override
-  String simpleHomeMileageAverage(String kmpl) {
-    return 'Your usual: $kmpl km/L';
+  String simpleHomeMileageAverage(String kmpl, String unit) {
+    return 'Your usual: $kmpl $unit';
   }
 
   @override
@@ -7327,8 +7410,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mileage: not enough data yet. Fill the tank full twice to see it.';
 
   @override
-  String simpleHomeMileageFirst(String kmpl) {
-    return 'Mileage $kmpl km/L · one more full tank to judge it';
+  String simpleHomeMileageFirst(String kmpl, String unit) {
+    return 'Mileage $kmpl $unit · one more full tank to judge it';
   }
 
   @override
@@ -7696,7 +7779,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'Joining shares your live location with $name and everyone else on this ride while the group map is open. Only join riders you know.';
+    return 'Joining shares your live location with $name and everyone else on this ride while the group map is open. Only join riders you know. Your own ride starts recording too.';
   }
 
   @override
@@ -7823,7 +7906,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalFamily => 'Share rides live with family';
 
   @override
-  String get goalFamilyDesc => 'A password link that shows where you are';
+  String get goalFamilyDesc =>
+      'Set a password in Settings > Advanced to get a link that shows where you are';
 
   @override
   String get goalConnect => 'Connect with riders';
@@ -7932,7 +8016,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bikeNotesTextHint => 'What do you want to remember?';
 
   @override
-  String get bikeNotesCostHint => 'Cost in ৳ (optional)';
+  String bikeNotesCostHint(String currency) {
+    return 'Cost in $currency (optional)';
+  }
 
   @override
   String get bikeNotesPin => 'Pin to the maintenance page';
@@ -8069,13 +8155,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speedBandStopped => 'Stopped (under 5 km/h)';
 
   @override
-  String get speedBandUrban => 'Urban (5–50)';
+  String get speedBandStoppedMph => 'Stopped (under 3 mph)';
 
   @override
-  String get speedBandBrisk => 'Brisk (50–90)';
+  String speedBandUrban(int from, int to) {
+    return 'Urban ($from–$to)';
+  }
 
   @override
-  String get speedBandHighway => 'Fast (90+)';
+  String speedBandBrisk(int from, int to) {
+    return 'Brisk ($from–$to)';
+  }
+
+  @override
+  String speedBandHighway(int from) {
+    return 'Fast ($from+)';
+  }
 
   @override
   String get analysisCornersTitle => 'Corners (estimate)';
@@ -8087,7 +8182,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analysisCornersLeftRight => 'Left / right';
 
   @override
-  String get analysisCornersPerKm => 'Corners per km';
+  String analysisCornersPerKm(String unit) {
+    return 'Corners per $unit';
+  }
 
   @override
   String get analysisLeaningShare => 'Moving time spent leaning';
@@ -8117,7 +8214,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skillSpeed => 'Speed discipline';
 
   @override
-  String get analysisPer100Title => 'Events per 100 km';
+  String analysisPer100Title(String unit) {
+    return 'Events per 100 $unit';
+  }
 
   @override
   String get analysisClimbTitle => 'Climbing';
@@ -8312,6 +8411,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'just now';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '${count}s ago';
+  }
 
   @override
   String timeAgoMinutes(String count) {

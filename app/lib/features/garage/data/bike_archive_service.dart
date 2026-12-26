@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/cloud/cloud_repository.dart';
 import '../../../core/database/daos/bike_dao.dart';
 import '../../../core/database/daos/fuel_log_dao.dart';
 import '../../../core/database/daos/maintenance_dao.dart';
@@ -45,19 +46,25 @@ class BikeArchiveService {
     MaintenanceDao? maintenance,
     FuelLogDao? fuel,
     Future<int> Function(String uid, String bikeId)? deleteSharedRides,
+    Future<Map<String, dynamic>?> Function(String uid, String bikeId)?
+        cloudBike,
   })  : _bikes = bikes ?? BikeDao(),
         _rides = rides ?? RideDao(),
         _maintenance = maintenance ?? MaintenanceDao(),
         _fuel = fuel ?? FuelLogDao(),
         _deleteSharedRides = deleteSharedRides ??
             ((uid, bikeId) =>
-                RideShareRepository().deleteSharedRidesForBike(uid, bikeId));
+                RideShareRepository().deleteSharedRidesForBike(uid, bikeId)),
+        _cloudBike = cloudBike ??
+            ((uid, bikeId) => CloudRepository().bikeFromServer(uid, bikeId));
 
   final BikeDao _bikes;
   final RideDao _rides;
   final MaintenanceDao _maintenance;
   final FuelLogDao _fuel;
   final Future<int> Function(String uid, String bikeId) _deleteSharedRides;
+  final Future<Map<String, dynamic>?> Function(String uid, String bikeId)
+      _cloudBike;
 
   /// Archives [bike], first removing whatever [cleanup] asks for. The shared
   /// rides live in Firestore, so they go first: if that fails nothing is
@@ -91,6 +98,11 @@ class BikeArchiveService {
   /// Deletes [userId]'s archived bikes whose retention has run out. Returns
   /// how many were deleted. Never throws: a failure is logged and the bike is
   /// tried again on the next start.
+  ///
+  /// The purge also deletes the cloud copy, so the server is asked first: a
+  /// bike the rider unarchived (or archived again later) on another phone is
+  /// kept, and so is any bike while the server can't be reached. A bike the
+  /// server doesn't have goes by this phone's date alone.
   Future<int> purgeExpired(String userId, {DateTime? now}) async {
     var purged = 0;
     try {
@@ -98,6 +110,14 @@ class BikeArchiveService {
       final rows = await _bikes.getExpiredArchived(userId, cutoff);
       for (final row in rows) {
         try {
+          final cloud = await _cloudBike(userId, row['id'] as String);
+          if (cloud != null) {
+            final since = DateTime.tryParse('${cloud['archived_at']}');
+            if (cloud['archived'] != 1 ||
+                (since != null && !since.isBefore(cutoff))) {
+              continue;
+            }
+          }
           try {
             await _deleteSharedRides(userId, row['id'] as String);
           } catch (e) {

@@ -38,7 +38,8 @@ class RideShareRepository {
   // for FirebaseFirestore.instance).
   late final CloudinaryUploadService _uploadService = CloudinaryUploadService();
   late final FollowRepository _followRepository = FollowRepository();
-  late final PrivacyZoneSalt _privacySalt = PrivacyZoneSalt();
+  late final PrivacyZoneSalt _privacySalt =
+      PrivacyZoneSalt(firestore: _firestore);
 
   /// Uploads a rider-taken ride/bike photo (via Cloudinary — see
   /// [CloudinaryUploadService]) and returns its public URL.
@@ -68,6 +69,7 @@ class RideShareRepository {
     required DateTime rideDate,
     required double distanceKm,
     required int durationSeconds,
+    int? movingSeconds,
     required double maxSpeedKmh,
     required List<LatLng> polyline,
     required String? mapSnapshotUrl,
@@ -111,6 +113,7 @@ class RideShareRepository {
       rideDate: rideDate,
       distanceKm: distanceKm,
       durationSeconds: durationSeconds,
+      movingSeconds: movingSeconds,
       maxSpeedKmh: maxSpeedKmh,
       polyline: clippedPolyline,
       mapSnapshotUrl: mapSnapshotUrl,
@@ -139,7 +142,17 @@ class RideShareRepository {
       data.remove('upvotes');
       data.remove('downvotes');
     }
-    await docRef.set(data, SetOptions(merge: true));
+    try {
+      await docRef.set(data, SetOptions(merge: true));
+    } on FirebaseException catch (e) {
+      // Rules from before `movingSeconds` refuse the whole share for it: post
+      // without it, and the average covers the whole ride as it used to.
+      if (e.code != 'permission-denied' ||
+          data.remove('movingSeconds') == null) {
+        rethrow;
+      }
+      await docRef.set(data, SetOptions(merge: true));
+    }
 
     return rideId;
   }

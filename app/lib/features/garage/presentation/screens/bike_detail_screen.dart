@@ -8,6 +8,10 @@ import '../../../maintenance/presentation/screens/maintenance_screen.dart';
 import '../providers/garage_provider.dart';
 import '../widgets/bike_photo.dart';
 import '../widgets/bike_remove_dialogs.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 /// What `/home/profile/:bikeId` opens. A live or hibernated bike lands on its
 /// Maintenance page (#313); only an archived bike (opened from the garage's
@@ -19,6 +23,7 @@ class BikeDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     // allBikesProvider, not garageProvider: garage leaves archived and
     // hibernated bikes out. Falls back to the garage while that list loads.
     final bikes = ref.watch(allBikesProvider).valueOrNull ??
@@ -86,8 +91,9 @@ class BikeDetailScreen extends ConsumerWidget {
               children: [
                 StatCard(
                   label: context.l10n.totalDistance,
-                  value: bike.totalDistanceKm.toStringAsFixed(1),
-                  unit: 'km',
+                  value: inRiderUnit(bike.totalDistanceKm, imperial)
+                      .toStringAsFixed(1),
+                  unit: SpeedFormatter.distanceUnit(imperial),
                   icon: Icons.route,
                   isPrimary: true,
                 ),

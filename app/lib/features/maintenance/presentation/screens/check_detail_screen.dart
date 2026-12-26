@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../maintenance_l10n.dart';
@@ -28,6 +30,7 @@ class CheckDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final imperial = ref.watch(maintenanceImperialProvider);
+    final currency = ref.watch(currencyProvider);
     final configs =
         ref.watch(maintenanceConfigProvider(bikeId)).valueOrNull ?? const [];
     final config = configs.where((c) => c.key == checkKey).firstOrNull;
@@ -272,7 +275,7 @@ class CheckDetailScreen extends ConsumerWidget {
                         if ((l.shopName ?? '').isNotEmpty) l.shopName!,
                       ].join(' · ')),
                       trailing: l.cost != null
-                          ? Text('৳${formatTaka(l.cost!)}',
+                          ? Text(money(l.cost!, currency),
                               style:
                                   const TextStyle(fontWeight: FontWeight.w700))
                           : null,
@@ -286,9 +289,12 @@ class CheckDetailScreen extends ConsumerWidget {
             const SizedBox(height: 10),
             Text(
               l10n.costTrend(
-                '৳${formatTaka(priced.last.cost!)}',
-                '৳${formatTaka(priced.first.cost!)}',
-                '৳${formatTaka(priced.map((l) => l.cost!).reduce((a, b) => a + b) / priced.length)}',
+                money(priced.last.cost!, currency),
+                money(priced.first.cost!, currency),
+                money(
+                    priced.map((l) => l.cost!).reduce((a, b) => a + b) /
+                        priced.length,
+                    currency),
               ),
               style:
                   TextStyle(fontSize: 12, color: context.palette.textSecondary),

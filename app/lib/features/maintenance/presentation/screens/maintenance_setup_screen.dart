@@ -85,6 +85,7 @@ class _MaintenanceSetupScreenState
     final template = _template;
     if (template == null) return;
     setState(() => _saving = true);
+    final language = context.l10n.localeName;
     final bike = ref
         .read(garageProvider)
         .valueOrNull
@@ -93,7 +94,7 @@ class _MaintenanceSetupScreenState
     final odo = bike?.currentOdometerKm ?? 0;
     var km = _oilUnknown
         ? null
-        : parseLocalizedNumber(_oilKmCtrl.text.trim(), min: 0);
+        : parseLocalizedDistance(_oilKmCtrl.text.trim(), language, min: 0);
     // An extra zero must not put the last change ahead of the bike. A bike
     // with no reading yet has nothing to compare with.
     if (km != null && bike?.odometerKm != null) {
@@ -106,7 +107,7 @@ class _MaintenanceSetupScreenState
     for (final type in asked) {
       final answer = _done[type];
       if (answer == null) continue;
-      final at = parseLocalizedNumber(answer.km.text.trim());
+      final at = parseLocalizedDistance(answer.km.text.trim(), language);
       // Nothing filled in means "just done": today, at this reading.
       final blank = at == null && answer.date == null;
       // A date alone can't place a check that has no time limit, so it counts

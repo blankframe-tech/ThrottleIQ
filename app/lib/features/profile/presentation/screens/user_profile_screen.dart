@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/services/app_modules.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/utils/formatters/speed_formatter.dart';
 import '../../../../shared/widgets/bug_report_sheet.dart';
@@ -60,6 +59,9 @@ import '../../../chat/presentation/providers/chat_providers.dart';
 /// [canSeeBikes] / [UserProfileEntity.bikesVisibility].
 import '../../../moderation/presentation/widgets/report_bottom_sheet.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../shared/widgets/ltr_text.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 class UserProfileScreen extends ConsumerWidget {
   /// The rider to show. Null → the signed-in rider's own profile.
@@ -214,7 +216,7 @@ class _ProfileBody extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                         color: context.palette.textPrimary)),
                 if (profile.username != null)
-                  Text('@${profile.username}',
+                  LtrText('@${profile.username}',
                       style: TextStyle(
                           fontSize: 14, color: context.palette.textSecondary)),
                 // bestName above already prefers the nickname, so only show
@@ -235,8 +237,7 @@ class _ProfileBody extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                       context.l10n.ridingWithUsSince(
-                          DateFormat.yMMMM(kNumericLocale)
-                              .format(profile.createdAt!)),
+                          context.l10n.fullMonthYear(profile.createdAt!)),
                       style: TextStyle(
                           fontSize: 12, color: context.palette.textTertiary)),
                 ],
@@ -336,8 +337,9 @@ class _ProfileBody extends ConsumerWidget {
             children: [
               Expanded(
                 child: _StatCard(
-                  value:
-                      SpeedFormatter.distanceKm(profile.totalDistanceKm * 1000),
+                  value: SpeedFormatter.distanceKm(
+                      profile.totalDistanceKm * 1000,
+                      imperial: ref.watch(maintenanceImperialProvider)),
                   label: context.l10n.totalDistanceLower,
                 ),
               ),
@@ -356,8 +358,9 @@ class _ProfileBody extends ConsumerWidget {
               children: [
                 Expanded(
                   child: _StatCard(
-                    value:
-                        SpeedFormatter.distanceKm(profile.longestRideKm * 1000),
+                    value: SpeedFormatter.distanceKm(
+                        profile.longestRideKm * 1000,
+                        imperial: ref.watch(maintenanceImperialProvider)),
                     label: context.l10n.longestRideStat,
                   ),
                 ),
@@ -503,7 +506,9 @@ class _GarageSection extends ConsumerWidget {
                           Text(
                             [
                               if (bike.cc != null) '${bike.cc}cc',
-                              SpeedFormatter.distanceKm(bike.totalDistanceM),
+                              SpeedFormatter.distanceKm(bike.totalDistanceM,
+                                  imperial:
+                                      ref.watch(maintenanceImperialProvider)),
                             ].join(' · '),
                             style: TextStyle(
                                 fontSize: 12,

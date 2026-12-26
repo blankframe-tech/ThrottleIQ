@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../maintenance/domain/entities/maintenance_entity.dart';
 import '../../../maintenance/presentation/providers/maintenance_provider.dart';
 import '../../../maintenance/presentation/widgets/forecast_text.dart';
@@ -12,6 +14,7 @@ import '../../../stats/presentation/widgets/ride_route_thumbnail.dart';
 import '../widgets/simple_rides_format.dart';
 import '../widgets/simple_section.dart';
 import '../widgets/simple_theme.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
 
 /// Simple mode ride detail: the route, four numbers (distance, time, top
 /// and average speed) and the fuel cost when it's known. A number the ride
@@ -65,8 +68,10 @@ class _Detail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    String speed(double? ms) =>
-        ms == null ? simpleRidesDash : '${(ms * 3.6).toStringAsFixed(0)} km/h';
+    final imperial = ref.watch(maintenanceImperialProvider);
+    String speed(double? ms) => ms == null
+        ? simpleRidesDash
+        : SpeedFormatter.fromMs(ms, imperial: imperial);
     // The same estimate the ride's row on the Rides tab shows.
     final fuel = ref
         .watch(rideCostProvider((
@@ -87,7 +92,7 @@ class _Detail extends ConsumerWidget {
         const SizedBox(height: 16),
         SimpleTileGrid(children: [
           SimpleStatTile(
-              value: simpleRidesKm(ride.distanceKm),
+              value: SpeedFormatter.km(ride.distanceKm, imperial: imperial),
               label: l10n.simpleRidesDistance),
           SimpleStatTile(
               value: simpleRidesDuration(l10n, ride.durationSeconds),
@@ -101,7 +106,7 @@ class _Detail extends ConsumerWidget {
           const SizedBox(height: 12),
           SimpleStatTile(
             key: const Key('simpleRideDetailFuel'),
-            value: '৳${simpleAmount(fuel)}',
+            value: money(fuel, ref.watch(currencyProvider), taka: simpleAmount),
             label: l10n.simpleRidesFuel,
           ),
         ],

@@ -442,6 +442,12 @@ abstract class AppLocalizations {
   /// **'You hit {riderKmh} km/h on part of this ride — riders here are usually around {baselineKmh} km/h.'**
   String speedOutlierBody(int riderKmh, int baselineKmh);
 
+  /// speedOutlierBody for a rider on miles; both numbers are whole mph.
+  ///
+  /// In en, this message translates to:
+  /// **'You hit {riderMph} mph on part of this ride — riders here are usually around {baselineMph} mph.'**
+  String speedOutlierBodyMph(int riderMph, int baselineMph);
+
   /// Label on the riding-score card on the ride summary screen.
   ///
   /// In en, this message translates to:
@@ -2086,6 +2092,30 @@ abstract class AppLocalizations {
   /// **'Hasn\'t joined yet'**
   String get hasntJoinedYet;
 
+  /// Group ride member row: this rider's phone hasn't shared a position.
+  ///
+  /// In en, this message translates to:
+  /// **'no position yet'**
+  String get groupRideNoPosition;
+
+  /// Group ride member row: a position is shown but nobody knows how old it is.
+  ///
+  /// In en, this message translates to:
+  /// **'position age unknown'**
+  String get groupRidePositionAgeUnknown;
+
+  /// Group ride member row: how old the rider's position is. ago is a whole phrase such as '3m ago' (timeAgoSeconds, timeAgoMinutes, timeAgoHours).
+  ///
+  /// In en, this message translates to:
+  /// **'last seen {ago}'**
+  String groupRideLastSeen(String ago);
+
+  /// Tooltip and spoken name of the round button on the group ride map that zooms to fit every rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everyone on the map'**
+  String get groupRideShowEveryone;
+
   /// Text in group_ride_map_screen.
   ///
   /// In en, this message translates to:
@@ -2497,7 +2527,7 @@ abstract class AppLocalizations {
   /// Text in social_screen.
   ///
   /// In en, this message translates to:
-  /// **'Nothing found for \"{query}\".\nTry a @username, an email, or a forum name.'**
+  /// **'Nothing found for \"{query}\".\nTry a name, a @username, an email, or a forum name.'**
   String nothingFoundTryUsername(Object query);
 
   /// _SectionMessage in social_screen.
@@ -2612,7 +2642,7 @@ abstract class AppLocalizations {
   /// HintText in group_ride_friend_picker.
   ///
   /// In en, this message translates to:
-  /// **'@username or email'**
+  /// **'Name, @username or email'**
   String get usernameEmail;
 
   /// Text in group_ride_friend_picker.
@@ -2630,7 +2660,7 @@ abstract class AppLocalizations {
   /// Text in group_ride_friend_picker.
   ///
   /// In en, this message translates to:
-  /// **'Search by @username or email'**
+  /// **'Search by name, @username or email'**
   String get searchByUsernameEmail;
 
   /// Text in group_ride_friend_picker.
@@ -2978,7 +3008,7 @@ abstract class AppLocalizations {
   /// HintText in chat_list_screen.
   ///
   /// In en, this message translates to:
-  /// **'Search rider by @username or email...'**
+  /// **'Search rider by name, @username or email...'**
   String get searchRiderByUsername;
 
   /// Text in chat_list_screen.
@@ -3218,7 +3248,7 @@ abstract class AppLocalizations {
   /// Text in add_maintenance_log_screen.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Octane 95, 12L fill-up, Jamuna oil...'**
+  /// **'e.g. Octane 95, 12L fill-up, pump near home...'**
   String get eGOctane95;
 
   /// Text in add_maintenance_log_screen.
@@ -3398,7 +3428,7 @@ abstract class AppLocalizations {
   /// Text in maintenance_screen.
   ///
   /// In en, this message translates to:
-  /// **'Total: ৳{totalCost}'**
+  /// **'Total: {totalCost}'**
   String total(Object totalCost);
 
   /// Text in maintenance_screen.
@@ -3596,8 +3626,8 @@ abstract class AppLocalizations {
   /// Text in odometer_sync_sheet.
   ///
   /// In en, this message translates to:
-  /// **'Odometer synced to {newKm} km!'**
-  String odometerSyncedKm(Object newKm);
+  /// **'Odometer synced to {newKm} {unit}!'**
+  String odometerSyncedKm(Object newKm, String unit);
 
   /// Text in odometer_sync_sheet.
   ///
@@ -3656,14 +3686,14 @@ abstract class AppLocalizations {
   /// Text in odometer_sync_sheet.
   ///
   /// In en, this message translates to:
-  /// **'+{delta} km added (offline riding accounted for)'**
-  String kmAddedOfflineRiding(Object delta);
+  /// **'+{delta} {unit} added (offline riding accounted for)'**
+  String kmAddedOfflineRiding(Object delta, String unit);
 
   /// Text in odometer_sync_sheet.
   ///
   /// In en, this message translates to:
-  /// **'{delta} km reduction (calibrating baseline)'**
-  String kmReductionCalibratingBaseline(Object delta);
+  /// **'{delta} {unit} reduction (calibrating baseline)'**
+  String kmReductionCalibratingBaseline(Object delta, String unit);
 
   /// Text in odometer_sync_sheet.
   ///
@@ -3794,8 +3824,8 @@ abstract class AppLocalizations {
   /// LabelText in add_edit_bike_screen.
   ///
   /// In en, this message translates to:
-  /// **'Odometer reading (km)'**
-  String get odometerReadingKm;
+  /// **'Odometer reading ({unit})'**
+  String odometerReadingKm(String unit);
 
   /// Text in add_edit_bike_screen.
   ///
@@ -3920,7 +3950,7 @@ abstract class AppLocalizations {
   /// Text in bike_detail_screen.
   ///
   /// In en, this message translates to:
-  /// **'Archiving hides this bike from your garage and bike pickers. Its rides stay in your history and stats, and you can unarchive it any time.'**
+  /// **'Archiving hides this bike from your garage and bike pickers. After 90 days, the bike and all its rides and logs are permanently deleted. You can unarchive it until then.'**
   String get archivingHidesThisBike;
 
   /// Text in bike_detail_screen.
@@ -4256,7 +4286,7 @@ abstract class AppLocalizations {
   /// HintText in edit_profile_screen.
   ///
   /// In en, this message translates to:
-  /// **'e.g. \"FZ-S rider from Dhaka. Weekend tourer. Coffee & corners.\"'**
+  /// **'e.g. \"FZ-S rider. Weekend tourer. Coffee & corners.\"'**
   String get eGFzS;
 
   /// Text in edit_profile_screen.
@@ -4460,7 +4490,7 @@ abstract class AppLocalizations {
   /// Dialog body explaining the /r/@handle link password.
   ///
   /// In en, this message translates to:
-  /// **'Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off.'**
+  /// **'Anyone opening your link must enter this. Use at least 12 characters and share it only with people you trust. A new password turns the old one off. Your rides show up live from the next one you start.'**
   String get publicLiveLinkPasswordBody;
 
   /// Validation error under the link password field.
@@ -5231,6 +5261,24 @@ abstract class AppLocalizations {
   /// **'Open Settings'**
   String get openSettings;
 
+  /// Places tab with nothing nearby: why it is empty, and what the rider can do about it.
+  ///
+  /// In en, this message translates to:
+  /// **'This map is built by riders like you. The more riders near you add places, the better it gets. Know a good garage? Add it.'**
+  String get placesCommunityNote;
+
+  /// Above the Invite friends button on an empty feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Riding is better with friends. Invite the people you ride with.'**
+  String get inviteFriendsNote;
+
+  /// Text the rider sends a friend. url is the Google Play link.
+  ///
+  /// In en, this message translates to:
+  /// **'I record my rides with ThrottleIQ. Get it and ride with me: {url}'**
+  String inviteFriendsMessage(String url);
+
   /// Text in places_list_screen.
   ///
   /// In en, this message translates to:
@@ -5984,7 +6032,7 @@ abstract class AppLocalizations {
   /// HintText in save_route_screen.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Dhaka – Mawa morning run'**
+  /// **'e.g. Morning run to the coast'**
   String get eGDhakaMawa;
 
   /// Validator in save_route_screen.
@@ -8423,8 +8471,8 @@ abstract class AppLocalizations {
   /// Notification title after an auto-detected ride ends.
   ///
   /// In en, this message translates to:
-  /// **'Ride detected — {km} km'**
-  String notifRideDetectedTitle(String km);
+  /// **'Ride detected — {km} {unit}'**
+  String notifRideDetectedTitle(String km, String unit);
 
   /// Notification body asking to confirm which bike.
   ///
@@ -8483,8 +8531,8 @@ abstract class AppLocalizations {
   /// Day-end summary: number of rides and distance.
   ///
   /// In en, this message translates to:
-  /// **'{rides, plural, =1{1 ride} other{{rides} rides}}, {km} km'**
-  String notifDigestSummary(int rides, String km);
+  /// **'{rides, plural, =1{1 ride} other{{rides} rides}}, {km} {unit}'**
+  String notifDigestSummary(int rides, String km, String unit);
 
   /// Appended to the day-end summary when detected rides lack a confirmed bike.
   ///
@@ -8648,6 +8696,18 @@ abstract class AppLocalizations {
   /// **'Distance units'**
   String get maintDistanceUnits;
 
+  /// Maintenance settings: row that changes the currency amounts are shown in.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currencyTitle;
+
+  /// Under currencyTitle: changing it relabels amounts already logged, it does not convert them.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the symbol only. Amounts are not converted.'**
+  String get currencyHint;
+
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
@@ -8663,7 +8723,7 @@ abstract class AppLocalizations {
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
-  /// **'≈ ৳{cost} per {unit}'**
+  /// **'≈ {cost} per {unit}'**
   String maintCostPerUnit(String cost, String unit);
 
   /// Maintenance settings / running cost (ride cost) feature.
@@ -8711,13 +8771,13 @@ abstract class AppLocalizations {
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
-  /// **'avg ৳{cost} logged'**
+  /// **'avg {cost} logged'**
   String maintCostFromHistory(String cost);
 
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
-  /// **'typical ৳{cost}'**
+  /// **'typical {cost}'**
   String maintCostFromTypical(String cost);
 
   /// Maintenance settings / running cost (ride cost) feature.
@@ -8747,8 +8807,14 @@ abstract class AppLocalizations {
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
-  /// **'Estimate · {distance} km at ৳{perKm}/km'**
+  /// **'Estimate · {distance} km at {perKm}/km'**
   String rideCostEstimateNote(String distance, String perKm);
+
+  /// rideCostEstimateNote for a rider on miles. {rate} is a formatted amount per mile, like '4.99/mi' with its currency symbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate · {distance} mi at {rate}'**
+  String rideCostEstimateNoteMi(String distance, String rate);
 
   /// Maintenance settings / running cost (ride cost) feature. Under a ride's cost: how much more or less fuel this ride burned than the bike's average km/L, from its stopped time and speed. change is like +18% or −12%.
   ///
@@ -8846,24 +8912,6 @@ abstract class AppLocalizations {
   /// **'Load older messages'**
   String get loadOlderMessages;
 
-  /// Beta-only active ride button: rider marks that they are stuck in traffic now.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m in a jam'**
-  String get jamLabelStart;
-
-  /// Beta-only active ride button: rider marks that the traffic jam has cleared. Followed by a mm:ss timer.
-  ///
-  /// In en, this message translates to:
-  /// **'Jam released'**
-  String get jamLabelRelease;
-
-  /// Small tag on beta-only controls.
-  ///
-  /// In en, this message translates to:
-  /// **'BETA'**
-  String get jamLabelBetaTag;
-
   /// Appended to the day-end summary notification: total ride time today, jam stops included.
   ///
   /// In en, this message translates to:
@@ -8891,8 +8939,8 @@ abstract class AppLocalizations {
   /// Auto-tracking daily summary: distance, total ride time and the part of it spent stopped in traffic.
   ///
   /// In en, this message translates to:
-  /// **'{km} km · {minutes} min riding · {jamMinutes} min stopped in traffic'**
-  String autoSummaryStats(String km, int minutes, int jamMinutes);
+  /// **'{km} {unit} · {minutes} min riding · {jamMinutes} min stopped in traffic'**
+  String autoSummaryStats(String km, int minutes, int jamMinutes, String unit);
 
   /// Auto-tracking daily summary: how many of the day's rides were detected in the background rather than recorded by the rider.
   ///
@@ -9476,6 +9524,12 @@ abstract class AppLocalizations {
   /// **'Add your tax token, insurance and other papers to be reminded before they expire.'**
   String get paperworkEmpty;
 
+  /// paperworkEmpty for a phone outside Bangladesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your road tax, insurance and other papers to be reminded before they expire.'**
+  String get paperworkEmptyAbroad;
+
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
@@ -9500,6 +9554,12 @@ abstract class AppLocalizations {
   /// **'Fitness certificate'**
   String get paperworkFitness;
 
+  /// The paperworkFitness document, for a phone outside Bangladesh: the periodic roadworthiness test.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle inspection'**
+  String get paperworkInspection;
+
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
@@ -9517,6 +9577,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Registration'**
   String get paperworkRegistration;
+
+  /// The paperworkTaxToken document, for a phone outside Bangladesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Road tax'**
+  String get paperworkRoadTax;
 
   /// Maintenance redesign (issues §95).
   ///
@@ -9821,7 +9887,7 @@ abstract class AppLocalizations {
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 visit} other{{count} visits}} · ৳{total} in total'**
+  /// **'{count, plural, =1{1 visit} other{{count} visits}} · {total} in total'**
   String serviceRecordTotal(int count, String total);
 
   /// Maintenance redesign (issues §95).
@@ -10721,7 +10787,7 @@ abstract class AppLocalizations {
   /// Body of the notice shown after archiving a bike. {date} is formatted like '8 Oct 2026'.
   ///
   /// In en, this message translates to:
-  /// **'{bike} is archived. It will be permanently deleted on {date}, three months from now. Until then you can unarchive it, download a copy of its data, or delete it now.'**
+  /// **'{bike} is archived. On {date}, three months from now, the bike and all its rides and logs will be permanently deleted. Until then you can unarchive it, download a copy of its data, or delete it now.'**
   String bikeArchivedBody(String bike, String date);
 
   /// Button that exports a bike's data as a file.
@@ -10939,18 +11005,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get warned about overspeed, hard braking and fatigue. ThrottleIQ does not detect crashes or contact anyone for you yet.'**
   String get tourCockpitSafetyBody;
-
-  /// Feature tour, live ride step: callout about the beta jam-labelling buttons (only shown to beta testers).
-  ///
-  /// In en, this message translates to:
-  /// **'Label traffic jams'**
-  String get tourCockpitJamTitle;
-
-  /// Feature tour, live ride step: explains the beta jam-labelling buttons.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap \"I\'m in a jam\" when you get stuck and \"Jam released\" when it clears, to help train jam detection.'**
-  String get tourCockpitJamBody;
 
   /// Feature tour, auto tracking step: title.
   ///
@@ -11396,11 +11450,23 @@ abstract class AppLocalizations {
   /// **'Litres'**
   String get fuelLitersLabel;
 
+  /// Fuel form and fuel summary: US gallons label.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallons'**
+  String get fuelGallonsLabel;
+
   /// Fuel form: optional field to log a forgotten fill-up by the distance ridden since; sets the odometer back.
   ///
   /// In en, this message translates to:
   /// **'Filled how many km ago? (optional)'**
   String get fuelKmAgoLabel;
+
+  /// Fuel form: fuelKmAgoLabel for a rider on miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled how many miles ago? (optional)'**
+  String get fuelMilesAgoLabel;
 
   /// Fuel form: helper text under the km-ago field.
   ///
@@ -11408,11 +11474,23 @@ abstract class AppLocalizations {
   /// **'Forgot to log it? Enter the km ridden since and the odometer is set back.'**
   String get fuelKmAgoHint;
 
+  /// Fuel form: fuelKmAgoHint for a rider on miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot to log it? Enter the miles ridden since and the odometer is set back.'**
+  String get fuelMilesAgoHint;
+
   /// Short unit for litres of fuel, after a number (12.5 L).
   ///
   /// In en, this message translates to:
   /// **'L'**
   String get unitLitre;
+
+  /// Short unit for US gallons of fuel, after a number (3.2 gal).
+  ///
+  /// In en, this message translates to:
+  /// **'gal'**
+  String get unitGallon;
 
   /// Fuel efficiency unit, kilometres per litre.
   ///
@@ -11516,6 +11594,12 @@ abstract class AppLocalizations {
   /// **'Fill any two of litres, total paid and price per litre; the third is worked out.'**
   String get fuelPriceHint;
 
+  /// Fuel form: fuelPriceHint for a rider on US gallons.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill any two of gallons, total paid and price per gallon; the third is worked out.'**
+  String get fuelPriceHintGallons;
+
   /// Fuel form: switch label for a full-tank fill.
   ///
   /// In en, this message translates to:
@@ -11525,8 +11609,8 @@ abstract class AppLocalizations {
   /// Fuel form: explains the full-tank switch.
   ///
   /// In en, this message translates to:
-  /// **'Needed for km/L. Turn off for a partial top-up.'**
-  String get fuelFullTankHint;
+  /// **'Needed for {unit}. Turn off for a partial top-up.'**
+  String fuelFullTankHint(String unit);
 
   /// Fuel form: filling station name field.
   ///
@@ -11582,6 +11666,12 @@ abstract class AppLocalizations {
   /// **'Enter the total or the price per litre'**
   String get fuelMoneyRequired;
 
+  /// Fuel form: fuelMoneyRequired for a rider on US gallons.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the total or the price per gallon'**
+  String get fuelMoneyRequiredGallons;
+
   /// Fuel form: odometer validation, reading would run backwards.
   ///
   /// In en, this message translates to:
@@ -11609,8 +11699,8 @@ abstract class AppLocalizations {
   /// Fuel screen empty state body.
   ///
   /// In en, this message translates to:
-  /// **'Log each fill-up to see your real km/L and fuel spend.'**
-  String get fuelEmptyBody;
+  /// **'Log each fill-up to see your real {unit} and fuel spend.'**
+  String fuelEmptyBody(String unit);
 
   /// Chip on a fill-up that did not fill the tank.
   ///
@@ -11621,14 +11711,14 @@ abstract class AppLocalizations {
   /// Fuel summary: average efficiency label.
   ///
   /// In en, this message translates to:
-  /// **'Avg km/L'**
-  String get fuelAvgEfficiency;
+  /// **'Avg {unit}'**
+  String fuelAvgEfficiency(String unit);
 
   /// Fuel summary: most recent efficiency label.
   ///
   /// In en, this message translates to:
-  /// **'Last km/L'**
-  String get fuelLastEfficiency;
+  /// **'Last {unit}'**
+  String fuelLastEfficiency(String unit);
 
   /// Fuel summary: total amount spent label.
   ///
@@ -11645,14 +11735,20 @@ abstract class AppLocalizations {
   /// Fuel summary: fuel cost per km label.
   ///
   /// In en, this message translates to:
-  /// **'Cost per km'**
-  String get fuelCostPerKm;
+  /// **'Cost per {unit}'**
+  String fuelCostPerKm(String unit);
 
   /// Fuel summary: average price per litre label.
   ///
   /// In en, this message translates to:
   /// **'Avg price/L'**
   String get fuelAvgPrice;
+
+  /// Fuel summary: average price per US gallon label.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg price/gal'**
+  String get fuelAvgPriceGallon;
 
   /// Fuel summary: number of fill-ups logged.
   ///
@@ -11663,20 +11759,20 @@ abstract class AppLocalizations {
   /// Fuel summary: why efficiency is not shown yet.
   ///
   /// In en, this message translates to:
-  /// **'km/L shows up after two full-tank fill-ups.'**
-  String get fuelNeedTwoFull;
+  /// **'{unit} shows up after two full-tank fill-ups.'**
+  String fuelNeedTwoFull(String unit);
 
   /// Bike detail fuel card: nothing logged yet.
   ///
   /// In en, this message translates to:
-  /// **'No fill-ups yet. Log one to track km/L.'**
-  String get fuelCardNone;
+  /// **'No fill-ups yet. Log one to track {unit}.'**
+  String fuelCardNone(String unit);
 
   /// Bike detail fuel card summary. {date} like '8 Oct'.
   ///
   /// In en, this message translates to:
-  /// **'Avg {efficiency} km/L · last fill {date}'**
-  String fuelCardSummary(String efficiency, String date);
+  /// **'Avg {efficiency} {unit} · last fill {date}'**
+  String fuelCardSummary(String efficiency, String date, String unit);
 
   /// Bike detail fuel card when efficiency is not known yet. {date} like '8 Oct'.
   ///
@@ -11713,6 +11809,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fuel cost per km'**
   String get chartFuelCostPerKm;
+
+  /// Title of the monthly fuel chart for riders who buy US gallons.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallons per month'**
+  String get chartFuelGallons;
 
   /// Analytics chart title: fuel litres per month.
   ///
@@ -12026,7 +12128,7 @@ abstract class AppLocalizations {
   /// **'Your rides'**
   String get simpleRidesListTitle;
 
-  /// Simple mode ride detail: label under the ride's estimated fuel cost in taka.
+  /// Simple mode ride detail: label under the ride's estimated fuel cost.
   ///
   /// In en, this message translates to:
   /// **'Fuel cost (estimate)'**
@@ -12038,10 +12140,10 @@ abstract class AppLocalizations {
   /// **'Kilometres ridden each day, last 7 days: {days}'**
   String simpleRidesWeekSemantics(String days);
 
-  /// Simple mode ride card: estimated fuel cost of the ride in taka.
+  /// Simple mode ride card: estimated fuel cost of the ride.
   ///
   /// In en, this message translates to:
-  /// **'Fuel about ৳{amount}'**
+  /// **'Fuel about {amount}'**
   String simpleRidesFuelCost(String amount);
 
   /// Simple mode ride time, an hour or more.
@@ -12209,14 +12311,14 @@ abstract class AppLocalizations {
   /// Simple mode Bike tab when no place of that kind is nearby.
   ///
   /// In en, this message translates to:
-  /// **'None found within 15 km.'**
-  String get simpleBikeNearbyNone;
+  /// **'None found within {distance}.'**
+  String simpleBikeNearbyNone(String distance);
 
   /// Simple mode Bike tab: distance to a nearby place.
   ///
   /// In en, this message translates to:
-  /// **'{km} km away'**
-  String simpleBikeNearbyDistance(String km);
+  /// **'{km} {unit} away'**
+  String simpleBikeNearbyDistance(String km, String unit);
 
   /// Simple mode Bike tab when there is no bike.
   ///
@@ -12323,8 +12425,8 @@ abstract class AppLocalizations {
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'km ridden'**
-  String get simpleHomeKmRidden;
+  /// **'{unit} ridden'**
+  String simpleHomeKmRidden(String unit);
 
   /// Simple mode Home tab (#241).
   ///
@@ -12335,26 +12437,26 @@ abstract class AppLocalizations {
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'Mileage {kmpl} km/L · good'**
-  String simpleHomeMileageGood(String kmpl);
+  /// **'Mileage {kmpl} {unit} · good'**
+  String simpleHomeMileageGood(String kmpl, String unit);
 
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'Mileage {kmpl} km/L · okay'**
-  String simpleHomeMileageOkay(String kmpl);
+  /// **'Mileage {kmpl} {unit} · okay'**
+  String simpleHomeMileageOkay(String kmpl, String unit);
 
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'Mileage {kmpl} km/L · lower than usual'**
-  String simpleHomeMileageLow(String kmpl);
+  /// **'Mileage {kmpl} {unit} · lower than usual'**
+  String simpleHomeMileageLow(String kmpl, String unit);
 
   /// Simple mode Home tab (#241).
   ///
   /// In en, this message translates to:
-  /// **'Your usual: {kmpl} km/L'**
-  String simpleHomeMileageAverage(String kmpl);
+  /// **'Your usual: {kmpl} {unit}'**
+  String simpleHomeMileageAverage(String kmpl, String unit);
 
   /// Simple mode Home tab (#241).
   ///
@@ -12365,8 +12467,8 @@ abstract class AppLocalizations {
   /// Simple mode Home tab (#241): one measured full-to-full stretch, so a km/L but no good/low verdict yet.
   ///
   /// In en, this message translates to:
-  /// **'Mileage {kmpl} km/L · one more full tank to judge it'**
-  String simpleHomeMileageFirst(String kmpl);
+  /// **'Mileage {kmpl} {unit} · one more full tank to judge it'**
+  String simpleHomeMileageFirst(String kmpl, String unit);
 
   /// Simple mode: tooltip and screen-reader label of the red SOS button in every Simple tab's app bar; opens the call-family sheet.
   ///
@@ -13013,7 +13115,7 @@ abstract class AppLocalizations {
   /// Body of the group-ride invite confirm dialog: says the rider's live location will be shared.
   ///
   /// In en, this message translates to:
-  /// **'Joining shares your live location with {name} and everyone else on this ride while the group map is open. Only join riders you know.'**
+  /// **'Joining shares your live location with {name} and everyone else on this ride while the group map is open. Only join riders you know. Your own ride starts recording too.'**
   String groupRideInviteConfirmBody(String name);
 
   /// Title of the one-time consent dialog on the group ride map before this device publishes its position.
@@ -13241,7 +13343,7 @@ abstract class AppLocalizations {
   /// Goal picker locked checkbox description for family live sharing.
   ///
   /// In en, this message translates to:
-  /// **'A password link that shows where you are'**
+  /// **'Set a password in Settings > Advanced to get a link that shows where you are'**
   String get goalFamilyDesc;
 
   /// Goal picker checkbox title for full community features.
@@ -13442,11 +13544,11 @@ abstract class AppLocalizations {
   /// **'What do you want to remember?'**
   String get bikeNotesTextHint;
 
-  /// Cost field hint.
+  /// Cost field hint. {currency} is a symbol such as ₱.
   ///
   /// In en, this message translates to:
-  /// **'Cost in ৳ (optional)'**
-  String get bikeNotesCostHint;
+  /// **'Cost in {currency} (optional)'**
+  String bikeNotesCostHint(String currency);
 
   /// Pin switch label.
   ///
@@ -13682,23 +13784,29 @@ abstract class AppLocalizations {
   /// **'Stopped (under 5 km/h)'**
   String get speedBandStopped;
 
+  /// speedBandStopped for a rider on miles.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped (under 3 mph)'**
+  String get speedBandStoppedMph;
+
   /// ThrottleX benchmark analytics: speedBandUrban
   ///
   /// In en, this message translates to:
-  /// **'Urban (5–50)'**
-  String get speedBandUrban;
+  /// **'Urban ({from}–{to})'**
+  String speedBandUrban(int from, int to);
 
   /// ThrottleX benchmark analytics: speedBandBrisk
   ///
   /// In en, this message translates to:
-  /// **'Brisk (50–90)'**
-  String get speedBandBrisk;
+  /// **'Brisk ({from}–{to})'**
+  String speedBandBrisk(int from, int to);
 
   /// ThrottleX benchmark analytics: speedBandHighway
   ///
   /// In en, this message translates to:
-  /// **'Fast (90+)'**
-  String get speedBandHighway;
+  /// **'Fast ({from}+)'**
+  String speedBandHighway(int from);
 
   /// ThrottleX benchmark analytics: analysisCornersTitle
   ///
@@ -13721,8 +13829,8 @@ abstract class AppLocalizations {
   /// ThrottleX benchmark analytics: analysisCornersPerKm
   ///
   /// In en, this message translates to:
-  /// **'Corners per km'**
-  String get analysisCornersPerKm;
+  /// **'Corners per {unit}'**
+  String analysisCornersPerKm(String unit);
 
   /// ThrottleX benchmark analytics: analysisLeaningShare
   ///
@@ -13781,8 +13889,8 @@ abstract class AppLocalizations {
   /// ThrottleX benchmark analytics: analysisPer100Title
   ///
   /// In en, this message translates to:
-  /// **'Events per 100 km'**
-  String get analysisPer100Title;
+  /// **'Events per 100 {unit}'**
+  String analysisPer100Title(String unit);
 
   /// ThrottleX benchmark analytics: analysisClimbTitle
   ///
@@ -14083,6 +14191,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'just now'**
   String get timeAgoJustNow;
+
+  /// Age of a rider's position on the group ride map, under a minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}s ago'**
+  String timeAgoSeconds(String count);
 
   /// pre-launch audit 2026-12-22
   ///

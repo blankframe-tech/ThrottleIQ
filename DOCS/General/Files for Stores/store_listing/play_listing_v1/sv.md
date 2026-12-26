@@ -1,6 +1,6 @@
 # Play listing v1: Swedish (2026-12-26)
 
-> Machine-drafted and machine-reviewed; no native read yet. Not on Play yet.
+> Machine-drafted and machine-reviewed; no native read yet.
 
 Play language: sv-SE. Same claims as `en.md`.
 

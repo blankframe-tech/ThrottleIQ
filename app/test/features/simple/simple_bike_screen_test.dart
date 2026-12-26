@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
 import 'package:throttleiq/features/garage/presentation/providers/garage_provider.dart';
@@ -150,6 +151,7 @@ void main() {
     bool fakeFuel = true,
   }) =>
       [
+        phoneCountryProvider.overrideWith((ref) async => 'BD'),
         garageProvider.overrideWith(() => _Garage(bikes ?? [_bike])),
         currentUserProvider.overrideWithValue(null),
         maintenanceForecastProvider

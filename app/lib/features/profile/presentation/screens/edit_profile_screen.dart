@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../core/services/cloudinary_upload_service.dart'
     show kMaxUploadImageEdge;
 import '../../../../core/theme/app_theme_context.dart';
@@ -163,7 +164,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotSaveProfile(e))),
+        SnackBar(
+            content: Text(context.l10n
+                .couldNotSaveProfile(mapFirestoreError(e, context.l10n)))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);

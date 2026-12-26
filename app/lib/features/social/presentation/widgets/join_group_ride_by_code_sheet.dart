@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,19 +81,20 @@ class _JoinGroupRideByCodeSheetState
       // Best-effort, same reasoning as ride_mode_selector.dart's invite
       // notifications: a failed write here must not turn a successful join
       // into a failure shown to the joining rider.
-      try {
-        await ref.read(notificationRepositoryProvider).notifyGroupRideJoined(
-              toUid: result.creatorId,
-              fromUid: user.uid,
-              fromName: userName,
-              groupRideId: result.groupRideId,
-              fromPhotoUrl: user.photoURL,
-            );
-      } catch (e, st) {
-        // Creator just won't find out until they open the ride.
-        reportSilently(e, st, where: 'social.joinByCode.notifyCreator');
-      }
-      if (!mounted) return;
+      // Not awaited: closing the sheet meanwhile would lose the map and the
+      // recording.
+      unawaited(ref
+          .read(notificationRepositoryProvider)
+          .notifyGroupRideJoined(
+            toUid: result.creatorId,
+            fromUid: user.uid,
+            fromName: userName,
+            groupRideId: result.groupRideId,
+            fromPhotoUrl: user.photoURL,
+          )
+          // Creator just won't find out until they open the ride.
+          .catchError((Object e, StackTrace st) =>
+              reportSilently(e, st, where: 'social.joinByCode.notifyCreator')));
       Navigator.of(context).pop(result.groupRideId);
     } on GroupRideJoinException catch (e) {
       if (!mounted) return;

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../../maintenance/domain/entities/maintenance_entity.dart';
@@ -22,6 +23,7 @@ import '../widgets/simple_section.dart';
 import '../widgets/simple_settings_button.dart';
 import '../widgets/simple_start_ride_button.dart';
 import '../widgets/simple_theme.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
 
 /// Simple mode Rides tab: the last 7 days as bars, then every finished ride
 /// as a row (when, km, time, fuel cost). Tap a row for its map and numbers.
@@ -148,16 +150,19 @@ class _RideRow extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    DateFormat('d MMM y · h:mm a', kNumericLocale)
-                        .format(ride.startTime),
+                    '${l10n.longDate(ride.startTime)} · ${l10n.clockTime(ride.startTime)}',
                     style: secondary),
-                Text(simpleRidesKm(ride.distanceKm),
+                Text(
+                    SpeedFormatter.km(ride.distanceKm,
+                        imperial: ref.watch(maintenanceImperialProvider)),
                     style: display(context, 22)),
                 Text(
                   [
                     simpleRidesDuration(l10n, ride.durationSeconds),
                     if (fuel != null)
-                      l10n.simpleRidesFuelCost(simpleAmount(fuel)),
+                      l10n.simpleRidesFuelCost(money(
+                          fuel, ref.watch(currencyProvider),
+                          taka: simpleAmount)),
                   ].join(' · '),
                   style: secondary,
                 ),

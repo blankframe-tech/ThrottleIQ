@@ -7,6 +7,8 @@ import '../../../../shared/widgets/editorial.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../providers/maintenance_provider.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../maintenance_l10n.dart';
 import '../service_type_l10n.dart';
@@ -176,7 +178,9 @@ class _EditMaintenanceCheckSheetState
     _costCtrl = TextEditingController(
       text: cost == null
           ? ''
-          : cost.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), ''),
+          : cost
+              .toStringAsFixed(rateDecimals(ref.read(currencyProvider)))
+              .replaceFirst(RegExp(r'\.?0+$'), ''),
     );
     _isEnabled = widget.config.isEnabled;
   }
@@ -196,11 +200,14 @@ class _EditMaintenanceCheckSheetState
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final c = widget.config;
-    final intervalVal = parseLocalizedNumber(_intervalCtrl.text.trim()) ?? 0;
+    final intervalVal = parseLocalizedDistance(
+            _intervalCtrl.text.trim(), context.l10n.localeName) ??
+        0;
     final daysVal = parseLocalizedInt(_daysCtrl.text.trim());
     final days = (daysVal != null && daysVal > 0) ? daysVal : null;
     if (intervalVal <= 0 && days == null) return;
-    final warnKm = parseLocalizedNumber(_warnKmCtrl.text.trim());
+    final warnKm = parseLocalizedDistance(
+        _warnKmCtrl.text.trim(), context.l10n.localeName);
     final warnDays = parseLocalizedInt(_warnDaysCtrl.text.trim());
 
     final trimmedNotes = _notesCtrl.text.trim();
@@ -399,7 +406,8 @@ class _EditMaintenanceCheckSheetState
                   fillColor: context.palette.surfaceVariant,
                 ),
                 validator: (v) {
-                  final n = parseLocalizedNumber((v ?? '').trim());
+                  final n = parseLocalizedDistance(
+                      (v ?? '').trim(), context.l10n.localeName);
                   final d = parseLocalizedInt(_daysCtrl.text.trim());
                   final hasDays = d != null && d > 0;
                   if ((v == null || v.trim().isEmpty) && !hasDays) {
@@ -629,7 +637,8 @@ class _EditMaintenanceCheckSheetState
                       const TextInputType.numberWithOptions(decimal: true),
                   style: TextStyle(color: context.palette.textPrimary),
                   decoration: InputDecoration(
-                    prefixText: '৳ ',
+                    prefixText:
+                        '${currencySymbol(ref.watch(currencyProvider))} ',
                     filled: true,
                     fillColor: context.palette.surfaceVariant,
                   ),

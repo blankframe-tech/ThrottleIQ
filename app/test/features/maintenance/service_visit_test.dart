@@ -188,7 +188,36 @@ void main() {
       expect(money.maintenancePerKm, closeTo(0.8, 1e-9));
     });
 
+    test('bills spread over the odometer when rides are not recorded', () {
+      double km({double? odometer = 16060, double recorded = 60}) =>
+          distanceForBills(
+            recordedKm: recorded,
+            odometerKm: odometer,
+            now: now,
+            readings: [
+              (date: DateTime(2024, 1, 1), odometerKm: 2000), // too old
+              (date: now.subtract(const Duration(days: 300)), odometerKm: 0),
+              (
+                date: now.subtract(const Duration(days: 300)),
+                odometerKm: 10000
+              ),
+              (date: now, odometerKm: 16000),
+            ],
+          );
+      expect(km(), 6060);
+      expect(km(recorded: 7000), 7000);
+      expect(km(odometer: null), 60);
+      expect(km(odometer: 500), 60, reason: 'a corrected odometer');
+    });
+
     test('too little distance gives no per-km figure', () {
+      expect(
+          computeMoney(
+            now: now,
+            distanceKm12m: 60,
+            logs: [row('1', 'a', ServiceType.oilChange, now, cost: 3000)],
+          ).maintenancePerKm,
+          isNull);
       final money = computeMoney(
         now: now,
         distanceKm12m: 10,

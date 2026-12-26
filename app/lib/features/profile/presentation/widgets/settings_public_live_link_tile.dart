@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/public_live_link_setting.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 /// Settings → Advanced: the password-protected `/r/@handle` link
@@ -20,6 +21,9 @@ class _SettingsPublicLiveLinkTileState
     extends ConsumerState<SettingsPublicLiveLinkTile> {
   bool _enabled = false;
 
+  /// Reading or saving: the switch waits, so two changes can't cross.
+  bool _busy = true;
+
   /// Asks for a password and turns the link on with it (or changes it).
   /// Cancelling leaves the setting as it was.
   Future<void> _setPassword() async {
@@ -29,17 +33,35 @@ class _SettingsPublicLiveLinkTileState
       context: context,
       builder: (_) => const _LinkPasswordDialog(),
     );
-    if (password == null) return;
-    await PublicLiveLinkSetting.enable(uid: uid, password: password);
-    if (mounted) setState(() => _enabled = true);
+    if (password == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await PublicLiveLinkSetting.enable(uid: uid, password: password);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.l10n
+                .couldNotSaveChanges(mapFirestoreError(e, context.l10n)))));
+      }
+    }
+    await _load();
+  }
+
+  Future<void> _load() async {
+    final local = await PublicLiveLinkSetting.currentKey();
+    if (mounted) setState(() => _enabled = local != null);
+    final key = await PublicLiveLinkSetting.sync();
+    if (!mounted) return;
+    setState(() {
+      _enabled = key != null;
+      _busy = false;
+    });
   }
 
   @override
   void initState() {
     super.initState();
-    PublicLiveLinkSetting.isEnabled().then((v) {
-      if (mounted) setState(() => _enabled = v);
-    });
+    _load();
   }
 
   @override
@@ -71,7 +93,7 @@ class _SettingsPublicLiveLinkTileState
                         fontSize: 12, color: context.palette.textSecondary)),
                 if (_enabled)
                   TextButton(
-                    onPressed: _setPassword,
+                    onPressed: _busy ? null : _setPassword,
                     child: Text(context.l10n.publicLiveLinkChangePassword),
                   ),
               ],
@@ -79,11 +101,19 @@ class _SettingsPublicLiveLinkTileState
           ),
           Switch(
             value: _enabled,
-            onChanged: (v) async {
-              if (v) return _setPassword();
-              setState(() => _enabled = false);
-              await PublicLiveLinkSetting.disable();
-            },
+            onChanged: _busy
+                ? null
+                : (v) async {
+                    if (v) return _setPassword();
+                    final uid = ref.read(currentUserProvider)?.uid;
+                    if (uid == null) return;
+                    setState(() {
+                      _enabled = false;
+                      _busy = true;
+                    });
+                    await PublicLiveLinkSetting.disable(uid: uid);
+                    if (mounted) setState(() => _busy = false);
+                  },
           ),
         ],
       ),

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import 'core/services/currency.dart';
 import 'firebase_options.dart';
 import 'app.dart';
 import 'core/analytics/analytics_service.dart';
@@ -16,7 +17,10 @@ import 'core/services/app_check_gate.dart';
 import 'core/services/auto_tracking_service.dart';
 import 'core/services/home_widget_service.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/unit_choice.dart';
 import 'core/utils/bike_image_resolver.dart';
+import 'features/maintenance/presentation/providers/maintenance_provider.dart'
+    show MaintenanceImperialNotifier, maintenanceImperialProvider;
 
 /// Turns on Firebase App Check (issues §83.19).
 ///
@@ -101,6 +105,11 @@ void main() async {
       debugPrint('Firebase initialization error: $e');
     }
 
+    // After Firebase, so a failure is reported; before the app, and so cloud
+    // sync, starts: see loadCurrency.
+    final imperial = await loadUnitChoice();
+    final currency = await loadCurrency();
+
     // Home-screen widgets: fire-and-forget. Every call inside is no-op safe, so
     // a missing widget extension or launcher never delays or breaks startup.
     unawaited(HomeWidgetService.instance.bootstrap());
@@ -127,7 +136,14 @@ void main() async {
       debugPrint('Auto-tracking configure failed: $e');
     }
 
-    runApp(const ProviderScope(child: ThrottleIQApp()));
+    runApp(ProviderScope(
+      overrides: [
+        maintenanceImperialProvider
+            .overrideWith((ref) => MaintenanceImperialNotifier(imperial)),
+        currencyProvider.overrideWith((ref) => CurrencyNotifier(currency)),
+      ],
+      child: const ThrottleIQApp(),
+    ));
   }, (error, stack) {
     // Catches anything thrown outside a Flutter-managed callback (e.g. inside
     // a bare async gap) that neither handler above sees.

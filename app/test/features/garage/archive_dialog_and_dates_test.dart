@@ -86,7 +86,8 @@ void main() {
     expect(result!.miles, isFalse);
   });
 
-  testWidgets('Bangla dates read like English dates', (tester) async {
+  testWidgets('Bangla dates have Bangla months and Western digits',
+      (tester) async {
     late String short, long;
     await tester.pumpWidget(_app(
       const Locale('bn'),
@@ -96,8 +97,8 @@ void main() {
         return const SizedBox();
       }),
     ));
-    expect(short, '8 Oct');
-    expect(long, '8 Oct 2026');
+    expect(short, '8 অক্টো');
+    expect(long, '8 অক্টো, 2026');
   });
 
   testWidgets('bottom-nav label is Garage in English and Bangla',

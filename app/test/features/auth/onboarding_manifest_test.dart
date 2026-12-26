@@ -38,8 +38,6 @@ void main() {
     for (final entry in locales.entries) {
       test('${entry.key}: slide count matches kOnboardingSlideCount', () {
         expect(onboardingSlides(entry.value), hasLength(kOnboardingSlideCount));
-        expect(onboardingSlides(entry.value, showJamLabelling: true),
-            hasLength(kOnboardingSlideCount));
       });
     }
 
@@ -182,8 +180,8 @@ void main() {
         'module is off', () {
       for (final m in _moduleMixes) {
         final allOn = m.social && m.places && m.rideTracking;
-        for (final slide in onboardingSlides(AppLocalizationsEn(),
-            showJamLabelling: true, modules: m)) {
+        for (final slide
+            in onboardingSlides(AppLocalizationsEn(), modules: m)) {
           final reason = '${slide.featureKey} with ${_describe(m)}';
           expect(slide.pointers.length, greaterThanOrEqualTo(allOn ? 3 : 2),
               reason: reason);
@@ -192,24 +190,6 @@ void main() {
               reason: reason);
         }
       }
-    });
-
-    test('the jam-labelling callout is beta-only and gated by the flag', () {
-      List<SlidePointer> cockpit(bool jam) =>
-          onboardingSlides(AppLocalizationsEn(), showJamLabelling: jam)
-              .firstWhere((s) => s.featureKey == 'ride_cockpit')
-              .pointers;
-      final en = AppLocalizationsEn();
-      expect(cockpit(false).map((p) => p.title),
-          isNot(contains(en.tourCockpitJamTitle)));
-      final jam =
-          cockpit(true).singleWhere((p) => p.title == en.tourCockpitJamTitle);
-      expect(jam.isBeta, isTrue);
-      // No other callout anywhere claims to be beta.
-      final betas = onboardingSlides(en, showJamLabelling: true)
-          .expand((s) => s.pointers)
-          .where((p) => p.isBeta);
-      expect(betas, hasLength(1));
     });
 
     test('the tour accent stays visible on the surface in both themes', () {
@@ -241,8 +221,8 @@ void main() {
 
     test('every step shows a bundled screenshot, pins inside it', () {
       for (final m in _moduleMixes) {
-        for (final slide in onboardingSlides(AppLocalizationsEn(),
-            showJamLabelling: true, modules: m)) {
+        for (final slide
+            in onboardingSlides(AppLocalizationsEn(), modules: m)) {
           expect(File(slide.screenshot).existsSync(), isTrue,
               reason: slide.screenshot);
           for (final at in slide.pointers.map((p) => p.at).nonNulls) {

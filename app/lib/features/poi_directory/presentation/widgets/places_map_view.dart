@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/last_known_position.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../shared/widgets/app_tile_layer.dart';
@@ -12,10 +13,6 @@ import '../../domain/places_query.dart';
 import '../place_category_style.dart';
 import '../providers/places_search_provider.dart';
 import 'place_card.dart';
-
-/// Same Dhaka fallback the add-place form and ride summary use — only ever
-/// an initial camera when there's no fix and nothing to frame.
-const _fallbackCenter = LatLng(23.8103, 90.4125);
 
 /// Zoom that roughly frames a [radiusKm] circle on a phone.
 double zoomForRadius(double radiusKm) {
@@ -80,7 +77,13 @@ class _PlacesMapViewState extends ConsumerState<PlacesMapView>
       (widget.hits.isNotEmpty
           ? LatLng(widget.hits.first.place.latitude,
               widget.hits.first.place.longitude)
-          : _fallbackCenter);
+          : worldViewCenter);
+
+  double get _initialZoom => widget.origin == null && widget.hits.isEmpty
+      ? _minZoom
+      : zoomForRadius(widget.radiusKm);
+
+  static const _minZoom = 3.0;
 
   @override
   void didChangeDependencies() {
@@ -247,8 +250,8 @@ class _PlacesMapViewState extends ConsumerState<PlacesMapView>
           mapController: _mapController,
           options: MapOptions(
             initialCenter: _initialCenter,
-            initialZoom: zoomForRadius(widget.radiusKm),
-            minZoom: 3,
+            initialZoom: _initialZoom,
+            minZoom: _minZoom,
             maxZoom: 18,
             interactionOptions: const InteractionOptions(
               flags: InteractiveFlag.all & ~InteractiveFlag.rotate,

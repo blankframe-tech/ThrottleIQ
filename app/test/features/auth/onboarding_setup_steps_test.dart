@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/auth/presentation/screens/onboarding_screen.dart';
-import 'package:throttleiq/features/ride/presentation/providers/jam_label_provider.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 import 'package:throttleiq/l10n/app_localizations_bn.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
@@ -44,7 +43,6 @@ void main() {
       overrides: [
         currentUserProvider.overrideWithValue(null),
         authNotifierProvider.overrideWith((ref) => auth),
-        canLabelJamsProvider.overrideWithValue(false),
       ],
       child: MaterialApp(
         locale: locale,

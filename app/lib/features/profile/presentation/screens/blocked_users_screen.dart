@@ -6,6 +6,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/profile_providers.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 class BlockedUsersScreen extends ConsumerWidget {
   const BlockedUsersScreen({super.key});
@@ -75,7 +76,7 @@ class BlockedUsersScreen extends ConsumerWidget {
                     title: Text(profile.bestName,
                         style: TextStyle(color: context.palette.textPrimary)),
                     subtitle: profile.username != null
-                        ? Text('@${profile.username}',
+                        ? LtrText('@${profile.username}',
                             style:
                                 TextStyle(color: context.palette.textSecondary))
                         : null,

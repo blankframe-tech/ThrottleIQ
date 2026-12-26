@@ -690,9 +690,6 @@ shareRideCodeCopied
 shareRideCodeMessage
 tapView
 # batch: beta jam labels
-jamLabelStart
-jamLabelRelease
-jamLabelBetaTag
 # batch: auto-tracking daily summary
 notifDigestRideTime
 notifDigestNotRecorded
@@ -1197,8 +1194,6 @@ tourCockpitShareTitle
 tourCockpitShareBody
 tourCockpitSafetyTitle
 tourCockpitSafetyBody
-tourCockpitJamTitle
-tourCockpitJamBody
 tourAutoTitle
 tourAutoSubtitle
 tourAutoLocation
@@ -1765,6 +1760,7 @@ deleteAccountExplain
 bugReportSendTo
 timeAgoJustNow
 timeAgoMinutes
+timeAgoSeconds
 timeAgoHours
 timeAgoDays
 thisIsEbike
@@ -1783,3 +1779,24 @@ checkHintCoolant
 checkHintAirFilter
 checkHintOther
 placeAddedOnRideMap
+groupRideNoPosition
+groupRidePositionAgeUnknown
+groupRideLastSeen
+groupRideShowEveryone
+
+# batch: miles and gallons
+speedOutlierBodyMph
+rideCostEstimateNoteMi
+fuelGallonsLabel
+fuelMilesAgoLabel
+fuelMilesAgoHint
+unitGallon
+fuelPriceHintGallons
+fuelMoneyRequiredGallons
+fuelAvgPriceGallon
+speedBandStoppedMph
+
+# Money in the rider's own currency (2026-12-26)
+currencyTitle
+currencyHint
+chartFuelGallons

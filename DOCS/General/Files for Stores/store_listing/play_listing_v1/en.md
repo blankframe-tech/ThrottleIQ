@@ -38,7 +38,7 @@ ONE SERVICE BOOK FOR ANY BIKE
 • Add your bike and its odometer; ThrottleIQ shows what it needs next and roughly when, by kilometres or by date, whichever comes first
 • Service schedules for popular models, adjusted for traffic and dusty or wet roads
 • Log a whole service visit at once, at any garage, with the bill and a photo of the receipt
-• Papers: reminders 30 days before your tax token, insurance, fitness or registration run out
+• Papers: reminders 30 days before your road tax, insurance, inspection or registration run out
 • Fuel log with km/L between full-tank fills, and running costs per km
 • Export a service record PDF when you sell the bike, so the history goes with it
 
@@ -48,8 +48,8 @@ RIDES THAT RECORD WITH NO SIGNAL
 • Import or export rides as GPX
 • A Year in Review story you can share at the end of the year
 
-IN BANGLA
-• The whole app works in Bangla or English, with numbers and units the way you read them
+IN 18 LANGUAGES
+• English, Bangla, Hindi, Nepali, Urdu, Tamil, Telugu, Indonesian, Vietnamese, Thai, Japanese, Spanish, Portuguese, French, German, Italian, Dutch and Swedish
 • Home-screen widgets in your language
 
 LIVE SHARE FOR FAMILY

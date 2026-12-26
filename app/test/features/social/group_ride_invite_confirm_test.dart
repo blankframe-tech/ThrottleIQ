@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +44,9 @@ class _FakeNotifications extends Fake implements NotificationRepository {
     required String fromName,
     required String groupRideId,
     String? fromPhotoUrl,
-  }) async {}
+    // Never acknowledged, as on a weak signal: joining must not wait for it.
+  }) =>
+      Completer<void>().future;
 }
 
 /// Anyone can send a group-ride invite, and joining shares live location,
@@ -67,7 +71,7 @@ void main() {
       GoRoute(
           path: '/group-ride/:id',
           builder: (_, s) {
-            landed.add(s.pathParameters['id']!);
+            landed.add(s.uri.toString());
             return const Scaffold();
           }),
     ]);
@@ -99,6 +103,7 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text("Join Stranger's ride?"), findsOneWidget);
     expect(find.textContaining('live location'), findsOneWidget);
+    expect(find.textContaining('starts recording'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
@@ -117,7 +122,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(rides.accepted, ['G1']);
-    expect(landed, ['G1']);
+    // start=1: the rider who joins gets their own recording.
+    expect(landed, ['/group-ride/G1?start=1']);
     expect(container.read(groupRideLocationConsentProvider), {'G1'});
   });
 }

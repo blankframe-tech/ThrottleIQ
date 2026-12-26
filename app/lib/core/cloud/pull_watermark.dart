@@ -16,8 +16,8 @@ typedef PullResult = ({bool pulledAny, DateTime? maxSyncedAt});
 /// window behind it anyway; the download path skips copies no newer than the
 /// one it holds, so the overlap costs reads, never duplicates.
 ///
-/// Deletions are unaffected: no download ever deleted a local row, and the
-/// tombstones (`deleted_bikes`, `deleted_rides`) that stop a deleted row
+/// Deletions are unaffected: they arrive in one doc of their own, read whole
+/// (`CloudRepository.applyRemoteDeletions`), and the tombstones (`deleted_bikes`, `deleted_rides`) that stop a deleted row
 /// coming back are consulted on every pull, full or incremental.
 class PullWatermark {
   PullWatermark._();

@@ -1,11 +1,15 @@
 @Timeout(Duration(seconds: 30))
 library;
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/cloud/cloud_repository.dart';
 import 'package:throttleiq/core/database/daos/bike_dao.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
+import 'package:throttleiq/core/i18n/locale_provider.dart';
 import 'package:throttleiq/features/garage/data/bike_archive_service.dart';
 import 'package:throttleiq/features/garage/data/models/bike_model.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
@@ -30,7 +34,8 @@ void main() {
     await db.close();
   });
 
-  Future<void> seedBike(String id, {bool active = false}) => db.insert('bikes', {
+  Future<void> seedBike(String id, {bool active = false}) =>
+      db.insert('bikes', {
         'id': id,
         'user_id': 'alice',
         'brand': 'Yamaha',
@@ -42,7 +47,8 @@ void main() {
         'created_at': '2026-01-01T00:00:00.000',
       });
 
-  Future<void> seedLog(String id, String bikeId) => db.insert('maintenance_logs', {
+  Future<void> seedLog(String id, String bikeId) =>
+      db.insert('maintenance_logs', {
         'id': id,
         'bike_id': bikeId,
         'service_type': 'oil',
@@ -128,16 +134,18 @@ void main() {
       await db.update(
           'bikes',
           {
-            'archived_at':
-                now.subtract(kArchiveRetention + const Duration(days: 1)).toIso8601String()
+            'archived_at': now
+                .subtract(kArchiveRetention + const Duration(days: 1))
+                .toIso8601String()
           },
           where: 'id = ?',
           whereArgs: ['old']);
       await db.update(
           'bikes',
           {
-            'archived_at':
-                now.subtract(kArchiveRetention - const Duration(days: 1)).toIso8601String()
+            'archived_at': now
+                .subtract(kArchiveRetention - const Duration(days: 1))
+                .toIso8601String()
           },
           where: 'id = ?',
           whereArgs: ['recent']);
@@ -148,6 +156,7 @@ void main() {
           removed.add(bikeId);
           return 0;
         },
+        cloudBike: (uid, bikeId) async => null,
       );
       final purged = await service.purgeExpired('alice', now: now);
 
@@ -165,13 +174,47 @@ void main() {
       await db.update('bikes', {'archived_at': '2020-01-01T00:00:00.000'});
       final service = BikeArchiveService(
         deleteSharedRides: (uid, bikeId) async => throw StateError('offline'),
+        cloudBike: (uid, bikeId) async => null,
       );
       expect(await service.purgeExpired('alice'), 1);
       expect(await db.query('bikes'), isEmpty);
     });
+
+    test('keeps a bike another phone unarchived, or that cannot be checked',
+        () async {
+      await seedBike('old');
+      await dao.setArchived('old', true);
+      await db.update('bikes', {'archived_at': '2020-01-01T00:00:00.000'});
+      Future<int> purge(
+              Future<Map<String, dynamic>?> Function(String, String) cloud) =>
+          BikeArchiveService(
+            deleteSharedRides: (uid, bikeId) async => fail('not archived'),
+            cloudBike: cloud,
+          ).purgeExpired('alice');
+
+      expect(await purge((_, __) async => {'id': 'old'}), 0);
+      expect(await purge((_, __) async => throw StateError('offline')), 0);
+      // Unarchived and archived again since: the 90 days start over.
+      expect(
+          await purge((_, __) async => {
+                'archived': 1,
+                'archived_at': DateTime.now().toIso8601String(),
+              }),
+          0);
+      expect(await db.query('bikes'), hasLength(1));
+      expect(await db.query('deleted_bikes'), isEmpty);
+
+      final expired = BikeArchiveService(
+        deleteSharedRides: (uid, bikeId) async => 0,
+        cloudBike: (_, __) async =>
+            {'archived': 1, 'archived_at': '2020-01-01T00:00:00.000'},
+      );
+      expect(await expired.purgeExpired('alice'), 1);
+    });
   });
 
-  test('archive aborts before touching the bike if shared rides fail', () async {
+  test('archive aborts before touching the bike if shared rides fail',
+      () async {
     await seedBike('b1');
     final service = BikeArchiveService(
       deleteSharedRides: (uid, bikeId) async => throw StateError('offline'),
@@ -195,12 +238,20 @@ void main() {
           archived INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)
       ''');
       await old.insert('bikes', {
-        'id': 'a', 'user_id': 'u', 'brand': 'x', 'model': 'y',
-        'archived': 1, 'created_at': '2026-01-01'
+        'id': 'a',
+        'user_id': 'u',
+        'brand': 'x',
+        'model': 'y',
+        'archived': 1,
+        'created_at': '2026-01-01'
       });
       await old.insert('bikes', {
-        'id': 'b', 'user_id': 'u', 'brand': 'x', 'model': 'y',
-        'archived': 0, 'created_at': '2026-01-01'
+        'id': 'b',
+        'user_id': 'u',
+        'brand': 'x',
+        'model': 'y',
+        'archived': 0,
+        'created_at': '2026-01-01'
       });
 
       await DatabaseHelper.instance.upgradeSchemaForTesting(old, 23, 24);
@@ -218,9 +269,15 @@ void main() {
     test('daysUntilPurge counts down and floors at zero', () {
       final archivedAt = DateTime(2026, 7, 10);
       final b = BikeModel.fromMap({
-        'id': 'b', 'user_id': 'u', 'brand': 'x', 'model': 'y',
-        'is_active': 0, 'total_distance_m': 0, 'ride_count': 0,
-        'archived': 1, 'archived_at': archivedAt.toIso8601String(),
+        'id': 'b',
+        'user_id': 'u',
+        'brand': 'x',
+        'model': 'y',
+        'is_active': 0,
+        'total_distance_m': 0,
+        'ride_count': 0,
+        'archived': 1,
+        'archived_at': archivedAt.toIso8601String(),
         'created_at': '2026-01-01T00:00:00.000',
       });
       expect(b.daysUntilPurge(archivedAt), kArchiveRetention.inDays);
@@ -237,5 +294,15 @@ void main() {
               {'id': 'b', 'archived': 1, 'archived_at': '2026-01-01'}),
           contains('archived_at'));
     });
+  });
+
+  test('the archive dialog states the deletion deadline in every language', () {
+    for (final l in appSupportedLocales) {
+      final arb = 'lib/l10n/app_${l.languageCode}.arb';
+      final strings = jsonDecode(File(arb).readAsStringSync()) as Map;
+      expect(strings['archivingHidesThisBike'],
+          contains('${kArchiveRetention.inDays}'),
+          reason: arb);
+    }
   });
 }

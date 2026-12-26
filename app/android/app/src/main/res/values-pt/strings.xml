@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · Caçador de curvas</string>
     <string name="widget_apex_hunter_description">Ângulos de inclinação máximos, simetria e nota de curva.</string>
     <string name="widget_fuel_log_label">ThrottleIQ · Abastecimento</string>
-    <string name="widget_fuel_log_description">Um toque para registrar um abastecimento: taka ou litros, de hoje ou de outra data.</string>
+    <string name="widget_fuel_log_description">Um toque para registrar um abastecimento: valor ou litros, de hoje ou de outra data.</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · Painel da viagem</string>
     <string name="widget_start_ride_dashboard_description">Moto ativa, última viagem, números rápidos e, com um toque, Iniciar viagem e Registrar abastecimento.</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · Consumo e abastecimentos</string>

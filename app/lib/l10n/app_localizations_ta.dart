@@ -184,6 +184,11 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String speedOutlierBodyMph(int riderMph, int baselineMph) {
+    return 'இந்த ரைடின் ஒரு பகுதியில் $riderMph mph தொட்டீர்கள். இங்கே ரைடர்கள் வழக்கமாக சுமார் $baselineMph mph வேகத்தில் போவார்கள்.';
+  }
+
+  @override
   String get ridingScoreLabel => 'ரைடிங் ஸ்கோர்';
 
   @override
@@ -1101,6 +1106,20 @@ class AppLocalizationsTa extends AppLocalizations {
   String get hasntJoinedYet => 'இன்னும் சேரவில்லை';
 
   @override
+  String get groupRideNoPosition => 'லொகேஷன் இன்னும் வரவில்லை';
+
+  @override
+  String get groupRidePositionAgeUnknown => 'லொகேஷன் நேரம் தெரியவில்லை';
+
+  @override
+  String groupRideLastSeen(String ago) {
+    return '$ago பார்த்தது';
+  }
+
+  @override
+  String get groupRideShowEveryone => 'எல்லோரையும் மேப்பில் காட்டு';
+
+  @override
   String you(Object userName) {
     return '$userName (நீங்கள்)';
   }
@@ -1360,7 +1379,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String nothingFoundTryUsername(Object query) {
-    return '\"$query\"-க்கு எதுவும் கிடைக்கவில்லை.\n@யூசர்நேம், ஈமெயில் அல்லது ஃபோரம் பெயரை முயற்சி செய்யுங்கள்.';
+    return '\"$query\"-க்கு எதுவும் கிடைக்கவில்லை.\nபெயர், @யூசர்நேம், ஈமெயில் அல்லது ஃபோரம் பெயரை முயற்சி செய்யுங்கள்.';
   }
 
   @override
@@ -1444,7 +1463,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get usernameEmail => '@யூசர்நேம் அல்லது ஈமெயில்';
+  String get usernameEmail => 'பெயர், @யூசர்நேம் அல்லது ஈமெயில்';
 
   @override
   String get startGroupRide => 'குரூப் ரைடைத் தொடங்கு';
@@ -1455,7 +1474,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get searchByUsernameEmail => '@யூசர்நேம் அல்லது ஈமெயிலில் தேடு';
+  String get searchByUsernameEmail => 'பெயர், @யூசர்நேம் அல்லது ஈமெயிலில் தேடு';
 
   @override
   String get noRidersFound => 'ரைடர்கள் யாரும் கிடைக்கவில்லை';
@@ -1669,7 +1688,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get searchRiderByUsername =>
-      '@யூசர்நேம் அல்லது ஈமெயிலில் ரைடரைத் தேடு...';
+      'பெயர், @யூசர்நேம் அல்லது ஈமெயிலில் ரைடரைத் தேடு...';
 
   @override
   String noRidersFoundFor(Object text) {
@@ -1801,7 +1820,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get eGOctane95 => 'உதா. ஆக்டேன் 95, 12L ஃபில்-அப், Jamuna oil...';
+  String get eGOctane95 =>
+      'உதா. ஆக்டேன் 95, 12L ஃபில்-அப், வீட்டுக்குப் பக்கத்து பங்க்...';
 
   @override
   String get eGUsedMotul => 'உதா. Motul 10W40 போட்டது...';
@@ -1911,7 +1931,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String total(Object totalCost) {
-    return 'மொத்தம்: ৳$totalCost';
+    return 'மொத்தம்: $totalCost';
   }
 
   @override
@@ -2027,8 +2047,8 @@ class AppLocalizationsTa extends AppLocalizations {
       'சட்டென்று பார்க்க உங்கள் பராமரிப்பு கார்டில் தெரியும்.';
 
   @override
-  String odometerSyncedKm(Object newKm) {
-    return 'ஓடோமீட்டர் $newKm km-க்கு சிங்க் ஆனது!';
+  String odometerSyncedKm(Object newKm, String unit) {
+    return 'ஓடோமீட்டர் $newKm $unit-க்கு சிங்க் ஆனது!';
   }
 
   @override
@@ -2063,13 +2083,13 @@ class AppLocalizationsTa extends AppLocalizations {
       'பூஜ்யத்தை விடப் பெரிய சரியான எண்ணைப் போடுங்கள்';
 
   @override
-  String kmAddedOfflineRiding(Object delta) {
-    return '+$delta km சேர்ந்தது (ஆஃப்லைன் ரைடிங் கணக்கில் வந்தது)';
+  String kmAddedOfflineRiding(Object delta, String unit) {
+    return '+$delta $unit சேர்ந்தது (ஆஃப்லைன் ரைடிங் கணக்கில் வந்தது)';
   }
 
   @override
-  String kmReductionCalibratingBaseline(Object delta) {
-    return '$delta km குறைந்தது (அடிப்படைக் கணக்கு சரிசெய்யப்படுகிறது)';
+  String kmReductionCalibratingBaseline(Object delta, String unit) {
+    return '$delta $unit குறைந்தது (அடிப்படைக் கணக்கு சரிசெய்யப்படுகிறது)';
   }
 
   @override
@@ -2150,7 +2170,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get replace => 'மாற்று';
 
   @override
-  String get odometerReadingKm => 'ஓடோமீட்டர் ரீடிங் (km)';
+  String odometerReadingKm(String unit) {
+    return 'ஓடோமீட்டர் ரீடிங் ($unit)';
+  }
 
   @override
   String get bikeColor => 'பைக் கலர்';
@@ -2223,7 +2245,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get archivingHidesThisBike =>
-      'ஆர்க்கைவ் செய்தால் இந்த பைக் உங்கள் கராஜிலும் பைக் தேர்விலும் தெரியாது. அதன் ரைடுகள் ஹிஸ்டரியிலும் கணக்கிலும் இருக்கும். எப்போது வேண்டுமானாலும் ஆர்க்கைவிலிருந்து எடுக்கலாம்.';
+      'ஆர்க்கைவ் செய்தால் இந்த பைக் உங்கள் கராஜிலும் பைக் தேர்விலும் தெரியாது. 90 நாட்களுக்குப் பிறகு பைக்கும் அதன் எல்லா ரைடுகளும் பதிவுகளும் நிரந்தரமாக நீக்கப்படும். அதுவரை ஆர்க்கைவிலிருந்து எடுக்கலாம்.';
 
   @override
   String get deleteBikeAllIts => 'பைக்கையும் அதன் எல்லா ரைடுகளையும் நீக்கு';
@@ -2420,7 +2442,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get eGFzS =>
-      'உதா. \"டாக்காவில் FZ-S ரைடர். வீக்எண்ட் டூரர். காபியும் கார்னரும்.\"';
+      'உதா. \"சென்னையில் FZ-S ரைடர். வீக்எண்ட் டூரர். காபியும் கார்னரும்.\"';
 
   @override
   String get saveBio => 'பயோவை சேமி';
@@ -2536,7 +2558,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get publicLiveLinkPasswordBody =>
-      'உங்கள் லிங்கைத் திறப்பவர்கள் இதை டைப் செய்ய வேண்டும். குறைந்தது 12 எழுத்துகள் வையுங்கள், நம்பிக்கையானவர்களுக்கு மட்டும் கொடுங்கள். புதிய பாஸ்வேர்டு வைத்தால் பழையது வேலை செய்யாது.';
+      'உங்கள் லிங்கைத் திறப்பவர்கள் இதை டைப் செய்ய வேண்டும். குறைந்தது 12 எழுத்துகள் வையுங்கள், நம்பிக்கையானவர்களுக்கு மட்டும் கொடுங்கள். புதிய பாஸ்வேர்டு வைத்தால் பழையது வேலை செய்யாது. அடுத்த ரைடிலிருந்து லைவாகத் தெரியும்.';
 
   @override
   String get publicLiveLinkPasswordTooShort =>
@@ -2985,6 +3007,19 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get openSettings => 'செட்டிங்ஸைத் திற';
+
+  @override
+  String get placesCommunityNote =>
+      'இந்த மேப்பை உங்களைப் போன்ற ரைடர்களே உருவாக்குகிறார்கள். உங்கள் பகுதி ரைடர்கள் அதிக இடங்களைச் சேர்த்தால், இது இன்னும் பயனுள்ளதாகும். நல்ல மெக்கானிக் ஷாப் தெரியுமா? சேருங்கள்.';
+
+  @override
+  String get inviteFriendsNote =>
+      'நண்பர்களுடன் ரைட் போனால் இன்னும் ஜாலி. உங்களுடன் ஓட்டுபவர்களை அழையுங்கள்.';
+
+  @override
+  String inviteFriendsMessage(String url) {
+    return 'என் ரைடுகளை ThrottleIQ-ல் பதிவு செய்கிறேன். டவுன்லோட் செய்து என்னுடன் ஓட்டுங்கள்: $url';
+  }
 
   @override
   String get noPlacesNearbyYet => 'அருகில் இன்னும் இடங்கள் இல்லை';
@@ -3441,7 +3476,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get routeName => 'ரூட் பெயர்';
 
   @override
-  String get eGDhakaMawa => 'உதா. டாக்கா – மாவா காலை ரைடு';
+  String get eGDhakaMawa => 'உதா. சென்னை – மகாபலிபுரம் காலை ரைடு';
 
   @override
   String get giveRouteName => 'ரூட்டுக்கு ஒரு பெயர் கொடுங்கள்';
@@ -4891,8 +4926,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get notifImOk => 'நான் நலம்';
 
   @override
-  String notifRideDetectedTitle(String km) {
-    return 'ரைடு கண்டறியப்பட்டது: $km km';
+  String notifRideDetectedTitle(String km, String unit) {
+    return 'ரைடு கண்டறியப்பட்டது: $km $unit';
   }
 
   @override
@@ -4929,14 +4964,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get notifDigestTap => 'உங்கள் நாளைப் பார்க்க தட்டுங்கள்.';
 
   @override
-  String notifDigestSummary(int rides, String km) {
+  String notifDigestSummary(int rides, String km, String unit) {
     String _temp0 = intl.Intl.pluralLogic(
       rides,
       locale: localeName,
       other: '$rides ரைடுகள்',
       one: '1 ரைடு',
     );
-    return '$_temp0, $km km';
+    return '$_temp0, $km $unit';
   }
 
   @override
@@ -5043,6 +5078,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get maintDistanceUnits => 'தூர அளவு';
 
   @override
+  String get currencyTitle => 'நாணயம்';
+
+  @override
+  String get currencyHint => 'குறியீடு மட்டும் மாறும், தொகைகள் மாறாது.';
+
+  @override
   String get maintRunningCosts => 'ஓட்டும் செலவு';
 
   @override
@@ -5051,7 +5092,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String maintCostPerUnit(String cost, String unit) {
-    return '≈ ৳$cost / $unit';
+    return '≈ $cost / $unit';
   }
 
   @override
@@ -5079,12 +5120,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String maintCostFromHistory(String cost) {
-    return 'பதிவான சராசரி ৳$cost';
+    return 'பதிவான சராசரி $cost';
   }
 
   @override
   String maintCostFromTypical(String cost) {
-    return 'வழக்கமாக ৳$cost';
+    return 'வழக்கமாக $cost';
   }
 
   @override
@@ -5102,7 +5143,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String rideCostEstimateNote(String distance, String perKm) {
-    return 'தோராயம் · $distance km, ৳$perKm/km வீதம்';
+    return 'தோராயம் · $distance km, $perKm/km வீதம்';
+  }
+
+  @override
+  String rideCostEstimateNoteMi(String distance, String rate) {
+    return 'தோராயம் · $distance mi, $rate வீதம்';
   }
 
   @override
@@ -5160,15 +5206,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get loadOlderMessages => 'பழைய மெசேஜ்களை லோட் செய்';
 
   @override
-  String get jamLabelStart => 'ஜாமில் மாட்டினேன்';
-
-  @override
-  String get jamLabelRelease => 'ஜாம் விட்டது';
-
-  @override
-  String get jamLabelBetaTag => 'பீட்டா';
-
-  @override
   String notifDigestRideTime(int minutes) {
     return ' · $minutes நிமிடம் ரைடு';
   }
@@ -5200,8 +5237,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String autoSummaryStats(String km, int minutes, int jamMinutes) {
-    return '$km km · $minutes நிமிடம் ரைடு · $jamMinutes நிமிடம் டிராஃபிக்கில் நின்றது';
+  String autoSummaryStats(String km, int minutes, int jamMinutes, String unit) {
+    return '$km $unit · $minutes நிமிடம் ரைடு · $jamMinutes நிமிடம் டிராஃபிக்கில் நின்றது';
   }
 
   @override
@@ -5614,6 +5651,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'காலாவதி ஆகும் முன் ரிமைண்டர் வர ரோடு டாக்ஸ், இன்சூரன்ஸ், மற்ற பேப்பர்களைச் சேருங்கள்.';
 
   @override
+  String get paperworkEmptyAbroad =>
+      'காலாவதி ஆகும் முன் ரிமைண்டர் வர ரோடு டாக்ஸ், இன்சூரன்ஸ், மற்ற பேப்பர்களைச் சேருங்கள்.';
+
+  @override
   String paperworkExpiredOn(String date) {
     return '$date அன்று காலாவதி ஆனது';
   }
@@ -5632,6 +5673,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get paperworkFitness => 'ஃபிட்னஸ் (FC)';
 
   @override
+  String get paperworkInspection => 'ஃபிட்னஸ் (FC)';
+
+  @override
   String get paperworkInsurance => 'இன்சூரன்ஸ்';
 
   @override
@@ -5639,6 +5683,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paperworkRegistration => 'பதிவு (RC)';
+
+  @override
+  String get paperworkRoadTax => 'ரோடு டாக்ஸ்';
 
   @override
   String get paperworkTaxToken => 'ரோடு டாக்ஸ்';
@@ -5856,7 +5903,7 @@ class AppLocalizationsTa extends AppLocalizations {
       other: '$count விசிட்டுகள்',
       one: '1 விசிட்',
     );
-    return '$_temp0 · மொத்தம் ৳$total';
+    return '$_temp0 · மொத்தம் $total';
   }
 
   @override
@@ -6386,7 +6433,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String bikeArchivedBody(String bike, String date) {
-    return '$bike ஆர்க்கைவ் ஆனது. மூன்று மாதங்களில், $date அன்று நிரந்தரமாக நீக்கப்படும். அதுவரை ஆர்க்கைவிலிருந்து எடுக்கலாம், டேட்டா காப்பியை டவுன்லோட் செய்யலாம், அல்லது இப்போதே நீக்கலாம்.';
+    return '$bike ஆர்க்கைவ் ஆனது. மூன்று மாதங்களில், $date அன்று பைக்கும் அதன் எல்லா ரைடுகளும் பதிவுகளும் நிரந்தரமாக நீக்கப்படும். அதுவரை ஆர்க்கைவிலிருந்து எடுக்கலாம், டேட்டா காப்பியை டவுன்லோட் செய்யலாம், அல்லது இப்போதே நீக்கலாம்.';
   }
 
   @override
@@ -6526,13 +6573,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get tourCockpitSafetyBody =>
       'ஓவர்ஸ்பீடு, சடன் பிரேக், களைப்புக்கு எச்சரிக்கை வரும். இப்போதைக்கு ThrottleIQ விபத்தைக் கண்டறியாது, உங்களுக்காக யாரையும் தொடர்புகொள்ளாது.';
-
-  @override
-  String get tourCockpitJamTitle => 'டிராஃபிக் ஜாமைக் குறியுங்கள்';
-
-  @override
-  String get tourCockpitJamBody =>
-      'மாட்டிக்கொண்டால் \"ஜாமில் மாட்டினேன்\", விட்டதும் \"ஜாம் விட்டது\" தட்டுங்கள். ஜாம் கண்டறிதலைப் பயிற்றுவிக்க இது உதவும்.';
 
   @override
   String get tourAutoTitle => 'ஆட்டோ டிராக்கிங்';
@@ -6793,14 +6833,28 @@ class AppLocalizationsTa extends AppLocalizations {
   String get fuelLitersLabel => 'லிட்டர்';
 
   @override
+  String get fuelGallonsLabel => 'கேலன்';
+
+  @override
   String get fuelKmAgoLabel => 'எத்தனை km முன் ஃபில் செய்தீர்கள்? (விருப்பம்)';
+
+  @override
+  String get fuelMilesAgoLabel =>
+      'எத்தனை மைல் முன் ஃபில் செய்தீர்கள்? (விருப்பம்)';
 
   @override
   String get fuelKmAgoHint =>
       'பதிவு செய்ய மறந்துவிட்டீர்களா? அதற்குப் பிறகு ஓட்டிய km போடுங்கள், ஓடோமீட்டர் அதற்கேற்ப பின்னால் வைக்கப்படும்.';
 
   @override
+  String get fuelMilesAgoHint =>
+      'பதிவு செய்ய மறந்துவிட்டீர்களா? அதற்குப் பிறகு ஓட்டிய மைல் போடுங்கள், ஓடோமீட்டர் அதற்கேற்ப பின்னால் வைக்கப்படும்.';
+
+  @override
   String get unitLitre => 'L';
+
+  @override
+  String get unitGallon => 'gal';
 
   @override
   String get unitKmPerLitre => 'km/L';
@@ -6871,11 +6925,16 @@ class AppLocalizationsTa extends AppLocalizations {
       'லிட்டர், மொத்தம் கொடுத்தது, லிட்டர் விலை: இதில் ஏதாவது இரண்டைப் போடுங்கள்; மூன்றாவது கணக்கிடப்படும்.';
 
   @override
+  String get fuelPriceHintGallons =>
+      'கேலன், மொத்தம் கொடுத்தது, கேலன் விலை: இதில் ஏதாவது இரண்டைப் போடுங்கள்; மூன்றாவது கணக்கிடப்படும்.';
+
+  @override
   String get fuelFullTankLabel => 'ஃபுல் டேங்க் போட்டது';
 
   @override
-  String get fuelFullTankHint =>
-      'km/L கணக்கிட இது தேவை. கொஞ்சம் மட்டும் போட்டிருந்தால் ஆஃப் செய்யுங்கள்.';
+  String fuelFullTankHint(String unit) {
+    return '$unit கணக்கிட இது தேவை. கொஞ்சம் மட்டும் போட்டிருந்தால் ஆஃப் செய்யுங்கள்.';
+  }
 
   @override
   String get fuelStationLabel => 'பெட்ரோல் பங்க் (விருப்பம்)';
@@ -6908,6 +6967,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'மொத்தத் தொகை அல்லது லிட்டர் விலையைப் போடுங்கள்';
 
   @override
+  String get fuelMoneyRequiredGallons =>
+      'மொத்தத் தொகை அல்லது கேலன் விலையைப் போடுங்கள்';
+
+  @override
   String get fuelOdometerBelowEarlier =>
       'முந்தைய ஃபில்-அப்பின் ஓடோமீட்டரை விடக் குறைவு';
 
@@ -6923,17 +6986,22 @@ class AppLocalizationsTa extends AppLocalizations {
   String get fuelEmptyTitle => 'இன்னும் ஃபில்-அப் பதிவுகள் இல்லை';
 
   @override
-  String get fuelEmptyBody =>
-      'உண்மையான km/L, பெட்ரோல் செலவு இரண்டையும் பார்க்க ஒவ்வொரு ஃபில்-அப்பையும் பதிவு செய்யுங்கள்.';
+  String fuelEmptyBody(String unit) {
+    return 'உண்மையான $unit, பெட்ரோல் செலவு இரண்டையும் பார்க்க ஒவ்வொரு ஃபில்-அப்பையும் பதிவு செய்யுங்கள்.';
+  }
 
   @override
   String get fuelPartial => 'பாதி';
 
   @override
-  String get fuelAvgEfficiency => 'சராசரி km/L';
+  String fuelAvgEfficiency(String unit) {
+    return 'சராசரி $unit';
+  }
 
   @override
-  String get fuelLastEfficiency => 'கடைசி km/L';
+  String fuelLastEfficiency(String unit) {
+    return 'கடைசி $unit';
+  }
 
   @override
   String get fuelTotalSpent => 'பெட்ரோல் செலவு';
@@ -6942,10 +7010,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get fuelTotalLiters => 'லிட்டர்';
 
   @override
-  String get fuelCostPerKm => 'km-க்கு செலவு';
+  String fuelCostPerKm(String unit) {
+    return '$unit-க்கு செலவு';
+  }
 
   @override
   String get fuelAvgPrice => 'சராசரி விலை/L';
+
+  @override
+  String get fuelAvgPriceGallon => 'சராசரி விலை/gal';
 
   @override
   String fuelFillCount(int count) {
@@ -6959,16 +7032,18 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get fuelNeedTwoFull =>
-      'இரண்டு ஃபுல் டேங்க் ஃபில்-அப்களுக்குப் பிறகு km/L தெரியும்.';
+  String fuelNeedTwoFull(String unit) {
+    return 'இரண்டு ஃபுல் டேங்க் ஃபில்-அப்களுக்குப் பிறகு $unit தெரியும்.';
+  }
 
   @override
-  String get fuelCardNone =>
-      'இன்னும் ஃபில்-அப் இல்லை. km/L பார்க்க ஒன்றைப் பதிவு செய்யுங்கள்.';
+  String fuelCardNone(String unit) {
+    return 'இன்னும் ஃபில்-அப் இல்லை. $unit பார்க்க ஒன்றைப் பதிவு செய்யுங்கள்.';
+  }
 
   @override
-  String fuelCardSummary(String efficiency, String date) {
-    return 'சராசரி $efficiency km/L · கடைசி ஃபில்-அப் $date';
+  String fuelCardSummary(String efficiency, String date, String unit) {
+    return 'சராசரி $efficiency $unit · கடைசி ஃபில்-அப் $date';
   }
 
   @override
@@ -6991,6 +7066,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get chartFuelCostPerKm => 'km-க்கு பெட்ரோல் செலவு';
+
+  @override
+  String get chartFuelGallons => 'மாத கேலன்';
 
   @override
   String get chartFuelLiters => 'மாத லிட்டர்';
@@ -7196,7 +7274,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String simpleRidesFuelCost(String amount) {
-    return 'பெட்ரோல் சுமார் ৳$amount';
+    return 'பெட்ரோல் சுமார் $amount';
   }
 
   @override
@@ -7299,11 +7377,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get simpleBikeNearbyGarage => 'மெக்கானிக்குகள்';
 
   @override
-  String get simpleBikeNearbyNone => '15 km-க்குள் எதுவும் இல்லை.';
+  String simpleBikeNearbyNone(String distance) {
+    return '$distance-க்குள் எதுவும் இல்லை.';
+  }
 
   @override
-  String simpleBikeNearbyDistance(String km) {
-    return '$km km தூரத்தில்';
+  String simpleBikeNearbyDistance(String km, String unit) {
+    return '$km $unit தூரத்தில்';
   }
 
   @override
@@ -7365,29 +7445,31 @@ class AppLocalizationsTa extends AppLocalizations {
   String get simpleHomeThisMonth => 'இந்த மாதம்';
 
   @override
-  String get simpleHomeKmRidden => 'km ஓட்டியது';
+  String simpleHomeKmRidden(String unit) {
+    return '$unit ஓட்டியது';
+  }
 
   @override
   String get simpleHomeFuelSpent => 'பெட்ரோல் செலவு';
 
   @override
-  String simpleHomeMileageGood(String kmpl) {
-    return 'மைலேஜ் $kmpl km/L · நன்று';
+  String simpleHomeMileageGood(String kmpl, String unit) {
+    return 'மைலேஜ் $kmpl $unit · நன்று';
   }
 
   @override
-  String simpleHomeMileageOkay(String kmpl) {
-    return 'மைலேஜ் $kmpl km/L · பரவாயில்லை';
+  String simpleHomeMileageOkay(String kmpl, String unit) {
+    return 'மைலேஜ் $kmpl $unit · பரவாயில்லை';
   }
 
   @override
-  String simpleHomeMileageLow(String kmpl) {
-    return 'மைலேஜ் $kmpl km/L · வழக்கத்தை விடக் குறைவு';
+  String simpleHomeMileageLow(String kmpl, String unit) {
+    return 'மைலேஜ் $kmpl $unit · வழக்கத்தை விடக் குறைவு';
   }
 
   @override
-  String simpleHomeMileageAverage(String kmpl) {
-    return 'உங்கள் வழக்கம்: $kmpl km/L';
+  String simpleHomeMileageAverage(String kmpl, String unit) {
+    return 'உங்கள் வழக்கம்: $kmpl $unit';
   }
 
   @override
@@ -7395,8 +7477,8 @@ class AppLocalizationsTa extends AppLocalizations {
       'மைலேஜ்: போதுமான டேட்டா இன்னும் இல்லை. பார்க்க இரண்டு முறை ஃபுல் டேங்க் போடுங்கள்.';
 
   @override
-  String simpleHomeMileageFirst(String kmpl) {
-    return 'மைலேஜ் $kmpl km/L · எப்படி என்று சொல்ல இன்னும் ஒரு ஃபுல் டேங்க் தேவை';
+  String simpleHomeMileageFirst(String kmpl, String unit) {
+    return 'மைலேஜ் $kmpl $unit · எப்படி என்று சொல்ல இன்னும் ஒரு ஃபுல் டேங்க் தேவை';
   }
 
   @override
@@ -7768,7 +7850,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String groupRideInviteConfirmBody(String name) {
-    return 'சேர்ந்தால், குரூப் மேப் திறந்திருக்கும் வரை உங்கள் லைவ் லொகேஷன் $name-க்கும் இந்த ரைடில் உள்ள மற்ற எல்லோருக்கும் தெரியும். உங்களுக்குத் தெரிந்த ரைடர்களுடன் மட்டும் சேருங்கள்.';
+    return 'சேர்ந்தால், குரூப் மேப் திறந்திருக்கும் வரை உங்கள் லைவ் லொகேஷன் $name-க்கும் இந்த ரைடில் உள்ள மற்ற எல்லோருக்கும் தெரியும். உங்களுக்குத் தெரிந்த ரைடர்களுடன் மட்டும் சேருங்கள். உங்கள் சொந்த ரைடும் பதிவாகத் தொடங்கும்.';
   }
 
   @override
@@ -7900,7 +7982,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get goalFamilyDesc =>
-      'நீங்கள் எங்கே இருக்கிறீர்கள் என்று காட்டும் பாஸ்வேர்டு லிங்க்';
+      'செட்டிங்ஸ் > அட்வான்ஸ்டு பகுதியில் பாஸ்வேர்டு வைத்தால், நீங்கள் எங்கே இருக்கிறீர்கள் என்று காட்டும் லிங்க் கிடைக்கும்';
 
   @override
   String get goalConnect => 'ரைடர்களுடன் இணை';
@@ -8011,7 +8093,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get bikeNotesTextHint => 'எதை ஞாபகம் வைக்க வேண்டும்?';
 
   @override
-  String get bikeNotesCostHint => 'செலவு ৳-இல் (விருப்பம்)';
+  String bikeNotesCostHint(String currency) {
+    return 'செலவு $currency-இல் (விருப்பம்)';
+  }
 
   @override
   String get bikeNotesPin => 'பராமரிப்பு பக்கத்தில் பின் செய்';
@@ -8149,13 +8233,22 @@ class AppLocalizationsTa extends AppLocalizations {
   String get speedBandStopped => 'நிறுத்தம் (5 km/h-க்கு கீழ்)';
 
   @override
-  String get speedBandUrban => 'சிட்டி (5–50)';
+  String get speedBandStoppedMph => 'நிறுத்தம் (3 mph-க்கு கீழ்)';
 
   @override
-  String get speedBandBrisk => 'வேகம் (50–90)';
+  String speedBandUrban(int from, int to) {
+    return 'சிட்டி ($from–$to)';
+  }
 
   @override
-  String get speedBandHighway => 'அதிவேகம் (90+)';
+  String speedBandBrisk(int from, int to) {
+    return 'வேகம் ($from–$to)';
+  }
+
+  @override
+  String speedBandHighway(int from) {
+    return 'அதிவேகம் ($from+)';
+  }
 
   @override
   String get analysisCornersTitle => 'கார்னர்கள் (தோராயம்)';
@@ -8167,7 +8260,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get analysisCornersLeftRight => 'இடது / வலது';
 
   @override
-  String get analysisCornersPerKm => 'km-க்கு கார்னர்கள்';
+  String analysisCornersPerKm(String unit) {
+    return '$unit-க்கு கார்னர்கள்';
+  }
 
   @override
   String get analysisLeaningShare => 'ஓட்டத்தில் சாய்ந்திருந்த நேரம்';
@@ -8197,7 +8292,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get skillSpeed => 'வேகக் கட்டுப்பாடு';
 
   @override
-  String get analysisPer100Title => '100 km-க்கு நிகழ்வுகள்';
+  String analysisPer100Title(String unit) {
+    return '100 $unit-க்கு நிகழ்வுகள்';
+  }
 
   @override
   String get analysisClimbTitle => 'ஏற்றம்';
@@ -8392,6 +8489,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get timeAgoJustNow => 'இப்போதுதான்';
+
+  @override
+  String timeAgoSeconds(String count) {
+    return '$count வினாடி முன்';
+  }
 
   @override
   String timeAgoMinutes(String count) {

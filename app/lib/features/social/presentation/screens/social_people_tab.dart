@@ -411,7 +411,7 @@ class RiderResultTile extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                                 color: context.palette.textPrimary)),
                         if (rider.username != null)
-                          Text('@${rider.username}',
+                          LtrText('@${rider.username}',
                               style: TextStyle(
                                   fontSize: 12,
                                   color: context.palette.textSecondary)),

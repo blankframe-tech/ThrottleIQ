@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · అపెక్స్ హంటర్</string>
     <string name="widget_apex_hunter_description">గరిష్ఠ లీన్ యాంగిల్స్, సిమెట్రీ, అపెక్స్ రేటింగ్.</string>
     <string name="widget_fuel_log_label">ThrottleIQ · పెట్రోల్ ఎంట్రీ</string>
-    <string name="widget_fuel_log_description">ఒక్క ట్యాప్‌తో ఫిల్లింగ్ ఎంట్రీ: టాకాలో లేదా లీటర్లలో, ఈరోజుది లేదా పాత తేదీది.</string>
+    <string name="widget_fuel_log_description">ఒక్క ట్యాప్‌తో ఫిల్లింగ్ ఎంట్రీ: డబ్బు మొత్తంలో లేదా లీటర్లలో, ఈరోజుది లేదా పాత తేదీది.</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · రైడ్ కాక్‌పిట్</string>
     <string name="widget_start_ride_dashboard_description">యాక్టివ్ బైక్, చివరి రైడ్, క్విక్ స్టాట్స్, ఒక్క ట్యాప్‌తో రైడ్ స్టార్ట్, పెట్రోల్ ఎంట్రీ.</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · మైలేజ్ &amp; పెట్రోల్ లాగ్</string>

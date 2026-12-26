@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/ride/presentation/widgets/ride_replay_controls.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
@@ -8,13 +9,14 @@ void main() {
 
   Future<void> pump(WidgetTester tester, List<double> speeds) async {
     position = ValueNotifier(null);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: RideReplayControls(speedsMs: speeds, position: position),
       ),
-    ));
+    )));
   }
 
   final speeds = List<double>.generate(100, (i) => i.toDouble());

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:throttleiq/features/maintenance/presentation/maintenance_l10n.dart';
 import 'package:throttleiq/l10n/app_localizations_en.dart';
 import 'package:go_router/go_router.dart';
@@ -82,6 +83,7 @@ void main() {
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        phoneCountryProvider.overrideWith((ref) async => 'BD'),
         garageProvider
             .overrideWith(() => _Garage(garage.isEmpty ? [bike] : garage)),
         allBikesProvider.overrideWith((ref) async => allBikes),
@@ -176,6 +178,22 @@ void main() {
     expect(find.byKey(const Key('maintenanceFuelLink')), findsOneWidget);
     expect(find.textContaining('Tax token'), findsOneWidget);
   });
+
+  for (final onboarded in [true, false]) {
+    testWidgets('the back arrow has a spoken name (set up: $onboarded)',
+        (tester) async {
+      await pump(tester,
+          onboarded: onboarded,
+          screen: Builder(
+              builder: (context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const MaintenanceScreen(bikeId: 'b1'))),
+                  child: const Text('open'))));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Back'), findsOneWidget);
+    });
+  }
 
   testWidgets('remind me later offers 3 days, 1 week or 500 km; km is stored',
       (tester) async {

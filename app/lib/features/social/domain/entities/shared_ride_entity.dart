@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/utils/riding_score.dart';
 import '../../../../core/utils/ride_speed_invariant.dart';
+import '../../../ride/domain/calculators/average_speed.dart';
 
 /// How many rider-taken photos one shared ride may carry.
 ///
@@ -53,6 +54,9 @@ class SharedRideEntity extends Equatable {
   final DateTime rideDate;
   final double distanceKm;
   final int durationSeconds;
+
+  /// Time spent moving; null on a ride shared before this was sent.
+  final int? movingSeconds;
   final double _maxSpeedKmh;
   final List<LatLng> polyline;
   final String? mapSnapshotUrl;
@@ -124,6 +128,7 @@ class SharedRideEntity extends Equatable {
     required this.rideDate,
     required this.distanceKm,
     required this.durationSeconds,
+    this.movingSeconds,
     required double maxSpeedKmh,
     required this.polyline,
     this.mapSnapshotUrl,
@@ -149,8 +154,20 @@ class SharedRideEntity extends Equatable {
   String? get photoUrl => photoUrls.isEmpty ? null : photoUrls.first;
 
   int get durationMinutes => durationSeconds ~/ 60;
-  double get avgSpeedKmh =>
-      durationSeconds > 0 ? (distanceKm / durationSeconds) * 3600 : 0;
+
+  /// Over moving time, like the rider's own ride summary ([averageSpeedMs]);
+  /// over the whole ride when the share doesn't carry it.
+  double get avgSpeedKmh {
+    final moving = movingSeconds ?? 0;
+    if (moving > 0 && moving <= durationSeconds) {
+      return averageSpeedMs(
+              distanceM: distanceKm * 1000,
+              movingSeconds: moving,
+              maxSpeedMs: _maxSpeedKmh / 3.6) *
+          3.6;
+    }
+    return durationSeconds > 0 ? (distanceKm / durationSeconds) * 3600 : 0;
+  }
 
   /// Top speed achieved during the ride. Guaranteed to never be less than
   /// [avgSpeedKmh] for moving rides to preserve physical reality even if
@@ -207,6 +224,7 @@ class SharedRideEntity extends Equatable {
       rideDate: rideDate,
       distanceKm: distanceKm ?? this.distanceKm,
       durationSeconds: durationSeconds ?? this.durationSeconds,
+      movingSeconds: movingSeconds,
       maxSpeedKmh: maxSpeedKmh ?? this.maxSpeedKmh,
       polyline: polyline ?? this.polyline,
       mapSnapshotUrl: mapSnapshotUrl,
@@ -234,6 +252,7 @@ class SharedRideEntity extends Equatable {
         createdAt,
         distanceKm,
         durationSeconds,
+        movingSeconds,
         polyline,
         audience,
         comments,

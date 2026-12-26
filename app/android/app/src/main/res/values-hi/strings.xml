@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · एपेक्स हंटर</string>
     <string name="widget_apex_hunter_description">मैक्स लीन एंगल, सिमेट्री और एपेक्स रेटिंग।</string>
     <string name="widget_fuel_log_label">ThrottleIQ · पेट्रोल लॉग करें</string>
-    <string name="widget_fuel_log_description">एक टैप में पेट्रोल लॉग करें: टका या लीटर में, आज का या पुरानी तारीख का।</string>
+    <string name="widget_fuel_log_description">एक टैप में पेट्रोल लॉग करें: रकम या लीटर में, आज का या पुरानी तारीख का।</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · राइड कॉकपिट</string>
     <string name="widget_start_ride_dashboard_description">एक्टिव बाइक, पिछली राइड, खास आँकड़े, और एक टैप में राइड शुरू करना और पेट्रोल लॉग करना।</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · माइलेज और पेट्रोल लॉग</string>

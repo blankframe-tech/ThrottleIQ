@@ -219,6 +219,17 @@ void main() {
     expect(monthly.headers, ['Month', 'Fuel spend per month (৳)', 'Fill-ups']);
     expect(monthly.displayRows.first, ['Oct 2026', '650', '1']);
     expect(monthly.csvRows.first, ['2026-08', '1690', '2']);
+    final pesos = chartPresentationOf(FuelCharts.fuelSpend).buildTable(
+      l10n,
+      [
+        AnalyticsPoint(
+            key: 'a', date: DateTime(2026, 10), value: 1650.5, secondary: 1)
+      ],
+      bikeName: (id) => id,
+      currency: 'PHP',
+    );
+    expect(pesos.headers[1], 'Fuel spend per month (₱)');
+    expect(pesos.displayRows.single, ['Oct 2026', '1,650.50', '1']);
 
     final eff = chartPresentationOf(FuelCharts.fuelEfficiency).buildTable(
       l10n,
@@ -232,8 +243,10 @@ void main() {
   });
 
   test('currency formats ahead of the number', () {
-    expect(formatWithUnit(1200, '৳'), '৳1200');
-    expect(formatWithUnit(2.6, '৳/km'), '৳2.6/km');
+    expect(formatWithUnit(1200, '¤'), '৳1200');
+    expect(formatWithUnit(2.6, '¤/km'), '৳2.6/km');
+    expect(formatWithUnit(17.5, '¤', currency: 'EUR'), '€17.50');
+    expect(formatWithUnit(0.043, '¤/km', currency: 'EUR'), '€0.04/km');
     expect(formatWithUnit(42, 'km/L'), '42 km/L');
   });
 

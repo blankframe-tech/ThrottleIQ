@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/i18n/app_dates.dart';
 import '../../domain/charts/time_charts.dart';
 import '../../domain/ride_analytics.dart';
 import '../analytics_chart_l10n.dart';
@@ -51,7 +52,7 @@ ChartTable _movingStoppedTable(
       displayRows: [
         for (final p in points.reversed)
           [
-            longDate(p.date!),
+            t.l10n.longDate(p.date!),
             formatWithUnit(p.value, '%'),
             p.secondary == null ? '—' : formatAnalyticsNumber(p.secondary!),
           ],

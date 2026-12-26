@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · ஏபெக்ஸ் ஹண்டர்</string>
     <string name="widget_apex_hunter_description">அதிகபட்ச லீன் ஆங்கிள், சமநிலை, ஏபெக்ஸ் ரேட்டிங்.</string>
     <string name="widget_fuel_log_label">ThrottleIQ · பெட்ரோல் பதிவு</string>
-    <string name="widget_fuel_log_description">ஒரே தட்டில் ஃபில்-அப் பதிவு: தொகை (৳) அல்லது லிட்டரில், இன்றைய அல்லது பழைய தேதியில்.</string>
+    <string name="widget_fuel_log_description">ஒரே தட்டில் ஃபில்-அப் பதிவு: தொகை அல்லது லிட்டரில், இன்றைய அல்லது பழைய தேதியில்.</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · ரைடு காக்பிட்</string>
     <string name="widget_start_ride_dashboard_description">ஆக்டிவ் பைக், கடைசி ரைடு, முக்கியக் கணக்குகள், ஒரே தட்டில் ரைடு தொடக்கமும் பெட்ரோல் பதிவும்.</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · மைலேஜ் &amp; பெட்ரோல் பதிவு</string>

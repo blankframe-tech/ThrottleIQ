@@ -9,6 +9,7 @@ import '../../../../core/database/daos/bike_dao.dart';
 import '../../../../core/database/daos/maintenance_profile_dao.dart';
 import '../../../../core/i18n/l10n_lookup.dart';
 import '../../../../core/services/notification_service.dart';
+import '../../../../core/services/phone_country.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../garage/data/models/bike_model.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
@@ -110,9 +111,9 @@ class MaintenanceAlerts {
 
       final at = now ?? DateTime.now();
       final l10n = await savedL10n();
-      final bikes = (await BikeDao().getAllForUser(uid))
-          .map(BikeModel.fromMap)
-          .toList();
+      final country = await phoneCountry();
+      final bikes =
+          (await BikeDao().getAllForUser(uid)).map(BikeModel.fromMap).toList();
       final repo = MaintenanceForecastRepository();
       final profileDao = MaintenanceProfileDao();
 
@@ -123,8 +124,7 @@ class MaintenanceAlerts {
       for (final bike in bikes) {
         final forecasts = await repo.forecastFor(bike, now: at);
         for (final f in forecasts) {
-          if (f.serviceType.isLowStakes ||
-              f.status == ReminderStatus.unknown) {
+          if (f.serviceType.isLowStakes || f.status == ReminderStatus.unknown) {
             continue;
           }
           final label = forecastLabel(f, l10n);
@@ -139,7 +139,8 @@ class MaintenanceAlerts {
                 title: f.status == ReminderStatus.overdue
                     ? l10n.maintAlertOverdue(label)
                     : l10n.maintAlertDueSoon(label),
-                body: '${remainingText(f, l10n, at, imperial: imperial)} · ${bike.displayName}',
+                body:
+                    '${remainingText(f, l10n, at, imperial: imperial)} · ${bike.displayName}',
                 bikeId: bike.id,
               ));
             }
@@ -162,7 +163,7 @@ class MaintenanceAlerts {
             .whereType<PaperworkEntity>();
         for (final p in papers) {
           final days = p.daysLeft(at);
-          final name = paperworkLabel(p.kind, l10n);
+          final name = paperworkLabel(p.kind, l10n, country);
           final pid = ids.idFor('${bike.id}|paper:${p.kind.name}');
           if (days <= PaperworkEntity.warnDays) {
             final key = '${bike.id}|paper:${p.kind.name}|'
@@ -186,7 +187,8 @@ class MaintenanceAlerts {
               at: _morningOf(p.expiresOn
                   .subtract(const Duration(days: PaperworkEntity.warnDays))),
               id: pid,
-              title: l10n.paperworkAlertExpiring(name, PaperworkEntity.warnDays),
+              title:
+                  l10n.paperworkAlertExpiring(name, PaperworkEntity.warnDays),
               body: bike.displayName,
               bikeId: bike.id,
             ));
@@ -277,7 +279,8 @@ class MaintenanceAlerts {
     return _morningOf(timeDue.subtract(Duration(days: warn)));
   }
 
-  static DateTime _morningOf(DateTime d) => DateTime(d.year, d.month, d.day, 10);
+  static DateTime _morningOf(DateTime d) =>
+      DateTime(d.year, d.month, d.day, 10);
 }
 
 /// One notification id per item, kept for good. Hashing alone put ~40 keys
@@ -285,7 +288,8 @@ class MaintenanceAlerts {
 /// id — one item's alert then replaced or cancelled the other's.
 @visibleForTesting
 class IdAllocatorForTesting {
-  static Map<String, int> allocate(Map<String, int> existing, List<String> keys) {
+  static Map<String, int> allocate(
+      Map<String, int> existing, List<String> keys) {
     final a = _IdAllocator(Map.of(existing));
     for (final k in keys) {
       a.idFor(k);
@@ -349,7 +353,9 @@ String remainingText(CheckForecast f, AppLocalizations l10n, DateTime now,
     {bool imperial = false}) {
   String km(double v) => distLabelLong(v.abs(), imperial);
   if (f.status == ReminderStatus.overdue) {
-    if (f.kmLeft != null && f.kmLeft! <= 0) return l10n.maintOverKm(km(f.kmLeft!));
+    if (f.kmLeft != null && f.kmLeft! <= 0) {
+      return l10n.maintOverKm(km(f.kmLeft!));
+    }
     if (f.daysLeft != null && f.daysLeft! < 0) {
       return l10n.maintOverDays(-f.daysLeft!);
     }

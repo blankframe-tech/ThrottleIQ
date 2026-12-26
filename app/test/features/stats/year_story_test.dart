@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:throttleiq/core/utils/rider_stats.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
 import 'package:throttleiq/features/garage/presentation/providers/garage_provider.dart';
@@ -39,8 +40,10 @@ final _rides = [
     ),
 ];
 
-Widget _app({Locale locale = const Locale('en')}) => ProviderScope(
+Widget _app({Locale locale = const Locale('en'), String? country = 'BD'}) =>
+    ProviderScope(
       overrides: [
+        phoneCountryProvider.overrideWith((ref) async => country),
         riderStatsProvider.overrideWith((ref) async => RiderStatsSummary(
               allTimeAvgSpeedKmh: 0,
               allTimeTopSpeedKmh: 0,
@@ -86,8 +89,8 @@ Future<void> _wait(WidgetTester tester, Duration d) async {
 
 /// Lets the data load and the first page start, without running the story.
 Future<void> _open(WidgetTester tester,
-    {Locale locale = const Locale('en')}) async {
-  await tester.pumpWidget(_app(locale: locale));
+    {Locale locale = const Locale('en'), String? country = 'BD'}) async {
+  await tester.pumpWidget(_app(locale: locale, country: country));
   for (var i = 0; i < 4; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
@@ -173,6 +176,17 @@ void main() {
     await tester.pump();
     expect(_page(StorySlide.cover), findsOneWidget);
   });
+
+  for (final country in ['PH', null]) {
+    testWidgets("no Dhaka to Cox's Bazar line outside Bangladesh ($country)",
+        (tester) async {
+      await _open(tester, country: country);
+      await tester.tap(find.byTooltip('Next page'));
+      await _wait(tester, const Duration(seconds: 2));
+      expect(find.text('2,170 km'), findsOneWidget);
+      expect(find.textContaining('Dhaka'), findsNothing);
+    });
+  }
 
   testWidgets('the figures are real: distance, persona, bike', (tester) async {
     await _open(tester);

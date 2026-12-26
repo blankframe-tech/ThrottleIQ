@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_theme_context.dart';
@@ -23,17 +22,17 @@ import '../../domain/typing_indicator_controller.dart';
 import '../providers/chat_providers.dart';
 import '../../../moderation/presentation/widgets/report_bottom_sheet.dart';
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// A message's stamp: the time for today's, with the date (and year) before
 /// it for older ones.
-String chatMessageTime(DateTime at, {DateTime? now}) {
+String chatMessageTime(DateTime at, AppLocalizations l10n, {DateTime? now}) {
   final today = now ?? DateTime.now();
-  final pattern = DateUtils.isSameDay(at, today)
-      ? DateFormat.jm(kNumericLocale)
-      : DateFormat(at.year == today.year ? 'd MMM, h:mm a' : 'd MMM y, h:mm a',
-          kNumericLocale);
-  return pattern.format(at);
+  final time = l10n.clockTime(at);
+  if (DateUtils.isSameDay(at, today)) return time;
+  final date = at.year == today.year ? l10n.shortDate(at) : l10n.longDate(at);
+  return '$date, $time';
 }
 
 class ChatRoomScreen extends ConsumerStatefulWidget {
@@ -377,7 +376,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  chatMessageTime(msg.createdAt),
+                                  chatMessageTime(msg.createdAt, context.l10n),
                                   style: TextStyle(
                                     color: isMe
                                         ? ownFg

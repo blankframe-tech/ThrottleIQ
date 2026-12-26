@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
@@ -114,6 +115,165 @@ class CloudRepository {
     refs.add(MaintenanceSettingsSync.docRef(_firestore, uid, bikeId));
     refs.add(userDoc.collection('bikes').doc(bikeId));
     await _deleteInChunks(refs);
+  }
+
+  /// The server's copy of a bike, or null if there is none. Throws when the
+  /// server can't be reached.
+  Future<Map<String, dynamic>?> bikeFromServer(
+          String uid, String bikeId) async =>
+      (await _firestore
+              .collection('users')
+              .doc(uid)
+              .collection('bikes')
+              .doc(bikeId)
+              .get(_serverOnly))
+          .data();
+
+  /// Synced collections whose deletions reach the rider's other phones, and
+  /// the local table holding this phone's tombstones for each.
+  static const _deletionTables = {
+    'rides': 'deleted_rides',
+    'maintenance': 'deleted_maintenance_logs',
+    'fuelLogs': 'deleted_fuel_logs',
+  };
+
+  /// `{collection: {id: deleted_at}}` for every row deleted on any phone.
+  /// Kept in one owner-only doc, not as `deleted` docs in the collections:
+  /// builds that don't know it never read it.
+  /// shortcut: one doc, never pruned; Firestore's index limit is about 20,000
+  /// deletions per rider, split it by year before that.
+  DocumentReference<Map<String, dynamic>> _deletedRowsRef(String uid) =>
+      _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('private')
+          .doc('deletedRows');
+
+  /// Tells the rider's other phones about rows deleted here. [ids] are the
+  /// pending tombstones per collection. Runs before their cloud docs go: once
+  /// a tombstone is marked synced it is never published again.
+  Future<void> publishDeletions(
+      String uid, Map<String, List<String>> ids) async {
+    final db = await DatabaseHelper.instance.database;
+    final out = <String, Map<String, Object?>>{};
+    for (final MapEntry(key: collection, value: table)
+        in _deletionTables.entries) {
+      final pending = ids[collection]?.toSet() ?? const <String>{};
+      if (pending.isEmpty) continue;
+      final rows = await db.query(table,
+          columns: ['id', 'deleted_at'], where: 'synced = 0');
+      out[collection] = {
+        for (final r in rows)
+          if (pending.contains(r['id']))
+            r['id'] as String: DatabaseHelper.toUtcIso(r['deleted_at']),
+      };
+    }
+    final rides = out.remove('rides');
+    for (final MapEntry(key: id, value: at) in {...?rides}.entries) {
+      await _publishRideDeletion(uid, id, at);
+    }
+    if (out.isEmpty) return;
+    await _deletedRowsRef(uid).set(out, SetOptions(merge: true));
+  }
+
+  /// Lists ride [id] as deleted. When the cloud bike is a newer edit than
+  /// this phone's, its total still counts the ride and is about to replace
+  /// the one here, so the ride comes off the cloud bike too, in the same
+  /// transaction. A ride already listed did that, and one that never reached
+  /// the cloud was never in another phone's total.
+  Future<void> _publishRideDeletion(String uid, String id, Object? at) async {
+    final db = await DatabaseHelper.instance.database;
+    final user = _firestore.collection('users').doc(uid);
+    await _firestore.runTransaction((tx) async {
+      final listed = (await tx.get(_deletedRowsRef(uid))).data()?['rides'];
+      if (listed is Map && listed.containsKey(id)) return;
+      final ride = (await tx.get(user.collection('rides').doc(id))).data();
+      if (ride?['status'] == 'completed' && ride?['bike_id'] is String) {
+        final mine = await db.query('bikes',
+            columns: ['updated_at'],
+            where: 'id = ?',
+            whereArgs: [ride!['bike_id']]);
+        final bikeRef = user.collection('bikes').doc(ride['bike_id'] as String);
+        final bike = (await tx.get(bikeRef)).data();
+        if (mine.isNotEmpty && LastWriterWins.remoteIsNewer(bike, mine.first)) {
+          double less(String key, num by) =>
+              math.max(0, ((bike![key] as num?) ?? 0).toDouble() - by);
+          tx.update(bikeRef, {
+            'total_distance_m':
+                less('total_distance_m', (ride['distance_m'] as num?) ?? 0),
+            'ride_count': less('ride_count', 1).toInt(),
+            // Just past the copy it corrects: phones holding that one take
+            // this, and any later edit still wins.
+            'updated_at': LastWriterWins.stamp(bike!['updated_at'])!
+                .toUtc()
+                .add(const Duration(milliseconds: 1))
+                .toIso8601String(),
+            'syncedAt': FieldValue.serverTimestamp(),
+          });
+        }
+      }
+      tx.set(
+          _deletedRowsRef(uid),
+          {
+            'rides': {id: at}
+          },
+          SetOptions(merge: true));
+    });
+  }
+
+  /// Removes the rides, service logs and fill-ups the rider deleted on
+  /// another phone. The bike's cloud copy already carries a ride's
+  /// subtraction; [RideDao.deleteWithTombstone] repeats it only on a bike row
+  /// that is about to overwrite that copy. A row edited after the deletion
+  /// stays. Returns whether anything was removed.
+  ///
+  /// Each removal leaves a pending tombstone, so this phone deletes the cloud
+  /// doc again in case an older copy was uploaded in between.
+  Future<bool> applyRemoteDeletions(String uid) async {
+    try {
+      final snap = await _deletedRowsRef(uid).get();
+      if (snap.metadata.isFromCache) pullIncomplete = true;
+      final data = snap.data();
+      if (data == null) return false;
+      final db = await DatabaseHelper.instance.database;
+      const viaBike = 'bike_id IN (SELECT id FROM bikes WHERE user_id = ?)';
+      Future<Map<String, String>> gone(
+          String collection, String table, String owned) async {
+        final deleted = data[collection];
+        if (deleted is! Map || deleted.isEmpty) return const {};
+        final rows = await db.query(table,
+            columns: ['id', 'updated_at'], where: owned, whereArgs: [uid]);
+        return {
+          for (final r in rows)
+            if (deleted[r['id']] case final String at
+                when LastWriterWins.remoteIsNewer({'updated_at': at}, r))
+              r['id'] as String: at,
+        };
+      }
+
+      final rides = await gone(
+          'rides', 'rides', "user_id = ? AND status IN ('completed', 'crash')");
+      for (final MapEntry(key: id, value: at) in rides.entries) {
+        await _rideDao.deleteWithTombstone(id,
+            userId: uid, deletedElsewhereAt: at);
+      }
+      final logs = await gone('maintenance', 'maintenance_logs', viaBike);
+      for (final MapEntry(key: id, value: at) in logs.entries) {
+        await MaintenanceDao()
+            .deleteWithTombstone([id], userId: uid, deletedElsewhereAt: at);
+      }
+      final fuel = await gone(FuelLogModel.collection, 'fuel_logs', viaBike);
+      for (final MapEntry(key: id, value: at) in fuel.entries) {
+        await FuelLogDao()
+            .deleteWithTombstone([id], userId: uid, deletedElsewhereAt: at);
+      }
+      return rides.isNotEmpty || logs.isNotEmpty || fuel.isNotEmpty;
+    } catch (e) {
+      if (isQuotaError(e)) rethrow;
+      pullIncomplete = true;
+      debugPrint('[CloudRepository] deletions pull skipped: $e');
+      return false;
+    }
   }
 
   /// The child listings of a remote delete. A plain `.get()` on a "connected
@@ -628,7 +788,18 @@ class CloudRepository {
     final hasLocalActive = (await db.query('bikes',
             where: 'is_active = 1 AND user_id = ?', whereArgs: [uid], limit: 1))
         .isNotEmpty;
-    var pulledAnyActive = false;
+    // Switching bikes isn't uploaded, so several docs can claim to be active:
+    // the one ridden last is the rider's current bike.
+    final claims = [
+      for (final d in snap.docs)
+        if (d.data()['is_active'] == 1 &&
+            !local.containsKey(d.id) &&
+            !deletedIds.contains(d.id))
+          (id: d.id, at: _lastRideAt(d.data())),
+    ];
+    final activeId = claims.isEmpty
+        ? null
+        : claims.reduce((a, b) => b.at.isAfter(a.at) ? b : a).id;
     var pulledAny = false;
     DateTime? firstFailed;
 
@@ -652,7 +823,7 @@ class CloudRepository {
       final data = sanitizeDownloadedBikeData(
         doc.data(),
         hasLocalActive: hasLocalActive,
-        pulledAnyActive: pulledAnyActive,
+        pulledAnyActive: doc.id != activeId,
       );
       try {
         await db.insert('bikes', knownRideColumnsOnly(data, bikeColumns),
@@ -666,14 +837,18 @@ class CloudRepository {
         firstFailed = earlierFailure(firstFailed, doc.data());
         continue;
       }
-      if (data['is_active'] == 1) pulledAnyActive = true;
     }
+    if (await _bikeDao.ensureActiveBike(uid)) pulledAny = true;
     // A bike that failed must be fetched again next cycle (issues §101.C3).
     return (
       pulledAny: pulledAny,
       maxSyncedAt: markShortOfFailures(maxSyncedAt, firstFailed),
     );
   }
+
+  static DateTime _lastRideAt(Map<String, dynamic> bike) =>
+      LastWriterWins.stamp(bike['last_ride_at']) ??
+      DateTime.fromMillisecondsSinceEpoch(0);
 
   /// [collection] filtered to `syncedAt > since`, or unfiltered when [since]
   /// is null. A single-field range filter: served by Firestore's automatic
@@ -763,11 +938,12 @@ class CloudRepository {
     if (row['odometer_confirmed_at'] == null) {
       row.remove('odometer_confirmed_at');
     }
-    // bikePayload drops `hibernated_at` once awake, and this is an UPDATE:
-    // without the explicit null, a bike woken on another device stayed
-    // asleep here.
-    if (columns.contains('hibernated_at')) {
-      row.putIfAbsent('hibernated_at', () => null);
+    // bikePayload drops these once awake or unarchived, and this is an
+    // UPDATE: without the explicit values, a bike woken on another device
+    // stayed asleep here, and an unarchived one was purged after 90 days.
+    const dropped = {'hibernated_at': null, 'archived': 0, 'archived_at': null};
+    for (final MapEntry(:key, :value) in dropped.entries) {
+      if (columns.contains(key)) row.putIfAbsent(key, () => value);
     }
     return row;
   }

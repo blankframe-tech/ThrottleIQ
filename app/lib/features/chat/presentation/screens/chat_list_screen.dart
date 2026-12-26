@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_theme_context.dart';
@@ -15,7 +14,8 @@ import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../domain/entities/chat_entity.dart';
 import '../providers/chat_providers.dart';
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 class ChatListScreen extends ConsumerWidget {
   const ChatListScreen({super.key});
@@ -163,7 +163,7 @@ class ChatListScreen extends ConsumerWidget {
                   style: TextStyle(color: context.palette.textSecondary),
                 ),
                 trailing: Text(
-                  DateFormat('d MMM', kNumericLocale).format(chat.updatedAt),
+                  context.l10n.shortDate(chat.updatedAt),
                   style: TextStyle(
                       color: context.palette.textTertiary, fontSize: 12),
                 ),
@@ -227,11 +227,7 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
     try {
       final repo = ref.read(profileRepositoryProvider);
       final myUid = ref.read(currentUserProvider)?.uid;
-      final looksLikeEmail =
-          q.contains('@') && q.contains('.') && !q.startsWith('@');
-      final list = looksLikeEmail
-          ? await repo.searchByEmail(q)
-          : await repo.searchByUsername(q);
+      final list = await repo.searchRiders(q);
 
       if (mounted && seq == _searchSeq) {
         setState(() {
@@ -380,7 +376,7 @@ class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
                               fontWeight: FontWeight.w600,
                               color: context.palette.textPrimary)),
                       subtitle: rider.username != null
-                          ? Text('@${rider.username}',
+                          ? LtrText('@${rider.username}',
                               style: TextStyle(
                                   color: context.palette.textSecondary,
                                   fontSize: 13))

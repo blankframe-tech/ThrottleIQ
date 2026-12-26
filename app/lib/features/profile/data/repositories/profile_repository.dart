@@ -19,6 +19,7 @@ import 'package:throttleiq/core/cloud/parse_docs.dart';
 import 'package:throttleiq/core/cloud/write_ack.dart';
 import 'package:throttleiq/core/utils/num_cast.dart';
 import 'package:throttleiq/core/utils/error_reporter.dart';
+import 'package:throttleiq/features/profile/domain/rider_names.dart';
 
 /// Doc id of `emailLookup/{id}`: lowercase hex SHA-256 of the trimmed,
 /// lowercased email. firestore.rules recomputes it from the token email, and
@@ -26,19 +27,9 @@ import 'package:throttleiq/core/utils/error_reporter.dart';
 String emailLookupId(String email) =>
     sha256.convert(utf8.encode(email.trim().toLowerCase())).toString();
 
-/// A new rider's starting @handle: `rider_` plus six random lowercase letters
-/// or digits. Never derived from the email, so a public handle can't reveal
-/// the rider's address; riders opt into their own handle in onboarding or
-/// Edit profile.
-String defaultUsername([Random? rnd]) {
-  final r = rnd ?? Random.secure();
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  return 'rider_${List.generate(6, (_) => chars[r.nextInt(chars.length)]).join()}';
-}
-
 /// Reads/writes the public `users/{uid}` profile doc, handles unique @username
-/// reservation, avatar uploads, and rider search (by username prefix / exact
-/// email).
+/// reservation, avatar uploads, and rider search (by name, username prefix or
+/// exact email).
 class ProfileRepository {
   static final ProfileRepository _instance = ProfileRepository._internal();
   factory ProfileRepository() => _instance;
@@ -110,11 +101,14 @@ class ProfileRepository {
     final existing = snap.data() ?? const {};
     final authPhoto = user.photoURL;
     final savedName = existing['displayName'];
+    // The name the rider saved wins over the sign-in provider's (PR-6).
+    final name = savedName is String && savedName.isNotEmpty
+        ? savedName
+        : user.displayName ?? '';
     final fields = <String, Object?>{
-      // The name the rider saved wins over the sign-in provider's (PR-6).
-      'displayName': savedName is String && savedName.isNotEmpty
-          ? savedName
-          : user.displayName ?? '',
+      'displayName': name,
+      'nameSearch':
+          nameSearchKeys(name, asOrNull<String>(existing['nickname'])),
       if (authPhoto != null &&
           existing['photoUrl'] == null &&
           isAllowedPhotoUrl(authPhoto))
@@ -372,6 +366,42 @@ class ProfileRepository {
   /// avatar image is simply orphaned rather than overwritten in place.
   Future<String> uploadAvatar(String uid, File file) {
     return _uploadService.upload(file, folder: 'avatars/$uid');
+  }
+
+  /// Riders matching what was typed in any search box: an exact email, else
+  /// the start of a @username or of any word of their name. A leading @ means
+  /// username only.
+  Future<List<UserProfileEntity>> searchRiders(String query) async {
+    final q = query.trim();
+    if (q.startsWith('@')) return searchByUsername(q);
+    if (q.contains('@') && q.contains('.')) return searchByEmail(q);
+    final found = await Future.wait([searchByUsername(q), _searchByName(q)]);
+    return {
+      for (final rider in found.expand((r) => r)) rider.uid: rider,
+    }.values.toList();
+  }
+
+  Future<List<UserProfileEntity>> _searchByName(String query) async {
+    final term = nameSearchTerm(query);
+    if (term == null) return [];
+    try {
+      // Public only, at most 20, for the reasons in [searchByUsername].
+      final snap = await _users
+          .where('visibility', isEqualTo: 'public')
+          .where('nameSearch', arrayContains: term)
+          .limit(usersPageLimit)
+          .get();
+      return parseEachDoc(
+              snap.docs, (d) => UserProfileModel.fromFirestore(d.data(), d.id),
+              where: 'profile.parseProfile')
+          .where((r) => nameMatches(query, r.displayName, r.nickname))
+          .toList();
+    } on FirebaseException catch (e, st) {
+      // A missing index must not cost the username matches.
+      if (e.code != 'failed-precondition') rethrow;
+      reportSilently(e, st, where: 'profile.searchByName');
+      return [];
+    }
   }
 
   /// Prefix search on @username (case-insensitive). Empty query → [].

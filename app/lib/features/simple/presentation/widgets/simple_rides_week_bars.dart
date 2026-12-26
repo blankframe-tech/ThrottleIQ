@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' hide TextDirection;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../ride/domain/entities/ride_entity.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 /// Km ridden on each of the last 7 days, oldest first, today last. A ride
 /// counts on the day it started; rides before the window (or in the future)
@@ -25,7 +29,7 @@ List<double> simpleRidesKmPerDay(List<RideEntity> rides, DateTime now) {
 /// The Rides tab's one chart: km per day for the last 7 days (its heading is
 /// the tab's). Plain bars, not a stats-registry chart (Simple mode keeps its
 /// own widgets).
-class SimpleRidesWeekBars extends StatelessWidget {
+class SimpleRidesWeekBars extends ConsumerWidget {
   const SimpleRidesWeekBars({super.key, required this.rides, this.now});
 
   final List<RideEntity> rides;
@@ -36,19 +40,22 @@ class SimpleRidesWeekBars extends StatelessWidget {
   static const _barHeight = 72.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     final l10n = context.l10n;
     final palette = context.palette;
     final end = now ?? DateTime.now();
-    final km = simpleRidesKmPerDay(rides, end);
+    final km = [
+      for (final v in simpleRidesKmPerDay(rides, end)) inRiderUnit(v, imperial)
+    ];
     final max = km.fold<double>(0, (m, v) => v > m ? v : m);
-    final dayFormat = DateFormat('E', kNumericLocale);
     final days = [
       for (var i = 0; i < 7; i++)
-        dayFormat.format(DateTime(end.year, end.month, end.day - (6 - i))),
+        l10n.shortWeekday(DateTime(end.year, end.month, end.day - (6 - i))),
     ];
     final summary = [
-      for (var i = 0; i < 7; i++) '${days[i]} ${km[i].toStringAsFixed(0)} km',
+      for (var i = 0; i < 7; i++)
+        '${days[i]} ${km[i].toStringAsFixed(0)} ${SpeedFormatter.distanceUnit(imperial)}',
     ].join(', ');
 
     return Semantics(

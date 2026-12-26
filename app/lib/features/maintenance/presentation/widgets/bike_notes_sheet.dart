@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../domain/entities/bike_note.dart';
@@ -52,7 +54,8 @@ class _BikeNotesSheetState extends ConsumerState<BikeNotesSheet> {
   void _edit(BikeNote? n) {
     _editing = n;
     _text.text = n?.text ?? '';
-    _cost.text = n?.cost == null ? '' : n!.cost!.toStringAsFixed(0);
+    _cost.text =
+        n?.cost == null ? '' : moneyInput(n!.cost!, ref.read(currencyProvider));
     _todo = n?.isTodo ?? false;
     _pinned = n?.pinned ?? false;
   }
@@ -83,6 +86,7 @@ class _BikeNotesSheetState extends ConsumerState<BikeNotesSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = context.palette;
+    final currency = ref.watch(currencyProvider);
     final notifier = ref.read(bikeNotesProvider(widget.bikeId).notifier);
     final notes =
         ref.watch(bikeNotesProvider(widget.bikeId)).valueOrNull ?? const [];
@@ -123,7 +127,8 @@ class _BikeNotesSheetState extends ConsumerState<BikeNotesSheet> {
               controller: _cost,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                  hintText: l10n.bikeNotesCostHint, prefixText: '৳ '),
+                  hintText: l10n.bikeNotesCostHint(currencySymbol(currency)),
+                  prefixText: '${currencySymbol(currency)} '),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -171,7 +176,8 @@ class _BikeNotesSheetState extends ConsumerState<BikeNotesSheet> {
                                     : null),
                             subtitle: n.cost == null
                                 ? null
-                                : Text('৳${groupThousands(n.cost!)}'),
+                                : Text(money(n.cost!, currency,
+                                    taka: groupThousands)),
                             onTap: () => setState(() => _edit(n)),
                             trailing: IconButton(
                               tooltip: l10n.bikeNotesDelete,

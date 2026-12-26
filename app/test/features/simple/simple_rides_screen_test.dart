@@ -129,7 +129,7 @@ void main() {
     expect(find.text('12.5 km'), findsNWidgets(2));
     expect(
         find.text(
-            '${en.simpleRidesDurationM(28)} · ${en.simpleRidesFuelCost('62')}'),
+            '${en.simpleRidesDurationM(28)} · ${en.simpleRidesFuelCost('৳62')}'),
         findsNWidgets(2));
     // The emergency button is on this tab too.
     expect(find.byKey(const Key('simple_home_help')), findsOneWidget);

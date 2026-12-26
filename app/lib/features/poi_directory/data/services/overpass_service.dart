@@ -76,8 +76,9 @@ class OverpassService {
 
   /// Fetches candidates within [radiusMeters] of the given point. Only
   /// motorcycle-relevant tags are queried: `amenity=fuel` (fuel),
-  /// `craft=motorcycle_repair` (garage/service), `shop=motorcycle`
-  /// (parts/dealer), and — for the recreation category — `amenity=cafe`,
+  /// `shop=motorcycle_repair` and the rarer `craft=motorcycle_repair`
+  /// (garage/service), `shop=motorcycle` (parts/dealer), and — for the
+  /// recreation category — `amenity=cafe`,
   /// `amenity=restaurant` and `tourism=viewpoint` (the biker-cafe / ride-out
   /// stop-off shape of place).
   ///
@@ -104,6 +105,7 @@ class OverpassService {
 [out:json][timeout:25];
 (
   nwr["amenity"="fuel"](around:$radius,$latitude,$longitude);
+  nwr["shop"="motorcycle_repair"](around:$radius,$latitude,$longitude);
   nwr["craft"="motorcycle_repair"](around:$radius,$latitude,$longitude);
   nwr["shop"="motorcycle"](around:$radius,$latitude,$longitude);
   nwr["amenity"="cafe"](around:$radius,$latitude,$longitude);
@@ -167,7 +169,10 @@ out center;
 
   PlaceCategory? _categoryFor(Map<String, dynamic> tags) {
     if (tags['amenity'] == 'fuel') return PlaceCategory.fuel;
-    if (tags['craft'] == 'motorcycle_repair') return PlaceCategory.garage;
+    if (tags['shop'] == 'motorcycle_repair' ||
+        tags['craft'] == 'motorcycle_repair') {
+      return PlaceCategory.garage;
+    }
     if (tags['shop'] == 'motorcycle') return PlaceCategory.parts;
     // Recreation: cafes/restaurants riders meet at, plus scenic viewpoints
     // worth stopping for. Checked last so a node that somehow carries both a

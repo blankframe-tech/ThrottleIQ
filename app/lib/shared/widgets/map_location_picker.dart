@@ -13,12 +13,16 @@ import '../../core/i18n/l10n_context.dart';
 /// as the map moves.
 class MapLocationPicker extends StatefulWidget {
   final LatLng initialCenter;
-  final ValueChanged<LatLng> onLocationChanged;
+  final double initialZoom;
+
+  /// The point under the pin, and the zoom it was picked at.
+  final void Function(LatLng center, double zoom) onLocationChanged;
   final double height;
 
   const MapLocationPicker({
     super.key,
     required this.initialCenter,
+    this.initialZoom = 15,
     required this.onLocationChanged,
     this.height = 220,
   });
@@ -40,9 +44,9 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
             FlutterMap(
               options: MapOptions(
                 initialCenter: widget.initialCenter,
-                initialZoom: 15,
+                initialZoom: widget.initialZoom,
                 onPositionChanged: (camera, hasGesture) =>
-                    widget.onLocationChanged(camera.center),
+                    widget.onLocationChanged(camera.center, camera.zoom),
               ),
               children: const [
                 AppTileLayer(),
@@ -53,7 +57,8 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
             // picked point, matching how a real map pin reads.
             Padding(
               padding: const EdgeInsets.only(bottom: 32),
-              child: Icon(Icons.location_pin, size: 40, color: context.palette.primary),
+              child: Icon(Icons.location_pin,
+                  size: 40, color: context.palette.primary),
             ),
             IgnorePointer(
               child: Container(
@@ -64,10 +69,12 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.black54,
-                    borderRadius: BorderRadius.circular(context.shape.radiusFull),
+                    borderRadius:
+                        BorderRadius.circular(context.shape.radiusFull),
                   ),
                   child: Text(context.l10n.dragMapMovePin,
-                      style: const TextStyle(color: Colors.white, fontSize: 11)),
+                      style:
+                          const TextStyle(color: Colors.white, fontSize: 11)),
                 ),
               ),
             ),

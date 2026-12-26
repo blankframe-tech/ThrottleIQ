@@ -1,6 +1,6 @@
 # Play listing v1: Hindi (2026-12-25)
 
-> Machine-drafted and machine-reviewed; no native read yet. Not on Play yet.
+> Machine-drafted and machine-reviewed; no native read yet.
 
 Play language: hi-IN. Same claims as `en.md`.
 
@@ -36,7 +36,7 @@ ThrottleIQ आपके फ़ोन को आपकी बाइक का ब
 • साल के आखिर में शेयर करने के लिए आपके साल के सफ़र की स्टोरी
 
 आपकी भाषा में
-• पूरा ऐप हिंदी में चलता है, साथ ही अंग्रेज़ी, बांग्ला, जापानी, इंडोनेशियाई और स्पैनिश में भी, नंबर और यूनिट वैसे ही जैसे आप पढ़ते हैं
+• पूरा ऐप हिंदी, अंग्रेज़ी और 16 दूसरी भाषाओं में चलता है, नंबर और यूनिट वैसे ही जैसे आप पढ़ते हैं
 • होम स्क्रीन विजेट भी आपकी भाषा में
 
 परिवार के लिए लाइव शेयर

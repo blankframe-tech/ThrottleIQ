@@ -579,7 +579,9 @@ class _CustomCheckDialogState extends State<_CustomCheckDialog> {
   void _submit() {
     final l10n = context.l10n;
     final name = _nameCtrl.text.trim();
-    final km = parseLocalizedNumber(_kmCtrl.text.trim(), min: 0) ?? 0;
+    final km =
+        parseLocalizedDistance(_kmCtrl.text.trim(), l10n.localeName, min: 0) ??
+            0;
     final days = parseLocalizedInt(_daysCtrl.text.trim(), min: 0);
     setState(() {
       _nameError = name.isEmpty ? l10n.requiredField : null;

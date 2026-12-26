@@ -27,6 +27,7 @@ import '../place_tag_l10n.dart';
 import '../widgets/place_card.dart';
 import '../widgets/place_launch_actions.dart';
 import '../widgets/place_rating_badges.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 /// Place info header + reviews list + "Add your review" (star picker, text
 /// and up to [kReviewMaxPhotos] photos).
@@ -540,7 +541,7 @@ class _PlaceHeader extends StatelessWidget {
                     size: 16, color: context.palette.textSecondary),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(place.phone!,
+                  child: LtrText(place.phone!,
                       style: TextStyle(
                           fontSize: 13, color: context.palette.textSecondary)),
                 ),

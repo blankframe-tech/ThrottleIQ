@@ -222,6 +222,19 @@ test('B2: a users list must ask for at most 20 docs', async () => {
     where('usernameLower', '>=', 'a'), where('usernameLower', '<', 'a'), limit(20))));
 });
 
+test('name search: own list only, capped, and public riders only', async () => {
+  const db = dbFor(BOB);
+  const mine = doc(db, 'users', BOB);
+  await assertSucceeds(setDoc(mine, { nameSearch: ['b', 'bo'] }, { merge: true }));
+  await assertFails(setDoc(mine, { nameSearch: 'bob' }, { merge: true }));
+  await assertFails(setDoc(mine, { nameSearch: Array.from({ length: 151 }, (_, i) => `k${i}`) }, { merge: true }));
+  await assertFails(setDoc(doc(db, 'users', ALICE), { nameSearch: ['x'] }, { merge: true }));
+  const users = collection(db, 'users');
+  await assertSucceeds(getDocs(query(users, where('visibility', '==', 'public'),
+    where('nameSearch', 'array-contains', 'bo'), limit(20))));
+  await assertFails(getDocs(query(users, where('nameSearch', 'array-contains', 'bo'), limit(20))));
+});
+
 // ---------------------------------------------------------------------------
 // B3: blocks on chats, notifications and follows
 // ---------------------------------------------------------------------------

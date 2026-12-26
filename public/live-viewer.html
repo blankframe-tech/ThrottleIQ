@@ -21,6 +21,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"
           integrity="sha384-Zk1c9X8e2wzqPajPDLYenofVY330oUgjKMZr1ltMZYC08jDIRUA2xYVphTVHsc8W" crossorigin="anonymous"></script>
   <script src="/live-viewer-core.js"></script>
+  <script src="/live-viewer-i18n.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -84,7 +85,7 @@
     .error {
       color: #e53e3e;
       background: #fff5f5;
-      border-left: 4px solid #e53e3e;
+      border-inline-start: 4px solid #e53e3e;
     }
 
     .spinner {
@@ -183,7 +184,7 @@
       background: #f7fafc;
       padding: 15px;
       border-radius: 8px;
-      border-left: 4px solid #667eea;
+      border-inline-start: 4px solid #667eea;
     }
 
     .stat-label {
@@ -384,14 +385,14 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1 data-bn="🏍️ লাইভ রাইডার">🏍️ Live Rider</h1>
-      <p data-bn="রাইড লাইভ দেখুন">Real-time ride tracking</p>
+      <h1 data-tr>🏍️ Live Rider</h1>
+      <p data-tr>Real-time ride tracking</p>
     </div>
 
     <div class="content">
       <div id="loading" class="loading">
         <div class="spinner"></div>
-        <p style="margin-top: 20px;" data-bn="রাইডারের সাথে সংযোগ হচ্ছে...">Connecting to rider...</p>
+        <p style="margin-top: 20px;" data-tr>Connecting to rider...</p>
       </div>
 
       <div id="error" class="error hidden"></div>
@@ -405,19 +406,19 @@
            the moment they start. -->
       <div id="idle" class="idle hidden">
         <div class="idle-icon">🅿️</div>
-        <h2 id="idleTitle" data-bn="এই মুহূর্তে রাইডে নেই">Not riding right now</h2>
-        <p id="idleSubtitle" data-bn="লিংকটি চালু থাকবে, রওনা দিলেই নিজে থেকে আপডেট হবে।">This link stays live — it'll update by itself the moment they set off.</p>
-        <a id="lastSeenLink" class="button button-primary hidden" target="_blank" rel="noopener" data-bn="📍 ম্যাপে শেষ অবস্থান খুলুন">📍 Open last location in Maps</a>
+        <h2 id="idleTitle" data-tr>Not riding right now</h2>
+        <p id="idleSubtitle" data-tr>This link stays live — it'll update by itself the moment they set off.</p>
+        <a id="lastSeenLink" class="button button-primary hidden" target="_blank" rel="noopener" data-tr>📍 Open last location in Maps</a>
       </div>
 
       <!-- /r/{username} opens only with the rider's link password. -->
       <form id="passwordForm" class="idle hidden">
         <div class="idle-icon">🔒</div>
-        <h2 data-bn="এই লিংকে পাসওয়ার্ড দেওয়া আছে">This link is password protected</h2>
-        <p data-bn="রাইডার এই লিংকের জন্য যে পাসওয়ার্ড দিয়েছেন তা লিখুন।">Enter the password the rider set for this link.</p>
+        <h2 data-tr>This link is password protected</h2>
+        <p data-tr>Enter the password the rider set for this link.</p>
         <input id="passwordInput" type="password" autocomplete="current-password" required>
         <p id="passwordError" class="form-error hidden">Wrong password, or the rider hasn't turned this link on.</p>
-        <button class="button button-primary" type="submit" data-bn="অবস্থান দেখুন">Show location</button>
+        <button class="button button-primary" type="submit" data-tr>Show location</button>
       </form>
 
       <div id="viewer" class="hidden">
@@ -427,18 +428,18 @@
         <div id="mapContainer" class="map-container">
           <div id="mapPlaceholder" class="map-placeholder">
             <div class="map-pin">📍</div>
-            <p data-bn="রাইডারের প্রথম GPS অবস্থানের অপেক্ষা চলছে…">Waiting for the rider's first GPS fix…</p>
+            <p data-tr>Waiting for the rider's first GPS fix…</p>
           </div>
-          <div id="map" class="hidden"></div>
+          <div id="map" class="hidden" dir="ltr"></div>
         </div>
 
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-label" data-bn="গতি">Speed</div>
-            <div class="stat-value"><span id="speed">--</span> km/h</div>
+            <div class="stat-label" data-tr>Speed</div>
+            <div class="stat-value"><span dir="ltr"><span id="speed">--</span> <span id="speedUnit">km/h</span></span></div>
           </div>
           <div class="stat-card">
-            <div class="stat-label" data-bn="ব্যাটারি">Battery</div>
+            <div class="stat-label" data-tr>Battery</div>
             <div class="stat-value">
               <span id="battery">--</span>%
               <div class="battery-indicator" style="margin-top: 5px;">
@@ -447,23 +448,23 @@
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-label" data-bn="অক্ষাংশ">Latitude</div>
-            <div class="stat-value"><span id="lat">--</span></div>
+            <div class="stat-label" data-tr>Latitude</div>
+            <div class="stat-value"><span id="lat" dir="ltr">--</span></div>
           </div>
           <div class="stat-card">
-            <div class="stat-label" data-bn="দ্রাঘিমাংশ">Longitude</div>
-            <div class="stat-value"><span id="lng">--</span></div>
+            <div class="stat-label" data-tr>Longitude</div>
+            <div class="stat-value"><span id="lng" dir="ltr">--</span></div>
           </div>
         </div>
 
         <div class="last-update">
-          <p><span data-bn="শেষ আপডেট:">Last updated:</span> <strong id="lastUpdate">--</strong></p>
-          <p id="warningMsg" style="color: #e53e3e; display: none; margin-top: 10px;" data-bn="⚠️ ৩০ সেকেন্ডের বেশি কোনো আপডেট নেই। রাইডার হয়তো নেটওয়ার্কের বাইরে।">
+          <p><span data-tr>Last updated:</span> <strong id="lastUpdate">--</strong></p>
+          <p id="warningMsg" style="color: #e53e3e; display: none; margin-top: 10px;" data-tr>
             ⚠️ No updates for 30+ seconds. Rider may be out of service area.
           </p>
         </div>
 
-        <button id="copyShareLinkBtn" class="button button-secondary" data-bn="📋 শেয়ার লিংক কপি করুন">
+        <button id="copyShareLinkBtn" class="button button-secondary" data-tr>
           📋 Copy Share Link
         </button>
       </div>

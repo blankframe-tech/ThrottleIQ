@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:throttleiq/features/maintenance/domain/calculators/fuel_units.dart';
 import 'package:throttleiq/features/maintenance/domain/entities/fuel_log.dart';
 import 'package:throttleiq/features/stats/domain/charts/bike_charts.dart';
 import 'package:throttleiq/features/stats/domain/charts/fuel_charts.dart';
@@ -63,7 +64,7 @@ void main() {
       BikeCharts.distanceByBike: ('km', 'mi', _mi),
       BikeCharts.longestRides: ('km', 'mi', _mi),
       FuelCharts.fuelEfficiency: ('km/L', 'mpg', 3.785411784 / 1.609344),
-      FuelCharts.fuelCostPerKm: ('৳/km', '৳/mi', 1.609344),
+      FuelCharts.fuelCostPerKm: ('¤/km', '¤/mi', 1.609344),
     };
     const pts = [AnalyticsPoint(key: 'a', value: 10, secondary: 5)];
     cases.forEach((chart, c) {
@@ -79,14 +80,31 @@ void main() {
     });
   });
 
-  test('litres and spend stay put when imperial', () async {
+  test('spend stays put when imperial; litres read in US gallons', () async {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-    for (final c in [FuelCharts.fuelSpend, FuelCharts.fuelLiters]) {
-      final spec = chartPresentationOf(c);
-      expect(spec.unitOf(l10n, imperial: true), spec.unit(l10n));
-      const pts = [AnalyticsPoint(key: 'a', value: 10)];
-      expect(spec.displayPoints(pts, imperial: true), same(pts));
-    }
+    const pts = [AnalyticsPoint(key: 'a', value: 10)];
+    final spend = chartPresentationOf(FuelCharts.fuelSpend);
+    expect(spend.unitOf(l10n, imperial: true), spend.unit(l10n));
+    expect(spend.displayPoints(pts, imperial: true), same(pts));
+
+    final volume = chartPresentationOf(FuelCharts.fuelLiters);
+    expect(volume.unitOf(l10n), 'L');
+    expect(volume.unitOf(l10n, imperial: true), 'gal');
+    expect(volume.displayPoints(pts, imperial: true).single.value,
+        closeTo(2.6417, 1e-3));
+  });
+
+  test('UK riders on miles read litres and UK mpg', () async {
+    FuelUnits.uk = true;
+    addTearDown(() => FuelUnits.uk = false);
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    final volume = chartPresentationOf(FuelCharts.fuelLiters);
+    expect(volume.unitOf(l10n, imperial: true), 'L');
+    expect(chartDisplayValue(ChartUnitKind.volume, 10, imperial: true), 10);
+    // 40 km/L = 113.0 mpg (UK), not the US 94.1.
+    expect(chartDisplayValue(ChartUnitKind.efficiency, 40, imperial: true),
+        closeTo(112.99, 0.01));
+    expect(FuelUnits.mpgToKmPerLitre(112.99), closeTo(40, 0.01));
   });
 
   test('fuel efficiency table and insight read in mpg and miles', () async {

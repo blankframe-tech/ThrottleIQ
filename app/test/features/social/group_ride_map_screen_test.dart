@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +23,8 @@ import 'package:throttleiq/features/social/presentation/screens/group_ride_map_s
 import 'package:throttleiq/features/social/presentation/widgets/share_group_ride_code_sheet.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 
+import '../../fake_last_known.dart';
+
 class _User extends Fake implements User {
   _User(this.uid);
   @override
@@ -34,8 +37,8 @@ class _User extends Fake implements User {
 
 class _Recorder extends StateNotifier<RideRecordingState>
     implements RideRecordingNotifier {
-  _Recorder()
-      : super(const RideRecordingState(currentPosition: LatLng(23.8, 90.4)));
+  _Recorder(LatLng? position)
+      : super(RideRecordingState(currentPosition: position));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -50,7 +53,12 @@ void main() {
   late FakeFirebaseFirestore fs;
 
   Future<void> pumpMap(WidgetTester tester,
-      {String uid = 'c', String status = 'active'}) async {
+      {String uid = 'c',
+      String status = 'active',
+      LatLng? position = const LatLng(23.8, 90.4),
+      Locale? locale,
+      double textScale = 1,
+      Duration? caraSeen}) async {
     fs = FakeFirebaseFirestore();
     final now = DateTime.now();
     await fs.doc('groupRides/g').set({
@@ -72,6 +80,13 @@ void main() {
         'joinedAt': now
       });
     }
+    if (caraSeen != null) {
+      await fs.doc('groupRides/g/members/c').update({
+        'currentLat': 23.8,
+        'currentLng': 90.4,
+        'lastLocationUpdate': now.subtract(caraSeen),
+      });
+    }
     final router = GoRouter(initialLocation: '/group-ride/g', routes: [
       GoRoute(
           path: '/group-ride/:id',
@@ -85,7 +100,7 @@ void main() {
         groupRideRepositoryProvider
             .overrideWithValue(GroupRideRepository.withFirestore(fs)),
         currentUserProvider.overrideWithValue(_User(uid)),
-        rideRecordingProvider.overrideWith((ref) => _Recorder()),
+        rideRecordingProvider.overrideWith((ref) => _Recorder(position)),
         groupRideLocationConsentProvider.overrideWith((ref) => {'g'}),
       ],
       child: MaterialApp.router(
@@ -93,11 +108,28 @@ void main() {
             const AppAppearance(family: AppThemeFamily.neoWhite)),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        locale: locale,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         routerConfig: router,
       ),
     ));
     await settle(tester);
   }
+
+  testWidgets('before any position, opens where the phone last was',
+      (tester) async {
+    FakeLastKnown.install(14.6, 121);
+    await pumpMap(tester, position: null);
+    final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+    expect(map.mapController!.camera.center, const LatLng(14.6, 121));
+    expect(
+        tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers, isEmpty);
+    await unmount(tester);
+  });
 
   testWidgets('only the creator can remove a rider', (tester) async {
     await pumpMap(tester, uid: 'm');
@@ -195,37 +227,166 @@ void main() {
     expect(find.text('Code copied to clipboard'), findsOneWidget);
   });
 
-  testWidgets('letting go while the mic is starting stops it', (tester) async {
-    final calls = <String>[];
-    final started = Completer<void>();
-    final messenger = tester.binding.defaultBinaryMessenger;
-    void mock(String name, Future<Object?> Function(MethodCall) handler) {
-      final channel = MethodChannel(name);
-      messenger.setMockMethodCallHandler(channel, handler);
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    }
+  group('the talk button', () {
+    late List<String> calls;
+    // Set in the test body: one from setUp completes outside the test's zone.
+    Completer<void>? micStart;
 
-    // 1 is PermissionStatus.granted.
-    mock('flutter.baseflow.com/permissions/methods', (_) async => 1);
-    mock('com.ryanheise.audio_session', (_) async => null);
-    mock('com.ryanheise.av_audio_session', (_) async => null);
-    mock('com.ryanheise.android_audio_manager', (_) async => true);
-    mock('plugins.flutter.io/path_provider', (_) async => '.');
-    mock('com.llfbandit.record/messages', (call) async {
-      calls.add(call.method);
-      if (call.method == 'start') await started.future;
-      return null;
+    setUp(() {
+      calls = [];
+      micStart = null;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      void mock(String name, Future<Object?> Function(MethodCall) handler) {
+        final channel = MethodChannel(name);
+        messenger.setMockMethodCallHandler(channel, handler);
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      }
+
+      // 1 is PermissionStatus.granted.
+      mock('flutter.baseflow.com/permissions/methods', (_) async => 1);
+      mock('com.ryanheise.audio_session', (_) async => null);
+      mock('com.ryanheise.av_audio_session', (_) async => null);
+      mock('com.ryanheise.android_audio_manager', (_) async => true);
+      mock('plugins.flutter.io/path_provider', (_) async => '.');
+      mock('com.llfbandit.record/messages', (call) async {
+        if (call.method == 'start' || call.method == 'stop') {
+          calls.add(call.method);
+        }
+        if (call.method == 'start') await micStart?.future;
+        return null;
+      });
     });
 
-    await pumpMap(tester, uid: 'm');
-    final press = await tester.press(find.byIcon(Icons.mic_none));
-    await settle(tester);
-    await press.up();
-    started.complete();
-    await settle(tester);
+    const recording = 'Recording \u2014 release to send';
 
-    expect(calls, containsAllInOrder(['start', 'stop']));
-    await unmount(tester);
+    testWidgets('letting go while the mic is starting stops it',
+        (tester) async {
+      micStart = Completer<void>();
+      await pumpMap(tester, uid: 'm');
+      final press = await tester.press(find.byIcon(Icons.mic_none));
+      await settle(tester);
+      await press.up();
+      micStart!.complete();
+      await settle(tester);
+
+      expect(calls, ['start', 'stop']);
+      await unmount(tester);
+    });
+
+    testWidgets('a sliding thumb keeps recording until it lifts',
+        (tester) async {
+      await pumpMap(tester, uid: 'm');
+      final press = await tester.press(find.byIcon(Icons.mic_none));
+      await settle(tester);
+      await press.moveBy(const Offset(40, 0));
+      await press.moveBy(const Offset(0, -200)); // off the button
+      await settle(tester);
+      expect(calls, ['start']);
+      expect(find.text(recording), findsOneWidget);
+
+      // A second finger tapping the button ends nothing.
+      await tester.tap(find.byIcon(Icons.mic));
+      await settle(tester);
+      expect(calls, ['start']);
+
+      await press.up();
+      await settle(tester);
+      expect(calls, ['start', 'stop']);
+      expect(find.text('Hold to talk'), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('its label stays inside the button', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpMap(tester, uid: 'm', locale: const Locale('fr'));
+      final press = await tester.press(find.byIcon(Icons.mic_none));
+      await settle(tester);
+      expect(find.byIcon(Icons.mic), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await press.up();
+      await settle(tester);
+      await unmount(tester);
+    });
+
+    testWidgets('a touch the system cancels stops it', (tester) async {
+      await pumpMap(tester, uid: 'm');
+      final press = await tester.press(find.byIcon(Icons.mic_none));
+      await settle(tester);
+      expect(calls, ['start']);
+      await press.cancel();
+      await settle(tester);
+      expect(calls, ['start', 'stop']);
+      await unmount(tester);
+    });
+
+    testWidgets('leaving the screen mid-hold stops it, and the late lift is ok',
+        (tester) async {
+      await pumpMap(tester, uid: 'm');
+      final press = await tester.press(find.byIcon(Icons.mic_none));
+      await settle(tester);
+      await unmount(tester);
+      expect(calls, contains('stop'));
+      await press.up();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a screen reader taps to start and again to send',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpMap(tester, uid: 'm');
+      final button = find.semantics.byLabel('Hold to talk');
+      expect(button, isSemantics(isButton: true, hasTapAction: true));
+      tester.semantics.tap(button);
+      await settle(tester);
+      expect(calls, ['start']);
+      tester.semantics.tap(find.semantics.byLabel(recording));
+      await settle(tester);
+      expect(calls, ['start', 'stop']);
+
+      // Or leaves the app with it running.
+      tester.semantics.tap(button);
+      await settle(tester);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+      expect(calls, ['start', 'stop', 'start', 'stop']);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await unmount(tester);
+      semantics.dispose();
+    });
+  });
+
+  testWidgets('rider rows fit and read in every language', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      await pumpMap(tester,
+          uid: 'm',
+          locale: locale,
+          textScale: 1.3,
+          caraSeen: const Duration(minutes: 3));
+      expect(find.text(l10n.groupRideNoPosition), findsOneWidget);
+      expect(find.byTooltip(l10n.groupRideShowEveryone), findsOneWidget);
+      expect(find.text(l10n.groupRideLastSeen(l10n.timeAgoMinutes('3'))),
+          findsOneWidget);
+      expect(tester.takeException(), isNull, reason: locale.languageCode);
+      await unmount(tester);
+    }
   });
 }
 

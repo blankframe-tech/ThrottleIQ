@@ -19,7 +19,7 @@
  *     same shape ProfileRepository.setUsername's transaction writes. The
  *     handle is derived from the email's local part (lowercase, strip to
  *     [a-z0-9_], clamp 3-20 chars). That is a choice for this one review
- *     account; new app accounts get a random rider_xxxxxx handle instead.
+ *     account; new app accounts get a handle from their name instead.
  *
  * Tagged `playReviewAccount: true` (not `qaSeed`) so cleanup_qa_test_riders.js
  * can never touch it and it's easy to find again — this account should
@@ -97,7 +97,7 @@ function rule(char = '-') {
 }
 
 // The review account's handle is email-derived by choice (the app itself now
-// defaults to rider_xxxxxx). Lowercase, strip to [a-z0-9_], clamp to the
+// defaults to one made from the rider's name). Lowercase, strip to [a-z0-9_], clamp to the
 // 3-20 char window setUsername's regex (`^[a-z0-9_]{3,20}$`) requires.
 function suggestUsernameBase(email) {
   const local = email.split('@')[0].toLowerCase();

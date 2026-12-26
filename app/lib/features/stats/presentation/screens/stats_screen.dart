@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/utils/rider_stats.dart';
@@ -28,6 +29,8 @@ import 'year_in_review_screen.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 List<String> _ranks(AppLocalizations l10n) => [
       l10n.rankNewRider,
@@ -224,6 +227,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
     required String rank,
     required double kmIntoLevel,
   }) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     // Level only: the quick stats live in Analytics and the year-in-review
     // banner was dropped (the header button covers it), so History's recent
     // rides show right away.
@@ -317,7 +321,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${kmIntoLevel.toStringAsFixed(0)} / ${_kmPerLevel.toStringAsFixed(0)} km',
+                      '${inRiderUnit(kmIntoLevel, imperial).toStringAsFixed(0)} / ${inRiderUnit(_kmPerLevel, imperial).toStringAsFixed(0)} ${SpeedFormatter.distanceUnit(imperial)}',
                       style: TextStyle(
                         fontSize: 10,
                         color: context.palette.textTertiary,
@@ -340,6 +344,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
     final bikeNames = {for (final b in bikes) b.id: b.displayName};
     final l10n = context.l10n;
     final imperial = ref.watch(maintenanceImperialProvider);
+    final currency = ref.watch(currencyProvider);
     String bikeName(String id) => bikeNames[id] ?? l10n.analyticsUnknownBike;
     final now = DateTime.now();
     final fuelLogs = ref.watch(userFuelLogsProvider).valueOrNull ?? const [];
@@ -410,11 +415,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
           points: spec.displayPoints(preview.points, imperial: imperial),
           bikeName: bikeName,
           imperial: imperial,
+          currency: currency,
           insight: spec.insightText(
             l10n,
             insights.first,
             bikeName: bikeName,
             imperial: imperial,
+            currency: currency,
           ),
           onTap: () => Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute<void>(

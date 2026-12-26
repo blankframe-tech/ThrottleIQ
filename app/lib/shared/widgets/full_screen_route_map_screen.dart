@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/theme/app_theme_context.dart';
@@ -9,6 +10,8 @@ import 'app_tile_layer.dart';
 import '../../core/i18n/l10n_context.dart';
 import '../../features/ride/domain/calculators/speed_segments.dart';
 import '../../features/ride/presentation/speed_band_style.dart';
+import '../../features/maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 /// Dedicated full-screen interactive route map explorer.
 ///
@@ -21,7 +24,7 @@ import '../../features/ride/presentation/speed_band_style.dart';
 /// private ride summary can push the same explorer — see
 /// `DOCS/Handoff for agents and Todos/issues_fixed.md`'s "why does the
 /// social ride detail look cooler" note.
-class FullScreenRouteMapScreen extends StatefulWidget {
+class FullScreenRouteMapScreen extends ConsumerStatefulWidget {
   final List<LatLng> polyline;
 
   /// Per-point speeds, index-paired with [polyline]. Empty (or mismatched)
@@ -47,11 +50,12 @@ class FullScreenRouteMapScreen extends StatefulWidget {
   });
 
   @override
-  State<FullScreenRouteMapScreen> createState() =>
+  ConsumerState<FullScreenRouteMapScreen> createState() =>
       _FullScreenRouteMapScreenState();
 }
 
-class _FullScreenRouteMapScreenState extends State<FullScreenRouteMapScreen> {
+class _FullScreenRouteMapScreenState
+    extends ConsumerState<FullScreenRouteMapScreen> {
   final MapController _controller = MapController();
   LatLng? _selectedPoint;
   int? _selectedPointIndex;
@@ -109,6 +113,7 @@ class _FullScreenRouteMapScreenState extends State<FullScreenRouteMapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     final polyline = widget.polyline;
     final start = polyline.isNotEmpty ? polyline.first : null;
     final finish = polyline.length > 1 ? polyline.last : null;
@@ -428,16 +433,22 @@ class _FullScreenRouteMapScreenState extends State<FullScreenRouteMapScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _telemetryMini(context.l10n.distanceLabel,
-                          '${widget.distanceKm.toStringAsFixed(1)} km'),
+                      _telemetryMini(
+                          context.l10n.distanceLabel,
+                          SpeedFormatter.km(widget.distanceKm,
+                              imperial: imperial)),
                       _telemetryMini(
                           context.l10n.duration,
                           SpeedFormatter.durationFromSeconds(
                               widget.durationSeconds)),
-                      _telemetryMini(context.l10n.maxSpeed,
-                          '${widget.maxSpeedKmh.toStringAsFixed(0)} km/h'),
-                      _telemetryMini(context.l10n.avgSpeed,
-                          '${widget.avgSpeedKmh.toStringAsFixed(0)} km/h'),
+                      _telemetryMini(
+                          context.l10n.maxSpeed,
+                          SpeedFormatter.kmh(widget.maxSpeedKmh,
+                              imperial: imperial)),
+                      _telemetryMini(
+                          context.l10n.avgSpeed,
+                          SpeedFormatter.kmh(widget.avgSpeedKmh,
+                              imperial: imperial)),
                     ],
                   ),
                   const SizedBox(height: 10),

@@ -13,6 +13,9 @@ import '../../../poi_directory/domain/places_query.dart';
 import '../../../poi_directory/presentation/providers/places_provider.dart';
 import '../../../poi_directory/presentation/widgets/place_launch_actions.dart';
 import 'simple_section.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 /// Search radius for the Bike tab's Find nearby.
 const simpleBikeNearbyRadiusKm = 15.0;
@@ -128,17 +131,24 @@ class _SimpleBikeNearbyState extends ConsumerState<SimpleBikeNearby> {
           Text(title, style: Theme.of(context).textTheme.titleSmall),
           ..._list(context, l10n, nearest(category)),
         ],
+        if (nearest(PlaceCategory.garage).isEmpty)
+          Text(l10n.placesCommunityNote,
+              style: TextStyle(color: context.palette.textSecondary)),
       ],
     );
   }
 
   List<Widget> _list(
       BuildContext context, AppLocalizations l10n, List<PlaceHit> hits) {
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final unit = distanceUnitLabel(l10n, imperial);
     if (hits.isEmpty) {
       return [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text(l10n.simpleBikeNearbyNone,
+          child: Text(
+              l10n.simpleBikeNearbyNone(
+                  '${inRiderUnit(15, imperial).round()} $unit'),
               style: TextStyle(color: context.palette.textTertiary)),
         ),
       ];
@@ -160,7 +170,9 @@ class _SimpleBikeNearbyState extends ConsumerState<SimpleBikeNearby> {
                 if (hit.distanceKm != null)
                   Text(
                     l10n.simpleBikeNearbyDistance(
-                        hit.distanceKm!.toStringAsFixed(1)),
+                        inRiderUnit(hit.distanceKm!, imperial)
+                            .toStringAsFixed(1),
+                        unit),
                     style: TextStyle(
                         fontSize: 12, color: context.palette.textSecondary),
                   ),

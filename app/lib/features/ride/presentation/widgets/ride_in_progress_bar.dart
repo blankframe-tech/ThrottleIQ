@@ -9,6 +9,8 @@ import '../../../../core/utils/formatters/speed_formatter.dart';
 import '../../../poi_directory/presentation/widgets/place_launch_actions.dart';
 import '../providers/parking_pin_provider.dart';
 import '../providers/ride_recording_provider.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 /// Pinned above the bottom nav on every shell screen while a ride records
 /// with the cockpit minimized; tapping it goes back to `/ride/active`.
@@ -44,7 +46,8 @@ class RideInProgressBar extends ConsumerWidget {
         status == RecordingStatus.paused ? ref.watch(parkingPinProvider) : null;
 
     final batterySaver = ref.watch(batterySaverProvider);
-    final distanceStr = SpeedFormatter.distanceKm(distanceM);
+    final distanceStr = SpeedFormatter.distanceKm(distanceM,
+        imperial: ref.watch(maintenanceImperialProvider));
     final durationStr =
         SpeedFormatter.durationFromDuration(Duration(seconds: elapsedSeconds));
     final isPaused = status == RecordingStatus.paused;

@@ -58,7 +58,6 @@ import 'package:throttleiq/features/profile/domain/entities/user_profile_entity.
 import 'package:throttleiq/features/profile/presentation/providers/profile_providers.dart';
 import 'package:throttleiq/features/profile/presentation/screens/user_profile_screen.dart';
 import 'package:throttleiq/features/ride/domain/entities/ride_entity.dart';
-import 'package:throttleiq/features/ride/presentation/providers/jam_label_provider.dart';
 import 'package:throttleiq/features/ride/presentation/providers/live_ride_places_provider.dart';
 import 'package:throttleiq/features/ride/presentation/providers/ride_recording_provider.dart';
 import 'package:throttleiq/features/ride/presentation/screens/active_ride_screen.dart';
@@ -353,7 +352,6 @@ Future<void> _capture(WidgetTester tester, String name, Widget screen,
         currentUserProvider.overrideWithValue(_User()),
         rideRecordingProvider.overrideWith((ref) => _Recorder(recording)),
         liveRidePlacesProvider.overrideWith((ref) => _NoPlaces()),
-        canLabelJamsProvider.overrideWithValue(false),
         unreadNotificationCountProvider.overrideWithValue(0),
         profileProvider.overrideWith((ref, uid) => Stream.value(profile)),
         myProfileProvider.overrideWith((ref) => Stream.value(profile)),

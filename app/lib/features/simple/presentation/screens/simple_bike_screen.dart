@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/app_modules.dart';
+import '../../../../core/services/currency.dart';
+import '../../../../core/services/phone_country.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/domain/entities/bike_entity.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -25,6 +28,7 @@ import '../widgets/simple_rides_format.dart';
 import '../widgets/simple_section.dart';
 import '../widgets/simple_settings_button.dart';
 import '../widgets/simple_theme.dart';
+import '../../../maintenance/domain/calculators/fuel_units.dart';
 
 /// Simple mode Bike tab: the maintenance checklist (what's due first, the
 /// rest folded away), fuel history, Find nearby (when Places is on) and the
@@ -203,6 +207,14 @@ class _FuelHistory extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final imperial = ref.watch(maintenanceImperialProvider);
+    String volume(double litres) {
+      final v = FuelUnits.volume(litres, imperial).toStringAsFixed(1);
+      return FuelUnits.gallons(imperial)
+          ? '$v ${l10n.unitGallon}'
+          : l10n.simpleBikeFuelLitres(v);
+    }
+
     final async = ref.watch(fuelLogsProvider(bikeId));
     final logs = [...?async.valueOrNull]
       ..sort((a, b) => b.filledAt.compareTo(a.filledAt));
@@ -241,10 +253,12 @@ class _FuelHistory extends ConsumerWidget {
             for (final log in logs.take(_shown))
               ListTile(
                 key: Key('simpleBikeFuel_${log.id}'),
-                title: Text('৳${simpleAmount(log.totalCost)}',
+                title: Text(
+                    money(log.totalCost, ref.watch(currencyProvider),
+                        taka: simpleAmount),
                     style: Theme.of(context).textTheme.titleMedium),
                 subtitle: Text(
-                    '${longDate(context, log.filledAt)} · ${l10n.simpleBikeFuelLitres(log.liters.toStringAsFixed(1))}'),
+                    '${longDate(context, log.filledAt)} · ${volume(log.liters)}'),
               ),
           ]),
       ],
@@ -264,6 +278,8 @@ class _Papers extends ConsumerWidget {
     final l10n = context.l10n;
     final palette = context.palette;
     final now = DateTime.now();
+    // The country takes a moment: show no paper names until it's known.
+    final country = ref.watch(phoneCountryProvider);
     final papers = [...?ref.watch(paperworkProvider(bikeId)).valueOrNull]
       ..sort((a, b) => a.daysLeft(now).compareTo(b.daysLeft(now)));
 
@@ -278,7 +294,7 @@ class _Papers extends ConsumerWidget {
       return ListTile(
         key: Key('simpleBikePaper_${p.kind.name}'),
         leading: Icon(Icons.description_outlined, color: color),
-        title: Text(paperworkLabel(p.kind, l10n),
+        title: Text(paperworkLabel(p.kind, l10n, country.value),
             style: Theme.of(context).textTheme.titleMedium),
         subtitle: Text(
             days < 0
@@ -302,8 +318,10 @@ class _Papers extends ConsumerWidget {
             label: Text(l10n.addAction),
           ),
         ),
-        if (papers.isEmpty)
-          Text(l10n.paperworkEmpty,
+        if (!country.hasValue)
+          const SizedBox.shrink()
+        else if (papers.isEmpty)
+          Text(paperworkEmptyText(l10n, country.value),
               style: TextStyle(color: palette.textSecondary))
         else
           _rows(context, [

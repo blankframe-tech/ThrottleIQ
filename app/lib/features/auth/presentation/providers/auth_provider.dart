@@ -9,6 +9,7 @@ import '../../../../core/cloud/maintenance_settings_sync.dart';
 import '../../../../core/database/database_helper.dart';
 import '../../../../core/services/public_live_link_setting.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
+import '../../../profile/domain/rider_names.dart';
 import '../../../social/presentation/providers/ride_feed_provider.dart'
     show rideShareRepositoryProvider;
 import '../../data/account_cloud_erasure.dart';
@@ -67,8 +68,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   final Future<void> Function(String uid)? _beforeDeleteAccount;
 
   /// Runs once the Auth account is gone: clears what the account left in
-  /// device caches (Firestore's offline cache, the live-link key). Failures
-  /// are reported, never thrown: the account is already deleted.
+  /// device caches (Firestore's offline cache). Failures are reported, never
+  /// thrown: the account is already deleted.
   final Future<void> Function()? _afterDeleteAccount;
 
   /// Upper bound on [_beforeSignOut] so an offline phone can still sign out.
@@ -88,6 +89,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   Future<void> _seedProfile() async {
     final user = _auth.currentUser;
     if (user == null) return;
+    // A new phone or a reinstall picks up the account's password link.
+    unawaited(PublicLiveLinkSetting.sync(uid: user.uid));
     try {
       await _profiles.ensureProfile(user);
       await _ensureUsername(user);
@@ -97,9 +100,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   }
 
   /// Every rider ends up with an @handle even if they never touch the
-  /// onboarding/edit-profile username field: default to a random
-  /// `rider_xxxxxx` (never the email), with a numeric suffix if that's
-  /// taken. Runs on every login (cheap — one doc read when a username already exists) so it also
+  /// onboarding/edit-profile username field: [defaultUsername], from their
+  /// name (never the email), with a numeric suffix if that's taken. Runs on every login (cheap — one doc read when a username already exists) so it also
   /// backfills legacy accounts, not just brand-new ones. Onboarding calls
   /// setUsername directly when the rider picks their own handle, which
   /// makes this a no-op for them (username already set by the time this
@@ -110,7 +112,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
     final uid = user.uid;
     final existing = await _profiles.getProfile(uid);
     if (existing?.username != null) return;
-    await _profiles.claimUsernameWithFallback(uid, defaultUsername());
+    await _profiles.claimUsernameWithFallback(
+        uid, defaultUsername(user.displayName));
   }
 
   Future<void> signIn(String email, String password) async {
@@ -204,6 +207,15 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
     await _profiles.setUsername(uid: uid, username: username);
   }
 
+  /// Claims [username], or that plus a number when it is taken: for a handle
+  /// the app suggested, which the rider can't be asked to fix.
+  /// Returns the handle claimed.
+  Future<String?> claimSuggestedUsername(String username) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return null;
+    return _profiles.claimUsernameWithFallback(uid, username);
+  }
+
   Future<void> updateDisplayName(String name) async {
     await _auth.currentUser?.updateDisplayName(name);
     await _auth.currentUser?.reload();
@@ -211,7 +223,10 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
     if (uid != null) {
       try {
         await _profiles.ensureProfile(_auth.currentUser!);
-        await _profiles.updateProfile(uid: uid, displayName: name);
+        // The nickname goes along so it stays in the search keys.
+        final nickname = (await _profiles.getProfile(uid))?.nickname;
+        await _profiles.updateProfile(
+            uid: uid, displayName: name, nickname: nickname);
       } catch (e, st) {
         // Non-fatal: the profile syncs on next launch.
         reportSilently(e, st, where: 'auth.updateDisplayName');
@@ -291,8 +306,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   /// 2. Firebase Auth account
   /// 3. Local SQLite database records (rides, bikes, maintenance, etc.)
   /// 4. Google Sign-In session
-  /// 5. Device caches: Firestore's offline cache and the live-link key
-  ///    ([afterDeleteAccount])
+  /// 5. Device caches: Firestore's offline cache ([afterDeleteAccount])
   ///
   /// The rest of the cloud data is deleted by hand on request (privacy.html
   /// §9; `functions/src/account-erasure.ts` needs the Blaze plan).
@@ -386,13 +400,12 @@ final authNotifierProvider =
         ref.read(rideRecordingProvider.notifier).stopLiveSharing(),
     beforeDeleteAccount: (uid) async {
       final db = ref.read(firestoreProvider);
-      await PublicLiveLinkSetting.disable(firestore: db);
+      await PublicLiveLinkSetting.disable(uid: uid, firestore: db);
       await eraseAccountCloudData(db, uid,
           deleteSharedRide:
               ref.read(rideShareRepositoryProvider).deleteSharedRide);
     },
     afterDeleteAccount: () async {
-      await PublicLiveLinkSetting.forget();
       // Firestore's offline cache keeps the deleted account's docs (medical
       // card, rides) on the phone. clearPersistence needs a terminated
       // instance; the next Firestore call starts a fresh one.

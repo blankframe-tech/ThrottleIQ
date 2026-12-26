@@ -161,8 +161,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const ActiveRideScreen(),
       ),
       // Group ride live map. Full-screen like /ride/active — it must NOT go
-      // inside the ShellRoute. `?start=1` is set by the "Ride with friends"
-      // flow; the destination screen starts the recording rather than the
+      // inside the ShellRoute. `?start=1` is set when creating or
+      // joining a ride; the destination screen starts the recording rather than the
       // button, so RecordScreen is torn down first and can't redirect the
       // rider onto the solo ride screen mid-navigation.
       GoRoute(

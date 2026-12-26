@@ -40,6 +40,7 @@ class _Outbox extends Fake implements OutboxService {
     required DateTime rideDate,
     required double distanceKm,
     required int durationSeconds,
+    int? movingSeconds,
     required double maxSpeedKmh,
     required List<LatLng> polyline,
     required String audience,

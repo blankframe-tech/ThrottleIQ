@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import 'maintenance_format.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 
-/// "23 Oct": English month names and Western digits in every app language.
+/// "23 Oct", in the app's language.
 String shortDate(BuildContext context, DateTime d) =>
-    DateFormat('d MMM', kNumericLocale).format(d);
+    AppLocalizations.of(context).shortDate(d);
 
 /// "23 Oct 2026", same rule.
 String longDate(BuildContext context, DateTime d) =>
-    DateFormat('d MMM y', kNumericLocale).format(d);
+    AppLocalizations.of(context).longDate(d);
 
 /// When it's due, in words: "in ~6 days", "tomorrow", "today", "overdue".
 /// Empty when it can't be dated (no riding pace, no time limit).
@@ -29,13 +28,14 @@ String dueWhenText(CheckForecast f, AppLocalizations l10n, DateTime now) {
 
 /// What's left, in the rider's units: "1,240 km or 34 days left",
 /// "120 km over", "Set last done".
-String rowRemainingText(
-    CheckForecast f, AppLocalizations l10n, bool imperial) {
+String rowRemainingText(CheckForecast f, AppLocalizations l10n, bool imperial) {
   if (f.status == ReminderStatus.unknown) return l10n.maintUnknownStatus;
   final km = f.kmLeft;
   final days = f.daysLeft;
   if (f.status == ReminderStatus.overdue) {
-    if (km != null && km <= 0) return l10n.rowOverBy(distLabelLong(-km, imperial));
+    if (km != null && km <= 0) {
+      return l10n.rowOverBy(distLabelLong(-km, imperial));
+    }
     if (days != null && days < 0) return l10n.rowOverDays(-days);
   }
   if (days == 0) return l10n.maintDueToday;

@@ -8,13 +8,13 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../core/services/app_modules.dart';
+import '../../../../core/services/last_known_position.dart';
 import '../../../../core/constants/sensor_constants.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters/speed_formatter.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../providers/ride_recording_provider.dart';
-import '../providers/jam_label_provider.dart';
 import '../widgets/phone_placement_selector.dart';
 import '../widgets/ride_terrain_chip.dart';
 import '../providers/cockpit_extras_provider.dart';
@@ -32,6 +32,9 @@ import '../../../social/presentation/providers/group_ride_providers.dart';
 import '../providers/parking_pin_provider.dart';
 import '../widgets/ride_actions_menu.dart';
 import '../../../profile/presentation/providers/speed_alert_provider.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
+import '../../../maintenance/presentation/widgets/maintenance_format.dart';
 
 /// Hosted live-share viewer (Firebase Hosting rewrites /live/** to the viewer).
 const _liveShareBaseUrl = 'https://throttleiqfb.web.app/live';
@@ -55,7 +58,24 @@ class _RouteMap extends ConsumerStatefulWidget {
 
 class _RouteMapState extends ConsumerState<_RouteMap> {
   final MapController _mapCtrl = MapController();
-  static const _fallbackCenter = LatLng(23.8103, 90.4125);
+  static const _rideZoom = 17.0;
+
+  /// False while the camera still shows the whole world.
+  bool _framed = false;
+
+  void _moveTo(LatLng target) {
+    try {
+      _mapCtrl.move(target, _framed ? _mapCtrl.camera.zoom : _rideZoom);
+      _framed = true;
+    } catch (_) {/* controller not attached yet */}
+  }
+
+  /// Until the first fix, open where the phone last was (no dot there).
+  Future<void> _frameLastKnown() async {
+    if (_framed) return;
+    final last = await lastKnownPosition();
+    if (last != null && mounted && !_framed) _moveTo(last);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,18 +93,16 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
 
     if (position != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        try {
-          _mapCtrl.move(position, _mapCtrl.camera.zoom);
-        } catch (_) {/* controller not attached yet */}
+        if (mounted) _moveTo(position);
       });
     }
 
     return FlutterMap(
       mapController: _mapCtrl,
       options: MapOptions(
-        initialCenter: position ?? _fallbackCenter,
-        initialZoom: 17,
+        initialCenter: position ?? worldViewCenter,
+        initialZoom: position == null ? worldViewZoom : _rideZoom,
+        onMapReady: _frameLastKnown,
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.pinchZoom | InteractiveFlag.doubleTapZoom,
         ),
@@ -342,7 +360,8 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
   /// destructive choice is the one that has to be reached for.
   Future<void> _cancelRide() async {
     final rideState = ref.read(rideRecordingProvider);
-    final distance = SpeedFormatter.distanceKm(rideState.distanceM);
+    final distance = SpeedFormatter.distanceKm(rideState.distanceM,
+        imperial: ref.read(maintenanceImperialProvider));
     final duration = SpeedFormatter.durationFromDuration(rideState.elapsed);
 
     final confirmed = await showDialog<bool>(
@@ -720,58 +739,6 @@ class _ActiveRideScreenState extends ConsumerState<ActiveRideScreen>
   }
 }
 
-/// Beta-only (see BetaTesters.jamLabelling): "I'm in a jam" / "Jam released"
-/// so internal riders can label real jam windows as ground truth for the
-/// automatic jam detection. Renders nothing for everyone else.
-class _JamLabelControl extends ConsumerWidget {
-  const _JamLabelControl();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(canLabelJamsProvider)) return const SizedBox.shrink();
-    final active = ref.watch(rideRecordingProvider
-        .select((s) => s.status == RecordingStatus.active));
-    final open = ref.watch(jamLabelProvider);
-    if (!active && open == null) return const SizedBox.shrink();
-
-    final palette = context.palette;
-    final notifier = ref.read(jamLabelProvider.notifier);
-    final String label;
-    if (open == null) {
-      label = context.l10n.jamLabelStart;
-    } else {
-      // Rebuilds once a second off the ride clock while a jam is open.
-      ref.watch(rideRecordingProvider.select((s) => s.elapsed.inSeconds));
-      final d = DateTime.now().difference(open.start.at);
-      final mm = d.inMinutes.toString().padLeft(2, '0');
-      final ss = (d.inSeconds % 60).toString().padLeft(2, '0');
-      label = '${context.l10n.jamLabelRelease} · $mm:$ss';
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
-          onPressed: () {
-            final s = ref.read(rideRecordingProvider);
-            open == null ? notifier.startJam(s) : notifier.releaseJam(s);
-          },
-          icon: Icon(open == null ? Icons.traffic : Icons.directions_bike),
-          label: Text('$label  ·  ${context.l10n.jamLabelBetaTag}'),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
-            foregroundColor:
-                open == null ? palette.textPrimary : palette.background,
-            backgroundColor: open == null ? palette.surface : palette.warning,
-            side: BorderSide(color: palette.warning),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The cockpit's big speed readout, its three stats and the G-force bar.
 ///
 /// Split out of [ActiveRideScreen.build] for issues §83.12: these are the
@@ -795,7 +762,8 @@ class _SpeedPanel extends ConsumerWidget {
         )));
     final simple = ref.watch(appModulesProvider.select((m) => m.simple));
 
-    final speedKmh = s.currentSpeedMs * 3.6;
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final speed = inRiderUnit(s.currentSpeedMs * 3.6, imperial);
     final accel = s.sensorAccelMs2;
     final avgSpeedKmh = s.movingSeconds > 0
         ? (s.distanceM / s.movingSeconds) * 3.6
@@ -811,12 +779,6 @@ class _SpeedPanel extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Above the panel, not in the bottom controls: the panel is
-          // anchored at a fixed offset, so a taller control stack ran over it.
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24),
-            child: _JamLabelControl(),
-          ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             decoration: BoxDecoration(
@@ -838,7 +800,7 @@ class _SpeedPanel extends ConsumerWidget {
                 // feel slow," and tightening the GPS settings alone
                 // still leaves discrete jumps between real fixes.
                 TweenAnimationBuilder<double>(
-                  tween: Tween(begin: speedKmh, end: speedKmh),
+                  tween: Tween(begin: speed, end: speed),
                   duration: const Duration(milliseconds: 450),
                   curve: Curves.easeOut,
                   builder: (context, value, child) => Text(
@@ -847,7 +809,8 @@ class _SpeedPanel extends ConsumerWidget {
                         weight: FontWeight.w700, letterSpacing: -3, height: 1),
                   ),
                 ),
-                Text('km/h', style: AppTypography.cockpitLabel(context)),
+                Text(SpeedFormatter.speedUnit(imperial),
+                    style: AppTypography.cockpitLabel(context)),
                 const SizedBox(height: 10),
                 // Wraps at large text sizes instead of overflowing (#48).
                 Wrap(
@@ -857,10 +820,12 @@ class _SpeedPanel extends ConsumerWidget {
                   children: [
                     _RideStat(
                         label: context.l10n.distanceLabel,
-                        value: SpeedFormatter.distanceKm(s.distanceM)),
+                        value: SpeedFormatter.distanceKm(s.distanceM,
+                            imperial: imperial)),
                     _RideStat(
                         label: context.l10n.avgSpeed,
-                        value: '${avgSpeedKmh.toStringAsFixed(0)} km/h'),
+                        value: SpeedFormatter.kmh(avgSpeedKmh,
+                            imperial: imperial)),
                     if (s.confidence > 0)
                       _RideStat(
                           label: context.l10n.confidence,
@@ -1131,55 +1096,60 @@ class _GForceBar extends StatelessWidget {
             ? context.palette.secondary
             : context.palette.success;
 
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    // Ltr like the other gauges: the fill doesn't mirror, so the labels mustn't.
+    return Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
           children: [
-            Text(context.l10n.brakeCaps,
-                style: AppTypography.cockpitLabel(context, letterSpacing: 0.5)),
-            Text(
-              '${gForce.abs().toStringAsFixed(2)}g',
-              style: AppTypography.cockpitValue(context,
-                  color: color, weight: FontWeight.w600),
-            ),
-            Text(context.l10n.accelCaps,
-                style: AppTypography.cockpitLabel(context, letterSpacing: 0.5)),
-          ],
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LayoutBuilder(
-            builder: (context, constraints) => Stack(
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(height: 6, color: context.palette.border),
-                // Center marker
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                        width: 2,
-                        height: 6,
-                        color: context.palette.textTertiary),
-                  ),
+                Text(context.l10n.brakeCaps,
+                    style: AppTypography.cockpitLabel(context,
+                        letterSpacing: 0.5)),
+                Text(
+                  '${gForce.abs().toStringAsFixed(2)}g',
+                  style: AppTypography.cockpitValue(context,
+                      color: color, weight: FontWeight.w600),
                 ),
-                // Fill from center
-                Positioned(
-                  key: const Key('gforce_fill'),
-                  left: math.min(fraction, 0.5) * constraints.maxWidth,
-                  width: (fraction - 0.5).abs() * constraints.maxWidth,
-                  top: 0,
-                  bottom: 0,
-                  child: Container(color: color),
-                ),
+                Text(context.l10n.accelCaps,
+                    style: AppTypography.cockpitLabel(context,
+                        letterSpacing: 0.5)),
               ],
             ),
-          ),
-        ),
-      ],
-    );
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Stack(
+                  children: [
+                    Container(height: 6, color: context.palette.border),
+                    // Center marker
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: Container(
+                            width: 2,
+                            height: 6,
+                            color: context.palette.textTertiary),
+                      ),
+                    ),
+                    // Fill from center
+                    Positioned(
+                      key: const Key('gforce_fill'),
+                      left: math.min(fraction, 0.5) * constraints.maxWidth,
+                      width: (fraction - 0.5).abs() * constraints.maxWidth,
+                      top: 0,
+                      bottom: 0,
+                      child: Container(color: color),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ));
   }
 }
 

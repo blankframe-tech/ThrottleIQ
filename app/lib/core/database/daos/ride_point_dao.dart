@@ -87,11 +87,10 @@ class RidePointDao {
         if (DateTime.tryParse(r['timestamp'] as String? ?? '')
                 ?.isAfter(cutoff) ??
             false)
-          r['id'],
+          r['id'] as int,
     ];
     if (ids.isEmpty) return;
-    await db.delete('ride_points',
-        where: 'id IN (${List.filled(ids.length, '?').join(',')})',
-        whereArgs: ids);
+    // Inlined (integer keys): Android 11 and older allow 999 bound variables.
+    await db.delete('ride_points', where: 'id IN (${ids.join(',')})');
   }
 }

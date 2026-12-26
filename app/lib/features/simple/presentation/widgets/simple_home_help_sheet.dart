@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/constants/emergency_numbers.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/phone_country.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
@@ -13,6 +15,7 @@ import '../../../poi_directory/presentation/widgets/place_launch_actions.dart';
 import '../../../profile/domain/entities/emergency_contact_entity.dart';
 import '../../../profile/presentation/providers/emergency_contacts_provider.dart';
 import '../../../profile/presentation/widgets/settings_emergency_contacts_section.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 /// The SMS app at [phone] with [body] (which gets a Google Maps link to
 /// [lat],[lng]) typed in. The rider still presses send: nothing goes out on
@@ -31,11 +34,15 @@ Uri locationSmsUri(
 /// The public emergency number the red button dials: ambulance, or the
 /// all-services number where there is one. Checked 2026-12-26.
 ///
-/// shortcut: follows the app language, plus the phone's region where one
-/// language spans several numbers, not where the phone is. A rider using
-/// English outside Bangladesh still gets 999. Use the GPS country once the
-/// app has one.
-String emergencyNumberFor(String languageCode, [String? region]) =>
+/// Goes by the [country] the phone is in. Only when that is unknown does it
+/// guess from the app language and the phone's [region].
+String emergencyNumberFor(String languageCode,
+        {String? region, String? country}) =>
+    country != null
+        ? emergencyNumberIn(country)
+        : _emergencyNumberByLanguage(languageCode, region);
+
+String _emergencyNumberByLanguage(String languageCode, String? region) =>
     switch ((languageCode, region)) {
       ('es', 'ES') => '112',
       ('es', _) || ('fr', 'CA') => '911',
@@ -88,9 +95,11 @@ class SimpleHomeHelpSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final country = ref.watch(phoneCountryProvider);
     final number = emergencyNumberFor(
         Localizations.localeOf(context).languageCode,
-        View.of(context).platformDispatcher.locale.countryCode);
+        region: View.of(context).platformDispatcher.locale.countryCode,
+        country: country.valueOrNull);
     final contacts = ref.watch(myEmergencyContactsProvider);
     final list = contacts.valueOrNull ?? const <EmergencyContactEntity>[];
     return SafeArea(
@@ -112,10 +121,13 @@ class SimpleHomeHelpSheet extends ConsumerWidget {
                 backgroundColor: context.palette.danger,
                 foregroundColor: AppTheme.dangerForeground(context.palette),
               ),
-              onPressed: () => PlaceLaunchActions.call(
-                  context, Uri(scheme: 'tel', path: number),
-                  onFailed: () =>
-                      _showProblem(context, l10n.couldntOpenDialler)),
+              // Known in milliseconds; until then the number could be wrong.
+              onPressed: country.isLoading
+                  ? null
+                  : () => PlaceLaunchActions.call(
+                      context, Uri(scheme: 'tel', path: number),
+                      onFailed: () =>
+                          _showProblem(context, l10n.couldntOpenDialler)),
               icon: const Icon(Icons.emergency_outlined),
               label: Text(l10n.simpleHomeCallEmergency(number)),
             ),
@@ -226,7 +238,7 @@ class _ContactRowState extends ConsumerState<_ContactRow> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(contact.name, style: Theme.of(context).textTheme.titleMedium),
-          Text(contact.phone),
+          LtrText(contact.phone),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

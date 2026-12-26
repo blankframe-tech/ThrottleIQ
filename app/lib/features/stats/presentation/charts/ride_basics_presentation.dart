@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/i18n/app_dates.dart';
 import '../../domain/charts/ride_basics_charts.dart';
 import '../../domain/ride_analytics.dart';
 import '../analytics_chart_l10n.dart';
@@ -60,7 +61,7 @@ ChartTable _weeklyTable(ChartTableContext t, List<AnalyticsPoint> points) =>
       headers: [t.l10n.analyticsColWeekOf, t.valueHeader],
       displayRows: [
         for (final p in points.reversed)
-          [longDate(p.date!), formatAnalyticsNumber(p.value)],
+          [t.l10n.longDate(p.date!), formatAnalyticsNumber(p.value)],
       ],
       csvRows: [
         for (final p in points) [isoDate(p.date!), csvNum(p.value)],

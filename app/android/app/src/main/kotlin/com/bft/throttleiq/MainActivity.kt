@@ -3,6 +3,7 @@ package com.bft.throttleiq
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
+import android.telephony.TelephonyManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -22,6 +23,16 @@ class MainActivity : FlutterActivity() {
                         result.success(components.filterIsInstance<String>().any { tryOpen(it) })
                     }
                     else -> result.notImplemented()
+                }
+            }
+        // The country of the mobile network (phone_country.dart), which needs
+        // no permission. Empty with no signal.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "throttleiq/phone")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "networkCountry") {
+                    result.success(getSystemService(TelephonyManager::class.java)?.networkCountryIso)
+                } else {
+                    result.notImplemented()
                 }
             }
         // The Year in Review video (year_video_encoder.dart).

@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · Apexjager</string>
     <string name="widget_apex_hunter_description">Maximale hellingshoeken, symmetrie en apexscore.</string>
     <string name="widget_fuel_log_label">ThrottleIQ · Tankbeurt loggen</string>
-    <string name="widget_fuel_log_description">Eén tik om een tankbeurt te loggen: taka of liters, vandaag of achteraf.</string>
+    <string name="widget_fuel_log_description">Eén tik om een tankbeurt te loggen: bedrag of liters, vandaag of achteraf.</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · Ritcockpit</string>
     <string name="widget_start_ride_dashboard_description">Actieve motor, laatste rit, snelle cijfers, en met één tik Rit starten en Tankbeurt loggen.</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · Verbruik &amp; tanklog</string>

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/firebase_error_mapper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/emergency_contacts_provider.dart';
+import '../../../../shared/widgets/ltr_text.dart';
 
 /// Settings → Emergency contacts: the "not alerted yet" banner, the list,
 /// and the add dialog.
@@ -79,7 +81,8 @@ class SettingsEmergencyContactsSection extends ConsumerWidget {
                 child:
                     CircularProgressIndicator(color: context.palette.primary)),
           ),
-          error: (e, _) => Text(l10n.emergencyContactsLoadError('$e'),
+          error: (e, _) => Text(
+              l10n.emergencyContactsLoadError(mapFirestoreError(e, l10n)),
               style: TextStyle(color: context.palette.danger, fontSize: 13)),
           data: (list) => list.isEmpty
               ? Container(
@@ -124,7 +127,7 @@ class SettingsEmergencyContactsSection extends ConsumerWidget {
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
                                           color: context.palette.textPrimary)),
-                                  Text(
+                                  LtrText(
                                       c.email == null
                                           ? c.phone
                                           : '${c.phone} · ${c.email}',

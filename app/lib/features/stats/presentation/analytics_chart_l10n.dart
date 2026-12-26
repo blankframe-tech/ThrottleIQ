@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/i18n/app_dates.dart';
 import '../../../core/i18n/numeric_locale.dart';
 import '../../../core/theme/app_theme_context.dart';
 import '../../../core/theme/app_theme_style.dart';
+import '../../../core/utils/formatters/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../maintenance/domain/calculators/fuel_units.dart';
 import '../domain/ride_analytics.dart';
@@ -13,11 +15,12 @@ import '../domain/ride_analytics.dart';
 /// The numbers come from `ride_analytics.dart`; this file only decides how
 /// they read. It knows no individual chart: each family's
 /// [ChartPresentation]s live under `charts/`, and
-/// `analytics_chart_registry.dart` lists them. Dates follow the app-wide
-/// English style ("8 Oct") in every language, via [kNumericLocale].
+/// `analytics_chart_registry.dart` lists them. Dates come from
+/// [AppDates], in the app's language.
 
-/// The app's currency symbol. Amounts are written `৳1,200`, rates `৳2.6/km`.
-const String kCurrencySymbol = '৳';
+/// Stands for the rider's currency symbol in a chart's unit ("¤", "¤/km")
+/// until [formatWithUnit] or [ChartPresentation.buildTable] puts it in.
+const String kMoneyUnit = '¤';
 
 String rangeLabel(AppLocalizations l10n, AnalyticsRange r) => switch (r) {
       AnalyticsRange.days7 => l10n.analyticsRange7d,
@@ -35,25 +38,20 @@ String formatAnalyticsNumber(double v) {
   return v.abs() >= 10 ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 }
 
-String formatWithUnit(double v, String unit) {
+String formatWithUnit(double v, String unit, {String currency = kTaka}) {
   final n = unit == 'g' ? v.toStringAsFixed(2) : formatAnalyticsNumber(v);
   if (unit.isEmpty) return n;
   if (unit == '%' || unit == '°') return '$n$unit';
   // Currency leads: ৳1200, ৳2.6/km.
-  if (unit.startsWith(kCurrencySymbol)) {
-    return '$kCurrencySymbol$n${unit.substring(kCurrencySymbol.length)}';
+  if (unit == kMoneyUnit) {
+    return money(v, currency, taka: formatAnalyticsNumber);
+  }
+  if (unit.startsWith(kMoneyUnit)) {
+    return moneyRate(v, currency, taka: formatAnalyticsNumber) +
+        unit.substring(kMoneyUnit.length);
   }
   return '$n $unit';
 }
-
-String shortDate(DateTime d) => DateFormat('d MMM', kNumericLocale).format(d);
-String longDate(DateTime d) => DateFormat('d MMM y', kNumericLocale).format(d);
-
-/// "Oct" — a month bar's axis label.
-String shortMonth(DateTime d) => DateFormat('MMM', kNumericLocale).format(d);
-
-/// "Oct 2026" — a month in tooltips, tables and insights.
-String longMonth(DateTime d) => DateFormat('MMM y', kNumericLocale).format(d);
 
 /// CSV cells: ISO dates and plain numbers.
 String isoDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
@@ -64,22 +62,27 @@ String csvNum(double v) =>
 
 String hourLabel(int h) => '${h.toString().padLeft(2, '0')}:00';
 
-/// Short English weekday name ("Mon") for an ISO weekday, matching the
-/// app's English-style dates.
-String weekdayLabel(int isoWeekday) => DateFormat.E(
-      kNumericLocale,
-    ).format(DateTime(2024, 1, isoWeekday)); // 1 Jan 2024 was a Monday.
+/// A date on an ISO weekday, to name the weekday by.
+DateTime dateOnWeekday(int isoWeekday) =>
+    DateTime(2024, 1, isoWeekday); // 1 Jan 2024 was a Monday.
 
 // ─── Units ─────────────────────────────────────────────────────────────────
 
 /// What a plotted number measures when the rider can read it in km or miles.
 /// Data stays metric everywhere; only the display converts.
-enum ChartUnitKind { none, distance, speed, efficiency, costPerDistance }
+enum ChartUnitKind {
+  none,
+  distance,
+  speed,
+  efficiency,
+  costPerDistance,
+  volume,
+}
 
 const double _kmToMi = 1 / FuelUnits.kmPerMile;
 
-/// [metric] (km, km/h, km/L or ৳/km) as the rider reads it: miles, mph, mpg
-/// (US) or ৳/mi when [imperial]. Unchanged for [ChartUnitKind.none].
+/// [metric] (km, km/h, km/L, ৳/km or litres) as the rider reads it: miles,
+/// mph, mpg, ৳/mi or gallons (litres in the UK) when [imperial]. Unchanged for [ChartUnitKind.none].
 double chartDisplayValue(
   ChartUnitKind kind,
   double metric, {
@@ -91,6 +94,7 @@ double chartDisplayValue(
     ChartUnitKind.distance || ChartUnitKind.speed => metric * _kmToMi,
     ChartUnitKind.efficiency => FuelUnits.kmPerLitreToMpg(metric),
     ChartUnitKind.costPerDistance => FuelUnits.costPerKmToPerMile(metric),
+    ChartUnitKind.volume => FuelUnits.volume(metric, imperial),
   };
 }
 
@@ -125,6 +129,7 @@ class ChartTableContext {
 
   /// "km" or "mi".
   final String distanceUnit;
+  final String currency;
   final String Function(double v) formatValue;
   final String Function(String bikeId) bikeName;
 
@@ -134,6 +139,7 @@ class ChartTableContext {
     required this.valueHeader,
     required this.distanceHeader,
     required this.distanceUnit,
+    required this.currency,
     required this.formatValue,
     required this.bikeName,
   });
@@ -149,7 +155,7 @@ ChartTable dateValueTable(ChartTableContext t, List<AnalyticsPoint> points) =>
       headers: [t.l10n.analyticsColDate, t.valueHeader],
       displayRows: [
         for (final p in points.reversed)
-          [longDate(p.date!), t.formatValue(p.value)],
+          [t.l10n.longDate(p.date!), t.formatValue(p.value)],
       ],
       csvRows: [
         for (final p in points) [isoDateTime(p.date!), csvNum(p.value)],
@@ -167,6 +173,7 @@ class InsightWording {
 
   /// The chart's unit.
   final String unit;
+  final String currency;
   final String Function(String bikeId) bikeName;
 
   /// An insight's metric value as the chart shows it, in [unit].
@@ -175,6 +182,7 @@ class InsightWording {
   const InsightWording({
     required this.l10n,
     required this.unit,
+    this.currency = kTaka,
     required this.bikeName,
     this.display = _same,
   });
@@ -182,9 +190,11 @@ class InsightWording {
 
 double _same(double v) => v;
 
-String _dateLabel(AnalyticsPoint p) => p.date == null ? '' : shortDate(p.date!);
-String _rankDate(AnalyticsPoint p, String Function(String) bikeName) =>
-    p.date == null ? '' : longDate(p.date!);
+String _dateLabel(AnalyticsPoint p, AppLocalizations l10n) =>
+    p.date == null ? '' : l10n.shortDate(p.date!);
+String _rankDate(AnalyticsPoint p, String Function(String) bikeName,
+        AppLocalizations l10n) =>
+    p.date == null ? '' : l10n.longDate(p.date!);
 
 /// First and last point (plus the middle in the detail view).
 Set<int> _endsLabelled(int n, bool detailed) {
@@ -207,7 +217,8 @@ class ChartPresentation {
   final String Function(AppLocalizations l10n) title;
 
   /// Unit of the plotted value, metric; empty for a unitless score. Read
-  /// it through [unitOf] so miles show for a rider on miles.
+  /// it through [unitOf] so miles show for a rider on miles. Money is
+  /// [kMoneyUnit].
   final String Function(AppLocalizations l10n) unit;
 
   /// What the plotted value and [AnalyticsPoint.secondary] measure, for the
@@ -232,17 +243,17 @@ class ChartPresentation {
   final bool needsNonZero;
 
   /// The x-axis label under a point.
-  final String Function(AnalyticsPoint p) axisLabel;
+  final String Function(AnalyticsPoint p, AppLocalizations l10n) axisLabel;
 
   /// The heading of a point's tooltip.
-  final String Function(AnalyticsPoint p) pointLabel;
+  final String Function(AnalyticsPoint p, AppLocalizations l10n) pointLabel;
 
   /// Which of `count` points get an x label.
   final Set<int> Function(int count, bool detailed) labelledIndices;
 
   /// A ranked row's label.
-  final String Function(AnalyticsPoint p, String Function(String) bikeName)
-      rankLabel;
+  final String Function(AnalyticsPoint p, String Function(String) bikeName,
+      AppLocalizations l10n) rankLabel;
 
   /// The two halves of a stacked bar, for the detail view's legend.
   final (String, String) Function(AppLocalizations l10n)? stackLabels;
@@ -288,11 +299,15 @@ class ChartPresentation {
   });
 
   /// The title the rider reads: [title], except fuel cost per distance, which
-  /// says "per mile" for a rider on miles.
+  /// says "per mile" for a rider on miles, and litres for one on US gallons.
   String titleOf(AppLocalizations l10n, {bool imperial = false}) =>
-      imperial && valueKind == ChartUnitKind.costPerDistance
-          ? l10n.chartFuelCostPerMile
-          : title(l10n);
+      switch (valueKind) {
+        ChartUnitKind.costPerDistance when imperial =>
+          l10n.chartFuelCostPerMile,
+        ChartUnitKind.volume when FuelUnits.gallons(imperial) =>
+          l10n.chartFuelGallons,
+        _ => title(l10n),
+      };
 
   /// The unit the rider reads: [unit], or its imperial twin.
   String unitOf(AppLocalizations l10n, {bool imperial = false}) {
@@ -302,7 +317,9 @@ class ChartPresentation {
       ChartUnitKind.distance => l10n.unitMi,
       ChartUnitKind.speed => l10n.unitMph,
       ChartUnitKind.efficiency => l10n.unitMpg,
-      ChartUnitKind.costPerDistance => '$kCurrencySymbol/${l10n.unitMi}',
+      ChartUnitKind.costPerDistance => '$kMoneyUnit/${l10n.unitMi}',
+      ChartUnitKind.volume =>
+        FuelUnits.gallons(imperial) ? l10n.unitGallon : unit(l10n),
     };
   }
 
@@ -331,6 +348,20 @@ class ChartPresentation {
     ];
   }
 
+  /// A value-axis label. A rate in dollars or euros is a few cents, and
+  /// monthly spend in rupiah is in the millions; taka is in between.
+  String axisValue(double v, String currency) {
+    if (currency != kTaka) {
+      if (valueKind == ChartUnitKind.costPerDistance) {
+        return moneyRateNumber(v, currency);
+      }
+      if (v >= 100000) {
+        return NumberFormat.compact(locale: kNumericLocale).format(v);
+      }
+    }
+    return formatValue(v);
+  }
+
   Color colorOf(BuildContext context) => color(context.palette);
 
   /// Whether [points] are enough to draw.
@@ -346,12 +377,18 @@ class ChartPresentation {
     AnalyticsInsight i, {
     required String Function(String bikeId) bikeName,
     bool imperial = false,
+    String currency = kTaka,
   }) {
     final u = unitOf(l10n, imperial: imperial);
     double display(double v) =>
         chartDisplayValue(valueKind, v, imperial: imperial);
     final own = wordInsight?.call(
-      InsightWording(l10n: l10n, unit: u, bikeName: bikeName, display: display),
+      InsightWording(
+          l10n: l10n,
+          unit: u,
+          currency: currency,
+          bikeName: bikeName,
+          display: display),
       i,
     );
     if (own != null) return own;
@@ -364,8 +401,8 @@ class ChartPresentation {
     if (i.kind == InsightKind.trendFlat) return l10n.insightTrendFlat;
     if (i.kind == InsightKind.peakValue) {
       return l10n.insightPeakValue(
-        formatWithUnit(display(i.value ?? 0), u),
-        shortDate(i.date!),
+        formatWithUnit(display(i.value ?? 0), u, currency: currency),
+        l10n.shortDate(i.date!),
       );
     }
     throw StateError('${chart.id} has no wording for ${i.kind}');
@@ -376,6 +413,7 @@ class ChartPresentation {
     List<AnalyticsPoint> points, {
     required String Function(String bikeId) bikeName,
     bool imperial = false,
+    String currency = kTaka,
   }) {
     final u = unitOf(l10n, imperial: imperial);
     final distanceUnit = imperial ? l10n.unitMi : 'km';
@@ -383,11 +421,13 @@ class ChartPresentation {
       ChartTableContext(
         l10n: l10n,
         unit: u,
-        valueHeader:
-            ChartTableContext.withUnit(titleOf(l10n, imperial: imperial), u),
+        valueHeader: ChartTableContext.withUnit(
+            titleOf(l10n, imperial: imperial),
+            u.replaceFirst(kMoneyUnit, currencySymbol(currency))),
         distanceHeader:
             ChartTableContext.withUnit(l10n.analyticsTotal, distanceUnit),
         distanceUnit: distanceUnit,
+        currency: currency,
         formatValue: formatValue,
         bikeName: bikeName,
       ),

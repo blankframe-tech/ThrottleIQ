@@ -316,6 +316,7 @@ class OutboxService {
     required DateTime rideDate,
     required double distanceKm,
     required int durationSeconds,
+    int? movingSeconds,
     required double maxSpeedKmh,
     required List<LatLng> polyline,
     required String audience,
@@ -342,6 +343,7 @@ class OutboxService {
         'rideDate': rideDate.toIso8601String(),
         'distanceKm': distanceKm,
         'durationSeconds': durationSeconds,
+        'movingSeconds': movingSeconds,
         'maxSpeedKmh': maxSpeedKmh,
         // Flat array of coordinates [lat, lng, lat, lng, ...] reduces outbox
         // JSON row size significantly and eliminates nested list allocations.
@@ -449,16 +451,25 @@ class OutboxService {
   /// burst of edits while offline collapses into one pending write — and
   /// since the delivery reads SQLite when it runs, that write carries the
   /// latest state rather than whichever edit was queued first.
+  ///
+  /// [removed] is the check or paper the rider just deleted. It gets an entry
+  /// of its own, so a later edit can't replace it before it is delivered.
   Future<String> enqueueMaintenanceSettings({
     required String uid,
     required String bikeId,
+    String? removed,
     bool attemptNow = true,
   }) async {
-    final entryId = 'maintenance-settings:$bikeId';
+    final entryId =
+        'maintenance-settings:$bikeId${removed == null ? '' : ':$removed'}';
     await _dao.enqueue(
       id: entryId,
       kind: OutboxKind.maintenanceSettings,
-      payload: {'uid': uid, 'bikeId': bikeId},
+      payload: {
+        'uid': uid,
+        'bikeId': bikeId,
+        if (removed != null) 'removed': removed,
+      },
     );
     _changes.add(null);
     if (attemptNow) {
@@ -707,6 +718,7 @@ class OutboxService {
                 entry.createdAt,
             distanceKm: dist,
             durationSeconds: dur,
+            movingSeconds: (p['movingSeconds'] as num?)?.toInt(),
             maxSpeedKmh: maxSpd,
             polyline: polyline,
             mapSnapshotUrl: null,
@@ -928,10 +940,19 @@ class OutboxService {
     if (payload == null) return OutboxDeliveryResult.delivered;
 
     try {
-      await MaintenanceSettingsSync.docRef(_firestore, uid, bikeId).set(
-        {...payload, 'updatedAt': FieldValue.serverTimestamp()},
-        SetOptions(merge: true),
-      ).timeout(kOutboxAttemptTimeout);
+      final ref = MaintenanceSettingsSync.docRef(_firestore, uid, bikeId);
+      await _firestore.runTransaction((tx) async {
+        final cloud = (await tx.get(ref)).data();
+        tx.set(
+          ref,
+          {
+            ...MaintenanceSettingsSync.mergeWithCloud(payload, cloud,
+                removed: entry.payload['removed'] as String?),
+            'updatedAt': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        );
+      }).timeout(kOutboxAttemptTimeout);
       return OutboxDeliveryResult.delivered;
     } on TimeoutException {
       return OutboxDeliveryResult.deferred;

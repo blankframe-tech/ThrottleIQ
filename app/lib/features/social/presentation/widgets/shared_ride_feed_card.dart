@@ -19,6 +19,9 @@ import 'comment_menu.dart';
 import 'ride_media_collage.dart';
 import 'rider_handle.dart';
 import '../../../../shared/widgets/pending_upload_label.dart';
+import '../../../../core/utils/formatters/speed_formatter.dart';
+import '../../../maintenance/presentation/providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 
 /// A shared ride as the social feed shows it: rider, caption, map + photo
 /// collage, stats, votes and inline comments. Used by the feed and by a
@@ -120,6 +123,7 @@ class _SharedRideFeedCardState extends ConsumerState<SharedRideFeedCard> {
 
   @override
   Widget build(BuildContext context) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     final ride = widget.ride;
     final isMine = ref.watch(currentUserProvider)?.uid == ride.userId;
     return Container(
@@ -248,14 +252,18 @@ class _SharedRideFeedCardState extends ConsumerState<SharedRideFeedCard> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _stat('${ride.distanceKm.toStringAsFixed(1)} km',
+                        _stat(
+                            SpeedFormatter.km(ride.distanceKm,
+                                imperial: imperial),
                             context.l10n.distanceLabel),
                         _divider(),
                         _stat(
                             '${ride.durationMinutes} ${context.l10n.analyticsUnitMin}',
                             context.l10n.duration),
                         _divider(),
-                        _stat('${ride.maxSpeedKmh.toStringAsFixed(0)} km/h',
+                        _stat(
+                            SpeedFormatter.kmh(ride.maxSpeedKmh,
+                                imperial: imperial),
                             context.l10n.maxSpeed),
                         if (ride.ridingScore != null) ...[
                           _divider(),

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/services/app_modules.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../../core/i18n/l10n_context.dart';
-import '../../../../core/i18n/numeric_locale.dart';
+import '../../../../core/i18n/app_dates.dart';
 
 /// What the rider chose in [showEndRideSheet]. A `null` result from the sheet
 /// means "keep riding" (button, scrim tap, or back gesture).
@@ -74,47 +73,53 @@ class _EndRideSheetState extends ConsumerState<EndRideSheet> {
     return Material(
       color: context.palette.surfaceVariant,
       borderRadius: BorderRadius.circular(context.shape.radiusMd),
-      child: InkWell(
-        key: key,
-        borderRadius: BorderRadius.circular(context.shape.radiusMd),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                Icon(icon, color: context.palette.textPrimary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(label,
-                          style: TextStyle(
-                              fontSize: 16,
-                              color: context.palette.textPrimary)),
-                      if (detail != null)
-                        Text(detail,
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: context.palette.textSecondary)),
-                    ],
-                  ),
-                ),
-                // Excluded so the row's InkWell is the only target —
-                // the switch just mirrors state.
-                ExcludeSemantics(
-                  child: IgnorePointer(
-                    child: Switch(
-                      value: value,
-                      activeTrackColor: context.palette.primary,
-                      onChanged: (_) {},
+      child: MergeSemantics(
+        child: Semantics(
+          toggled: value,
+          child: InkWell(
+            key: key,
+            borderRadius: BorderRadius.circular(context.shape.radiusMd),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    Icon(icon, color: context.palette.textPrimary),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(label,
+                              style: TextStyle(
+                                  fontSize: 16,
+                                  color: context.palette.textPrimary)),
+                          if (detail != null)
+                            Text(detail,
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    color: context.palette.textSecondary)),
+                        ],
+                      ),
                     ),
-                  ),
+                    // Excluded so the row's InkWell is the only target —
+                    // the switch just mirrors state.
+                    ExcludeSemantics(
+                      child: IgnorePointer(
+                        child: Switch(
+                          value: value,
+                          activeTrackColor: context.palette.primary,
+                          onChanged: (_) {},
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -157,7 +162,7 @@ class _EndRideSheetState extends ConsumerState<EndRideSheet> {
                 key: const Key('endRideCutToggle'),
                 icon: Icons.content_cut,
                 label: context.l10n.endRideCutIdle(
-                    DateFormat.jm(kNumericLocale).format(stoppedAt.toLocal())),
+                    context.l10n.clockTime(stoppedAt.toLocal())),
                 detail: context.l10n.endRideCutIdleDetail(
                     DateTime.now().difference(stoppedAt).inMinutes),
                 value: _cut,

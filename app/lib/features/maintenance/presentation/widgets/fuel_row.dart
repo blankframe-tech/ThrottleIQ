@@ -4,8 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../domain/calculators/fuel_units.dart';
 import '../providers/fuel_provider.dart';
+import '../providers/maintenance_provider.dart'
+    show maintenanceImperialProvider;
 import 'forecast_text.dart' show shortDate;
+import 'maintenance_format.dart';
 
 /// Fuel summary for one bike: average km/L and the last fill-up, with a way
 /// to log one and into the full fuel log. Sits on the bike's Maintenance page.
@@ -19,12 +23,17 @@ class FuelRow extends ConsumerWidget {
     final logs = ref.watch(fuelLogsProvider(bikeId)).valueOrNull;
     final summary = ref.watch(fuelSummaryProvider(bikeId));
     final last = logs?.firstOrNull;
+    final imperial = ref.watch(maintenanceImperialProvider);
+    final unit = efficiencyUnitLabel(l10n, imperial);
     final String line;
     if (last == null) {
-      line = l10n.fuelCardNone;
+      line = l10n.fuelCardNone(unit);
     } else if (summary?.avgKmPerLiter != null) {
-      line = l10n.fuelCardSummary(summary!.avgKmPerLiter!.toStringAsFixed(1),
-          shortDate(context, last.filledAt));
+      line = l10n.fuelCardSummary(
+          FuelUnits.efficiency(summary!.avgKmPerLiter!, imperial)
+              .toStringAsFixed(1),
+          shortDate(context, last.filledAt),
+          unit);
     } else {
       line = l10n.fuelCardLastOnly(shortDate(context, last.filledAt));
     }

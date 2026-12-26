@@ -54,11 +54,13 @@ class FuelLogDao {
 
   /// Deletes fill-ups locally AND records tombstones, in one transaction.
   /// Any queued upload is dropped too, so the outbox can't re-create a
-  /// fill-up in Firestore after its remote delete.
-  Future<void> deleteWithTombstone(List<String> ids, {String? userId}) async {
+  /// fill-up in Firestore after its remote delete. [deletedElsewhereAt]
+  /// applies a deletion made on another phone at that time.
+  Future<void> deleteWithTombstone(List<String> ids,
+      {String? userId, String? deletedElsewhereAt}) async {
     if (ids.isEmpty) return;
     final db = await DatabaseHelper.instance.database;
-    final now = DateTime.now().toIso8601String();
+    final now = deletedElsewhereAt ?? DateTime.now().toIso8601String();
     await db.transaction((txn) async {
       for (final id in ids) {
         await txn.delete('fuel_logs', where: 'id = ?', whereArgs: [id]);
@@ -94,6 +96,16 @@ class FuelLogDao {
         where: 'synced = 0 AND (user_id = ? OR user_id IS NULL)',
         whereArgs: [userId]);
     return rows.map((r) => r['id'] as String).toList();
+  }
+
+  /// [ids] without the fill-ups that went with a deleted bike: that bike
+  /// stays on the rider's other phones, and so does its fuel history.
+  Future<List<String>> withoutDeletedBikes(List<String> ids) async {
+    final db = await DatabaseHelper.instance.database;
+    final rows = await db.rawQuery('SELECT id FROM deleted_fuel_logs WHERE '
+        'deleted_at IN (SELECT deleted_at FROM deleted_bikes)');
+    final gone = {for (final r in rows) r['id']};
+    return ids.where((id) => !gone.contains(id)).toList();
   }
 
   Future<void> markDeletionSynced(String id) async {

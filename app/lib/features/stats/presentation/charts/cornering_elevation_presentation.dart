@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/i18n/app_dates.dart';
 import '../../domain/charts/cornering_elevation_charts.dart';
 import '../../domain/ride_analytics.dart';
 import '../analytics_chart_l10n.dart';
@@ -56,7 +57,7 @@ String? _word(InsightWording w, AnalyticsInsight i) {
   if (i.kind == peakLeanInsight) {
     return w.l10n.insightPeakLean(
       formatWithUnit(i.value ?? 0, '°'),
-      shortDate(i.date!),
+      w.l10n.shortDate(i.date!),
     );
   }
   if (i.kind == totalClimbInsight) {
@@ -79,7 +80,7 @@ ChartTable _balanceTable(ChartTableContext t, List<AnalyticsPoint> points) =>
       displayRows: [
         for (final p in points.reversed)
           [
-            longDate(p.date!),
+            t.l10n.longDate(p.date!),
             p.value.toStringAsFixed(0),
             (p.secondary ?? 0).toStringAsFixed(0),
             (p.tertiary ?? 0).toStringAsFixed(0),
@@ -108,7 +109,7 @@ ChartTable _peakGTable(ChartTableContext t, List<AnalyticsPoint> points) {
     ],
     displayRows: [
       for (final p in points.reversed)
-        [longDate(p.date!), g(p.value), g(p.secondary), g(p.tertiary)],
+        [t.l10n.longDate(p.date!), g(p.value), g(p.secondary), g(p.tertiary)],
     ],
     csvRows: [
       for (final p in points)
@@ -132,7 +133,7 @@ ChartTable _elevationTable(ChartTableContext t, List<AnalyticsPoint> points) =>
       displayRows: [
         for (final p in points.reversed)
           [
-            longDate(p.date!),
+            t.l10n.longDate(p.date!),
             formatAnalyticsNumber(p.value),
             p.secondary == null ? '—' : formatAnalyticsNumber(p.secondary!),
           ],
