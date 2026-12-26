@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/i18n/app_dates.dart';
+import '../../../core/i18n/numeric_locale.dart';
 import '../../../core/theme/app_theme_context.dart';
 import '../../../core/theme/app_theme_style.dart';
+import '../../../core/utils/formatters/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../maintenance/domain/calculators/fuel_units.dart';
 import '../domain/ride_analytics.dart';
@@ -16,8 +18,9 @@ import '../domain/ride_analytics.dart';
 /// `analytics_chart_registry.dart` lists them. Dates come from
 /// [AppDates], in the app's language.
 
-/// The app's currency symbol. Amounts are written `৳1,200`, rates `৳2.6/km`.
-const String kCurrencySymbol = '৳';
+/// Stands for the rider's currency symbol in a chart's unit ("¤", "¤/km")
+/// until [formatWithUnit] or [ChartPresentation.buildTable] puts it in.
+const String kMoneyUnit = '¤';
 
 String rangeLabel(AppLocalizations l10n, AnalyticsRange r) => switch (r) {
       AnalyticsRange.days7 => l10n.analyticsRange7d,
@@ -35,13 +38,17 @@ String formatAnalyticsNumber(double v) {
   return v.abs() >= 10 ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 }
 
-String formatWithUnit(double v, String unit) {
+String formatWithUnit(double v, String unit, {String currency = kTaka}) {
   final n = unit == 'g' ? v.toStringAsFixed(2) : formatAnalyticsNumber(v);
   if (unit.isEmpty) return n;
   if (unit == '%' || unit == '°') return '$n$unit';
   // Currency leads: ৳1200, ৳2.6/km.
-  if (unit.startsWith(kCurrencySymbol)) {
-    return '$kCurrencySymbol$n${unit.substring(kCurrencySymbol.length)}';
+  if (unit == kMoneyUnit) {
+    return money(v, currency, taka: formatAnalyticsNumber);
+  }
+  if (unit.startsWith(kMoneyUnit)) {
+    return moneyRate(v, currency, taka: formatAnalyticsNumber) +
+        unit.substring(kMoneyUnit.length);
   }
   return '$n $unit';
 }
@@ -122,6 +129,7 @@ class ChartTableContext {
 
   /// "km" or "mi".
   final String distanceUnit;
+  final String currency;
   final String Function(double v) formatValue;
   final String Function(String bikeId) bikeName;
 
@@ -131,6 +139,7 @@ class ChartTableContext {
     required this.valueHeader,
     required this.distanceHeader,
     required this.distanceUnit,
+    required this.currency,
     required this.formatValue,
     required this.bikeName,
   });
@@ -164,6 +173,7 @@ class InsightWording {
 
   /// The chart's unit.
   final String unit;
+  final String currency;
   final String Function(String bikeId) bikeName;
 
   /// An insight's metric value as the chart shows it, in [unit].
@@ -172,6 +182,7 @@ class InsightWording {
   const InsightWording({
     required this.l10n,
     required this.unit,
+    this.currency = kTaka,
     required this.bikeName,
     this.display = _same,
   });
@@ -206,7 +217,8 @@ class ChartPresentation {
   final String Function(AppLocalizations l10n) title;
 
   /// Unit of the plotted value, metric; empty for a unitless score. Read
-  /// it through [unitOf] so miles show for a rider on miles.
+  /// it through [unitOf] so miles show for a rider on miles. Money is
+  /// [kMoneyUnit].
   final String Function(AppLocalizations l10n) unit;
 
   /// What the plotted value and [AnalyticsPoint.secondary] measure, for the
@@ -301,7 +313,7 @@ class ChartPresentation {
       ChartUnitKind.distance => l10n.unitMi,
       ChartUnitKind.speed => l10n.unitMph,
       ChartUnitKind.efficiency => l10n.unitMpg,
-      ChartUnitKind.costPerDistance => '$kCurrencySymbol/${l10n.unitMi}',
+      ChartUnitKind.costPerDistance => '$kMoneyUnit/${l10n.unitMi}',
       ChartUnitKind.volume =>
         FuelUnits.gallons(imperial) ? l10n.unitGallon : unit(l10n),
     };
@@ -332,6 +344,20 @@ class ChartPresentation {
     ];
   }
 
+  /// A value-axis label. A rate in dollars or euros is a few cents, and
+  /// monthly spend in rupiah is in the millions; taka is in between.
+  String axisValue(double v, String currency) {
+    if (currency != kTaka) {
+      if (valueKind == ChartUnitKind.costPerDistance) {
+        return moneyRateNumber(v, currency);
+      }
+      if (v >= 100000) {
+        return NumberFormat.compact(locale: kNumericLocale).format(v);
+      }
+    }
+    return formatValue(v);
+  }
+
   Color colorOf(BuildContext context) => color(context.palette);
 
   /// Whether [points] are enough to draw.
@@ -347,12 +373,18 @@ class ChartPresentation {
     AnalyticsInsight i, {
     required String Function(String bikeId) bikeName,
     bool imperial = false,
+    String currency = kTaka,
   }) {
     final u = unitOf(l10n, imperial: imperial);
     double display(double v) =>
         chartDisplayValue(valueKind, v, imperial: imperial);
     final own = wordInsight?.call(
-      InsightWording(l10n: l10n, unit: u, bikeName: bikeName, display: display),
+      InsightWording(
+          l10n: l10n,
+          unit: u,
+          currency: currency,
+          bikeName: bikeName,
+          display: display),
       i,
     );
     if (own != null) return own;
@@ -365,7 +397,7 @@ class ChartPresentation {
     if (i.kind == InsightKind.trendFlat) return l10n.insightTrendFlat;
     if (i.kind == InsightKind.peakValue) {
       return l10n.insightPeakValue(
-        formatWithUnit(display(i.value ?? 0), u),
+        formatWithUnit(display(i.value ?? 0), u, currency: currency),
         l10n.shortDate(i.date!),
       );
     }
@@ -377,6 +409,7 @@ class ChartPresentation {
     List<AnalyticsPoint> points, {
     required String Function(String bikeId) bikeName,
     bool imperial = false,
+    String currency = kTaka,
   }) {
     final u = unitOf(l10n, imperial: imperial);
     final distanceUnit = imperial ? l10n.unitMi : 'km';
@@ -384,11 +417,13 @@ class ChartPresentation {
       ChartTableContext(
         l10n: l10n,
         unit: u,
-        valueHeader:
-            ChartTableContext.withUnit(titleOf(l10n, imperial: imperial), u),
+        valueHeader: ChartTableContext.withUnit(
+            titleOf(l10n, imperial: imperial),
+            u.replaceFirst(kMoneyUnit, currencySymbol(currency))),
         distanceHeader:
             ChartTableContext.withUnit(l10n.analyticsTotal, distanceUnit),
         distanceUnit: distanceUnit,
+        currency: currency,
         formatValue: formatValue,
         bikeName: bikeName,
       ),

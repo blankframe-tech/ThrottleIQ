@@ -7,6 +7,8 @@ import '../../../../shared/widgets/editorial.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../providers/maintenance_provider.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../maintenance_l10n.dart';
 import '../service_type_l10n.dart';
@@ -176,7 +178,9 @@ class _EditMaintenanceCheckSheetState
     _costCtrl = TextEditingController(
       text: cost == null
           ? ''
-          : cost.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), ''),
+          : cost
+              .toStringAsFixed(rateDecimals(ref.read(currencyProvider)))
+              .replaceFirst(RegExp(r'\.?0+$'), ''),
     );
     _isEnabled = widget.config.isEnabled;
   }
@@ -633,7 +637,8 @@ class _EditMaintenanceCheckSheetState
                       const TextInputType.numberWithOptions(decimal: true),
                   style: TextStyle(color: context.palette.textPrimary),
                   decoration: InputDecoration(
-                    prefixText: '৳ ',
+                    prefixText:
+                        '${currencySymbol(ref.watch(currencyProvider))} ',
                     filled: true,
                     fillColor: context.palette.surfaceVariant,
                   ),

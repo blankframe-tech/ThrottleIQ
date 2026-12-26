@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../domain/calculators/fuel_units.dart';
 import '../../domain/calculators/ride_cost_calculator.dart';
@@ -52,9 +54,9 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
     super.dispose();
   }
 
-  String _fmt(double? v) {
+  String _fmt(double? v, {int decimals = 2}) {
     if (v == null || v <= 0) return '';
-    final s = v.toStringAsFixed(2);
+    final s = v.toStringAsFixed(decimals);
     return s.replaceFirst(RegExp(r'\.?0+$'), '');
   }
 
@@ -65,8 +67,9 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
     _seededImperial = imperial;
     final price = running.fuelPricePerLitre;
     final kmpl = running.kmPerLitre;
-    _priceCtrl.text =
-        _fmt(price == null ? null : FuelUnits.pricePerVolume(price, imperial));
+    _priceCtrl.text = _fmt(
+        price == null ? null : FuelUnits.pricePerVolume(price, imperial),
+        decimals: rateDecimals(ref.read(currencyProvider)));
     _mileageCtrl.text =
         _fmt(kmpl == null ? null : FuelUnits.efficiency(kmpl, imperial));
   }
@@ -97,6 +100,7 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final imperial = ref.watch(maintenanceImperialProvider);
+    final currency = ref.watch(currencyProvider);
     final running =
         ref.watch(bikeRunningCostProvider(widget.bikeId)).valueOrNull;
     if (running != null) _seed(running, imperial);
@@ -157,7 +161,7 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
               breakdown == null || breakdown.isEmpty
                   ? l10n.maintRunningCostsEmpty
                   : l10n.maintCostPerUnit(
-                      formatTakaRate(rate(breakdown.costPerKm)), unit),
+                      moneyRate(rate(breakdown.costPerKm), currency), unit),
               style:
                   TextStyle(fontSize: 12, color: context.palette.textSecondary),
             ),
@@ -183,7 +187,7 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
                       labelText: FuelUnits.gallons(imperial)
                           ? l10n.maintFuelPricePerGallon
                           : l10n.maintFuelPricePerLitre,
-                      prefixText: '৳ ',
+                      prefixText: '${currencySymbol(currency)} ',
                       filled: true,
                       fillColor: context.palette.surfaceVariant,
                     ),
@@ -251,6 +255,7 @@ class _RunningCostsSheetState extends ConsumerState<RunningCostsSheet> {
                   unit: unit,
                   rate: rate,
                   imperial: imperial,
+                  currency: currency,
                 ),
           ],
         ),
@@ -266,6 +271,7 @@ class _ServiceCostRow extends StatelessWidget {
   final String unit;
   final double Function(double) rate;
   final bool imperial;
+  final String currency;
 
   const _ServiceCostRow({
     required this.config,
@@ -274,6 +280,7 @@ class _ServiceCostRow extends StatelessWidget {
     required this.unit,
     required this.rate,
     required this.imperial,
+    required this.currency,
   });
 
   @override
@@ -281,10 +288,10 @@ class _ServiceCostRow extends StatelessWidget {
     final l10n = context.l10n;
     final String source;
     if (priced?.source == CostSource.history && averageLogged != null) {
-      source = l10n.maintCostFromHistory(formatTaka(averageLogged!));
+      source = l10n.maintCostFromHistory(money(averageLogged!, currency));
     } else if (priced?.source == CostSource.typical &&
         config.typicalCost != null) {
-      source = l10n.maintCostFromTypical(formatTaka(config.typicalCost!));
+      source = l10n.maintCostFromTypical(money(config.typicalCost!, currency));
     } else {
       source = l10n.maintCostNotSet;
     }
@@ -318,7 +325,7 @@ class _ServiceCostRow extends StatelessWidget {
             Text(
               priced == null
                   ? '—'
-                  : '৳${formatTakaRate(rate(priced!.costPerKm))}/$unit',
+                  : '${moneyRate(rate(priced!.costPerKm), currency)}/$unit',
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

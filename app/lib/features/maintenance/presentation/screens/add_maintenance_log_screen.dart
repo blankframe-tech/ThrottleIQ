@@ -7,9 +7,11 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/bike_image_resolver.dart';
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../data/services/receipt_backup_service.dart';
@@ -24,7 +26,7 @@ import '../widgets/edit_maintenance_check_sheet.dart' show iconForServiceType;
 import '../widgets/forecast_text.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 import '../../../../core/utils/image_pick.dart';
-import '../widgets/maintenance_format.dart' show kmToMi;
+import '../widgets/maintenance_format.dart' show groupThousands, kmToMi;
 
 /// "Log a visit": one entry per trip to the mechanic, however many jobs were
 /// done (proposal: "the visit is the unit, not the item"). Everything is
@@ -125,7 +127,9 @@ class _AddMaintenanceLogScreenState
         final total =
             items.map((i) => i.visitTotal).whereType<double>().firstOrNull ??
                 (items.length == 1 ? items.first.cost : null);
-        if (total != null) _costCtrl.text = total.toStringAsFixed(0);
+        if (total != null) {
+          _costCtrl.text = moneyInput(total, ref.read(currencyProvider));
+        }
         _shopCtrl.text = v.shopName ?? '';
         _shopKind = v.shopKind;
         _notesCtrl.text = v.notes ?? '';
@@ -406,6 +410,7 @@ class _AddMaintenanceLogScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final currency = ref.watch(currencyProvider);
     final logs = ref.watch(maintenanceProvider(widget.bikeId)).valueOrNull;
     final configs =
         ref.watch(maintenanceConfigProvider(widget.bikeId)).valueOrNull;
@@ -718,7 +723,7 @@ class _AddMaintenanceLogScreenState
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                     labelText: l10n.visitTotalCost,
-                    prefixText: '৳ ',
+                    prefixText: '${currencySymbol(currency)} ',
                   ),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return null;
@@ -730,11 +735,18 @@ class _AddMaintenanceLogScreenState
                 const SizedBox(height: 8),
                 _quickChips([
                   for (final (label, v) in [
-                    ('৳0 (${l10n.free})', '0'),
-                    ('৳250', '250'),
-                    ('৳650', '650'),
-                    ('৳1,200', '1200'),
-                    ('৳2,500', '2500'),
+                    (
+                      '${money(0, currency, taka: groupThousands)} (${l10n.free})',
+                      '0'
+                    ),
+                    // Typical service prices in Bangladesh; meaningless in
+                    // euros or rupiah.
+                    if (currency == kTaka)
+                      for (final v in [250, 650, 1200, 2500])
+                        (
+                          money(v.toDouble(), currency, taka: groupThousands),
+                          '$v'
+                        ),
                   ])
                     (label, () => setState(() => _costCtrl.text = v)),
                 ]),

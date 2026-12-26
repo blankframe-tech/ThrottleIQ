@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../domain/calculators/fuel_economy.dart';
@@ -89,6 +91,8 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
     super.dispose();
   }
 
+  int get _moneyDecimals => rateDecimals(ref.read(currencyProvider));
+
   static String _num(double v, {int decimals = 2}) {
     final s = v.toStringAsFixed(decimals);
     return s.contains('.')
@@ -118,9 +122,10 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
           _num(inRiderUnit(log.odometerKm, _imperial), decimals: 1);
       _odoPrefill = (text: _odometerCtrl.text, km: log.odometerKm);
       _litersCtrl.text = _num(FuelUnits.volume(log.liters, _imperial));
-      _totalCtrl.text = _num(log.totalCost);
-      _priceCtrl.text =
-          _num(FuelUnits.pricePerVolume(log.pricePerLiter, _imperial));
+      _totalCtrl.text = _num(log.totalCost, decimals: _moneyDecimals);
+      _priceCtrl.text = _num(
+          FuelUnits.pricePerVolume(log.pricePerLiter, _imperial),
+          decimals: _moneyDecimals);
       _fuelPrefill =
           (liters: _litersCtrl.text, total: _totalCtrl.text, log: log);
       _fullTank = log.fullTank;
@@ -142,8 +147,9 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
     // Most riders use the same pump at the same price.
     final last = logs.firstOrNull;
     if (last != null) {
-      _priceCtrl.text =
-          _num(FuelUnits.pricePerVolume(last.pricePerLiter, _imperial));
+      _priceCtrl.text = _num(
+          FuelUnits.pricePerVolume(last.pricePerLiter, _imperial),
+          decimals: _moneyDecimals);
       _typed.add(_Field.price);
       _stationCtrl.text = last.station ?? '';
     }
@@ -185,11 +191,12 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
     for (final d in _Field.values.where((x) => !_typed.contains(x))) {
       _ctrl(d).text = fill == null
           ? ''
-          : _num(switch (d) {
-              _Field.liters => fill.liters,
-              _Field.total => fill.totalCost,
-              _Field.price => fill.pricePerLiter,
-            });
+          : switch (d) {
+              _Field.liters => _num(fill.liters),
+              _Field.total => _num(fill.totalCost, decimals: _moneyDecimals),
+              _Field.price =>
+                _num(fill.pricePerLiter, decimals: _moneyDecimals),
+            };
     }
   }
 
@@ -337,6 +344,7 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
     ref.watch(garageProvider);
     if (logs != null) _prefill(logs);
     final title = _editing ? l10n.fuelEditTitle : l10n.fuelAddTitle;
+    final moneyPrefix = '${currencySymbol(ref.watch(currencyProvider))} ';
 
     if (logs == null || !_loaded) {
       return Scaffold(
@@ -446,7 +454,8 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                        labelText: l10n.fuelTotalCostLabel, prefixText: '৳ '),
+                        labelText: l10n.fuelTotalCostLabel,
+                        prefixText: moneyPrefix),
                     onChanged: (v) => setState(() => _onTyped(_Field.total, v)),
                     validator: _moneyError,
                   ),
@@ -462,7 +471,7 @@ class _AddFuelLogScreenState extends ConsumerState<AddFuelLogScreen> {
                         labelText: _gallons
                             ? l10n.maintFuelPricePerGallon
                             : l10n.fuelPricePerLiterLabel,
-                        prefixText: '৳ '),
+                        prefixText: moneyPrefix),
                     onChanged: (v) => setState(() => _onTyped(_Field.price, v)),
                     validator: _moneyError,
                   ),

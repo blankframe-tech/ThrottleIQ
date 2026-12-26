@@ -809,9 +809,12 @@ void main() {
       expect(formatCurrencyCompact(double.nan), '৳0');
       expect(formatCurrencyCompact(8.46), '৳8.5');
       expect(formatCurrencyCompact(1450.2), '৳1,450');
+      expect(formatCurrencyCompact(1450.2, currency: 'PHP'), '₱1,450.20');
+      expect(formatCurrencyCompact(0, currency: 'PHP'), '₱0');
 
       expect(formatFuelCostPerDistance(null), kWidgetPlaceholderValue);
       expect(formatFuelCostPerDistance(3.1), '৳3.10/km');
+      expect(formatFuelCostPerDistance(3.1, currency: 'PHP'), '₱3.10/km');
       expect(formatFuelCostPerDistance(3.1, imperial: true), '৳4.99/mi');
     });
 

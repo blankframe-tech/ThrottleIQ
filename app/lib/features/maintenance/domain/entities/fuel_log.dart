@@ -86,5 +86,5 @@ class FuelLogEntity {
   @override
   String toString() =>
       'FuelLog($id, $bikeId, $filledAt, ${odometerKm}km, ${liters}L, '
-      '৳$totalCost, ${fullTank ? 'full' : 'partial'})';
+      'cost $totalCost, ${fullTank ? 'full' : 'partial'})';
 }

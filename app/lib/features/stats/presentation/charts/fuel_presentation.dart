@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/theme/app_theme_style.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/charts/fuel_charts.dart';
 import '../../domain/ride_analytics.dart';
@@ -12,7 +13,7 @@ final List<ChartPresentation> fuelPresentations = [
   _monthly(
     FuelCharts.fuelSpend,
     title: (l) => l.chartFuelSpend,
-    unit: (_) => kCurrencySymbol,
+    unit: (_) => kMoneyUnit,
     icon: Icons.payments_outlined,
     color: (p) => p.attention,
     higherIsBetter: false,
@@ -30,7 +31,7 @@ final List<ChartPresentation> fuelPresentations = [
   _stretch(
     FuelCharts.fuelCostPerKm,
     title: (l) => l.chartFuelCostPerKm,
-    unit: (_) => '$kCurrencySymbol/km',
+    unit: (_) => '$kMoneyUnit/km',
     valueKind: ChartUnitKind.costPerDistance,
     icon: Icons.price_change_outlined,
     color: (p) => p.attention,
@@ -111,13 +112,13 @@ ChartPresentation _stretch(
 String? _word(InsightWording w, AnalyticsInsight i) {
   if (i.kind == peakMonthInsight) {
     return w.l10n.insightPeakMonth(
-      formatWithUnit(w.display(i.value ?? 0), w.unit),
+      formatWithUnit(w.display(i.value ?? 0), w.unit, currency: w.currency),
       w.l10n.monthYear(i.date!),
     );
   }
   if (i.kind == fuelAverageInsight) {
     return w.l10n.insightFuelAverage(
-      formatWithUnit(w.display(i.value ?? 0), w.unit),
+      formatWithUnit(w.display(i.value ?? 0), w.unit, currency: w.currency),
       (i.value2 ?? 0).round(),
     );
   }
@@ -140,7 +141,9 @@ ChartTable _monthlyTable(ChartTableContext t, List<AnalyticsPoint> points) {
       for (final p in filled.reversed)
         [
           t.l10n.monthYear(p.date!),
-          formatAnalyticsNumber(p.value),
+          t.unit == kMoneyUnit
+              ? moneyNumber(p.value, t.currency, taka: formatAnalyticsNumber)
+              : formatAnalyticsNumber(p.value),
           (p.secondary ?? 0).toStringAsFixed(0),
         ],
     ],
@@ -171,7 +174,10 @@ ChartTable _stretchTable(
         for (final p in points.reversed)
           [
             t.l10n.longDate(p.date!),
-            p.value.toStringAsFixed(decimals),
+            t.unit.startsWith(kMoneyUnit)
+                ? moneyRateNumber(p.value, t.currency,
+                    taka: (v) => v.toStringAsFixed(decimals))
+                : p.value.toStringAsFixed(decimals),
             formatAnalyticsNumber(p.secondary ?? 0),
           ],
       ],

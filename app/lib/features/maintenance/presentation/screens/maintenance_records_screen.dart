@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -129,7 +131,9 @@ class _MaintenanceRecordsScreenState
                 final totalCost = totalSpend(logs);
                 if (totalCost <= 0) return const SizedBox.shrink();
                 return Text(
-                  context.l10n.total(groupThousands(totalCost)),
+                  context.l10n.total(money(
+                      totalCost, ref.watch(currencyProvider),
+                      taka: groupThousands)),
                   style: context.typeSet.numeric(TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,

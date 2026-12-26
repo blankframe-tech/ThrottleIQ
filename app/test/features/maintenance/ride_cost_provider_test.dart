@@ -155,5 +155,14 @@ void main() {
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('maintenance_imperial_units'), isTrue);
+
+    // So does the currency.
+    await tester.ensureVisible(find.text('Currency: BDT (৳)'));
+    await tester.tap(find.text('Currency: BDT (৳)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('currency_AED')));
+    await tester.pumpAndSettle();
+    expect(find.text('Currency: AED'), findsOneWidget);
+    expect(prefs.getString('currency'), 'AED');
   });
 }

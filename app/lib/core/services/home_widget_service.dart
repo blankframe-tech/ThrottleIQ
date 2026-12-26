@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'currency.dart';
+import '../utils/formatters/money.dart';
 import '../database/daos/bike_dao.dart';
 import '../database/daos/fuel_log_dao.dart';
 import '../i18n/app_dates.dart';
@@ -29,7 +31,7 @@ import '../../features/maintenance/domain/entities/fuel_log.dart';
 import '../../features/maintenance/domain/entities/maintenance_entity.dart';
 import '../../features/maintenance/presentation/maintenance_l10n.dart';
 import '../../features/maintenance/presentation/widgets/maintenance_format.dart'
-    show distLabelLong, formatTakaRate, kMaintenanceImperialPrefKey, kmToMi;
+    show distLabelLong, kMaintenanceImperialPrefKey, kmToMi;
 import '../../features/ride/data/models/ride_model.dart';
 import '../../features/ride/domain/entities/ride_entity.dart';
 import '../../features/stats/domain/charts/activity_pattern_charts.dart';
@@ -372,15 +374,18 @@ String formatFuelVolume(double liters, {bool imperial = false}) {
   return '$trimmed ${gallons ? 'gal' : 'L'}';
 }
 
-/// Compact taka string (`৳0`, `৳8.5`, `৳1,450`).
-String formatCurrencyCompact(double amount) {
-  if (amount.isNaN || amount.isInfinite || amount < 0.05) return '৳0';
-  if (amount < 10) return '৳${amount.toStringAsFixed(1)}';
-  return '৳${_withThousandsSeparator(amount.round())}';
-}
+/// Compact amount (`৳0`, `৳8.5`, `৳1,450`, `€17.50`).
+String formatCurrencyCompact(double amount, {String currency = kTaka}) =>
+    money(amount.isFinite && amount > 0 ? amount : 0, currency,
+        taka: (v) => v < 0.05
+            ? '0'
+            : v < 10
+                ? v.toStringAsFixed(1)
+                : _withThousandsSeparator(v.round()));
 
 /// Running fuel cost per distance (`৳3.10/km` or `৳4.99/mi`).
-String formatFuelCostPerDistance(double? costPerKm, {bool imperial = false}) {
+String formatFuelCostPerDistance(double? costPerKm,
+    {bool imperial = false, String currency = kTaka}) {
   if (costPerKm == null ||
       costPerKm.isNaN ||
       costPerKm.isInfinite ||
@@ -388,7 +393,7 @@ String formatFuelCostPerDistance(double? costPerKm, {bool imperial = false}) {
     return kWidgetPlaceholderValue;
   }
   final rate = imperial ? FuelUnits.costPerKmToPerMile(costPerKm) : costPerKm;
-  return '৳${formatTakaRate(rate)}/${imperial ? 'mi' : 'km'}';
+  return '${moneyRate(rate, currency)}/${imperial ? 'mi' : 'km'}';
 }
 
 /// One-line summary of the most recent ride (`18.4 km · 32m · 18 Dec`).
@@ -450,6 +455,7 @@ String formatLastRideSummary(RideEntity ride, AppLocalizations l10n,
   AppLocalizations l10n, {
   DateTime? now,
   bool imperial = false,
+  String currency = kTaka,
   int recentLimit = 3,
 }) {
   if (bikeLogs.isEmpty) {
@@ -479,7 +485,7 @@ String formatLastRideSummary(RideEntity ride, AppLocalizations l10n,
   String formatRow(FuelLogEntity l) {
     final date = l10n.shortDate(l.filledAt);
     final vol = formatFuelVolume(l.liters, imperial: imperial);
-    final cost = formatCurrencyCompact(l.totalCost);
+    final cost = formatCurrencyCompact(l.totalCost, currency: currency);
     final eff = efficiencyById[l.id];
     if (eff != null && eff.isFinite && eff > 0) {
       return '$date · $vol · $cost · ${formatFuelEfficiency(eff, imperial: imperial)}';
@@ -1048,8 +1054,9 @@ class HomeWidgetService {
   }) async {
     try {
       final (l10n, imperial) = await _displayPrefs();
-      final snap =
-          computeFuelWidgetSnapshot(bikeFuelLogs, l10n, imperial: imperial);
+      final currency = await savedCurrency();
+      final snap = computeFuelWidgetSnapshot(bikeFuelLogs, l10n,
+          imperial: imperial, currency: currency);
       final hasFills = bikeFuelLogs.isNotEmpty;
       final recent = snap.recentLines;
       await Future.wait([
@@ -1061,12 +1068,14 @@ class HomeWidgetService {
           kWidgetKeyFuelLastKml,
           formatFuelEfficiency(snap.summary.lastKmPerLiter, imperial: imperial),
         ),
-        _save(kWidgetKeyFuelMonthSpend, formatCurrencyCompact(snap.monthSpend)),
+        _save(kWidgetKeyFuelMonthSpend,
+            formatCurrencyCompact(snap.monthSpend, currency: currency)),
         _save(kWidgetKeyFuelMonthLiters,
             formatFuelVolume(snap.monthLiters, imperial: imperial)),
         _save(
           kWidgetKeyFuelCostPerKm,
-          formatFuelCostPerDistance(snap.summary.costPerKm, imperial: imperial),
+          formatFuelCostPerDistance(snap.summary.costPerKm,
+              imperial: imperial, currency: currency),
         ),
         _save(
           kWidgetKeyFuelLastFill,

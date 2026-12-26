@@ -3428,7 +3428,7 @@ abstract class AppLocalizations {
   /// Text in maintenance_screen.
   ///
   /// In en, this message translates to:
-  /// **'Total: ৳{totalCost}'**
+  /// **'Total: {totalCost}'**
   String total(Object totalCost);
 
   /// Text in maintenance_screen.
@@ -8696,6 +8696,18 @@ abstract class AppLocalizations {
   /// **'Distance units'**
   String get maintDistanceUnits;
 
+  /// Maintenance settings: row that changes the currency amounts are shown in.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currencyTitle;
+
+  /// Under currencyTitle: changing it relabels amounts already logged, it does not convert them.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the symbol only. Amounts are not converted.'**
+  String get currencyHint;
+
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
@@ -8711,7 +8723,7 @@ abstract class AppLocalizations {
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
-  /// **'≈ ৳{cost} per {unit}'**
+  /// **'≈ {cost} per {unit}'**
   String maintCostPerUnit(String cost, String unit);
 
   /// Maintenance settings / running cost (ride cost) feature.
@@ -8759,13 +8771,13 @@ abstract class AppLocalizations {
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
-  /// **'avg ৳{cost} logged'**
+  /// **'avg {cost} logged'**
   String maintCostFromHistory(String cost);
 
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
-  /// **'typical ৳{cost}'**
+  /// **'typical {cost}'**
   String maintCostFromTypical(String cost);
 
   /// Maintenance settings / running cost (ride cost) feature.
@@ -8795,7 +8807,7 @@ abstract class AppLocalizations {
   /// Maintenance settings / running cost (ride cost) feature.
   ///
   /// In en, this message translates to:
-  /// **'Estimate · {distance} km at ৳{perKm}/km'**
+  /// **'Estimate · {distance} km at {perKm}/km'**
   String rideCostEstimateNote(String distance, String perKm);
 
   /// rideCostEstimateNote for a rider on miles. {rate} is a formatted amount per mile, like '4.99/mi' with its currency symbol.
@@ -9875,7 +9887,7 @@ abstract class AppLocalizations {
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 visit} other{{count} visits}} · ৳{total} in total'**
+  /// **'{count, plural, =1{1 visit} other{{count} visits}} · {total} in total'**
   String serviceRecordTotal(int count, String total);
 
   /// Maintenance redesign (issues §95).
@@ -12110,7 +12122,7 @@ abstract class AppLocalizations {
   /// **'Your rides'**
   String get simpleRidesListTitle;
 
-  /// Simple mode ride detail: label under the ride's estimated fuel cost in taka.
+  /// Simple mode ride detail: label under the ride's estimated fuel cost.
   ///
   /// In en, this message translates to:
   /// **'Fuel cost (estimate)'**
@@ -12122,10 +12134,10 @@ abstract class AppLocalizations {
   /// **'Kilometres ridden each day, last 7 days: {days}'**
   String simpleRidesWeekSemantics(String days);
 
-  /// Simple mode ride card: estimated fuel cost of the ride in taka.
+  /// Simple mode ride card: estimated fuel cost of the ride.
   ///
   /// In en, this message translates to:
-  /// **'Fuel about ৳{amount}'**
+  /// **'Fuel about {amount}'**
   String simpleRidesFuelCost(String amount);
 
   /// Simple mode ride time, an hour or more.
@@ -13526,11 +13538,11 @@ abstract class AppLocalizations {
   /// **'What do you want to remember?'**
   String get bikeNotesTextHint;
 
-  /// Cost field hint.
+  /// Cost field hint. {currency} is a symbol such as ₱.
   ///
   /// In en, this message translates to:
-  /// **'Cost in ৳ (optional)'**
-  String get bikeNotesCostHint;
+  /// **'Cost in {currency} (optional)'**
+  String bikeNotesCostHint(String currency);
 
   /// Pin switch label.
   ///

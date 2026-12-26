@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
@@ -127,6 +129,7 @@ class FuelSummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final currency = ref.watch(currencyProvider);
     final imperial = ref.watch(maintenanceImperialProvider);
     final gallons = FuelUnits.gallons(imperial);
     final unit = efficiencyUnitLabel(l10n, imperial);
@@ -135,7 +138,10 @@ class FuelSummaryCard extends ConsumerWidget {
     final cells = <(String, String)>[
       (l10n.fuelAvgEfficiency(unit), kmpl(summary.avgKmPerLiter)),
       (l10n.fuelLastEfficiency(unit), kmpl(summary.lastKmPerLiter)),
-      (l10n.fuelTotalSpent, '৳${groupThousands(summary.totalCost)}'),
+      (
+        l10n.fuelTotalSpent,
+        money(summary.totalCost, currency, taka: groupThousands)
+      ),
       (
         gallons ? l10n.fuelGallonsLabel : l10n.fuelTotalLiters,
         formatLiters(FuelUnits.volume(summary.totalLiters, imperial))
@@ -144,13 +150,19 @@ class FuelSummaryCard extends ConsumerWidget {
         l10n.fuelCostPerKm(distanceUnitLabel(l10n, imperial)),
         summary.costPerKm == null
             ? '—'
-            : '৳${formatTakaRate(imperial ? FuelUnits.costPerKmToPerMile(summary.costPerKm!) : summary.costPerKm!)}'
+            : moneyRate(
+                imperial
+                    ? FuelUnits.costPerKmToPerMile(summary.costPerKm!)
+                    : summary.costPerKm!,
+                currency)
       ),
       (
         gallons ? l10n.fuelAvgPriceGallon : l10n.fuelAvgPrice,
         summary.avgPricePerLiter == null
             ? '—'
-            : '৳${formatTaka(FuelUnits.pricePerVolume(summary.avgPricePerLiter!, imperial))}'
+            : money(
+                FuelUnits.pricePerVolume(summary.avgPricePerLiter!, imperial),
+                currency)
       ),
     ];
     return EditorialCard(
@@ -217,13 +229,14 @@ class FuelLogTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
+    final currency = ref.watch(currencyProvider);
     final imperial = ref.watch(maintenanceImperialProvider);
     final volumeUnit = FuelUnits.gallons(imperial)
         ? context.l10n.unitGallon
         : context.l10n.unitLitre;
     final details = [
       '${formatLiters(FuelUnits.volume(log.liters, imperial))} $volumeUnit',
-      '৳${formatTaka(FuelUnits.pricePerVolume(log.pricePerLiter, imperial))}/$volumeUnit',
+      '${money(FuelUnits.pricePerVolume(log.pricePerLiter, imperial), currency)}/$volumeUnit',
       distLabelLong(log.odometerKm, imperial),
       if (log.station != null) log.station!,
     ].join(' · ');
@@ -265,7 +278,7 @@ class FuelLogTile extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('৳${groupThousands(log.totalCost)}',
+              Text(money(log.totalCost, currency, taka: groupThousands),
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,

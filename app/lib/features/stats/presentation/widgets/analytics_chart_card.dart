@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../domain/ride_analytics.dart';
 import '../analytics_chart_registry.dart';
@@ -16,6 +17,7 @@ class AnalyticsChartCard extends StatelessWidget {
   final VoidCallback onTap;
   final String Function(String bikeId) bikeName;
   final bool imperial;
+  final String currency;
 
   const AnalyticsChartCard({
     super.key,
@@ -25,6 +27,7 @@ class AnalyticsChartCard extends StatelessWidget {
     required this.bikeName,
     this.insight,
     this.imperial = false,
+    this.currency = kTaka,
   });
 
   @override
@@ -70,6 +73,7 @@ class AnalyticsChartCard extends StatelessWidget {
               points: points,
               bikeName: bikeName,
               imperial: imperial,
+              currency: currency,
             ),
             if (insight != null) ...[
               const SizedBox(height: 6),

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import 'core/services/currency.dart';
 import 'firebase_options.dart';
 import 'app.dart';
 import 'core/analytics/analytics_service.dart';
@@ -104,8 +105,9 @@ void main() async {
       debugPrint('Firebase initialization error: $e');
     }
 
-    // After Firebase, so a failure is reported.
-    final imperial = await loadUnitChoice();
+    // After Firebase, so a failure is reported; before the app, and so cloud
+    // sync, starts: see loadCurrency.
+    final (imperial, currency) = await (loadUnitChoice(), loadCurrency()).wait;
 
     // Home-screen widgets: fire-and-forget. Every call inside is no-op safe, so
     // a missing widget extension or launcher never delays or breaks startup.
@@ -137,6 +139,7 @@ void main() async {
       overrides: [
         maintenanceImperialProvider
             .overrideWith((ref) => MaintenanceImperialNotifier(imperial)),
+        currencyProvider.overrideWith((ref) => CurrencyNotifier(currency)),
       ],
       child: const ThrottleIQApp(),
     ));

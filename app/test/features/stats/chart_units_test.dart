@@ -64,7 +64,7 @@ void main() {
       BikeCharts.distanceByBike: ('km', 'mi', _mi),
       BikeCharts.longestRides: ('km', 'mi', _mi),
       FuelCharts.fuelEfficiency: ('km/L', 'mpg', 3.785411784 / 1.609344),
-      FuelCharts.fuelCostPerKm: ('৳/km', '৳/mi', 1.609344),
+      FuelCharts.fuelCostPerKm: ('¤/km', '¤/mi', 1.609344),
     };
     const pts = [AnalyticsPoint(key: 'a', value: 10, secondary: 5)];
     cases.forEach((chart, c) {

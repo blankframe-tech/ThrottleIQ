@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../core/utils/formatters/speed_formatter.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../../shared/widgets/gforce_friction_circle.dart';
@@ -158,7 +160,11 @@ class RideAnalysisSection extends ConsumerWidget {
       _row(context, l10n.analysisJamFuel,
           '${FuelUnits.volume(litres, imperial).toStringAsFixed(2)} ${gallons ? l10n.unitGallon : 'L'}'),
       if (price != null)
-        _row(context, l10n.analysisJamMoney, '৳${(litres * price).round()}'),
+        _row(
+            context,
+            l10n.analysisJamMoney,
+            money(litres * price, ref.watch(currencyProvider),
+                taka: (v) => '${v.round()}')),
     ]);
   }
 

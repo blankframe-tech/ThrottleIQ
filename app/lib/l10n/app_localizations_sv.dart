@@ -1916,7 +1916,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String total(Object totalCost) {
-    return 'Totalt: ৳$totalCost';
+    return 'Totalt: $totalCost';
   }
 
   @override
@@ -5036,6 +5036,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get maintDistanceUnits => 'Enhet för sträcka';
 
   @override
+  String get currencyTitle => 'Valuta';
+
+  @override
+  String get currencyHint => 'Ändrar bara symbolen. Beloppen räknas inte om.';
+
+  @override
   String get maintRunningCosts => 'Driftkostnader';
 
   @override
@@ -5044,7 +5050,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String maintCostPerUnit(String cost, String unit) {
-    return '≈ ৳$cost per $unit';
+    return '≈ $cost per $unit';
   }
 
   @override
@@ -5072,12 +5078,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String maintCostFromHistory(String cost) {
-    return 'snitt ৳$cost loggat';
+    return 'snitt $cost loggat';
   }
 
   @override
   String maintCostFromTypical(String cost) {
-    return 'vanligtvis ৳$cost';
+    return 'vanligtvis $cost';
   }
 
   @override
@@ -5095,7 +5101,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String rideCostEstimateNote(String distance, String perKm) {
-    return 'Uppskattning · $distance km à ৳$perKm/km';
+    return 'Uppskattning · $distance km à $perKm/km';
   }
 
   @override
@@ -5853,7 +5859,7 @@ class AppLocalizationsSv extends AppLocalizations {
       other: '$count besök',
       one: '1 besök',
     );
-    return '$_temp0 · ৳$total totalt';
+    return '$_temp0 · $total totalt';
   }
 
   @override
@@ -7210,7 +7216,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String simpleRidesFuelCost(String amount) {
-    return 'Bränsle ca ৳$amount';
+    return 'Bränsle ca $amount';
   }
 
   @override
@@ -8023,7 +8029,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bikeNotesTextHint => 'Vad vill du komma ihåg?';
 
   @override
-  String get bikeNotesCostHint => 'Kostnad i ৳ (valfritt)';
+  String bikeNotesCostHint(String currency) {
+    return 'Kostnad i $currency (valfritt)';
+  }
 
   @override
   String get bikeNotesPin => 'Fäst på underhållssidan';

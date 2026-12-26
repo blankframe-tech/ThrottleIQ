@@ -12,7 +12,7 @@
     <string name="widget_apex_hunter_label">ThrottleIQ · Apexjägare</string>
     <string name="widget_apex_hunter_description">Största lutningsvinklar, symmetri och apexbetyg.</string>
     <string name="widget_fuel_log_label">ThrottleIQ · Logga tankning</string>
-    <string name="widget_fuel_log_description">Ett tryck för att logga en tankning: taka eller liter, i dag eller i efterhand.</string>
+    <string name="widget_fuel_log_description">Ett tryck för att logga en tankning: belopp eller liter, i dag eller i efterhand.</string>
     <string name="widget_start_ride_dashboard_label">ThrottleIQ · Turcockpit</string>
     <string name="widget_start_ride_dashboard_description">Aktiv hoj, senaste tur, snabb statistik samt Starta tur och Logga tankning med ett tryck.</string>
     <string name="widget_fuel_summary_label">ThrottleIQ · Bränsleekonomi &amp; logg</string>

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/i18n/app_dates.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../domain/ride_analytics.dart';
 import '../analytics_chart_l10n.dart';
 import '../analytics_chart_registry.dart';
@@ -24,6 +25,7 @@ class AnalyticsChartView extends StatelessWidget {
 
   /// Whether [points] and the unit are in miles (the points already are).
   final bool imperial;
+  final String currency;
 
   const AnalyticsChartView({
     super.key,
@@ -32,6 +34,7 @@ class AnalyticsChartView extends StatelessWidget {
     required this.bikeName,
     this.detailed = false,
     this.imperial = false,
+    this.currency = kTaka,
   });
 
   double get _height => detailed ? 240 : 92;
@@ -89,7 +92,7 @@ class AnalyticsChartView extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(right: 4),
               child: Text(
-                _spec.formatValue(v),
+                _spec.axisValue(v, currency),
                 textAlign: TextAlign.right,
                 style: _axisStyle(context),
               ),
@@ -128,7 +131,7 @@ class AnalyticsChartView extends StatelessWidget {
   String _tooltip(BuildContext context, int i) {
     final p = points[i];
     final unit = _spec.unitOf(context.l10n, imperial: imperial);
-    return '${_spec.pointLabel(p, context.l10n)}\n${formatWithUnit(p.value, unit)}';
+    return '${_spec.pointLabel(p, context.l10n)}\n${formatWithUnit(p.value, unit, currency: currency)}';
   }
 
   Widget _line(BuildContext context) {
@@ -137,7 +140,11 @@ class AnalyticsChartView extends StatelessWidget {
     final maxV = values.reduce(math.max);
     final minV = values.reduce(math.min);
     var pad = (maxV - minV) * 0.15;
-    final minPad = _spec.lineMinPad;
+    // One taka either way flattens a line drawn in cents.
+    final minPad =
+        currency != kTaka && _spec.valueKind == ChartUnitKind.costPerDistance
+            ? math.max(maxV * 0.1, 0.01)
+            : _spec.lineMinPad;
     if (pad < minPad) pad = minPad;
     final minY = math.max(0.0, minV - pad);
     final maxY = maxV + pad;
@@ -411,7 +418,7 @@ class AnalyticsChartView extends StatelessWidget {
                 SizedBox(
                   width: 58,
                   child: Text(
-                    formatWithUnit(p.value, unit),
+                    formatWithUnit(p.value, unit, currency: currency),
                     textAlign: TextAlign.right,
                     style: TextStyle(
                       fontSize: detailed ? 12 : 11,

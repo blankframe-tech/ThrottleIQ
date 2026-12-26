@@ -1859,7 +1859,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String total(Object totalCost) {
-    return '合計：৳$totalCost';
+    return '合計：$totalCost';
   }
 
   @override
@@ -4879,6 +4879,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maintDistanceUnits => '距離の単位';
 
   @override
+  String get currencyTitle => '通貨';
+
+  @override
+  String get currencyHint => '記号だけが変わります。金額は換算されません。';
+
+  @override
   String get maintRunningCosts => '維持費';
 
   @override
@@ -4886,7 +4892,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String maintCostPerUnit(String cost, String unit) {
-    return '≈ ৳$cost / $unit';
+    return '≈ $cost / $unit';
   }
 
   @override
@@ -4913,12 +4919,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String maintCostFromHistory(String cost) {
-    return '記録の平均 ৳$cost';
+    return '記録の平均 $cost';
   }
 
   @override
   String maintCostFromTypical(String cost) {
-    return '目安 ৳$cost';
+    return '目安 $cost';
   }
 
   @override
@@ -4935,7 +4941,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String rideCostEstimateNote(String distance, String perKm) {
-    return '推定 · $distance km × ৳$perKm/km';
+    return '推定 · $distance km × $perKm/km';
   }
 
   @override
@@ -5659,7 +5665,7 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '整備$count回',
     );
-    return '$_temp0 · 合計৳$total';
+    return '$_temp0 · 合計$total';
   }
 
   @override
@@ -6949,7 +6955,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String simpleRidesFuelCost(String amount) {
-    return 'ガソリン代 約৳$amount';
+    return 'ガソリン代 約$amount';
   }
 
   @override
@@ -7735,7 +7741,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bikeNotesTextHint => '何を覚えておきますか？';
 
   @override
-  String get bikeNotesCostHint => '費用（৳、任意）';
+  String bikeNotesCostHint(String currency) {
+    return '費用（$currency、任意）';
+  }
 
   @override
   String get bikeNotesPin => 'メンテナンスページに固定';

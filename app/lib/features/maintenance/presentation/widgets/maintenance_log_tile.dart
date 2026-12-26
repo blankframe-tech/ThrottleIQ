@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/services/app_modules.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/bike_image_resolver.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../forums/domain/entities/forum_post_entity.dart';
 import '../../../forums/presentation/screens/new_forum_post_screen.dart';
@@ -29,6 +31,7 @@ class VisitTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final v = visit;
+    final currency = ref.watch(currencyProvider);
     final meta = [
       longDate(context, v.date),
       distLabelLong(v.odometerKm, imperial),
@@ -75,7 +78,7 @@ class VisitTile extends ConsumerWidget {
                       ),
                     ),
                     if (v.totalCost != null)
-                      Text('৳${formatTaka(v.totalCost!)}',
+                      Text(money(v.totalCost!, currency),
                           style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -146,7 +149,7 @@ class VisitTile extends ConsumerWidget {
                                 .join(', ')),
                     subtitle: [
                       meta,
-                      if (v.totalCost != null) '৳${formatTaka(v.totalCost!)}',
+                      if (v.totalCost != null) money(v.totalCost!, currency),
                     ].join(' · '),
                   ),
                 );

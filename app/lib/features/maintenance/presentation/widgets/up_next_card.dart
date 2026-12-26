@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/currency.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
+import '../../../../core/utils/formatters/money.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
@@ -167,6 +169,7 @@ class UpNextCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final now = DateTime.now();
+    final currency = ref.watch(currencyProvider);
     final forecasts = ref.watch(maintenanceForecastProvider(bikeId));
     final snoozes = ref.watch(heroSnoozeProvider.notifier);
     ref.watch(heroSnoozeProvider);
@@ -242,7 +245,7 @@ class UpNextCard extends ConsumerWidget {
                   .where((s) => s.isNotEmpty)
                   .join(' '),
             l10n.atOdometer(distLabelLong(last.odometerKm, imperial)),
-            if (last.cost != null) '৳${formatTaka(last.cost!)}',
+            if (last.cost != null) money(last.cost!, currency),
             if ((last.shopName ?? '').isNotEmpty) last.shopName!,
           ].join(' · ');
 

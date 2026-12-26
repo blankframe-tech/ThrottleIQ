@@ -2573,7 +2573,7 @@
   "@serviceHistory": {
     "description": "EditorialLabel in maintenance_screen."
   },
-  "total": "Total: \u09f3{totalCost}",
+  "total": "Total: {totalCost}",
   "@total": {
     "description": "Text in maintenance_screen.",
     "placeholders": {
@@ -6984,6 +6984,14 @@
   "@maintDistanceUnits": {
     "description": "Maintenance settings / running cost (ride cost) feature."
   },
+  "currencyTitle": "Currency",
+  "@currencyTitle": {
+    "description": "Maintenance settings: row that changes the currency amounts are shown in."
+  },
+  "currencyHint": "Changes the symbol only. Amounts are not converted.",
+  "@currencyHint": {
+    "description": "Under currencyTitle: changing it relabels amounts already logged, it does not convert them."
+  },
   "maintRunningCosts": "Running costs",
   "@maintRunningCosts": {
     "description": "Maintenance settings / running cost (ride cost) feature."
@@ -6992,7 +7000,7 @@
   "@maintRunningCostsEmpty": {
     "description": "Maintenance settings / running cost (ride cost) feature."
   },
-  "maintCostPerUnit": "\u2248 \u09f3{cost} per {unit}",
+  "maintCostPerUnit": "\u2248 {cost} per {unit}",
   "@maintCostPerUnit": {
     "description": "Maintenance settings / running cost (ride cost) feature.",
     "placeholders": {
@@ -7032,7 +7040,7 @@
   "@maintTypicalCostHelper": {
     "description": "Maintenance settings / running cost (ride cost) feature."
   },
-  "maintCostFromHistory": "avg \u09f3{cost} logged",
+  "maintCostFromHistory": "avg {cost} logged",
   "@maintCostFromHistory": {
     "description": "Maintenance settings / running cost (ride cost) feature.",
     "placeholders": {
@@ -7041,7 +7049,7 @@
       }
     }
   },
-  "maintCostFromTypical": "typical \u09f3{cost}",
+  "maintCostFromTypical": "typical {cost}",
   "@maintCostFromTypical": {
     "description": "Maintenance settings / running cost (ride cost) feature.",
     "placeholders": {
@@ -7066,7 +7074,7 @@
   "@rideCostSetUp": {
     "description": "Maintenance settings / running cost (ride cost) feature."
   },
-  "rideCostEstimateNote": "Estimate \u00b7 {distance} km at \u09f3{perKm}/km",
+  "rideCostEstimateNote": "Estimate \u00b7 {distance} km at {perKm}/km",
   "@rideCostEstimateNote": {
     "description": "Maintenance settings / running cost (ride cost) feature.",
     "placeholders": {
@@ -8138,7 +8146,7 @@
   "@serviceRecordTitle": {
     "description": "Maintenance redesign (issues \u00a795)."
   },
-  "serviceRecordTotal": "{count, plural, =1{1 visit} other{{count} visits}} · ৳{total} in total",
+  "serviceRecordTotal": "{count, plural, =1{1 visit} other{{count} visits}} · {total} in total",
   "@serviceRecordTotal": {
     "description": "Maintenance redesign (issues \u00a795).",
     "placeholders": {
@@ -9891,7 +9899,7 @@
   },
   "simpleRidesFuel": "Fuel cost (estimate)",
   "@simpleRidesFuel": {
-    "description": "Simple mode ride detail: label under the ride's estimated fuel cost in taka."
+    "description": "Simple mode ride detail: label under the ride's estimated fuel cost."
   },
   "simpleRidesWeekSemantics": "Kilometres ridden each day, last 7 days: {days}",
   "@simpleRidesWeekSemantics": {
@@ -9902,9 +9910,9 @@
       }
     }
   },
-  "simpleRidesFuelCost": "Fuel about ৳{amount}",
+  "simpleRidesFuelCost": "Fuel about {amount}",
   "@simpleRidesFuelCost": {
-    "description": "Simple mode ride card: estimated fuel cost of the ride in taka.",
+    "description": "Simple mode ride card: estimated fuel cost of the ride.",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -10858,8 +10866,8 @@
   "@bikeNotesTodo": {"description": "Kind chip: a to-do."},
   "bikeNotesTextHint": "What do you want to remember?",
   "@bikeNotesTextHint": {"description": "Text field hint."},
-  "bikeNotesCostHint": "Cost in ৳ (optional)",
-  "@bikeNotesCostHint": {"description": "Cost field hint."},
+  "bikeNotesCostHint": "Cost in {currency} (optional)",
+  "@bikeNotesCostHint": {"description": "Cost field hint. {currency} is a symbol such as ₱.", "placeholders": {"currency": {"type": "String"}}},
   "bikeNotesPin": "Pin to the maintenance page",
   "@bikeNotesPin": {"description": "Pin switch label."},
   "bikeNotesAdd": "Add",
