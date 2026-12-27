@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/garage/domain/entities/bike_entity.dart';
 import 'package:throttleiq/features/garage/presentation/providers/garage_provider.dart';
@@ -170,5 +171,40 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(fake.added, 0);
     expect(fake.updated, hasLength(1));
+  });
+
+  testWidgets('brand suggestions prioritize phone country while keeping global',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        phoneCountryProvider.overrideWith((ref) async => 'GB'),
+        garageProvider.overrideWith(() => _FakeGarage(const [])),
+        currentUserProvider.overrideWithValue(null),
+      ],
+      child: const MaterialApp(
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: [Locale('en')],
+        home: AddEditBikeScreen(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final brandField = find.byType(TextFormField).at(0);
+    await tester.tap(brandField);
+    await tester.pumpAndSettle();
+    // Both the GB hint text and the first autocomplete option show Triumph.
+    expect(find.text('Triumph'), findsAtLeastNWidgets(2));
+
+    await tester.enterText(brandField, 'Walton');
+    await tester.pumpAndSettle();
+    expect(find.text('Walton'), findsWidgets);
   });
 }

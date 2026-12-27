@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/forums/domain/entities/forum_entity.dart';
 import 'package:throttleiq/features/forums/domain/forum_directory.dart';
@@ -38,13 +39,14 @@ void main() {
     });
   });
 
-  Future<void> pumpComposer(WidgetTester tester) async {
+  Future<void> pumpComposer(WidgetTester tester, {String? country}) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          phoneCountryProvider.overrideWith((ref) async => country),
           currentUserProvider.overrideWithValue(_FakeUser()),
           activeBikeProvider.overrideWithValue(null),
           forumsForGarageProvider.overrideWith(
@@ -151,5 +153,36 @@ void main() {
       find.byKey(const Key('post_topic_field')),
     );
     expect(field.focusNode?.hasFocus, isTrue);
+  });
+
+  testWidgets('topic options prioritize local brands by phone country', (
+    tester,
+  ) async {
+    await pumpComposer(tester, country: 'US');
+    final field = find.byKey(const Key('post_topic_field'));
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    await tester.enterText(field, 'ha');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Harley-Davidson'), findsOneWidget);
+    expect(find.text('Yamaha'), findsOneWidget);
+    final harleyY = tester.getTopLeft(find.text('Harley-Davidson')).dy;
+    final yamahaY = tester.getTopLeft(find.text('Yamaha')).dy;
+    expect(harleyY, lessThan(yamahaY));
+  });
+
+  testWidgets('can search and pick a global brand paddock', (tester) async {
+    await pumpComposer(tester, country: 'BD');
+    final field = find.byKey(const Key('post_topic_field'));
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    await tester.enterText(field, 'duc');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ducati'), findsOneWidget);
+    await tester.tap(find.text('Ducati'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('post_topic_ducati')), findsOneWidget);
   });
 }

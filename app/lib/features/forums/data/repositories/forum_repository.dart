@@ -515,19 +515,36 @@ class ForumRepository {
   }
 
   /// Every forum whose `brand` is one of [brands] — the brand docs and the
-  /// model forums under them — for the brand paddocks' aggregate counts.
-  /// One single-field `whereIn` query (auto-indexed), capped at [limit].
+  /// model forums under them — for the Brands board and paddock queries.
+  /// Chunks [brands] into batches of 30 (Firestore's `whereIn` cap) so large
+  /// global brand lists never hit `invalid-argument`, deduplicating by id.
   Future<List<ForumEntity>> getForumsForBrands(List<String> brands,
       {int limit = 300}) async {
     final unique = brands.where((b) => b.trim().isNotEmpty).toSet().toList();
-    if (unique.isEmpty) return const [];
-    final snap = await _forums
-        .where('brand', whereIn: unique.take(30).toList())
-        .limit(limit)
-        .get();
-    return parseEachDoc(
-        snap.docs, (doc) => ForumModel.fromFirestore(doc).toEntity(),
-        where: 'forums.parse');
+    if (unique.isEmpty || limit <= 0) return const [];
+    final chunks = [
+      for (var i = 0; i < unique.length; i += 30)
+        unique.sublist(i, i + 30 > unique.length ? unique.length : i + 30),
+    ];
+    final snaps = await Future.wait(chunks.map(
+        (chunk) => _forums.where('brand', whereIn: chunk).limit(limit).get()));
+    final byId = <String, ForumEntity>{};
+    for (final snap in snaps) {
+      for (final forum in parseEachDoc(
+          snap.docs, (doc) => ForumModel.fromFirestore(doc).toEntity(),
+          where: 'forums.parse')) {
+        byId[forum.id] = forum;
+      }
+    }
+    final results = byId.values.toList();
+    if (results.length > limit) {
+      results.sort((a, b) {
+        final c = b.postCount.compareTo(a.postCount);
+        return c != 0 ? c : a.id.compareTo(b.id);
+      });
+      return results.take(limit).toList();
+    }
+    return results;
   }
 
   /// Creates a post in a forum and bumps its `postCount`.

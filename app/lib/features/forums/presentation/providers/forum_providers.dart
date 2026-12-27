@@ -417,10 +417,10 @@ const Duration kBrandsBoardTtl = Duration(minutes: 10);
 /// to [kBrandsBoardMaxSources] forums at once).
 const int kBrandsBoardPageSize = 10;
 
-/// The forums behind the Brands board ([brandsBoardSourceIds]): one capped
-/// `brand whereIn` query, reused for [kBrandsBoardTtl]. A forum's `brand` is
-/// whatever its first rider typed, so it also asks for the lower- and
-/// upper-case spellings (9 brands × 3 stays under whereIn's 30).
+/// The forums behind the Brands board ([brandsBoardSourceIds]): chunked
+/// `brand whereIn` queries via [ForumRepository.getForumsForBrands], reused
+/// for [kBrandsBoardTtl]. A forum's `brand` is whatever its first rider
+/// typed, so it asks for the canonical, lower-, and upper-case spellings.
 final brandsBoardSourcesProvider = FutureProvider.autoDispose<List<String>>((
   ref,
 ) async {

@@ -1,3 +1,4 @@
+import '../../../core/constants/bike_catalog.dart';
 import '../../../core/utils/slugify.dart';
 import 'entities/forum_entity.dart';
 
@@ -20,6 +21,7 @@ class BrandPaddock {
 }
 
 const List<BrandPaddock> kBrandPaddocks = [
+  // Original 9 (unchanged brands, slugs, and accents).
   BrandPaddock('Yamaha', 0xFF1F4FD8),
   BrandPaddock('Honda', 0xFFD62828),
   BrandPaddock('Royal Enfield', 0xFFB08D57),
@@ -29,7 +31,38 @@ const List<BrandPaddock> kBrandPaddocks = [
   BrandPaddock('Suzuki', 0xFF0050A0),
   BrandPaddock('Kawasaki', 0xFF4CAF1A),
   BrandPaddock('Hero', 0xFFE53935),
+  // Global & regional brands.
+  BrandPaddock('BMW', 0xFF0066B1),
+  BrandPaddock('Ducati', 0xFFCC0000),
+  BrandPaddock('Triumph', 0xFF2E7D32),
+  BrandPaddock('Harley-Davidson', 0xFFFF6F00),
+  BrandPaddock('Aprilia', 0xFFD50000),
+  BrandPaddock('Husqvarna', 0xFF3949AB),
+  BrandPaddock('Indian', 0xFFC62828),
+  BrandPaddock('Moto Guzzi', 0xFFBF360C),
+  BrandPaddock('MV Agusta', 0xFFB71C1C),
+  BrandPaddock('Benelli', 0xFF43A047),
+  BrandPaddock('CF Moto', 0xFF00ACC1),
+  BrandPaddock('Vespa', 0xFF26A69A),
+  BrandPaddock('Piaggio', 0xFF0288D1),
+  BrandPaddock('Jawa', 0xFFA15832),
+  BrandPaddock('SYM', 0xFF1E88E5),
+  BrandPaddock('Kymco', 0xFFE65100),
 ];
+
+/// [kBrandPaddocks] ordered for a rider's country (from
+/// `phoneCountryProvider`): local favourites first, then every remaining
+/// paddock so global brands are always searchable.
+List<BrandPaddock> brandPaddocksForCountry(String? countryCode) {
+  final byBrand = {for (final p in kBrandPaddocks) p.brand: p};
+  final ordered = <BrandPaddock>[];
+  for (final brand in bikeCatalogBrandsForCountry(countryCode)) {
+    final p = byBrand.remove(brand);
+    if (p != null) ordered.add(p);
+  }
+  ordered.addAll(byBrand.values);
+  return ordered;
+}
 
 /// Every topic board ever offered. Only [kShownTopicBoards] are on screen;
 /// never remove a value here (its forum and posts live on).

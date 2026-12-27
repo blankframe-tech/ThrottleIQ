@@ -82,5 +82,61 @@ void main() {
         ForumPostType.gearReview,
       );
     });
+
+    test('global brands and model families suggest their paddocks', () {
+      expect(suggestForumTopics('Panigale V4 track prep').topics, [
+        brand('Ducati'),
+      ]);
+      expect(suggestForumTopics('Street Triple 765 chain tension').topics, [
+        brand('Triumph'),
+        TopicBoard.wrenchBench.slug,
+      ]);
+      expect(suggestForumTopics('R1250GS engine oil change').topics, [
+        brand('BMW'),
+        TopicBoard.oilReviews.slug,
+      ]);
+      expect(suggestForumTopics('Harley Sportster exhaust').topics, [
+        brand('Harley-Davidson'),
+      ]);
+      expect(suggestForumTopics('RSV4 coolant flush').topics, [
+        brand('Aprilia'),
+      ]);
+      expect(suggestForumTopics('Svartpilen 401 service').topics, [
+        brand('Husqvarna'),
+        TopicBoard.wrenchBench.slug,
+      ]);
+      expect(suggestForumTopics('Indian Scout Bobber seat').topics, [
+        brand('Indian'),
+      ]);
+      expect(suggestForumTopics('Guzzi V85 TT luggage').topics, [
+        brand('Moto Guzzi'),
+      ]);
+      expect(suggestForumTopics('CFMOTO 450MT review').topics, [
+        brand('CF Moto'),
+      ]);
+      expect(suggestForumTopics('TRK 502 windscreen').topics, [
+        brand('Benelli'),
+      ]);
+      expect(suggestForumTopics('Vespa GTS 300 belt').topics, [
+        brand('Vespa'),
+      ]);
+    });
+
+    test('plain English words do not false-positive on global brands', () {
+      expect(
+        suggestForumTopics(
+                'Saw a tiger near the reserve, my bike is a monster on hills')
+            .topics,
+        isEmpty,
+      );
+      expect(
+        suggestForumTopics('Chief rider scouted the mountain road').topics,
+        isEmpty,
+      );
+      expect(
+        suggestForumTopics('Royal Enfield Classic 350').topics,
+        [brand('Royal Enfield')],
+      );
+    });
   });
 }

@@ -9,6 +9,7 @@ import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/bike_catalog.dart';
 import '../../../../core/constants/bike_colors.dart';
+import '../../../../core/services/phone_country.dart';
 import '../../../../core/services/cloudinary_upload_service.dart';
 import '../../../../core/utils/bike_image_resolver.dart';
 import '../../../../core/utils/image_crop_io.dart';
@@ -285,6 +286,7 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.bikeId != null;
+    final country = ref.watch(phoneCountryProvider).valueOrNull;
 
     return Scaffold(
       backgroundColor: context.palette.background,
@@ -366,15 +368,16 @@ class _AddEditBikeScreenState extends ConsumerState<AddEditBikeScreen> {
               BrandModelAutocompleteField(
                 controller: _brandCtrl,
                 labelText: context.l10n.brand,
-                hintText: 'Yamaha',
-                optionsBuilder: (_) => bikeCatalogBrands,
+                hintText: brandExampleForCountry(country),
+                optionsBuilder: (_) => bikeCatalogBrandsForCountry(country),
               ),
               const SizedBox(height: 12),
               BrandModelAutocompleteField(
                 controller: _modelCtrl,
                 labelText: context.l10n.model,
-                hintText: 'MT-15',
-                optionsBuilder: (_) => modelsForBrand(_brandCtrl.text),
+                hintText: modelExampleForCountry(country),
+                optionsBuilder: (_) =>
+                    modelsForBrand(_brandCtrl.text, countryCode: country),
               ),
               const SizedBox(height: 12),
               Row(

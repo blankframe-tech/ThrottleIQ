@@ -3,6 +3,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/forums/data/repositories/forum_repository.dart';
 import 'package:throttleiq/features/forums/domain/entities/forum_entity.dart';
+import 'package:throttleiq/features/forums/domain/forum_directory.dart';
 
 /// Which model forums get merged into a brand forum's post list — the pure
 /// filtering `ForumRepository.postSourceForumIds` runs on candidate forums fetched by
@@ -209,6 +210,102 @@ void main() {
 
       expect(merged.map((f) => f.id),
           ['honda__cb_shine_125', 'honda__x_blade_160']);
+    });
+  });
+
+  group('getForumsForBrands', () {
+    test('chunks queries above 30 values without hitting whereIn limit',
+        () async {
+      final fs = FakeFirebaseFirestore();
+      await fs.doc('forums/yamaha').set({
+        'type': ForumType.brand.name,
+        'brand': 'Yamaha',
+        'displayName': 'Yamaha',
+        'postCount': 5,
+        'followerCount': 2,
+        'createdAt': Timestamp.fromDate(DateTime(2026)),
+      });
+      await fs.doc('forums/ducati__panigale_v4').set({
+        'type': ForumType.bikeModel.name,
+        'brand': 'ducati',
+        'displayName': 'Ducati Panigale V4',
+        'postCount': 12,
+        'followerCount': 4,
+        'createdAt': Timestamp.fromDate(DateTime(2026)),
+      });
+      await fs.doc('forums/kymco').set({
+        'type': ForumType.brand.name,
+        'brand': 'KYMCO',
+        'displayName': 'Kymco',
+        'postCount': 3,
+        'followerCount': 1,
+        'createdAt': Timestamp.fromDate(DateTime(2026)),
+      });
+      await fs.doc('forums/walton').set({
+        'type': ForumType.brand.name,
+        'brand': 'Walton',
+        'displayName': 'Walton',
+        'postCount': 20,
+        'followerCount': 1,
+        'createdAt': Timestamp.fromDate(DateTime(2026)),
+      });
+
+      final queryBrands = [
+        for (final p in kBrandPaddocks) ...[
+          p.brand,
+          p.brand.toLowerCase(),
+          p.brand.toUpperCase(),
+        ],
+      ];
+      expect(queryBrands.length, greaterThan(30));
+
+      final results = await ForumRepository.withFirestore(fs)
+          .getForumsForBrands(queryBrands);
+      final ids = results.map((f) => f.id).toSet();
+      expect(ids, {'yamaha', 'ducati__panigale_v4', 'kymco'});
+      expect(results.length, 3);
+    });
+
+    test('returns empty for empty or whitespace input', () async {
+      final repo = ForumRepository.withFirestore(FakeFirebaseFirestore());
+      expect(await repo.getForumsForBrands(const []), isEmpty);
+      expect(await repo.getForumsForBrands(const ['', '   ']), isEmpty);
+    });
+
+    test('respects limit across chunks by keeping busiest forums', () async {
+      final fs = FakeFirebaseFirestore();
+      await fs.doc('forums/b0').set({
+        'type': ForumType.brand.name,
+        'brand': 'Brand0',
+        'displayName': 'Brand0',
+        'postCount': 2,
+        'followerCount': 0,
+        'createdAt': Timestamp.fromDate(DateTime(2026)),
+      });
+      await fs.doc('forums/b31').set({
+        'type': ForumType.brand.name,
+        'brand': 'Brand31',
+        'displayName': 'Brand31',
+        'postCount': 15,
+        'followerCount': 0,
+        'createdAt': Timestamp.fromDate(DateTime(2026)),
+      });
+      await fs.doc('forums/b32').set({
+        'type': ForumType.brand.name,
+        'brand': 'Brand32',
+        'displayName': 'Brand32',
+        'postCount': 25,
+        'followerCount': 0,
+        'createdAt': Timestamp.fromDate(DateTime(2026)),
+      });
+      final results =
+          await ForumRepository.withFirestore(fs).getForumsForBrands(
+        [
+          for (var i = 0; i < 35; i++) 'Brand$i',
+        ],
+        limit: 2,
+      );
+      expect(results.map((f) => f.id).toList(), ['b32', 'b31']);
     });
   });
 }

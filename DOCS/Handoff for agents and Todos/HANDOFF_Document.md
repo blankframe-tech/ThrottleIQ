@@ -33,7 +33,7 @@ _Last updated: 2026-12-26._
 - **`1.0.0+49` (2026-12-22; same code as +48, whose versionCode Play had already used):** telemetry extras (§136, schema v34), trimmed Android keep rules (101.B5; a release APK only launched to sign-in on an emulator, so check Google sign-in, sync and notifications on an Android phone before promoting it), and the open Dependabot updates (mockito 5.8.1 left out: it does not resolve with this Flutter SDK). AAB and EN/BN notes: `app/build/app/outputs/bundle/release/`; the Play upload is manual.
 
 - **`deploy.sh` guard:** the AAB step aborts if `APP_CHECK_DEBUG` is among the build defines; the AAB is for Play Console (Play Integrity) and only the iPhone run uses the debug token (without it App Attest fails on the personal team and Firestore reads are `permission-denied`).
-- **Latest release:** `v1.0.0-build55` (`1.0.0+55`, 2026-12-27) on GitHub. Build 54 is live on Google Play in 177 countries (checked 2026-12-27).
+- **Latest release:** `v1.0.0-build56` (`1.0.0+56`, 2026-12-27) on GitHub. Build 55 is live on Google Play in 177 countries (checked 2026-12-27).
 - **Earlier release, for reference:** `beta-v4.16.0` (`1.0.0-beta.4.16.0+41`, 2026-11-26) on GitHub, notes only, tagged at the bump commit `0e7d603a` (release PR #244). Ships Simple mode (#240–#243) and the Maintenance Records screen and quick-sheet fixes. AAB +41 signed with the upload key (versionCode 41 checked in the merged manifest), notes (EN + BN) in `app/build/app/outputs/bundle/release/release-notes-41.md`; **not uploaded to Play yet** (manual). Installed on the iPhone (debug provider). +40 (2026-11-12) was built but never released; its Crashlytics fixes ship in +41. Android ships through Google Play only: the install page https://throttleiqfb.web.app/install/ has only the Play invite flow. No release carries an APK or AAB any more (all removed 2026-10-24).
 - **`config/app.minBuild = 35`** (set 2026-11-01 with App Check enforcement). Builds 27–34 see the update screen; builds 26 and older have no gate. From build 38 the gate is live (a snapshot listener), so raising `minBuild` reaches riders with the app open, and its button opens Google Play on Android.
 - **Old update link:** builds 27-29 link `https://blankframe.tech/ThrottleIQ/install`, which reaches the install page only through a redirect page in the landing-page repo (`throttle-iq/old-install-link.html`). Keep that page while those builds exist.
@@ -193,6 +193,11 @@ Owner item 5 covers the core ride; the rest stays here until someone checks it. 
 - **No paid tier,** and no revenue model.
 
 ## Recent sessions (newest first)
+
+### 2026-12-27: build 56 (global bikes, GDPR policy)
+
+- **Bike catalogue:** `bike_catalog.dart` covers brands worldwide; `bikeCatalogBrandsForCountry` and `modelsForBrand` put the rider's country (`phoneCountry()`) first. 16 more brand forums in `kBrandPaddocks`; the Brands board queries them in chunks of 30.
+- **Privacy policy:** rewritten for EU and UK GDPR (`public/privacy.html`). It says there is no EU or UK representative, and that usage counting is on by default under legitimate interests. Not read by a lawyer.
 
 ### 2026-12-27: build 55 (ride links, two phones in step)
 
