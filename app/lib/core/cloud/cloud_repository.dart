@@ -1069,11 +1069,40 @@ class CloudRepository {
   /// spend a read on it.
   final Set<String> _settingsChecked = {};
 
+  /// Maintenance settings changed on another phone since [since]. Server only:
+  /// a cached copy could undo a change this phone has just uploaded.
+  Future<PullResult> downloadChangedMaintenanceSettings(String uid,
+          {DateTime? since}) =>
+      MaintenanceSettingsSync.exclusive(() async {
+        final snap = await _firestore
+            .collection('users')
+            .doc(uid)
+            .collection(MaintenanceSettingsSync.collection)
+            .where('updatedAt',
+                isGreaterThan: Timestamp.fromDate(
+                    since ?? PullWatermark.floorForUnstamped))
+            .get(_serverOnly);
+        var pulledAny = false;
+        DateTime? newest;
+        for (final doc in snap.docs) {
+          final data = doc.data();
+          final bikeId = MaintenanceSettingsSync.bikeIdOf(doc.id);
+          if (bikeId == null) continue;
+          if (await MaintenanceSettingsSync.applyDownloaded(bikeId, data)) {
+            pulledAny = true;
+          }
+          if (data['updatedAt'] case final Timestamp at
+              when newest == null || at.toDate().isAfter(newest)) {
+            newest = at.toDate();
+          }
+        }
+        return (pulledAny: pulledAny, maxSyncedAt: newest);
+      });
+
   /// Restores maintenance settings (tracked checks + running costs) for
-  /// owned bikes that have none locally — the reinstall / new-device case
-  /// (issues §88.2). Only fills empty tables, never overwrites a local row;
-  /// see [MaintenanceSettingsSync]. Must run after [downloadBikes], since a
-  /// settings row can't exist without its bike.
+  /// owned bikes that have none locally: a reinstall (issues §88.2), or a
+  /// bike that arrived after its settings did. Must run after
+  /// [downloadBikes], since a settings row can't exist without its bike.
   ///
   /// Returns true if anything was written locally.
   Future<bool> downloadMaintenanceSettings(String uid) async {
@@ -1083,13 +1112,16 @@ class CloudRepository {
       final key = '$uid/$bikeId';
       if (_settingsChecked.contains(key)) continue;
       try {
-        final snap =
-            await MaintenanceSettingsSync.docRef(_firestore, uid, bikeId).get();
-        final data = snap.data();
-        if (data != null &&
-            await MaintenanceSettingsSync.applyDownloaded(bikeId, data)) {
-          pulledAny = true;
-        }
+        await MaintenanceSettingsSync.exclusive(() async {
+          final data =
+              (await MaintenanceSettingsSync.docRef(_firestore, uid, bikeId)
+                      .get(_serverOnly))
+                  .data();
+          if (data != null &&
+              await MaintenanceSettingsSync.applyDownloaded(bikeId, data)) {
+            pulledAny = true;
+          }
+        });
         _settingsChecked.add(key);
       } catch (e) {
         // Left unmarked, so the next cycle tries again.

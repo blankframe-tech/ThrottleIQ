@@ -315,6 +315,7 @@ class BikeDao {
       for (final table in const [
         'bike_maintenance_profiles',
         'bike_paperwork',
+        'maintenance_settings_base',
         'precheck_issues',
         'detection_odometer_credits',
       ]) {

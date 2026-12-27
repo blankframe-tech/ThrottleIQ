@@ -507,7 +507,16 @@ class SyncManager {
           _ref?.invalidate(bikeNotesProvider);
         }
         // After downloadBikes: a settings row needs its bike to exist.
-        if (await _cloudRepository.downloadMaintenanceSettings(uid)) {
+        final settingsChanged = await _pull(
+          uid,
+          'maintenanceSettings',
+          () async =>
+              (await MaintenanceSettingsSync.bikesWithSettings(uid)).isNotEmpty,
+          ({DateTime? since}) => _cloudRepository
+              .downloadChangedMaintenanceSettings(uid, since: since),
+        );
+        if (await _cloudRepository.downloadMaintenanceSettings(uid) ||
+            settingsChanged) {
           _ref?.invalidate(maintenanceConfigProvider);
           _ref?.invalidate(isMaintenanceCustomizedProvider);
           _ref?.invalidate(bikeRunningCostProvider);

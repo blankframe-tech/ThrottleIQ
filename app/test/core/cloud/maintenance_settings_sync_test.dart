@@ -93,11 +93,11 @@ void main() {
     final other = db;
     expect(await MaintenanceSettingsSync.bikesMissingSettings('u1'), ['b1']);
 
-    expect(await MaintenanceSettingsSync.applyDownloaded('b1', payload!),
-        isTrue);
+    expect(
+        await MaintenanceSettingsSync.applyDownloaded('b1', payload!), isTrue);
 
-    final configs = await other.query('bike_maintenance_configs',
-        orderBy: 'service_type');
+    final configs =
+        await other.query('bike_maintenance_configs', orderBy: 'service_type');
     expect(configs, hasLength(2));
     expect(configs[1]['service_type'], 'oilChange');
     expect(configs[1]['interval_km'], 2500.0);
@@ -113,38 +113,38 @@ void main() {
     expect(await MaintenanceSettingsSync.bikesMissingSettings('u1'), isEmpty);
   });
 
-  test('never overwrites local rows', () async {
+  test('a waiting local change beats the cloud, otherwise the cloud wins',
+      () async {
     await addBike(db, 'b1');
     await db.insert('bike_running_costs', {
       'bike_id': 'b1',
       'fuel_price_per_litre': 130.0,
       'km_per_litre': 40.0,
     });
-    final wrote = await MaintenanceSettingsSync.applyDownloaded('b1', {
+    final cloud = {
       'configs': [
         {'service_type': 'oilChange', 'interval_km': 3000, 'is_enabled': 1},
       ],
-      'runningCost': {'fuel_price_per_litre': 99.0, 'km_per_litre': 10.0},
-    });
-    expect(wrote, isTrue, reason: 'configs were empty locally, so they fill');
-    final running = await db.query('bike_running_costs');
-    expect(running.single['fuel_price_per_litre'], 130.0);
-    expect(running.single['km_per_litre'], 40.0);
+      'runningCost': {'fuel_price_per_litre': 99.0},
+    };
+    final service = OutboxService(currentUid: () => 'u1');
+    addTearDown(service.dispose);
+    await service.enqueueMaintenanceSettings(
+        uid: 'u1', bikeId: 'b1', attemptNow: false);
+    expect(await MaintenanceSettingsSync.applyDownloaded('b1', cloud), isTrue);
     expect(await db.query('bike_maintenance_configs'), hasLength(1));
+    var running = (await db.query('bike_running_costs')).single;
+    expect(running['fuel_price_per_litre'], 130.0);
 
-    // Now both tables have rows: a second download changes nothing.
-    expect(
-        await MaintenanceSettingsSync.applyDownloaded('b1', {
-          'configs': [
-            {'service_type': 'airFilter', 'interval_km': 6000, 'is_enabled': 1},
-          ],
-        }),
-        isFalse);
-    expect(await db.query('bike_maintenance_configs'), hasLength(1));
+    await db.delete('outbox');
+    await db.delete('maintenance_settings_base');
+    expect(await MaintenanceSettingsSync.applyDownloaded('b1', cloud), isTrue);
+    running = (await db.query('bike_running_costs')).single;
+    expect(running['fuel_price_per_litre'], 99.0);
+    expect(running['km_per_litre'], 40.0, reason: 'the doc said nothing');
   });
 
-  test('skips a bike that is not on this device, and malformed rows',
-      () async {
+  test('skips a bike that is not on this device, and malformed rows', () async {
     expect(
         await MaintenanceSettingsSync.applyDownloaded('ghost', {
           'runningCost': {'fuel_price_per_litre': 99.0},

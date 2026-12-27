@@ -65,7 +65,7 @@ class DatabaseHelper {
   /// Current schema version. One constant so the production open and the
   /// test schema builder can't drift apart when the next migration lands —
   /// bump this together with a new `if (oldVersion < N)` step in [_onUpgrade].
-  static const int schemaVersion = 35;
+  static const int schemaVersion = 36;
 
   bool _looksCorrupt(Object error) {
     final message = error.toString().toLowerCase();
@@ -460,6 +460,9 @@ class DatabaseHelper {
       // Whose bike was deleted, so only that account deletes it remotely.
       await _addColumnIfMissing(db, 'deleted_bikes', 'user_id', 'user_id TEXT');
     }
+    if (oldVersion < 36 && newVersion >= 36) {
+      await db.execute(_createMaintenanceSettingsBaseSql);
+    }
   }
 
   /// A stored timestamp as UTC ISO-8601 (`…Z`). Strings without an offset
@@ -830,6 +833,17 @@ class DatabaseHelper {
       expires_on TEXT NOT NULL,
       notes TEXT,
       PRIMARY KEY (bike_id, kind),
+      FOREIGN KEY(bike_id) REFERENCES bikes(id) ON DELETE CASCADE
+    )
+  ''';
+
+  /// The maintenance settings this phone and the cloud last agreed on, per bike
+  /// (JSON, schema v36): what tells a change made here from one made on
+  /// another phone. See `MaintenanceSettingsSync`.
+  static const String _createMaintenanceSettingsBaseSql = '''
+    CREATE TABLE IF NOT EXISTS maintenance_settings_base (
+      bike_id TEXT PRIMARY KEY,
+      items TEXT NOT NULL,
       FOREIGN KEY(bike_id) REFERENCES bikes(id) ON DELETE CASCADE
     )
   ''';
@@ -1238,6 +1252,7 @@ class DatabaseHelper {
     await db.execute(_createDeletedMaintenanceLogsSql);
     await db.execute(_createMaintenanceProfilesSql);
     await db.execute(_createBikePaperworkSql);
+    await db.execute(_createMaintenanceSettingsBaseSql);
     await db.execute(_createPrecheckIssuesSql);
     await db.execute(_createDetectionOdometerCreditsSql);
     await db.execute(_createOutboxSql);
@@ -1350,6 +1365,7 @@ class DatabaseHelper {
         for (final table in const [
           'bike_maintenance_profiles',
           'bike_paperwork',
+          'maintenance_settings_base',
           'precheck_issues',
           'detection_odometer_credits',
         ]) {
