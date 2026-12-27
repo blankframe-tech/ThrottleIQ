@@ -926,22 +926,31 @@ class _SuggestFieldState extends State<SuggestField> {
   }
 }
 
-/// Engine-oil brands common in Bangladesh, for autocomplete only — the
-/// rider can type anything.
+/// Common motorcycle engine oils for autocomplete only — the rider can type
+/// anything.
 const List<String> kCommonOilBrands = [
   'Motul 3000 20W-40',
   'Motul 3100 10W-30',
   'Motul 5100 10W-40',
   'Motul 7100 10W-40',
+  'Motul 7100 10W-50',
   'Mobil Super Moto 20W-40',
   'Mobil Super Moto 10W-30',
+  'Mobil 1 Racing 4T 10W-40',
   'Shell Advance AX7 10W-40',
   'Shell Advance Long Ride 10W-40',
+  'Shell Advance Ultra 10W-40',
   'Castrol Power1 20W-40',
   'Castrol Power1 Ultimate 10W-40',
+  'Castrol Power1 Racing 10W-40',
   'Yamalube 20W-40',
+  'Yamalube Full Synthetic 10W-40',
   'Honda 4T 10W-30',
+  'Honda GN4 10W-40',
   'Bajaj DTS-i 20W-50',
   'Total Hi-Perf 20W-40',
   'Liqui Moly Street 10W-40',
+  'BMW Advantec Ultimate 5W-40',
+  'Silkolene Pro 4 10W-40',
+  'Bel-Ray EXS 10W-40',
 ];

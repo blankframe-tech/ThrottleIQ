@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:throttleiq/core/services/phone_country.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
@@ -33,7 +34,10 @@ void main() {
   final en = AppLocalizationsEn();
 
   Future<_Auth> pump(WidgetTester tester,
-      {int step = 0, Object? error, Locale locale = const Locale('en')}) async {
+      {int step = 0,
+      Object? error,
+      Locale locale = const Locale('en'),
+      String? country}) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 1000);
     tester.view.devicePixelRatio = 1;
@@ -41,6 +45,7 @@ void main() {
     final auth = _Auth(error);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        phoneCountryProvider.overrideWith((ref) async => country),
         currentUserProvider.overrideWithValue(null),
         authNotifierProvider.overrideWith((ref) => auth),
       ],
@@ -108,5 +113,15 @@ void main() {
     await tester.enterText(fields.at(3), '');
     await tester.pumpAndSettle();
     expect(tester.state<FormState>(find.byType(Form)).validate(), isTrue);
+  });
+
+  testWidgets('first bike step shows local brand suggestions first',
+      (tester) async {
+    await pump(tester, step: 1, country: 'DE');
+    final brandField = find.byType(EditableText).at(0);
+    await tester.tap(brandField);
+    await tester.pumpAndSettle();
+    expect(find.text('BMW'), findsOneWidget);
+    expect(find.text('KTM'), findsOneWidget);
   });
 }

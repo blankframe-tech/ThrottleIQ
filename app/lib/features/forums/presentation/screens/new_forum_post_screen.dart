@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/i18n/l10n_context.dart';
+import '../../../../core/services/phone_country.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../../../core/utils/firebase_error_mapper.dart';
@@ -432,15 +433,17 @@ class _NewForumPostScreenState extends ConsumerState<NewForumPostScreen> {
   }
 
   /// Everything the topic field offers: the rider's garage forums, the
-  /// shown topic boards and the brands. [_TopicOption.id] is a forum id.
+  /// shown topic boards and the brands (prioritized for the rider's country).
+  /// [_TopicOption.id] is a forum id.
   List<_TopicOption> _options() {
     final l10n = context.l10n;
     final garage = ref.watch(forumsForGarageProvider).valueOrNull ?? const [];
+    final country = ref.watch(phoneCountryProvider).valueOrNull;
     return [
       for (final f in garage) _TopicOption(f.id, f.displayName, null),
       for (final b in kShownTopicBoards)
         _TopicOption(b.slug, topicBoardTitle(l10n, b), Color(b.accent)),
-      for (final p in kBrandPaddocks)
+      for (final p in brandPaddocksForCountry(country))
         _TopicOption(p.slug, p.brand, Color(p.accent)),
     ];
   }
