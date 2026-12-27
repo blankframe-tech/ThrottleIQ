@@ -1953,7 +1953,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get serviceInterval => '整備間隔';
 
   @override
-  String get intervalDistanceKm => '間隔の距離（km）';
+  String intervalDistanceKm(String unit) {
+    return '間隔の距離（$unit）';
+  }
 
   @override
   String get enterPositiveNumber => '0より大きい数値を入力してください';
@@ -2066,8 +2068,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get selectItemsReset => 'リセットする項目を選択';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return '前回から$kmSinceService km';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return '前回から$kmSinceService $unit';
   }
 
   @override
@@ -5387,16 +5389,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get oilGradeFull => '100%化学合成油';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return '交換の目安は$km kmまたは$days日';
+  String oilGradeInterval(String km, int days, String unit) {
+    return '交換の目安は$km $unitまたは$days日';
   }
 
   @override
   String get oilGradeMineral => '鉱物油';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return '次のオイル交換を$km kmまたは$days日に設定しました';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return '次のオイル交換を$km $unitまたは$days日に設定しました';
   }
 
   @override
@@ -5803,7 +5805,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get warnDaysBefore => '何日前';
 
   @override
-  String get warnKmBefore => '何km前';
+  String warnKmBefore(String unit) {
+    return '何$unit前';
+  }
 
   @override
   String get whatWasDone => '行った整備';

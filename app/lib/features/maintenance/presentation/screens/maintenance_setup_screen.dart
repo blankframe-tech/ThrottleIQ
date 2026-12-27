@@ -81,6 +81,13 @@ class _MaintenanceSetupScreenState
     _grade = profile?.oilGrade;
   }
 
+  late final bool _imperial = ref.read(maintenanceImperialProvider);
+
+  double? _typedKm(TextEditingController ctrl, String language, {double? min}) {
+    final typed = parseLocalizedDistance(ctrl.text.trim(), language, min: min);
+    return typed == null ? null : typedToKm(typed, _imperial);
+  }
+
   Future<void> _save() async {
     final template = _template;
     if (template == null) return;
@@ -92,9 +99,7 @@ class _MaintenanceSetupScreenState
         ?.where((b) => b.id == widget.bikeId)
         .firstOrNull;
     final odo = bike?.currentOdometerKm ?? 0;
-    var km = _oilUnknown
-        ? null
-        : parseLocalizedDistance(_oilKmCtrl.text.trim(), language, min: 0);
+    var km = _oilUnknown ? null : _typedKm(_oilKmCtrl, language, min: 0);
     // An extra zero must not put the last change ahead of the bike. A bike
     // with no reading yet has nothing to compare with.
     if (km != null && bike?.odometerKm != null) {
@@ -107,7 +112,7 @@ class _MaintenanceSetupScreenState
     for (final type in asked) {
       final answer = _done[type];
       if (answer == null) continue;
-      final at = parseLocalizedDistance(answer.km.text.trim(), language);
+      final at = _typedKm(answer.km, language);
       // Nothing filled in means "just done": today, at this reading.
       final blank = at == null && answer.date == null;
       // A date alone can't place a check that has no time limit, so it counts
@@ -231,8 +236,8 @@ class _MaintenanceSetupScreenState
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: l10n.odometerAtThatTime,
-                hintText: odometerKm.toStringAsFixed(0),
-                suffixText: l10n.distanceStatLabel,
+                hintText: inRiderUnit(odometerKm, _imperial).toStringAsFixed(0),
+                suffixText: distanceUnitLabel(l10n, _imperial),
               ),
             ),
             const SizedBox(height: 8),
@@ -287,7 +292,7 @@ class _MaintenanceSetupScreenState
               padding: const EdgeInsets.all(AppDimensions.paddingMd),
               children: [
                 Text(bike.displayName, style: display(context, 22)),
-                Text(distLabelLong(bike.currentOdometerKm, false),
+                Text(distLabelLong(bike.currentOdometerKm, _imperial),
                     style: TextStyle(color: context.palette.textSecondary)),
                 const SizedBox(height: 20),
 
@@ -331,8 +336,8 @@ class _MaintenanceSetupScreenState
                         ),
                         for (var i = 0; i < template.freeServices.length; i++)
                           Text(
-                            '${i + 1}. ${groupThousands(template.freeServices[i].minKm)}–'
-                            '${groupThousands(template.freeServices[i].maxKm)} km'
+                            '${i + 1}. ${groupThousands(inRiderUnit(template.freeServices[i].minKm.toDouble(), _imperial))}–'
+                            '${distLabelLong(template.freeServices[i].maxKm.toDouble(), _imperial)}'
                             '${template.freeServices[i].maxDays != null ? ' · ${l10n.daysShort(template.freeServices[i].maxDays!)}' : ''}',
                             style: TextStyle(
                                 fontSize: 11.5,
@@ -406,8 +411,11 @@ class _MaintenanceSetupScreenState
                 if (_grade != null) ...[
                   const SizedBox(height: 6),
                   Text(
-                    l10n.oilGradeInterval(groupThousands(_grade!.schedule.km),
-                        _grade!.schedule.days ?? 0),
+                    l10n.oilGradeInterval(
+                        groupThousands(
+                            inRiderUnit(_grade!.schedule.km, _imperial)),
+                        _grade!.schedule.days ?? 0,
+                        distanceUnitLabel(l10n, _imperial)),
                     style: TextStyle(
                         fontSize: 11.5, color: context.palette.textSecondary),
                   ),
@@ -424,8 +432,9 @@ class _MaintenanceSetupScreenState
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: l10n.odometerAtThatTime,
-                      hintText: bike.currentOdometerKm.toStringAsFixed(0),
-                      suffixText: l10n.distanceStatLabel,
+                      hintText: inRiderUnit(bike.currentOdometerKm, _imperial)
+                          .toStringAsFixed(0),
+                      suffixText: distanceUnitLabel(l10n, _imperial),
                     ),
                   ),
                   const SizedBox(height: 8),

@@ -2013,7 +2013,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get serviceInterval => 'Serviceintervall';
 
   @override
-  String get intervalDistanceKm => 'Intervall i sträcka (km)';
+  String intervalDistanceKm(String unit) {
+    return 'Intervall i sträcka ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'Ange ett positivt tal';
@@ -2130,8 +2132,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get selectItemsReset => 'Välj punkter att nollställa';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'Senast gjort för $kmSinceService km sedan';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'Senast gjort för $kmSinceService $unit sedan';
   }
 
   @override
@@ -5567,16 +5569,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get oilGradeFull => 'Helsyntet';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'Byt efter ungefär $km km eller $days dagar';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'Byt efter ungefär $km $unit eller $days dagar';
   }
 
   @override
   String get oilGradeMineral => 'Mineral';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'Nästa oljebyte inställt på $km km eller $days dagar';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'Nästa oljebyte inställt på $km $unit eller $days dagar';
   }
 
   @override
@@ -6002,7 +6004,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get warnDaysBefore => 'Dagar innan';
 
   @override
-  String get warnKmBefore => 'Km innan';
+  String warnKmBefore(String unit) {
+    return '$unit innan';
+  }
 
   @override
   String get whatWasDone => 'Vad som gjordes';

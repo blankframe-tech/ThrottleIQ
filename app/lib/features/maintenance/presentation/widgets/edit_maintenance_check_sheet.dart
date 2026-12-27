@@ -6,6 +6,7 @@ import '../../../../core/constants/app_dimensions.dart';
 import '../../../../shared/widgets/editorial.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../providers/maintenance_provider.dart';
+import 'maintenance_format.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/services/currency.dart';
 import '../../../../core/utils/formatters/money.dart';
@@ -161,15 +162,20 @@ class _EditMaintenanceCheckSheetState
   bool _saving = false;
   bool _showAdvance = false;
 
+  late final bool _imperial = ref.read(maintenanceImperialProvider);
+
+  String _dist(double? km) =>
+      _num(km == null ? null : inRiderUnit(km, _imperial));
+
   static String _num(num? v) => v == null || v == 0 ? '' : v.toStringAsFixed(0);
 
   @override
   void initState() {
     super.initState();
     final c = widget.config;
-    _intervalCtrl = TextEditingController(text: _num(c.intervalKm));
+    _intervalCtrl = TextEditingController(text: _dist(c.intervalKm));
     _daysCtrl = TextEditingController(text: _num(c.intervalDays));
-    _warnKmCtrl = TextEditingController(text: _num(c.warnKm));
+    _warnKmCtrl = TextEditingController(text: _dist(c.warnKm));
     _warnDaysCtrl = TextEditingController(text: _num(c.warnDays));
     _labelCtrl = TextEditingController(text: c.customLabel ?? '');
     _showAdvance = c.warnKm != null || c.warnDays != null;
@@ -200,13 +206,16 @@ class _EditMaintenanceCheckSheetState
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final c = widget.config;
-    final intervalVal = parseLocalizedDistance(
-            _intervalCtrl.text.trim(), context.l10n.localeName) ??
-        0;
+    final intervalVal = typedToKm(
+        parseLocalizedDistance(
+                _intervalCtrl.text.trim(), context.l10n.localeName) ??
+            0,
+        _imperial,
+        original: c.intervalKm);
     final daysVal = parseLocalizedInt(_daysCtrl.text.trim());
     final days = (daysVal != null && daysVal > 0) ? daysVal : null;
     if (intervalVal <= 0 && days == null) return;
-    final warnKm = parseLocalizedDistance(
+    final warnTyped = parseLocalizedDistance(
         _warnKmCtrl.text.trim(), context.l10n.localeName);
     final warnDays = parseLocalizedInt(_warnDaysCtrl.text.trim());
 
@@ -225,7 +234,9 @@ class _EditMaintenanceCheckSheetState
       isEnabled: _isEnabled,
       notes: trimmedNotes.isNotEmpty ? trimmedNotes : null,
       typicalCost: hasCost ? costVal : null,
-      warnKm: (warnKm != null && warnKm > 0) ? warnKm : null,
+      warnKm: (warnTyped != null && warnTyped > 0)
+          ? typedToKm(warnTyped, _imperial, original: c.warnKm)
+          : null,
       warnDays: (warnDays != null && warnDays > 0) ? warnDays : null,
       baselineKm: c.baselineKm,
       baselineDate: c.baselineDate,
@@ -251,7 +262,12 @@ class _EditMaintenanceCheckSheetState
   Widget build(BuildContext context) {
     final type = widget.config.serviceType;
     final icon = iconForServiceType(type);
-    final presets = presetIntervalsForServiceType(type);
+    final unit = distanceUnitLabel(context.l10n, _imperial);
+    final presets = {
+      for (final km in presetIntervalsForServiceType(type))
+        // Round miles: 1000 km is offered as 600 mi, not 621.
+        _imperial ? (km * kmToMi / 50).round() * 50 : km,
+    };
     final hint = extraInfoHintForServiceType(type, context.l10n);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -399,8 +415,8 @@ class _EditMaintenanceCheckSheetState
                 keyboardType: TextInputType.number,
                 style: TextStyle(color: context.palette.textPrimary),
                 decoration: InputDecoration(
-                  labelText: context.l10n.intervalDistanceKm,
-                  suffixText: context.l10n.distanceStatLabel,
+                  labelText: context.l10n.intervalDistanceKm(unit),
+                  suffixText: unit,
                   prefixIcon: const Icon(Icons.speed, size: 20),
                   filled: true,
                   fillColor: context.palette.surfaceVariant,
@@ -430,11 +446,11 @@ class _EditMaintenanceCheckSheetState
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
-                children: presets.map((km) {
-                  final matches = _intervalCtrl.text.trim() == km.toString();
+                children: presets.map((preset) {
+                  final matches = _intervalCtrl.text.trim() == '$preset';
                   return ActionChip(
                     label: Text(
-                      '$km km',
+                      '$preset $unit',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight:
@@ -446,7 +462,7 @@ class _EditMaintenanceCheckSheetState
                     ),
                     onPressed: () {
                       setState(() {
-                        _intervalCtrl.text = km.toString();
+                        _intervalCtrl.text = '$preset';
                       });
                     },
                     backgroundColor: matches
@@ -540,8 +556,8 @@ class _EditMaintenanceCheckSheetState
                         keyboardType: TextInputType.number,
                         style: TextStyle(color: context.palette.textPrimary),
                         decoration: InputDecoration(
-                          labelText: context.l10n.warnKmBefore,
-                          suffixText: context.l10n.distanceStatLabel,
+                          labelText: context.l10n.warnKmBefore(unit),
+                          suffixText: unit,
                           filled: true,
                           fillColor: context.palette.surfaceVariant,
                         ),

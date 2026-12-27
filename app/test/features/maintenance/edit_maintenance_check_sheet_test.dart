@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:throttleiq/features/maintenance/domain/entities/maintenance_entity.dart';
+import 'package:throttleiq/features/maintenance/presentation/providers/maintenance_provider.dart';
 import 'package:throttleiq/features/maintenance/presentation/widgets/edit_maintenance_check_sheet.dart';
 import 'package:throttleiq/l10n/app_localizations.dart';
 
@@ -10,8 +11,14 @@ void main() {
   Widget buildHarness({
     required MaintenanceConfigEntity config,
     required void Function(MaintenanceConfigEntity? result) onSheetClosed,
+    bool miles = false,
   }) {
     return ProviderScope(
+      overrides: [
+        if (miles)
+          maintenanceImperialProvider
+              .overrideWith((ref) => MaintenanceImperialNotifier(true)),
+      ],
       child: MaterialApp(
         theme: ThemeData(splashFactory: InkRipple.splashFactory),
         localizationsDelegates: const [
@@ -40,7 +47,8 @@ void main() {
     );
   }
 
-  testWidgets('renders initial values for fuel maintenance item', (tester) async {
+  testWidgets('renders initial values for fuel maintenance item',
+      (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -212,9 +220,42 @@ void main() {
       serviceType: ServiceType.fuel,
       intervalKm: 300,
     );
-    await tester.pumpWidget(buildHarness(config: config, onSheetClosed: (_) {}));
+    await tester
+        .pumpWidget(buildHarness(config: config, onSheetClosed: (_) {}));
     await tester.tap(find.text('Open Sheet'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('typicalCostField')), findsNothing);
+  });
+
+  testWidgets('a rider on miles types miles; an untouched interval stays put',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    MaintenanceConfigEntity? saved;
+    await tester.pumpWidget(buildHarness(
+      miles: true,
+      config: const MaintenanceConfigEntity(
+          bikeId: 'bike-1',
+          serviceType: ServiceType.oilChange,
+          intervalKm: 1000),
+      onSheetClosed: (result) => saved = result,
+    ));
+
+    await tester.tap(find.text('Open Sheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('621'), findsOneWidget);
+    expect(find.text('600 mi'), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(saved!.intervalKm, 1000);
+    expect(saved!.source, isNot(IntervalSource.user));
+
+    await tester.tap(find.text('Open Sheet'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('intervalKmField')), '3000');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(saved!.intervalKm, closeTo(4828, 1));
   });
 }

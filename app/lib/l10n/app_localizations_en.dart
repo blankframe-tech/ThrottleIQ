@@ -2012,7 +2012,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serviceInterval => 'Service Interval';
 
   @override
-  String get intervalDistanceKm => 'Interval Distance (km)';
+  String intervalDistanceKm(String unit) {
+    return 'Interval Distance ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'Enter a positive number';
@@ -2128,8 +2130,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectItemsReset => 'Select items to reset';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'Last done $kmSinceService km ago';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'Last done $kmSinceService $unit ago';
   }
 
   @override
@@ -5563,16 +5565,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get oilGradeFull => 'Full synthetic';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'Change about every $km km or $days days';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'Change about every $km $unit or $days days';
   }
 
   @override
   String get oilGradeMineral => 'Mineral';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'Next oil change set to $km km or $days days';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'Next oil change set to $km $unit or $days days';
   }
 
   @override
@@ -5996,7 +5998,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warnDaysBefore => 'Days before';
 
   @override
-  String get warnKmBefore => 'Km before';
+  String warnKmBefore(String unit) {
+    return '$unit before';
+  }
 
   @override
   String get whatWasDone => 'What was done';

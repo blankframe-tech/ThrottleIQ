@@ -10,6 +10,7 @@ import '../../domain/catalog/schedule_templates.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../maintenance_l10n.dart';
 import '../providers/maintenance_provider.dart';
+import '../widgets/maintenance_format.dart';
 import '../widgets/edit_maintenance_check_sheet.dart';
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/utils/parse_localized_number.dart';
@@ -94,7 +95,8 @@ class _MaintenanceConfigScreenState
   Future<void> _addCustom() async {
     final result = await showDialog<_CustomCheckInput>(
       context: context,
-      builder: (_) => const _CustomCheckDialog(),
+      builder: (_) =>
+          _CustomCheckDialog(imperial: ref.read(maintenanceImperialProvider)),
     );
     if (result == null || !mounted) return;
     final (:name, :km, :days) = result;
@@ -433,7 +435,8 @@ class _MaintenanceConfigScreenState
                   Text(
                     [
                       if (item.intervalKm > 0)
-                        '${item.intervalKm.toStringAsFixed(0)} km',
+                        distLabel(item.intervalKm,
+                            ref.watch(maintenanceImperialProvider)),
                       if (item.intervalDays != null)
                         context.l10n.daysShort(item.intervalDays!),
                     ].join(' · '),
@@ -562,7 +565,9 @@ typedef _CustomCheckInput = ({String name, double km, int? days});
 /// TextFields are still attached (issues §101.R10). Scrolls so the three
 /// fields stay reachable with the keyboard open on a small screen.
 class _CustomCheckDialog extends StatefulWidget {
-  const _CustomCheckDialog();
+  final bool imperial;
+
+  const _CustomCheckDialog({required this.imperial});
 
   @override
   State<_CustomCheckDialog> createState() => _CustomCheckDialogState();
@@ -579,9 +584,10 @@ class _CustomCheckDialogState extends State<_CustomCheckDialog> {
   void _submit() {
     final l10n = context.l10n;
     final name = _nameCtrl.text.trim();
-    final km =
+    final km = typedToKm(
         parseLocalizedDistance(_kmCtrl.text.trim(), l10n.localeName, min: 0) ??
-            0;
+            0,
+        widget.imperial);
     final days = parseLocalizedInt(_daysCtrl.text.trim(), min: 0);
     setState(() {
       _nameError = name.isEmpty ? l10n.requiredField : null;
@@ -603,6 +609,7 @@ class _CustomCheckDialogState extends State<_CustomCheckDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final unit = distanceUnitLabel(l10n, widget.imperial);
     return AlertDialog(
       title: Text(l10n.addCustomCheck),
       scrollable: true,
@@ -622,8 +629,8 @@ class _CustomCheckDialogState extends State<_CustomCheckDialog> {
             controller: _kmCtrl,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
-                labelText: l10n.intervalDistanceKm,
-                suffixText: l10n.distanceStatLabel,
+                labelText: l10n.intervalDistanceKm(unit),
+                suffixText: unit,
                 errorText: _intervalError,
                 errorMaxLines: 2),
           ),

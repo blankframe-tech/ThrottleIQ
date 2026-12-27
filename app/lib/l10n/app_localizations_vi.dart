@@ -2005,7 +2005,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get serviceInterval => 'Chu kỳ bảo dưỡng';
 
   @override
-  String get intervalDistanceKm => 'Chu kỳ quãng đường (km)';
+  String intervalDistanceKm(String unit) {
+    return 'Chu kỳ quãng đường ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'Nhập một số dương';
@@ -2120,8 +2122,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get selectItemsReset => 'Chọn mục để đặt lại';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'Lần cuối cách đây $kmSinceService km';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'Lần cuối cách đây $kmSinceService $unit';
   }
 
   @override
@@ -5527,16 +5529,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get oilGradeFull => 'Tổng hợp toàn phần';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'Thay sau khoảng $km km hoặc $days ngày';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'Thay sau khoảng $km $unit hoặc $days ngày';
   }
 
   @override
   String get oilGradeMineral => 'Nhớt khoáng';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'Lần thay nhớt tới đặt ở $km km hoặc $days ngày';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'Lần thay nhớt tới đặt ở $km $unit hoặc $days ngày';
   }
 
   @override
@@ -5954,7 +5956,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get warnDaysBefore => 'Trước mấy ngày';
 
   @override
-  String get warnKmBefore => 'Trước mấy km';
+  String warnKmBefore(String unit) {
+    return 'Trước mấy $unit';
+  }
 
   @override
   String get whatWasDone => 'Đã làm những gì';

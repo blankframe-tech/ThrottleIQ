@@ -2028,7 +2028,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get serviceInterval => 'சர்வீஸ் இடைவெளி';
 
   @override
-  String get intervalDistanceKm => 'இடைவெளி தூரம் (km)';
+  String intervalDistanceKm(String unit) {
+    return 'இடைவெளி தூரம் ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'பூஜ்யத்தை விடப் பெரிய எண்ணைப் போடுங்கள்';
@@ -2144,8 +2146,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get selectItemsReset => 'ரீசெட் செய்ய ஐட்டங்களைத் தேர்வு செய்';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'கடைசியாகச் செய்தது $kmSinceService km முன்';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'கடைசியாகச் செய்தது $kmSinceService $unit முன்';
   }
 
   @override
@@ -5612,16 +5614,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String get oilGradeFull => 'ஃபுல் சிந்தெடிக்';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'சுமார் $km km அல்லது $days நாட்களுக்கு ஒருமுறை மாற்றுங்கள்';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'சுமார் $km $unit அல்லது $days நாட்களுக்கு ஒருமுறை மாற்றுங்கள்';
   }
 
   @override
   String get oilGradeMineral => 'மினரல்';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'அடுத்த ஆயில் சேஞ்ச் $km km அல்லது $days நாட்களுக்கு அமைக்கப்பட்டது';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'அடுத்த ஆயில் சேஞ்ச் $km $unit அல்லது $days நாட்களுக்கு அமைக்கப்பட்டது';
   }
 
   @override
@@ -6048,7 +6050,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get warnDaysBefore => 'எத்தனை நாள் முன்';
 
   @override
-  String get warnKmBefore => 'எத்தனை km முன்';
+  String warnKmBefore(String unit) {
+    return 'எத்தனை $unit முன்';
+  }
 
   @override
   String get whatWasDone => 'என்ன வேலை செய்தது';

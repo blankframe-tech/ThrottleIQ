@@ -3590,8 +3590,8 @@ abstract class AppLocalizations {
   /// LabelText in edit_maintenance_check_sheet.
   ///
   /// In en, this message translates to:
-  /// **'Interval Distance (km)'**
-  String get intervalDistanceKm;
+  /// **'Interval Distance ({unit})'**
+  String intervalDistanceKm(String unit);
 
   /// Text in edit_maintenance_check_sheet.
   ///
@@ -3776,8 +3776,8 @@ abstract class AppLocalizations {
   /// Text in reset_maintenance_log_sheet.
   ///
   /// In en, this message translates to:
-  /// **'Last done {kmSinceService} km ago'**
-  String lastDoneKmAgo(Object kmSinceService);
+  /// **'Last done {kmSinceService} {unit} ago'**
+  String lastDoneKmAgo(Object kmSinceService, String unit);
 
   /// Title in add_edit_bike_screen.
   ///
@@ -9467,8 +9467,8 @@ abstract class AppLocalizations {
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
-  /// **'Change about every {km} km or {days} days'**
-  String oilGradeInterval(String km, int days);
+  /// **'Change about every {km} {unit} or {days} days'**
+  String oilGradeInterval(String km, int days, String unit);
 
   /// Maintenance redesign (issues §95).
   ///
@@ -9479,8 +9479,8 @@ abstract class AppLocalizations {
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
-  /// **'Next oil change set to {km} km or {days} days'**
-  String oilGradeNextChange(String km, int days);
+  /// **'Next oil change set to {km} {unit} or {days} days'**
+  String oilGradeNextChange(String km, int days, String unit);
 
   /// Maintenance redesign (issues §95).
   ///
@@ -10133,8 +10133,8 @@ abstract class AppLocalizations {
   /// Maintenance redesign (issues §95).
   ///
   /// In en, this message translates to:
-  /// **'Km before'**
-  String get warnKmBefore;
+  /// **'{unit} before'**
+  String warnKmBefore(String unit);
 
   /// Maintenance redesign (issues §95).
   ///
