@@ -13,6 +13,7 @@ import '../services/app_update_gate.dart' show roadSpeedSamplesEnabled;
 import '../services/cloudinary_upload_service.dart';
 import '../utils/bike_image_resolver.dart';
 import '../utils/num_cast.dart';
+import '../../features/social/data/repositories/ride_link_repository.dart';
 import 'maintenance_settings_sync.dart';
 import '../database/daos/maintenance_dao.dart';
 import '../database/daos/fuel_log_dao.dart';
@@ -93,6 +94,7 @@ class CloudRepository {
     for (final ride in rides.docs) {
       final track = await ride.reference.collection('track').get(_serverOnly);
       refs.addAll(track.docs.map((d) => d.reference));
+      refs.add(_rideLinkRef(ride.id));
     }
     refs.addAll(rides.docs.map((d) => d.reference));
     try {
@@ -1141,6 +1143,9 @@ class CloudRepository {
         .delete();
   }
 
+  DocumentReference _rideLinkRef(String rideId) =>
+      _firestore.collection(RideLinkRepository.collection).doc(rideId);
+
   /// Deletes a ride's remote copy and its `track` chunks (§90.C10). Same
   /// best-effort contract as [deleteBikeRemote]: the caller marks the
   /// tombstone synced only when this returns, so an offline delete retries.
@@ -1150,6 +1155,7 @@ class CloudRepository {
     final track = await rideRef.collection('track').get(_serverOnly);
     await _deleteInChunks([
       ...track.docs.map((d) => d.reference),
+      _rideLinkRef(rideId),
       rideRef,
     ]);
   }

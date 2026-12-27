@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "مثلاً Motul Motocool Expert 50:50 پری مکس",
   "checkHintAirFilter": "مثلاً BMC / K&N دھونے والا ایئر فلٹر",
   "checkHintOther": "مثلاً برانڈ، اسپیکس، پارٹ نمبر، بننے کی تاریخ، نوٹس...",
-  "placeAddedOnRideMap": "اسپیڈ کیمرہ شامل ہو گیا۔ یہ رائیڈ کے نقشے پر نظر آتا ہے۔"
+  "placeAddedOnRideMap": "اسپیڈ کیمرہ شامل ہو گیا۔ یہ رائیڈ کے نقشے پر نظر آتا ہے۔",
+  "rideShareText": "یہ رائیڈ ThrottleIQ پر دیکھیں: {link}",
+  "rideCardScanHint": "رائیڈ دیکھنے کے لیے اسکین کریں"
 }

@@ -8549,4 +8549,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Blitzer hinzugefügt. Er erscheint auf der Fahrtkarte.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Sieh dir diese Fahrt auf ThrottleIQ an: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Scannen und Fahrt ansehen';
 }

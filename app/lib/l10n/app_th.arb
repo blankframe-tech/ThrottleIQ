@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "เช่น Motul Motocool Expert 50:50 แบบผสมแล้ว",
   "checkHintAirFilter": "เช่น ไส้กรองอากาศ BMC / K&N แบบล้างได้",
   "checkHintOther": "เช่น ยี่ห้อ สเปก รหัสอะไหล่ วันที่ผลิต โน้ต...",
-  "placeAddedOnRideMap": "เพิ่มกล้องจับความเร็วแล้ว จะแสดงบนแผนที่ทริป"
+  "placeAddedOnRideMap": "เพิ่มกล้องจับความเร็วแล้ว จะแสดงบนแผนที่ทริป",
+  "rideShareText": "ดูทริปนี้บน ThrottleIQ: {link}",
+  "rideCardScanHint": "สแกนเพื่อดูทริปนี้"
 }

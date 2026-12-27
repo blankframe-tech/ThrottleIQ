@@ -8409,4 +8409,12 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'স্পিড ক্যামেরা যোগ হয়েছে। এটি রাইড ম্যাপে দেখা যাবে।';
+
+  @override
+  String rideShareText(String link) {
+    return 'ThrottleIQ-তে রাইডটি দেখুন: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'রাইডটি দেখতে স্ক্যান করুন';
 }

@@ -8371,4 +8371,12 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'เพิ่มกล้องจับความเร็วแล้ว จะแสดงบนแผนที่ทริป';
+
+  @override
+  String rideShareText(String link) {
+    return 'ดูทริปนี้บน ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'สแกนเพื่อดูทริปนี้';
 }

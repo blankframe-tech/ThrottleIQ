@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "ex. Motul Motocool Expert prémélangé 50:50",
   "checkHintAirFilter": "ex. Filtre à air lavable BMC / K&N",
   "checkHintOther": "ex. Marque, caractéristiques, références, dates de fabrication, notes...",
-  "placeAddedOnRideMap": "Radar ajouté. Il s'affiche sur la carte du trajet."
+  "placeAddedOnRideMap": "Radar ajouté. Il s'affiche sur la carte du trajet.",
+  "rideShareText": "Regarde ce trajet sur ThrottleIQ : {link}",
+  "rideCardScanHint": "Scanne pour voir ce trajet"
 }

@@ -8501,4 +8501,12 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Fartkameran är tillagd. Den visas på turkartan.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Se den här turen på ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Skanna för att se turen';
 }

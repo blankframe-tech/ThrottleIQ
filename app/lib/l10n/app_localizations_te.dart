@@ -8516,4 +8516,12 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'స్పీడ్ కెమెరా జోడించాం. ఇది రైడ్ మ్యాప్‌లో కనిపిస్తుంది.';
+
+  @override
+  String rideShareText(String link) {
+    return 'ఈ రైడ్‌ను ThrottleIQలో చూడండి: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'రైడ్ చూడటానికి స్కాన్ చేయండి';
 }

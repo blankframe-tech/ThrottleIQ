@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "ఉదా. Motul Motocool Expert 50:50 ప్రీమిక్స్",
   "checkHintAirFilter": "ఉదా. BMC / K&N కడగగలిగే ఎయిర్ ఫిల్టర్",
   "checkHintOther": "ఉదా. బ్రాండ్, స్పెక్స్, పార్ట్ నంబర్లు, తయారీ తేదీలు, నోట్స్...",
-  "placeAddedOnRideMap": "స్పీడ్ కెమెరా జోడించాం. ఇది రైడ్ మ్యాప్‌లో కనిపిస్తుంది."
+  "placeAddedOnRideMap": "స్పీడ్ కెమెరా జోడించాం. ఇది రైడ్ మ్యాప్‌లో కనిపిస్తుంది.",
+  "rideShareText": "ఈ రైడ్‌ను ThrottleIQలో చూడండి: {link}",
+  "rideCardScanHint": "రైడ్ చూడటానికి స్కాన్ చేయండి"
 }

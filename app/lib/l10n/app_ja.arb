@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "例：Motul Motocool Expert 50:50 希釈済み",
   "checkHintAirFilter": "例：BMC / K&N 洗えるエアフィルター",
   "checkHintOther": "例：メーカー、仕様、品番、製造日、メモ...",
-  "placeAddedOnRideMap": "オービスを追加しました。走行中の地図に表示されます。"
+  "placeAddedOnRideMap": "オービスを追加しました。走行中の地図に表示されます。",
+  "rideShareText": "このライドをThrottleIQで見る：{link}",
+  "rideCardScanHint": "スキャンしてライドを見る"
 }

@@ -8552,4 +8552,12 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Autovelox aggiunto. Appare sulla mappa del giro.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Guarda questo giro su ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Scansiona per vedere questo giro';
 }

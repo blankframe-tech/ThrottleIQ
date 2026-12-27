@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "z. B. Motul Motocool Expert 50:50 Fertigmischung",
   "checkHintAirFilter": "z. B. BMC / K&N auswaschbarer Luftfilter",
   "checkHintOther": "z. B. Marke, Daten, Teilenummern, Herstellungsdatum, Notizen...",
-  "placeAddedOnRideMap": "Blitzer hinzugefügt. Er erscheint auf der Fahrtkarte."
+  "placeAddedOnRideMap": "Blitzer hinzugefügt. Er erscheint auf der Fahrtkarte.",
+  "rideShareText": "Sieh dir diese Fahrt auf ThrottleIQ an: {link}",
+  "rideCardScanHint": "Scannen und Fahrt ansehen"
 }

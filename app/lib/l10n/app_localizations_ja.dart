@@ -8199,4 +8199,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get placeAddedOnRideMap => 'オービスを追加しました。走行中の地図に表示されます。';
+
+  @override
+  String rideShareText(String link) {
+    return 'このライドをThrottleIQで見る：$link';
+  }
+
+  @override
+  String get rideCardScanHint => 'スキャンしてライドを見る';
 }

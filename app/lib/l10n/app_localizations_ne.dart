@@ -8450,4 +8450,12 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'स्पिड क्यामेरा थपियो। राइडको म्यापमा देखिन्छ।';
+
+  @override
+  String rideShareText(String link) {
+    return 'यो राइड ThrottleIQ मा हेर्नुहोस्: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'राइड हेर्न स्क्यान गर्नुहोस्';
 }

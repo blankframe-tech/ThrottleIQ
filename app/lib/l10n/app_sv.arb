@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "t.ex. Motul Motocool Expert 50:50 färdigblandad",
   "checkHintAirFilter": "t.ex. BMC / K&N tvättbart luftfilter",
   "checkHintOther": "t.ex. märke, specifikationer, artikelnummer, tillverkningsdatum, anteckningar...",
-  "placeAddedOnRideMap": "Fartkameran är tillagd. Den visas på turkartan."
+  "placeAddedOnRideMap": "Fartkameran är tillagd. Den visas på turkartan.",
+  "rideShareText": "Se den här turen på ThrottleIQ: {link}",
+  "rideCardScanHint": "Skanna för att se turen"
 }

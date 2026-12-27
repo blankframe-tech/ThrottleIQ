@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "bijv. Motul Motocool Expert 50:50, kant-en-klaar",
   "checkHintAirFilter": "bijv. BMC / K&N uitwasbaar luchtfilterelement",
   "checkHintOther": "bijv. Merk, specs, onderdeelnummers, productiedatums, notities...",
-  "placeAddedOnRideMap": "Flitspaal toegevoegd. Hij staat op de ritkaart."
+  "placeAddedOnRideMap": "Flitspaal toegevoegd. Hij staat op de ritkaart.",
+  "rideShareText": "Bekijk deze rit op ThrottleIQ: {link}",
+  "rideCardScanHint": "Scan om deze rit te bekijken"
 }

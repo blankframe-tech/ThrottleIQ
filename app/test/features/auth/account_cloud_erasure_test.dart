@@ -34,12 +34,16 @@ void main() {
     }
     await db.doc('users/u1').set({'visibility': 'public', 'username': 'me'});
     await db.doc('rides/mine').set({'userId': 'u1'});
+    await db.doc('rideLinks/mine').set({'userId': 'u1'});
+    await db.doc('rideLinks/theirs').set({'userId': 'u2'});
 
     final shared = <String>[];
     await eraseAccountCloudData(db, 'u1',
         deleteSharedRide: (id) async => shared.add(id));
 
     expect(shared, ['mine']);
+    expect((await db.collection('rideLinks').get()).docs.map((d) => d.id),
+        ['theirs']);
     for (final path in gone) {
       expect((await db.doc(path).get()).exists, isFalse, reason: path);
     }

@@ -8442,4 +8442,12 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Đã thêm camera tốc độ. Camera sẽ hiện trên bản đồ chuyến đi.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Xem chuyến đi này trên ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Quét để xem chuyến đi này';
 }

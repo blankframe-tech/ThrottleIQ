@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "vd: Motul Motocool Expert pha sẵn 50:50",
   "checkHintAirFilter": "vd: Lọc gió rửa được BMC / K&N",
   "checkHintOther": "vd: Hãng, thông số, mã phụ tùng, ngày sản xuất, ghi chú...",
-  "placeAddedOnRideMap": "Đã thêm camera tốc độ. Camera sẽ hiện trên bản đồ chuyến đi."
+  "placeAddedOnRideMap": "Đã thêm camera tốc độ. Camera sẽ hiện trên bản đồ chuyến đi.",
+  "rideShareText": "Xem chuyến đi này trên ThrottleIQ: {link}",
+  "rideCardScanHint": "Quét để xem chuyến đi này"
 }

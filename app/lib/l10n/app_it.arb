@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "es. Motul Motocool Expert premiscelato 50:50",
   "checkHintAirFilter": "es. Filtro aria lavabile BMC / K&N",
   "checkHintOther": "es. Marca, specifiche, codici ricambio, date di produzione, note...",
-  "placeAddedOnRideMap": "Autovelox aggiunto. Appare sulla mappa del giro."
+  "placeAddedOnRideMap": "Autovelox aggiunto. Appare sulla mappa del giro.",
+  "rideShareText": "Guarda questo giro su ThrottleIQ: {link}",
+  "rideCardScanHint": "Scansiona per vedere questo giro"
 }

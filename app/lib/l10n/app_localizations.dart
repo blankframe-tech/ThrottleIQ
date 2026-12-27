@@ -14311,6 +14311,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speed camera added. It shows on the ride map.'**
   String get placeAddedOnRideMap;
+
+  /// Message sent with a shared ride picture. {link} opens the ride.
+  ///
+  /// In en, this message translates to:
+  /// **'See this ride on ThrottleIQ: {link}'**
+  String rideShareText(String link);
+
+  /// Beside the QR code on a shared ride picture. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to see this ride'**
+  String get rideCardScanHint;
 }
 
 class _AppLocalizationsDelegate

@@ -8540,4 +8540,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Radar adicionado. Ele aparece no mapa da viagem.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Veja esta viagem no ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Escaneie para ver esta viagem';
 }

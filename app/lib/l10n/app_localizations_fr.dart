@@ -8554,4 +8554,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Radar ajouté. Il s\'affiche sur la carte du trajet.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Regarde ce trajet sur ThrottleIQ : $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Scanne pour voir ce trajet';
 }

@@ -12,10 +12,11 @@ import '../../../shared/widgets/root_messenger.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../domain/utilities/follow_link.dart';
 import '../domain/utilities/follow_link_outcome.dart';
+import '../domain/utilities/ride_link.dart';
 import 'providers/follow_link_providers.dart';
 import 'widgets/confirm_follow_dialog.dart';
 
-/// Turns follow links opened from outside the app — the system camera, a
+/// Opens shared ride links (`/ride/<id>`), and turns follow links opened from outside the app — the system camera, a
 /// browser, the web fallback page's `throttleiq://u/<uid>` hand-off — into a
 /// "Follow <name>?" prompt, and on the Follow tap a follow, then lands on the
 /// People tab. A link can come from anyone, so it never follows by itself.
@@ -43,6 +44,7 @@ class FollowLinkListener {
   StreamSubscription<Uri>? _linkSub;
   VoidCallback? _routeListener;
   String? _pendingUid;
+  String? _pendingRideId;
   bool _draining = false;
   bool _started = false;
 
@@ -78,6 +80,13 @@ class FollowLinkListener {
   }
 
   Future<void> _onLink(Uri uri) async {
+    final rideId = parseRideUri(uri);
+    if (rideId != null) {
+      // Kept in memory only: after a restart the rider can tap it again.
+      _pendingRideId = rideId;
+      _openPendingRide();
+      return;
+    }
     final uid = parseFollowUri(uri);
     // Not a follow link (e.g. a home-widget throttleiq://startride, which
     // home_widget handles) — leave it alone. Follow links are ignored while
@@ -105,7 +114,15 @@ class FollowLinkListener {
     return path.isNotEmpty && path != '/splash' && !path.startsWith('/auth');
   }
 
+  void _openPendingRide() {
+    final rideId = _pendingRideId;
+    if (rideId == null || !_readyToFollow) return;
+    _pendingRideId = null;
+    unawaited(_ref.read(routerProvider).push('/rides/link/$rideId'));
+  }
+
   Future<void> _drain() async {
+    _openPendingRide();
     final uid = _pendingUid;
     if (uid == null || _draining || !_readyToFollow) return;
     _draining = true;

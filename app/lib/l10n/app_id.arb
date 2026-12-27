@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "mis. Motul Motocool Expert 50:50 Premix",
   "checkHintAirFilter": "mis. filter udara BMC / K&N yang bisa dicuci",
   "checkHintOther": "mis. Merek, spek, nomor part, tanggal produksi, catatan...",
-  "placeAddedOnRideMap": "Kamera kecepatan ditambahkan. Muncul di peta ride."
+  "placeAddedOnRideMap": "Kamera kecepatan ditambahkan. Muncul di peta ride.",
+  "rideShareText": "Lihat ride ini di ThrottleIQ: {link}",
+  "rideCardScanHint": "Pindai untuk melihat ride ini"
 }

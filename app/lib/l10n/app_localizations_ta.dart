@@ -8562,4 +8562,12 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'ஸ்பீடு கேமரா சேர்ந்தது. ரைடு மேப்பில் தெரியும்.';
+
+  @override
+  String rideShareText(String link) {
+    return 'இந்த ரைடை ThrottleIQ-ல் பாருங்கள்: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'ரைடைப் பார்க்க ஸ்கேன் செய்யுங்கள்';
 }

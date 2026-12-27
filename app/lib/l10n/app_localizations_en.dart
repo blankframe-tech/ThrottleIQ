@@ -8485,4 +8485,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Speed camera added. It shows on the ride map.';
+
+  @override
+  String rideShareText(String link) {
+    return 'See this ride on ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Scan to see this ride';
 }

@@ -8452,4 +8452,12 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Kamera kecepatan ditambahkan. Muncul di peta ride.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Lihat ride ini di ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Pindai untuk melihat ride ini';
 }

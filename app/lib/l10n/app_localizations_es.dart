@@ -8547,4 +8547,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Cámara de velocidad agregada. Se ve en el mapa del viaje.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Mira este viaje en ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Escanea para ver este viaje';
 }

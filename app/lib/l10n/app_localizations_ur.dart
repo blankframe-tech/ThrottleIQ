@@ -8480,4 +8480,12 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'اسپیڈ کیمرہ شامل ہو گیا۔ یہ رائیڈ کے نقشے پر نظر آتا ہے۔';
+
+  @override
+  String rideShareText(String link) {
+    return 'یہ رائیڈ ThrottleIQ پر دیکھیں: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'رائیڈ دیکھنے کے لیے اسکین کریں';
 }

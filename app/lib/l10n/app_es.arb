@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "p. ej. Motul Motocool Expert premezclado 50:50",
   "checkHintAirFilter": "p. ej. Filtro de aire lavable BMC / K&N",
   "checkHintOther": "p. ej. Marca, especificaciones, referencias, fechas de fabricación, notas...",
-  "placeAddedOnRideMap": "Cámara de velocidad agregada. Se ve en el mapa del viaje."
+  "placeAddedOnRideMap": "Cámara de velocidad agregada. Se ve en el mapa del viaje.",
+  "rideShareText": "Mira este viaje en ThrottleIQ: {link}",
+  "rideCardScanHint": "Escanea para ver este viaje"
 }

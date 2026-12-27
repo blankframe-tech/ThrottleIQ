@@ -11168,5 +11168,9 @@
   "checkHintOther": "e.g. Brand, specs, part numbers, manufacture dates, notes...",
   "@checkHintOther": {"description": "pre-launch audit 2026-12-22"},
   "placeAddedOnRideMap": "Speed camera added. It shows on the ride map.",
-  "@placeAddedOnRideMap": {"description": "pre-launch audit 2026-12-22"}
+  "@placeAddedOnRideMap": {"description": "pre-launch audit 2026-12-22"},
+  "rideShareText": "See this ride on ThrottleIQ: {link}",
+  "@rideShareText": {"description": "Message sent with a shared ride picture. {link} opens the ride.", "placeholders": {"link": {"type": "String"}}},
+  "rideCardScanHint": "Scan to see this ride",
+  "@rideCardScanHint": {"description": "Beside the QR code on a shared ride picture. Short."}
 }

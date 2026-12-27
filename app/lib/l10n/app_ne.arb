@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "जस्तै Motul Motocool Expert 50:50 प्रिमिक्स",
   "checkHintAirFilter": "जस्तै BMC / K&N धुन मिल्ने एयर फिल्टर",
   "checkHintOther": "जस्तै ब्रान्ड, स्पेक, पार्ट नम्बर, बनेको मिति, नोट...",
-  "placeAddedOnRideMap": "स्पिड क्यामेरा थपियो। राइडको म्यापमा देखिन्छ।"
+  "placeAddedOnRideMap": "स्पिड क्यामेरा थपियो। राइडको म्यापमा देखिन्छ।",
+  "rideShareText": "यो राइड ThrottleIQ मा हेर्नुहोस्: {link}",
+  "rideCardScanHint": "राइड हेर्न स्क्यान गर्नुहोस्"
 }

@@ -8518,4 +8518,12 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Flitspaal toegevoegd. Hij staat op de ritkaart.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Bekijk deze rit op ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Scan om deze rit te bekijken';
 }

@@ -2362,5 +2362,7 @@
   "checkHintCoolant": "உதா. Motul Motocool Expert 50:50 பிரீமிக்ஸ்",
   "checkHintAirFilter": "உதா. BMC / K&N கழுவக்கூடிய ஏர் ஃபில்டர்",
   "checkHintOther": "உதா. பிராண்டு, ஸ்பெக், பார்ட் நம்பர், தயாரிப்பு தேதி, குறிப்புகள்...",
-  "placeAddedOnRideMap": "ஸ்பீடு கேமரா சேர்ந்தது. ரைடு மேப்பில் தெரியும்."
+  "placeAddedOnRideMap": "ஸ்பீடு கேமரா சேர்ந்தது. ரைடு மேப்பில் தெரியும்.",
+  "rideShareText": "இந்த ரைடை ThrottleIQ-ல் பாருங்கள்: {link}",
+  "rideCardScanHint": "ரைடைப் பார்க்க ஸ்கேன் செய்யுங்கள்"
 }
