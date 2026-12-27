@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/services/app_check_gate.dart';
 import '../../../../core/services/app_modules.dart';
 import '../../../../core/services/module_goals.dart';
+import '../../../../core/services/phone_country.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/constants/app_dimensions.dart';
@@ -504,48 +505,52 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ? null
           : context.l10n.invalidNumber;
 
-  List<Widget> _bikeFields() => [
-        BrandModelAutocompleteField(
-          controller: _brandCtrl,
-          labelText: context.l10n.brand,
-          hintText: 'Yamaha, Honda, Bajaj…',
-          optionsBuilder: (_) => bikeCatalogBrands,
-        ),
-        const SizedBox(height: 12),
-        BrandModelAutocompleteField(
-          controller: _modelCtrl,
-          labelText: context.l10n.model,
-          hintText: 'FZ-S, CB300R, Pulsar…',
-          optionsBuilder: (_) => modelsForBrand(_brandCtrl.text),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _yearCtrl,
-                keyboardType: TextInputType.number,
-                style: TextStyle(color: context.palette.textPrimary),
-                decoration: InputDecoration(
-                    labelText: context.l10n.year, hintText: '2023'),
-                validator: (v) =>
-                    _numberError(v, min: 1900, max: DateTime.now().year + 1),
-              ),
+  List<Widget> _bikeFields() {
+    final country = ref.watch(phoneCountryProvider).valueOrNull;
+    return [
+      BrandModelAutocompleteField(
+        controller: _brandCtrl,
+        labelText: context.l10n.brand,
+        hintText: brandExamplesHintForCountry(country),
+        optionsBuilder: (_) => bikeCatalogBrandsForCountry(country),
+      ),
+      const SizedBox(height: 12),
+      BrandModelAutocompleteField(
+        controller: _modelCtrl,
+        labelText: context.l10n.model,
+        hintText: modelExamplesHintForCountry(country),
+        optionsBuilder: (_) =>
+            modelsForBrand(_brandCtrl.text, countryCode: country),
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Expanded(
+            child: TextFormField(
+              controller: _yearCtrl,
+              keyboardType: TextInputType.number,
+              style: TextStyle(color: context.palette.textPrimary),
+              decoration: InputDecoration(
+                  labelText: context.l10n.year, hintText: '2023'),
+              validator: (v) =>
+                  _numberError(v, min: 1900, max: DateTime.now().year + 1),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextFormField(
-                controller: _ccCtrl,
-                keyboardType: TextInputType.number,
-                style: TextStyle(color: context.palette.textPrimary),
-                decoration: InputDecoration(
-                    labelText: context.l10n.engineCc, hintText: '150'),
-                validator: (v) => _numberError(v, min: 1, max: 3000),
-              ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: TextFormField(
+              controller: _ccCtrl,
+              keyboardType: TextInputType.number,
+              style: TextStyle(color: context.palette.textPrimary),
+              decoration: InputDecoration(
+                  labelText: context.l10n.engineCc, hintText: '150'),
+              validator: (v) => _numberError(v, min: 1, max: 3000),
             ),
-          ],
-        ),
-      ];
+          ),
+        ],
+      ),
+    ];
+  }
 
   // ─── Tour builder ───────────────────────────────────────────────────────────
 
