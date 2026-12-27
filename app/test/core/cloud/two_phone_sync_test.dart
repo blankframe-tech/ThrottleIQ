@@ -323,6 +323,47 @@ void main() {
           905000);
     });
 
+    test('rows deleted before build 54 are announced once', () async {
+      await insert('bikes', bike('b1', active: 1));
+      for (final (table, id) in [
+        ('deleted_rides', 'r1'),
+        ('deleted_maintenance_logs', 'm1'),
+        ('deleted_fuel_logs', 'f1'),
+      ]) {
+        await insert(table, {'id': id, 'user_id': 'u1', 'deleted_at': t0});
+      }
+      await insert(
+          'deleted_rides', {'id': 'theirs', 'user_id': 'u2', 'deleted_at': t0});
+      final manager = managerFor(repo);
+      await manager.sync();
+
+      expect((await fs.doc(deletedRows).get()).data(), {
+        'oldRides': {'r1': t0},
+        'maintenance': {'m1': t0},
+        'fuelLogs': {'f1': t0},
+      });
+
+      await fs.doc(deletedRows).delete();
+      await manager.sync();
+      expect((await fs.doc(deletedRows).get()).exists, isFalse);
+    });
+
+    test('an old ride deletion leaves the bike total alone', () async {
+      await insert('bikes', bike('b1', active: 1, metres: 900000));
+      await insert('rides', ride('r1'));
+      await db.update('bikes', {'synced': 0, 'total_distance_m': 905000.0});
+      await fs.doc(deletedRows).set({
+        'oldRides': {'r1': t1}
+      });
+
+      await managerFor(repo).sync();
+
+      expect(await localIds('rides'), isEmpty);
+      expect((await localBike('b1'))['total_distance_m'], 905000);
+      // Not listed again as a new deletion, which would lower totals.
+      expect((await fs.doc(deletedRows).get()).data()!.keys, ['oldRides']);
+    });
+
     test("a deleted bike's fill-ups are not announced, a single one is",
         () async {
       await insert('bikes', bike('b1', active: 1));

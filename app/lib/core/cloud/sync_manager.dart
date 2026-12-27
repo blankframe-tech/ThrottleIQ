@@ -630,6 +630,8 @@ class SyncManager {
         rideDeletes = logDeletes = fuelDeletes = const [];
       }
 
+      await _publishOldDeletionsOnce(uid);
+
       // Same for rides deleted on this device (§90.C10) — a discarded crash
       // ride, uploaded the moment crash detection fired, would otherwise
       // sit in the cloud and come back on every new device.
@@ -740,6 +742,20 @@ class SyncManager {
       await prefs.setBool(key, true);
     } catch (e) {
       debugPrint('[SyncManager] maintenance settings backfill skipped: $e');
+    }
+  }
+
+  /// See [CloudRepository.publishOldDeletions]. Retried until it gets through.
+  Future<void> _publishOldDeletionsOnce(String uid) async {
+    final flag = 'old_deletions_published_$uid';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(flag) == true) return;
+      await _cloudRepository.publishOldDeletions(uid);
+      await prefs.setBool(flag, true);
+    } catch (e, stack) {
+      reportSilently(e, stack,
+          where: 'sync.publishOldDeletions', onceKey: 'publishOldDeletions');
     }
   }
 

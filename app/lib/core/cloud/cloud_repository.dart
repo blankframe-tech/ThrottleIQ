@@ -178,6 +178,43 @@ class CloudRepository {
     await _deletedRowsRef(uid).set(out, SetOptions(merge: true));
   }
 
+  /// Tells the other phones about the rows deleted here before build 54, which
+  /// were marked synced without telling them. Rides go in a list of their own:
+  /// see [RideDao.deleteWithTombstone]'s `keepTotals`. Safe to repeat.
+  Future<void> publishOldDeletions(String uid) async {
+    final db = await DatabaseHelper.instance.database;
+    final bikesGone = [
+      for (final r in await db.query('deleted_bikes', columns: ['deleted_at']))
+        DateTime.parse(r['deleted_at'] as String),
+    ];
+    final out = <String, Map<String, Object?>>{};
+    for (final MapEntry(key: collection, value: table)
+        in _deletionTables.entries) {
+      final rows = await db.query(table,
+          columns: ['id', 'deleted_at'],
+          where: 'synced = 1 AND (user_id = ? OR user_id IS NULL)',
+          whereArgs: [uid]);
+      // Fill-ups that went with a deleted bike: it stays on the other phones,
+      // and so does its fuel history. Older builds stamped the two apart.
+      bool wentWithBike(Object? at) =>
+          collection == FuelLogModel.collection &&
+          bikesGone.any((b) =>
+              b.difference(DateTime.parse('$at')).abs() <
+              const Duration(seconds: 5));
+      final ids = {
+        for (final r in rows)
+          if (!wentWithBike(r['deleted_at']))
+            r['id'] as String: DatabaseHelper.toUtcIso(r['deleted_at']),
+      };
+      if (ids.isEmpty) continue;
+      out[collection == 'rides' ? _oldRides : collection] = ids;
+    }
+    if (out.isEmpty) return;
+    await _deletedRowsRef(uid).set(out, SetOptions(merge: true));
+  }
+
+  static const _oldRides = 'oldRides';
+
   /// Lists ride [id] as deleted. When the cloud bike is a newer edit than
   /// this phone's, its total still counts the ride and is about to replace
   /// the one here, so the ride comes off the cloud bike too, in the same
@@ -187,8 +224,10 @@ class CloudRepository {
     final db = await DatabaseHelper.instance.database;
     final user = _firestore.collection('users').doc(uid);
     await _firestore.runTransaction((tx) async {
-      final listed = (await tx.get(_deletedRowsRef(uid))).data()?['rides'];
-      if (listed is Map && listed.containsKey(id)) return;
+      final all = (await tx.get(_deletedRowsRef(uid))).data();
+      for (final listed in [all?['rides'], all?[_oldRides]]) {
+        if (listed is Map && listed.containsKey(id)) return;
+      }
       final ride = (await tx.get(user.collection('rides').doc(id))).data();
       if (ride?['status'] == 'completed' && ride?['bike_id'] is String) {
         final mine = await db.query('bikes',
@@ -253,8 +292,13 @@ class CloudRepository {
         };
       }
 
-      final rides = await gone(
-          'rides', 'rides', "user_id = ? AND status IN ('completed', 'crash')");
+      const finished = "user_id = ? AND status IN ('completed', 'crash')";
+      final oldRides = await gone(_oldRides, 'rides', finished);
+      for (final MapEntry(key: id, value: at) in oldRides.entries) {
+        await _rideDao.deleteWithTombstone(id,
+            userId: uid, deletedElsewhereAt: at, keepTotals: true);
+      }
+      final rides = await gone('rides', 'rides', finished);
       for (final MapEntry(key: id, value: at) in rides.entries) {
         await _rideDao.deleteWithTombstone(id,
             userId: uid, deletedElsewhereAt: at);
@@ -269,7 +313,10 @@ class CloudRepository {
         await FuelLogDao()
             .deleteWithTombstone([id], userId: uid, deletedElsewhereAt: at);
       }
-      return rides.isNotEmpty || logs.isNotEmpty || fuel.isNotEmpty;
+      return oldRides.isNotEmpty ||
+          rides.isNotEmpty ||
+          logs.isNotEmpty ||
+          fuel.isNotEmpty;
     } catch (e) {
       if (isQuotaError(e)) rethrow;
       pullIncomplete = true;
