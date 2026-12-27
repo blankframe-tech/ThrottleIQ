@@ -461,6 +461,8 @@ class SyncManager {
       // deleting that ride here takes its distance off again.
       if ((bikesChanged || !skipDownloads) &&
           await _cloudRepository.applyRemoteDeletions(uid)) {
+        _ref?.invalidate(garageProvider);
+        _ref?.invalidate(allBikesProvider);
         _ref?.invalidate(maintenanceProvider);
         _ref?.invalidate(fuelLogsProvider);
         _ref?.invalidate(userFuelLogsProvider);
@@ -608,23 +610,13 @@ class SyncManager {
       // download half of this sync would happily pull them back. Removing
       // them first means one sync cycle fully settles a deletion instead of
       // fighting itself.
-      for (final bikeId in await BikeDao().pendingRemoteDeletions(uid)) {
-        try {
-          await _cloudRepository.deleteBikeRemote(uid, bikeId);
-          await BikeDao().markDeletionSynced(bikeId);
-        } catch (e) {
-          // Offline or permission hiccup — leave the tombstone unsynced and
-          // retry next cycle. The local tombstone keeps the bike deleted in
-          // the meantime, so the rider never sees it come back.
-          debugPrint('[SyncManager] remote bike delete failed for $bikeId: $e');
-        }
-      }
-
+      var bikeDeletes = await BikeDao().pendingRemoteDeletions(uid);
       var rideDeletes = await RideDao().pendingRemoteDeletions(uid);
       var logDeletes = await MaintenanceDao().pendingRemoteDeletions(uid);
       var fuelDeletes = await FuelLogDao().pendingRemoteDeletions(uid);
       try {
         await _cloudRepository.publishDeletions(uid, {
+          'bikes': bikeDeletes,
           'rides': rideDeletes,
           'maintenance': logDeletes,
           'fuelLogs': await FuelLogDao().withoutDeletedBikes(fuelDeletes),
@@ -636,7 +628,19 @@ class SyncManager {
             where: 'sync.publishDeletions', onceKey: 'publishDeletions');
         // Nor may a bike's lower total go ahead of the ride it lost.
         if (rideDeletes.isNotEmpty) unsyncedBikes.clear();
-        rideDeletes = logDeletes = fuelDeletes = const [];
+        bikeDeletes = rideDeletes = logDeletes = fuelDeletes = const [];
+      }
+
+      for (final bikeId in bikeDeletes) {
+        try {
+          await _cloudRepository.deleteBikeRemote(uid, bikeId);
+          await BikeDao().markDeletionSynced(bikeId);
+        } catch (e) {
+          // Offline or permission hiccup — leave the tombstone unsynced and
+          // retry next cycle. The local tombstone keeps the bike deleted in
+          // the meantime, so the rider never sees it come back.
+          debugPrint('[SyncManager] remote bike delete failed for $bikeId: $e');
+        }
       }
 
       await _publishOldDeletionsOnce(uid);
