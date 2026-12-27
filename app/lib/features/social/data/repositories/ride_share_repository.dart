@@ -11,9 +11,11 @@ import '../../domain/entities/shared_ride_entity.dart';
 import '../../domain/utilities/privacy_zone_clipper.dart';
 import '../models/ride_share_model.dart';
 import 'follow_repository.dart';
+import 'ride_link_repository.dart';
 import '../../domain/utilities/privacy_zone_salt.dart';
 import 'package:throttleiq/core/cloud/parse_docs.dart';
 import 'package:throttleiq/core/cloud/vote_batch.dart';
+import 'package:throttleiq/core/utils/error_reporter.dart';
 import 'package:throttleiq/core/utils/num_cast.dart';
 import 'package:throttleiq/core/cloud/write_ack.dart';
 
@@ -153,6 +155,7 @@ class RideShareRepository {
       }
       await docRef.set(data, SetOptions(merge: true));
     }
+    await _syncLinkPhotos(rideId);
 
     return rideId;
   }
@@ -191,14 +194,26 @@ class RideShareRepository {
     String rideId, {
     required String? caption,
     required List<String> photoUrls,
-  }) {
+  }) async {
     final urls = normalizeRidePhotoUrls(photoUrls);
     final trimmed = caption?.trim() ?? '';
-    return ackOrQueued(_firestore.collection('rides').doc(rideId).update({
+    await ackOrQueued(_firestore.collection('rides').doc(rideId).update({
       'caption': trimmed.isEmpty ? null : trimmed,
       'photoUrls': urls,
       'photoUrl': urls.isEmpty ? null : urls.first,
     }));
+    await _syncLinkPhotos(rideId);
+  }
+
+  late final RideLinkRepository _links = RideLinkRepository(_firestore);
+
+  /// The post itself is saved by now, so a failure here never undoes it.
+  Future<void> _syncLinkPhotos(String rideId) async {
+    try {
+      await _links.syncPhotos(rideId);
+    } catch (e, st) {
+      reportSilently(e, st, where: 'rideShare.syncLinkPhotos');
+    }
   }
 
   /// Gets a shared ride by ID.
@@ -577,6 +592,9 @@ class RideShareRepository {
 
   /// Deletes a shared ride.
   Future<void> deleteSharedRide(String rideId) async {
+    // First: the comments read below is refused for a ride that was only
+    // shared by link and never posted.
+    await _links.delete(rideId);
     final docRef = _firestore.collection('rides').doc(rideId);
 
     // Fire every comment delete at once rather than awaiting them one at a

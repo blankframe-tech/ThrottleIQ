@@ -138,6 +138,7 @@
                 <data android:scheme="https" />
                 <data android:host="throttleiqfb.web.app" />
                 <data android:pathPrefix="/u/" />
+                <data android:pathPrefix="/ride/" />
             </intent-filter>
             <!-- Custom-scheme fallback, throttleiq://u/<uid>: what the web
                  fallback page launches when App Links aren't verified. -->
@@ -146,6 +147,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="throttleiq" android:host="u" />
+                <data android:scheme="throttleiq" android:host="ride" />
             </intent-filter>
         </activity>
 

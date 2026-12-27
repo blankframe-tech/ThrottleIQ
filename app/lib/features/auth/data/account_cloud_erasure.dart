@@ -45,6 +45,8 @@ Future<void> eraseAccountCloudData(
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   });
+  await deleteAll(
+      'rideLinks', db.collection('rideLinks').where('userId', isEqualTo: uid));
   await step('sharedRides', () async {
     final shared =
         await db.collection('rides').where('userId', isEqualTo: uid).get();

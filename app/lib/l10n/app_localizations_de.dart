@@ -2024,7 +2024,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get serviceInterval => 'Serviceintervall';
 
   @override
-  String get intervalDistanceKm => 'Intervall (km)';
+  String intervalDistanceKm(String unit) {
+    return 'Intervall ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'Gib eine positive Zahl ein';
@@ -2139,8 +2141,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get selectItemsReset => 'Punkte zum Zurücksetzen wählen';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'Zuletzt vor $kmSinceService km gemacht';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'Zuletzt vor $kmSinceService $unit gemacht';
   }
 
   @override
@@ -5599,16 +5601,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get oilGradeFull => 'Vollsynthetisch';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'Etwa alle $km km oder $days Tage wechseln';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'Etwa alle $km $unit oder $days Tage wechseln';
   }
 
   @override
   String get oilGradeMineral => 'Mineralisch';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'Nächster Ölwechsel in $km km oder $days Tagen';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'Nächster Ölwechsel in $km $unit oder $days Tagen';
   }
 
   @override
@@ -6036,7 +6038,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get warnDaysBefore => 'Tage vorher';
 
   @override
-  String get warnKmBefore => 'Km vorher';
+  String warnKmBefore(String unit) {
+    return '$unit vorher';
+  }
 
   @override
   String get whatWasDone => 'Was gemacht wurde';
@@ -8549,4 +8553,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Blitzer hinzugefügt. Er erscheint auf der Fahrtkarte.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Sieh dir diese Fahrt auf ThrottleIQ an: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Scannen und Fahrt ansehen';
 }

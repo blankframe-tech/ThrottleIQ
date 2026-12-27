@@ -38,11 +38,11 @@ test('every text is translated, keeps its placeholders and holds no markup', () 
 });
 
 test('every text the page shows is in the table, and nothing else is', () => {
-  const js = read('public/live-viewer.js');
+  const js = read('public/live-viewer.js') + read('public/ride.js');
   const used = new Set(['RIDING', 'PAUSED', 'CRASH', 'COMPLETED',
     'Live · 1s', 'Updates every 15s', 'Waiting for signal']);
   for (const [, , text] of js.matchAll(/\btr\(\s*(['"])(.*?)\1[,)]/g)) used.add(text);
-  for (const [, text] of read('public/live-viewer.html').matchAll(/ data-tr>([^<]+)</g)) used.add(text.trim());
+  for (const [, text] of (read('public/live-viewer.html') + read('public/ride.html')).matchAll(/ data-tr>([^<]+)</g)) used.add(text.trim());
   assert.deepEqual([...used].sort(), Object.keys(STRINGS).sort());
 });
 

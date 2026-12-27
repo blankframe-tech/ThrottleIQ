@@ -2116,6 +2116,40 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
 
+    // What a shared ride link (/ride/{rideId}, public/ride.html) shows to
+    // anyone who has it: the ride picture's own content, no name, bike or
+    // coordinates (RideLinkRepository). The ride id is unguessable, and
+    // `list` is the owner's only. A ride id already posted by someone else
+    // can't be claimed here.
+    match /rideLinks/{rideId} {
+      function linkFieldsValid(d) {
+        return d.userId == request.auth.uid &&
+          d.keys().hasOnly(['userId', 'startTime', 'distanceM', 'durationSeconds',
+            'movingSeconds', 'avgSpeedMs', 'score', 'route', 'photoUrls']) &&
+          d.startTime is timestamp &&
+          d.distanceM is number && d.distanceM >= 0 && d.distanceM <= 3000000 &&
+          d.durationSeconds is int && d.durationSeconds >= 0 && d.durationSeconds <= 604800 &&
+          d.movingSeconds is int && d.movingSeconds >= 0 && d.movingSeconds <= 604800 &&
+          d.avgSpeedMs is number && d.avgSpeedMs >= 0 && d.avgSpeedMs <= 75 &&
+          d.score is int && d.score >= 0 && d.score <= 100 &&
+          d.route is list && d.route.size() <= 700 &&
+          ridePhotosValid(d.get('photoUrls', null));
+      }
+      function notSomeoneElsesPost() {
+        let post = /databases/$(database)/documents/rides/$(rideId);
+        return !exists(post) || get(post).data.userId == request.auth.uid;
+      }
+      allow get: if true;
+      allow list: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && linkFieldsValid(request.resource.data) &&
+        notSomeoneElsesPost();
+      allow update: if request.auth != null && resource.data.userId == request.auth.uid &&
+        linkFieldsValid(request.resource.data);
+      // A ride never shared by link has no doc; its delete still sends this.
+      allow delete: if request.auth != null &&
+        (resource == null || resource.data.userId == request.auth.uid);
+    }
+
     // Follow graph — one edge doc per (follower → followee) at
     // `follows/{followerUid}_{followeeUid}`. The composite id pins a rider to
     // only ever creating/deleting edges they originate (mirrors the

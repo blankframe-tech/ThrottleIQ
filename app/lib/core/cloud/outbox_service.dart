@@ -933,26 +933,12 @@ class OutboxService {
     final bikeId = entry.payload['bikeId'] as String?;
     if (uid == null || bikeId == null) return OutboxDeliveryResult.discarded;
 
-    final payload = await MaintenanceSettingsSync.buildPayload(bikeId);
-    // The bike (and with it its settings) is gone locally — deleting a bike
-    // removes the cloud doc too (CloudRepository.deleteBikeRemote), so there
-    // is nothing left to back up.
-    if (payload == null) return OutboxDeliveryResult.delivered;
-
     try {
-      final ref = MaintenanceSettingsSync.docRef(_firestore, uid, bikeId);
-      await _firestore.runTransaction((tx) async {
-        final cloud = (await tx.get(ref)).data();
-        tx.set(
-          ref,
-          {
-            ...MaintenanceSettingsSync.mergeWithCloud(payload, cloud,
-                removed: entry.payload['removed'] as String?),
-            'updatedAt': FieldValue.serverTimestamp(),
-          },
-          SetOptions(merge: true),
-        );
-      }).timeout(kOutboxAttemptTimeout);
+      // Nothing to send when the bike is gone locally: deleting a bike removes
+      // the cloud doc too (CloudRepository.deleteBikeRemote).
+      await MaintenanceSettingsSync.upload(() => _firestore, uid, bikeId,
+          removed: entry.payload['removed'] as String?,
+          timeout: kOutboxAttemptTimeout);
       return OutboxDeliveryResult.delivered;
     } on TimeoutException {
       return OutboxDeliveryResult.deferred;

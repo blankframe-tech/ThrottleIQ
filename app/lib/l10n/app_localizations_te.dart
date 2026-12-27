@@ -2017,7 +2017,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get serviceInterval => 'సర్వీస్ ఇంటర్వెల్';
 
   @override
-  String get intervalDistanceKm => 'ఇంటర్వెల్ దూరం (km)';
+  String intervalDistanceKm(String unit) {
+    return 'ఇంటర్వెల్ దూరం ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'సున్నా కంటే పెద్ద నంబర్ ఇవ్వండి';
@@ -2135,8 +2137,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get selectItemsReset => 'రీసెట్ చేయాల్సినవి ఎంచుకోండి';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'చివరిగా $kmSinceService km క్రితం చేశారు';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'చివరిగా $kmSinceService $unit క్రితం చేశారు';
   }
 
   @override
@@ -5577,16 +5579,16 @@ class AppLocalizationsTe extends AppLocalizations {
   String get oilGradeFull => 'ఫుల్ సింథటిక్';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'సుమారు ప్రతి $km km లేదా $days రోజులకు మార్చండి';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'సుమారు ప్రతి $km $unit లేదా $days రోజులకు మార్చండి';
   }
 
   @override
   String get oilGradeMineral => 'మినరల్';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'తర్వాతి ఆయిల్ చేంజ్ $km km లేదా $days రోజులకు సెట్ అయింది';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'తర్వాతి ఆయిల్ చేంజ్ $km $unit లేదా $days రోజులకు సెట్ అయింది';
   }
 
   @override
@@ -6012,7 +6014,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get warnDaysBefore => 'ఎన్ని రోజుల ముందు';
 
   @override
-  String get warnKmBefore => 'ఎన్ని km ముందు';
+  String warnKmBefore(String unit) {
+    return 'ఎన్ని $unit ముందు';
+  }
 
   @override
   String get whatWasDone => 'ఏం చేయించారు';
@@ -8516,4 +8520,12 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'స్పీడ్ కెమెరా జోడించాం. ఇది రైడ్ మ్యాప్‌లో కనిపిస్తుంది.';
+
+  @override
+  String rideShareText(String link) {
+    return 'ఈ రైడ్‌ను ThrottleIQలో చూడండి: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'రైడ్ చూడటానికి స్కాన్ చేయండి';
 }

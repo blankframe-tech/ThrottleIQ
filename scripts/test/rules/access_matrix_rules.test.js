@@ -67,7 +67,7 @@ async function seed(docs) {
 
 // ── Signed out ──────────────────────────────────────────────────────────────
 
-test('signed out: every collection is closed except the four public lookups', async () => {
+test('signed out: every collection is closed except the five public lookups', async () => {
   await seed({
     [`users/${BOB}`]: { visibility: 'public', displayName: 'Bob' },
     [`users/${BOB}/rides/r1`]: { distanceKm: 1 },
@@ -83,6 +83,7 @@ test('signed out: every collection is closed except the four public lookups', as
     'groupRides/g1': { creatorId: BOB, memberIds: [BOB], status: 'active' },
     'usernames/bob': { uid: BOB },
     'handleLinks/k1': { uid: BOB, active: false },
+    'rideLinks/l1': { userId: BOB },
     'config/app': { minBuild: 29 },
     'liveSessions/t1': { uid: BOB, shareable: true, expiresAt: Timestamp.fromMillis(Date.now() + 3600e3) },
   });
@@ -93,11 +94,12 @@ test('signed out: every collection is closed except the four public lookups', as
     'groupRides/g1', 'anything/else']) {
     await assertFails(getDoc(doc(a, p)));
   }
-  for (const c of ['users', 'places', 'follows', 'rides', 'usernames', 'handleLinks', 'liveSessions']) {
+  for (const c of ['users', 'places', 'follows', 'rides', 'usernames', 'handleLinks', 'rideLinks', 'liveSessions']) {
     await assertFails(getDocs(collection(a, c)));
   }
   await assertSucceeds(getDoc(doc(a, 'usernames/bob')));
   await assertSucceeds(getDoc(doc(a, 'handleLinks/k1')));
+  await assertSucceeds(getDoc(doc(a, 'rideLinks/l1')));
   await assertSucceeds(getDoc(doc(a, 'config/app')));
   await assertSucceeds(getDoc(doc(a, 'liveSessions/t1')));
 });

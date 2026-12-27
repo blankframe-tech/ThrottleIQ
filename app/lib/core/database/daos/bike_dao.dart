@@ -268,11 +268,14 @@ class BikeDao {
   ///
   /// Keep this self-contained. Calling another DAO's method from inside a
   /// transaction re-introduces the same deadlock.
-  Future<void> delete(String id) async {
+  ///
+  /// [deletedElsewhereAt] applies a deletion made on another phone at that
+  /// time.
+  Future<void> delete(String id, {String? deletedElsewhereAt}) async {
     final db = await DatabaseHelper.instance.database;
     // Also marks the fill-ups' tombstones as part of this bike's delete, see
     // [FuelLogDao.withoutDeletedBikes].
-    final now = DateTime.now().toIso8601String();
+    final now = deletedElsewhereAt ?? DateTime.now().toIso8601String();
     await db.transaction((txn) async {
       final owner = await txn.query('bikes',
           columns: ['user_id'], where: 'id = ?', whereArgs: [id]);
@@ -315,6 +318,7 @@ class BikeDao {
       for (final table in const [
         'bike_maintenance_profiles',
         'bike_paperwork',
+        'maintenance_settings_base',
         'precheck_issues',
         'detection_odometer_credits',
       ]) {
@@ -341,6 +345,52 @@ class BikeDao {
       );
     });
   }
+
+  /// Whether bike [id] holds anything newer than [at], or anything the phone
+  /// that deleted it at [at] can't have seen: a change still to upload, or a
+  /// ride being recorded.
+  Future<bool> hasNewsSince(String id, String at) async {
+    final db = await DatabaseHelper.instance.database;
+    final since = DateTime.parse(at);
+    for (final (table, key) in _syncedTables) {
+      final rows = await db.query(table, where: '$key = ?', whereArgs: [id]);
+      for (final r in rows) {
+        // A recording cut off long ago is never uploaded, nor news.
+        final started = DateTime.tryParse('${r['start_time']}');
+        if (started != null &&
+            !const ['completed', 'crash'].contains(r['status']) &&
+            DateTime.now().difference(started) > const Duration(days: 1)) {
+          continue;
+        }
+        final edited = DateTime.tryParse('${r['updated_at']}');
+        if (r['synced'] != 1 || (edited != null && edited.isAfter(since))) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// Uploads bike [id] and all of its history again: another phone deleted
+  /// the cloud copies, and this one keeps the bike.
+  Future<void> requeueUpload(String id) async {
+    final db = await DatabaseHelper.instance.database;
+    await db.transaction((txn) async {
+      for (final (table, key) in _syncedTables) {
+        await txn.update(
+            table, {'synced': 0, if (table == 'rides') 'track_synced': 0},
+            where: '$key = ?', whereArgs: [id]);
+      }
+    });
+  }
+
+  static const _syncedTables = [
+    ('bikes', 'id'),
+    ('rides', 'bike_id'),
+    ('maintenance_logs', 'bike_id'),
+    ('fuel_logs', 'bike_id'),
+    ('bike_notes', 'bike_id'),
+  ];
 
   static Future<void> _queueOrphanReceiptDeletes(
       Transaction txn, Set<String> receiptIds, String? userId) async {

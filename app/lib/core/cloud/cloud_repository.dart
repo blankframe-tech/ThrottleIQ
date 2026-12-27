@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../database/database_helper.dart';
@@ -13,6 +14,7 @@ import '../services/app_update_gate.dart' show roadSpeedSamplesEnabled;
 import '../services/cloudinary_upload_service.dart';
 import '../utils/bike_image_resolver.dart';
 import '../utils/num_cast.dart';
+import '../../features/social/data/repositories/ride_link_repository.dart';
 import 'maintenance_settings_sync.dart';
 import '../database/daos/maintenance_dao.dart';
 import '../database/daos/fuel_log_dao.dart';
@@ -93,6 +95,7 @@ class CloudRepository {
     for (final ride in rides.docs) {
       final track = await ride.reference.collection('track').get(_serverOnly);
       refs.addAll(track.docs.map((d) => d.reference));
+      refs.add(_rideLinkRef(ride.id));
     }
     refs.addAll(rides.docs.map((d) => d.reference));
     try {
@@ -132,6 +135,7 @@ class CloudRepository {
   /// Synced collections whose deletions reach the rider's other phones, and
   /// the local table holding this phone's tombstones for each.
   static const _deletionTables = {
+    'bikes': 'deleted_bikes',
     'rides': 'deleted_rides',
     'maintenance': 'deleted_maintenance_logs',
     'fuelLogs': 'deleted_fuel_logs',
@@ -176,6 +180,45 @@ class CloudRepository {
     await _deletedRowsRef(uid).set(out, SetOptions(merge: true));
   }
 
+  /// Tells the other phones about the rows deleted here before build 54, which
+  /// were marked synced without telling them. Rides go in a list of their own:
+  /// see [RideDao.deleteWithTombstone]'s `keepTotals`. Safe to repeat.
+  Future<void> publishOldDeletions(String uid) async {
+    final db = await DatabaseHelper.instance.database;
+    final bikesGone = [
+      for (final r in await db.query('deleted_bikes', columns: ['deleted_at']))
+        DateTime.parse(r['deleted_at'] as String),
+    ];
+    final out = <String, Map<String, Object?>>{};
+    for (final MapEntry(key: collection, value: table)
+        in _deletionTables.entries) {
+      // The other phone may hold the only copy left of such a bike.
+      if (collection == 'bikes') continue;
+      final rows = await db.query(table,
+          columns: ['id', 'deleted_at'],
+          where: 'synced = 1 AND (user_id = ? OR user_id IS NULL)',
+          whereArgs: [uid]);
+      // Fill-ups that went with a deleted bike: it stays on the other phones,
+      // and so does its fuel history. Older builds stamped the two apart.
+      bool wentWithBike(Object? at) =>
+          collection == FuelLogModel.collection &&
+          bikesGone.any((b) =>
+              b.difference(DateTime.parse('$at')).abs() <
+              const Duration(seconds: 5));
+      final ids = {
+        for (final r in rows)
+          if (!wentWithBike(r['deleted_at']))
+            r['id'] as String: DatabaseHelper.toUtcIso(r['deleted_at']),
+      };
+      if (ids.isEmpty) continue;
+      out[collection == 'rides' ? _oldRides : collection] = ids;
+    }
+    if (out.isEmpty) return;
+    await _deletedRowsRef(uid).set(out, SetOptions(merge: true));
+  }
+
+  static const _oldRides = 'oldRides';
+
   /// Lists ride [id] as deleted. When the cloud bike is a newer edit than
   /// this phone's, its total still counts the ride and is about to replace
   /// the one here, so the ride comes off the cloud bike too, in the same
@@ -185,8 +228,10 @@ class CloudRepository {
     final db = await DatabaseHelper.instance.database;
     final user = _firestore.collection('users').doc(uid);
     await _firestore.runTransaction((tx) async {
-      final listed = (await tx.get(_deletedRowsRef(uid))).data()?['rides'];
-      if (listed is Map && listed.containsKey(id)) return;
+      final all = (await tx.get(_deletedRowsRef(uid))).data();
+      for (final listed in [all?['rides'], all?[_oldRides]]) {
+        if (listed is Map && listed.containsKey(id)) return;
+      }
       final ride = (await tx.get(user.collection('rides').doc(id))).data();
       if (ride?['status'] == 'completed' && ride?['bike_id'] is String) {
         final mine = await db.query('bikes',
@@ -221,7 +266,7 @@ class CloudRepository {
     });
   }
 
-  /// Removes the rides, service logs and fill-ups the rider deleted on
+  /// Removes the bikes, rides, service logs and fill-ups the rider deleted on
   /// another phone. The bike's cloud copy already carries a ride's
   /// subtraction; [RideDao.deleteWithTombstone] repeats it only on a bike row
   /// that is about to overwrite that copy. A row edited after the deletion
@@ -251,8 +296,16 @@ class CloudRepository {
         };
       }
 
-      final rides = await gone(
-          'rides', 'rides', "user_id = ? AND status IN ('completed', 'crash')");
+      // Bikes first, with everything of theirs still as the rider left it.
+      final bikesChanged = await _applyBikeDeletions(uid, data['bikes']);
+
+      const finished = "user_id = ? AND status IN ('completed', 'crash')";
+      final oldRides = await gone(_oldRides, 'rides', finished);
+      for (final MapEntry(key: id, value: at) in oldRides.entries) {
+        await _rideDao.deleteWithTombstone(id,
+            userId: uid, deletedElsewhereAt: at, keepTotals: true);
+      }
+      final rides = await gone('rides', 'rides', finished);
       for (final MapEntry(key: id, value: at) in rides.entries) {
         await _rideDao.deleteWithTombstone(id,
             userId: uid, deletedElsewhereAt: at);
@@ -267,13 +320,48 @@ class CloudRepository {
         await FuelLogDao()
             .deleteWithTombstone([id], userId: uid, deletedElsewhereAt: at);
       }
-      return rides.isNotEmpty || logs.isNotEmpty || fuel.isNotEmpty;
+      return bikesChanged ||
+          oldRides.isNotEmpty ||
+          rides.isNotEmpty ||
+          logs.isNotEmpty ||
+          fuel.isNotEmpty;
     } catch (e) {
       if (isQuotaError(e)) rethrow;
       pullIncomplete = true;
       debugPrint('[CloudRepository] deletions pull skipped: $e');
       return false;
     }
+  }
+
+  /// Deletes the bikes in [listed] (`{id: deleted_at}`) from this phone, with
+  /// their rides and logs. A bike with something newer here stays: its cloud
+  /// copies are uploaded again and it comes off the list, so that is decided
+  /// once.
+  Future<bool> _applyBikeDeletions(String uid, Object? listed) async {
+    if (listed is! Map || listed.isEmpty) return false;
+    final db = await DatabaseHelper.instance.database;
+    final mine = await db.query('bikes',
+        columns: ['id'], where: 'user_id = ?', whereArgs: [uid]);
+    var removed = false;
+    for (final row in mine) {
+      final id = row['id'] as String;
+      final at = listed[id];
+      if (at is! String || DateTime.tryParse(at) == null) continue;
+      if (await _bikeDao.hasNewsSince(id, at)) {
+        await _bikeDao.requeueUpload(id);
+        // Sends the maintenance settings again too.
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(MaintenanceSettingsSync.backfilledPrefKey(uid));
+        await _deletedRowsRef(uid).set({
+          'bikes': {id: FieldValue.delete()}
+        }, SetOptions(merge: true));
+        continue;
+      }
+      await _bikeDao.delete(id, deletedElsewhereAt: at);
+      removed = true;
+    }
+    if (removed) await _bikeDao.ensureActiveBike(uid);
+    return removed;
   }
 
   /// The child listings of a remote delete. A plain `.get()` on a "connected
@@ -1020,11 +1108,40 @@ class CloudRepository {
   /// spend a read on it.
   final Set<String> _settingsChecked = {};
 
+  /// Maintenance settings changed on another phone since [since]. Server only:
+  /// a cached copy could undo a change this phone has just uploaded.
+  Future<PullResult> downloadChangedMaintenanceSettings(String uid,
+          {DateTime? since}) =>
+      MaintenanceSettingsSync.exclusive(() async {
+        final snap = await _firestore
+            .collection('users')
+            .doc(uid)
+            .collection(MaintenanceSettingsSync.collection)
+            .where('updatedAt',
+                isGreaterThan: Timestamp.fromDate(
+                    since ?? PullWatermark.floorForUnstamped))
+            .get(_serverOnly);
+        var pulledAny = false;
+        DateTime? newest;
+        for (final doc in snap.docs) {
+          final data = doc.data();
+          final bikeId = MaintenanceSettingsSync.bikeIdOf(doc.id);
+          if (bikeId == null) continue;
+          if (await MaintenanceSettingsSync.applyDownloaded(bikeId, data)) {
+            pulledAny = true;
+          }
+          if (data['updatedAt'] case final Timestamp at
+              when newest == null || at.toDate().isAfter(newest)) {
+            newest = at.toDate();
+          }
+        }
+        return (pulledAny: pulledAny, maxSyncedAt: newest);
+      });
+
   /// Restores maintenance settings (tracked checks + running costs) for
-  /// owned bikes that have none locally — the reinstall / new-device case
-  /// (issues §88.2). Only fills empty tables, never overwrites a local row;
-  /// see [MaintenanceSettingsSync]. Must run after [downloadBikes], since a
-  /// settings row can't exist without its bike.
+  /// owned bikes that have none locally: a reinstall (issues §88.2), or a
+  /// bike that arrived after its settings did. Must run after
+  /// [downloadBikes], since a settings row can't exist without its bike.
   ///
   /// Returns true if anything was written locally.
   Future<bool> downloadMaintenanceSettings(String uid) async {
@@ -1034,13 +1151,16 @@ class CloudRepository {
       final key = '$uid/$bikeId';
       if (_settingsChecked.contains(key)) continue;
       try {
-        final snap =
-            await MaintenanceSettingsSync.docRef(_firestore, uid, bikeId).get();
-        final data = snap.data();
-        if (data != null &&
-            await MaintenanceSettingsSync.applyDownloaded(bikeId, data)) {
-          pulledAny = true;
-        }
+        await MaintenanceSettingsSync.exclusive(() async {
+          final data =
+              (await MaintenanceSettingsSync.docRef(_firestore, uid, bikeId)
+                      .get(_serverOnly))
+                  .data();
+          if (data != null &&
+              await MaintenanceSettingsSync.applyDownloaded(bikeId, data)) {
+            pulledAny = true;
+          }
+        });
         _settingsChecked.add(key);
       } catch (e) {
         // Left unmarked, so the next cycle tries again.
@@ -1141,6 +1261,9 @@ class CloudRepository {
         .delete();
   }
 
+  DocumentReference _rideLinkRef(String rideId) =>
+      _firestore.collection(RideLinkRepository.collection).doc(rideId);
+
   /// Deletes a ride's remote copy and its `track` chunks (§90.C10). Same
   /// best-effort contract as [deleteBikeRemote]: the caller marks the
   /// tombstone synced only when this returns, so an offline delete retries.
@@ -1150,6 +1273,7 @@ class CloudRepository {
     final track = await rideRef.collection('track').get(_serverOnly);
     await _deleteInChunks([
       ...track.docs.map((d) => d.reference),
+      _rideLinkRef(rideId),
       rideRef,
     ]);
   }

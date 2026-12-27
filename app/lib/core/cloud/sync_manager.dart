@@ -461,6 +461,8 @@ class SyncManager {
       // deleting that ride here takes its distance off again.
       if ((bikesChanged || !skipDownloads) &&
           await _cloudRepository.applyRemoteDeletions(uid)) {
+        _ref?.invalidate(garageProvider);
+        _ref?.invalidate(allBikesProvider);
         _ref?.invalidate(maintenanceProvider);
         _ref?.invalidate(fuelLogsProvider);
         _ref?.invalidate(userFuelLogsProvider);
@@ -507,7 +509,16 @@ class SyncManager {
           _ref?.invalidate(bikeNotesProvider);
         }
         // After downloadBikes: a settings row needs its bike to exist.
-        if (await _cloudRepository.downloadMaintenanceSettings(uid)) {
+        final settingsChanged = await _pull(
+          uid,
+          'maintenanceSettings',
+          () async =>
+              (await MaintenanceSettingsSync.bikesWithSettings(uid)).isNotEmpty,
+          ({DateTime? since}) => _cloudRepository
+              .downloadChangedMaintenanceSettings(uid, since: since),
+        );
+        if (await _cloudRepository.downloadMaintenanceSettings(uid) ||
+            settingsChanged) {
           _ref?.invalidate(maintenanceConfigProvider);
           _ref?.invalidate(isMaintenanceCustomizedProvider);
           _ref?.invalidate(bikeRunningCostProvider);
@@ -599,23 +610,13 @@ class SyncManager {
       // download half of this sync would happily pull them back. Removing
       // them first means one sync cycle fully settles a deletion instead of
       // fighting itself.
-      for (final bikeId in await BikeDao().pendingRemoteDeletions(uid)) {
-        try {
-          await _cloudRepository.deleteBikeRemote(uid, bikeId);
-          await BikeDao().markDeletionSynced(bikeId);
-        } catch (e) {
-          // Offline or permission hiccup — leave the tombstone unsynced and
-          // retry next cycle. The local tombstone keeps the bike deleted in
-          // the meantime, so the rider never sees it come back.
-          debugPrint('[SyncManager] remote bike delete failed for $bikeId: $e');
-        }
-      }
-
+      var bikeDeletes = await BikeDao().pendingRemoteDeletions(uid);
       var rideDeletes = await RideDao().pendingRemoteDeletions(uid);
       var logDeletes = await MaintenanceDao().pendingRemoteDeletions(uid);
       var fuelDeletes = await FuelLogDao().pendingRemoteDeletions(uid);
       try {
         await _cloudRepository.publishDeletions(uid, {
+          'bikes': bikeDeletes,
           'rides': rideDeletes,
           'maintenance': logDeletes,
           'fuelLogs': await FuelLogDao().withoutDeletedBikes(fuelDeletes),
@@ -627,8 +628,22 @@ class SyncManager {
             where: 'sync.publishDeletions', onceKey: 'publishDeletions');
         // Nor may a bike's lower total go ahead of the ride it lost.
         if (rideDeletes.isNotEmpty) unsyncedBikes.clear();
-        rideDeletes = logDeletes = fuelDeletes = const [];
+        bikeDeletes = rideDeletes = logDeletes = fuelDeletes = const [];
       }
+
+      for (final bikeId in bikeDeletes) {
+        try {
+          await _cloudRepository.deleteBikeRemote(uid, bikeId);
+          await BikeDao().markDeletionSynced(bikeId);
+        } catch (e) {
+          // Offline or permission hiccup — leave the tombstone unsynced and
+          // retry next cycle. The local tombstone keeps the bike deleted in
+          // the meantime, so the rider never sees it come back.
+          debugPrint('[SyncManager] remote bike delete failed for $bikeId: $e');
+        }
+      }
+
+      await _publishOldDeletionsOnce(uid);
 
       // Same for rides deleted on this device (§90.C10) — a discarded crash
       // ride, uploaded the moment crash detection fired, would otherwise
@@ -740,6 +755,20 @@ class SyncManager {
       await prefs.setBool(key, true);
     } catch (e) {
       debugPrint('[SyncManager] maintenance settings backfill skipped: $e');
+    }
+  }
+
+  /// See [CloudRepository.publishOldDeletions]. Retried until it gets through.
+  Future<void> _publishOldDeletionsOnce(String uid) async {
+    final flag = 'old_deletions_published_$uid';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(flag) == true) return;
+      await _cloudRepository.publishOldDeletions(uid);
+      await prefs.setBool(flag, true);
+    } catch (e, stack) {
+      reportSilently(e, stack,
+          where: 'sync.publishOldDeletions', onceKey: 'publishOldDeletions');
     }
   }
 

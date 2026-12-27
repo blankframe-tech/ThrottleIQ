@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:throttleiq/core/cloud/maintenance_settings_sync.dart';
 import 'package:throttleiq/core/database/daos/maintenance_dao.dart';
+import 'package:throttleiq/core/cloud/outbox_service.dart';
+import 'package:throttleiq/core/database/daos/outbox_dao.dart';
 import 'package:throttleiq/core/database/database_helper.dart';
 import 'package:throttleiq/features/auth/presentation/providers/auth_provider.dart';
 import 'package:throttleiq/features/maintenance/domain/calculators/riding_conditions.dart';
@@ -297,6 +299,12 @@ void main() {
     final payload = await MaintenanceSettingsSync.buildPayload('b1');
     expect(payload!.containsKey('profile'), isFalse,
         reason: 'a placeholder profile must not overwrite the cloud one');
+
+    // Still waiting to upload, as it is for a signed-in rider.
+    await OutboxDao().enqueue(
+        id: 'maintenance-settings:b1',
+        kind: OutboxKind.maintenanceSettings,
+        payload: {'uid': 'u1', 'bikeId': 'b1'});
 
     expect(await MaintenanceSettingsSync.applyDownloaded('b1', cloud), isTrue);
     final profile = (await db.query('bike_maintenance_profiles')).single;

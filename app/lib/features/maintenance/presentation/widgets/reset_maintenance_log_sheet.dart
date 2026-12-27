@@ -8,6 +8,7 @@ import '../../../garage/presentation/providers/garage_provider.dart';
 import '../../domain/calculators/maintenance_forecast.dart';
 import '../../domain/entities/maintenance_entity.dart';
 import '../providers/maintenance_provider.dart';
+import 'maintenance_format.dart';
 import 'edit_maintenance_check_sheet.dart' show iconForServiceType;
 import '../../../../core/i18n/l10n_context.dart';
 import '../service_type_l10n.dart';
@@ -274,7 +275,7 @@ class _ResetMaintenanceLogSheetState
   }
 }
 
-class _ResetItemTile extends StatelessWidget {
+class _ResetItemTile extends ConsumerWidget {
   final CheckForecast reminder;
   final bool selected;
   final VoidCallback onTap;
@@ -286,7 +287,8 @@ class _ResetItemTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final imperial = ref.watch(maintenanceImperialProvider);
     final (tone, statusColor, label) = switch (reminder.status) {
       ReminderStatus.overdue => (
           PillTone.overdue,
@@ -359,7 +361,9 @@ class _ResetItemTile extends StatelessWidget {
                     Text(
                       reminder.kmSince != null
                           ? context.l10n.lastDoneKmAgo(
-                              reminder.kmSince!.toStringAsFixed(0))
+                              inRiderUnit(reminder.kmSince!, imperial)
+                                  .toStringAsFixed(0),
+                              distanceUnitLabel(context.l10n, imperial))
                           : context.l10n.noPreviousServiceRecorded,
                       style: TextStyle(
                           fontSize: 11, color: context.palette.textTertiary),

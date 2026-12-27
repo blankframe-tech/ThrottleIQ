@@ -2716,9 +2716,15 @@
   "@serviceInterval": {
     "description": "EditorialLabel in edit_maintenance_check_sheet."
   },
-  "intervalDistanceKm": "Interval Distance (km)",
+  "intervalDistanceKm": "Interval Distance ({unit})",
   "@intervalDistanceKm": {
-    "description": "LabelText in edit_maintenance_check_sheet."
+    "description": "LabelText in edit_maintenance_check_sheet.",
+    "placeholders": {
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
   },
   "enterPositiveNumber": "Enter a positive number",
   "@enterPositiveNumber": {
@@ -2897,12 +2903,16 @@
   "@selectItemsReset": {
     "description": "Text in reset_maintenance_log_sheet."
   },
-  "lastDoneKmAgo": "Last done {kmSinceService} km ago",
+  "lastDoneKmAgo": "Last done {kmSinceService} {unit} ago",
   "@lastDoneKmAgo": {
     "description": "Text in reset_maintenance_log_sheet.",
     "placeholders": {
       "kmSinceService": {
         "type": "Object"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
       }
     }
   },
@@ -7750,15 +7760,19 @@
   "@oilGradeFull": {
     "description": "Maintenance redesign (issues \u00a795)."
   },
-  "oilGradeInterval": "Change about every {km} km or {days} days",
+  "oilGradeInterval": "Change about every {km} {unit} or {days} days",
   "@oilGradeInterval": {
-    "description": "Maintenance redesign (issues \u00a795).",
+    "description": "Maintenance redesign (issues §95).",
     "placeholders": {
       "km": {
         "type": "String"
       },
       "days": {
         "type": "int"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
       }
     }
   },
@@ -7766,15 +7780,19 @@
   "@oilGradeMineral": {
     "description": "Maintenance redesign (issues \u00a795)."
   },
-  "oilGradeNextChange": "Next oil change set to {km} km or {days} days",
+  "oilGradeNextChange": "Next oil change set to {km} {unit} or {days} days",
   "@oilGradeNextChange": {
-    "description": "Maintenance redesign (issues \u00a795).",
+    "description": "Maintenance redesign (issues §95).",
     "placeholders": {
       "km": {
         "type": "String"
       },
       "days": {
         "type": "int"
+      },
+      "unit": {
+        "type": "String",
+        "example": "km"
       }
     }
   },
@@ -8338,9 +8356,15 @@
   "@warnDaysBefore": {
     "description": "Maintenance redesign (issues \u00a795)."
   },
-  "warnKmBefore": "Km before",
+  "warnKmBefore": "{unit} before",
   "@warnKmBefore": {
-    "description": "Maintenance redesign (issues \u00a795)."
+    "description": "Maintenance redesign (issues §95).",
+    "placeholders": {
+      "unit": {
+        "type": "String",
+        "example": "km"
+      }
+    }
   },
   "whatWasDone": "What was done",
   "@whatWasDone": {
@@ -11168,5 +11192,9 @@
   "checkHintOther": "e.g. Brand, specs, part numbers, manufacture dates, notes...",
   "@checkHintOther": {"description": "pre-launch audit 2026-12-22"},
   "placeAddedOnRideMap": "Speed camera added. It shows on the ride map.",
-  "@placeAddedOnRideMap": {"description": "pre-launch audit 2026-12-22"}
+  "@placeAddedOnRideMap": {"description": "pre-launch audit 2026-12-22"},
+  "rideShareText": "See this ride on ThrottleIQ: {link}",
+  "@rideShareText": {"description": "Message sent with a shared ride picture. {link} opens the ride.", "placeholders": {"link": {"type": "String"}}},
+  "rideCardScanHint": "Scan to see this ride",
+  "@rideCardScanHint": {"description": "Beside the QR code on a shared ride picture. Short."}
 }

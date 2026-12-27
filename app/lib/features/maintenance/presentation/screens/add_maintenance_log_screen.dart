@@ -26,7 +26,7 @@ import '../widgets/edit_maintenance_check_sheet.dart' show iconForServiceType;
 import '../widgets/forecast_text.dart';
 import '../../../../core/utils/parse_localized_number.dart';
 import '../../../../core/utils/image_pick.dart';
-import '../widgets/maintenance_format.dart' show groupThousands, kmToMi;
+import '../widgets/maintenance_format.dart';
 
 /// "Log a visit": one entry per trip to the mechanic, however many jobs were
 /// done (proposal: "the visit is the unit, not the item"). Everything is
@@ -640,8 +640,10 @@ class _AddMaintenanceLogScreenState
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
                         l10n.oilGradeNextChange(
-                            _oilGrade!.schedule.km.toStringAsFixed(0),
-                            _oilGrade!.schedule.days ?? 0),
+                            _toDisplay(_oilGrade!.schedule.km)
+                                .toStringAsFixed(0),
+                            _oilGrade!.schedule.days ?? 0,
+                            distanceUnitLabel(l10n, _imperial)),
                         style: TextStyle(
                             fontSize: 11.5,
                             color: context.palette.textSecondary),

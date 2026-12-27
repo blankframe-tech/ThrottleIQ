@@ -2008,7 +2008,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get serviceInterval => 'Interval Servis';
 
   @override
-  String get intervalDistanceKm => 'Jarak Interval (km)';
+  String intervalDistanceKm(String unit) {
+    return 'Jarak Interval ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'Masukkan angka positif';
@@ -2123,8 +2125,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get selectItemsReset => 'Pilih item yang mau direset';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'Terakhir $kmSinceService km lalu';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'Terakhir $kmSinceService $unit lalu';
   }
 
   @override
@@ -5536,16 +5538,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get oilGradeFull => 'Full synthetic';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'Ganti sekitar tiap $km km atau $days hari';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'Ganti sekitar tiap $km $unit atau $days hari';
   }
 
   @override
   String get oilGradeMineral => 'Mineral';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'Ganti oli berikutnya diatur ke $km km atau $days hari';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'Ganti oli berikutnya diatur ke $km $unit atau $days hari';
   }
 
   @override
@@ -5965,7 +5967,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get warnDaysBefore => 'Berapa hari sebelum';
 
   @override
-  String get warnKmBefore => 'Berapa km sebelum';
+  String warnKmBefore(String unit) {
+    return 'Berapa $unit sebelum';
+  }
 
   @override
   String get whatWasDone => 'Yang dikerjakan';
@@ -8452,4 +8456,12 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Kamera kecepatan ditambahkan. Muncul di peta ride.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Lihat ride ini di ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Pindai untuk melihat ride ini';
 }

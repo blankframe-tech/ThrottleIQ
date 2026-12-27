@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A ride on ThrottleIQ</title>
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ThrottleIQ">
+  <meta property="og:title" content="A ride on ThrottleIQ">
+  <meta property="og:description" content="See the route shape, distance and riding score. রাইডের রুট, দূরত্ব আর স্কোর দেখুন।">
+  <meta property="og:image" content="https://www.blankframe.tech/throttle-iq/assets/feature_graphic.png">
+  <link rel="icon" href="/icon-dark.svg" type="image/svg+xml">
+  <!-- Where a shared ride link lands when the app doesn't open it. Shows
+       rideLinks/{id}, written by RideLinkRepository in the app. -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"
+          integrity="sha384-BkEIW/B4JV9w6pRfBRgZtAcYDk5goH1nUI49rLo8s5PSHgTfgxWBczRVJx+fv5kP" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-check-compat.js"
+          integrity="sha384-HTm9DHQcJ0avSI5BWVmeKtm3+YULHbl/wgtLQaMGgYEZLQ8cINY+UF+ZsliUaBvK" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"
+          integrity="sha384-LF74FIj8PQKxRVken52qSHntBSVEC6b05H04maSVJibifVGmWz9Ajc23WjrRVSCX" crossorigin="anonymous"></script>
+  <script src="/live-viewer-i18n.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #090B0E; color: #F3F5F8; line-height: 1.5; padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Helvetica, Arial, sans-serif; }
+    main { max-width: 440px; margin: 0 auto; }
+    [hidden] { display: none !important; }
+    .card { background: #13171E; border: 1px solid #262F3D; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    h1 { font-size: 22px; }
+    p, .label { color: #9BA6B5; font-size: 14px; }
+    svg { display: block; width: 100%; height: 260px; margin: 16px 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 12px; }
+    .value { font-size: 20px; font-weight: 700; }
+    .label { font-size: 12px; }
+    .score { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px;
+      border: 1px solid #2F5E3A; border-radius: 12px; padding: 12px 16px; }
+    .score .value { font-size: 28px; color: #6FCF7F; }
+    .photo { display: block; width: 100%; border-radius: 16px; margin-bottom: 16px; }
+    .btn { display: block; padding: 14px 16px; border-radius: 12px; text-align: center; font-weight: 700;
+      text-decoration: none; margin-top: 12px; border: 1px solid #262F3D; color: #F3F5F8; }
+    .primary { background: #2563EB; border-color: #2563EB; color: #fff; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card" id="message" role="status"><h1 id="messageTitle">…</h1><p id="messageBody"></p></section>
+  <section class="card" id="ride" hidden>
+    <h1 data-tr>A ride on ThrottleIQ</h1>
+    <p id="date"></p>
+    <svg id="route" viewBox="-20 -20 1040 1040" aria-hidden="true"><polyline id="line" fill="none" stroke="#CCFF5A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="stats">
+      <div><div class="value" id="distance"></div><div class="label" data-tr>Distance</div></div>
+      <div><div class="value" id="time"></div><div class="label" id="timeLabel"></div></div>
+      <div><div class="value" id="speed"></div><div class="label" data-tr>Average speed</div></div>
+    </div>
+    <div class="score"><span data-tr>Riding score</span><span class="value" id="score"></span></div>
+  </section>
+  <div id="photos"></div>
+  <section class="card">
+    <h1 data-tr>Ride with ThrottleIQ</h1>
+    <p data-tr>Record your rides, share your location live, and keep your bike’s service history in one place. Free on Android.</p>
+    <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.bft.throttleiq&amp;referrer=utm_source%3Dride" data-tr>▶ Get it on Google Play</a>
+    <a class="btn" id="open" hidden data-tr>Open in ThrottleIQ</a>
+  </section>
+</main>
+<script src="/ride.js"></script>
+</body>
+</html>

@@ -2002,7 +2002,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get serviceInterval => 'सर्भिस अन्तराल';
 
   @override
-  String get intervalDistanceKm => 'अन्तरालको दूरी (km)';
+  String intervalDistanceKm(String unit) {
+    return 'अन्तरालको दूरी ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => '0 भन्दा ठूलो नम्बर हाल्नुहोस्';
@@ -2118,8 +2120,8 @@ class AppLocalizationsNe extends AppLocalizations {
   String get selectItemsReset => 'रिसेट गर्ने कुरा छान्नुहोस्';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return '$kmSinceService km अघि गरेको';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return '$kmSinceService $unit अघि गरेको';
   }
 
   @override
@@ -5539,16 +5541,16 @@ class AppLocalizationsNe extends AppLocalizations {
   String get oilGradeFull => 'फुल सिन्थेटिक';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'करिब हरेक $km km वा $days दिनमा फेर्नुहोस्';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'करिब हरेक $km $unit वा $days दिनमा फेर्नुहोस्';
   }
 
   @override
   String get oilGradeMineral => 'मिनरल';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'अर्को आयल चेन्ज $km km वा $days दिनमा राखियो';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'अर्को आयल चेन्ज $km $unit वा $days दिनमा राखियो';
   }
 
   @override
@@ -5966,7 +5968,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get warnDaysBefore => 'कति दिन अघि';
 
   @override
-  String get warnKmBefore => 'कति km अघि';
+  String warnKmBefore(String unit) {
+    return 'कति $unit अघि';
+  }
 
   @override
   String get whatWasDone => 'के-के गरियो';
@@ -8450,4 +8454,12 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'स्पिड क्यामेरा थपियो। राइडको म्यापमा देखिन्छ।';
+
+  @override
+  String rideShareText(String link) {
+    return 'यो राइड ThrottleIQ मा हेर्नुहोस्: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'राइड हेर्न स्क्यान गर्नुहोस्';
 }

@@ -2025,7 +2025,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get serviceInterval => 'Intervalle d\'entretien';
 
   @override
-  String get intervalDistanceKm => 'Intervalle (km)';
+  String intervalDistanceKm(String unit) {
+    return 'Intervalle ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'Entre un nombre positif';
@@ -2142,8 +2144,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get selectItemsReset => 'Choisis les éléments à remettre à zéro';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'Dernière fois il y a $kmSinceService km';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'Dernière fois il y a $kmSinceService $unit';
   }
 
   @override
@@ -5605,16 +5607,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get oilGradeFull => '100 % synthèse';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'À changer environ tous les $km km ou $days jours';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'À changer environ tous les $km $unit ou $days jours';
   }
 
   @override
   String get oilGradeMineral => 'Minérale';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'Prochaine vidange réglée à $km km ou $days jours';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'Prochaine vidange réglée à $km $unit ou $days jours';
   }
 
   @override
@@ -6041,7 +6043,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get warnDaysBefore => 'Jours avant';
 
   @override
-  String get warnKmBefore => 'Km avant';
+  String warnKmBefore(String unit) {
+    return '$unit avant';
+  }
 
   @override
   String get whatWasDone => 'Ce qui a été fait';
@@ -8554,4 +8558,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'Radar ajouté. Il s\'affiche sur la carte du trajet.';
+
+  @override
+  String rideShareText(String link) {
+    return 'Regarde ce trajet sur ThrottleIQ : $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'Scanne pour voir ce trajet';
 }

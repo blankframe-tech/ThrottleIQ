@@ -57,6 +57,7 @@ import '../../features/simple/presentation/providers/simple_bike_provider.dart';
 import '../../features/chat/presentation/screens/chat_list_screen.dart';
 import '../../features/chat/presentation/screens/chat_room_screen.dart';
 import '../../features/profile/domain/entities/user_profile_entity.dart';
+import '../../features/social/presentation/screens/ride_link_screen.dart';
 import '../../features/social/presentation/screens/shared_ride_detail_screen.dart';
 import '../../features/social/domain/entities/shared_ride_entity.dart';
 import '../../features/social/presentation/screens/all_people_screen.dart';
@@ -284,6 +285,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Opened from the Stats "All rides" button, on top of the current
       // screen — same full-screen no-shell treatment as /ride/summary.
       GoRoute(path: '/rides/all', builder: (_, __) => const AllRidesScreen()),
+      GoRoute(
+        path: '/rides/link/:rideId',
+        builder: (_, state) =>
+            RideLinkScreen(rideId: state.pathParameters['rideId']!),
+      ),
       GoRoute(
         path: '/rides/shared/:rideId',
         builder: (_, state) => SharedRideDetailScreen(

@@ -23,12 +23,14 @@ import '../../../../shared/widgets/editorial.dart';
 import '../../../../shared/widgets/riding_score_badge.dart';
 import '../../../maintenance/presentation/providers/maintenance_provider.dart'
     show maintenanceImperialProvider;
+import '../../../social/data/repositories/ride_link_repository.dart';
 import '../../../social/domain/utilities/privacy_zone_clipper.dart';
 import '../../../social/domain/utilities/privacy_zone_salt.dart';
+import '../../../social/domain/utilities/ride_link.dart';
 import '../../domain/entities/ride_entity.dart';
 
-/// The ride image's QR and share text: the install page, tagged so installs
-/// from shared rides can be counted.
+/// Stands in for the ride's own link when that could not be saved: the
+/// install page, tagged so installs from shared rides can be counted.
 const String kRideImageInstallUrl =
     'https://www.blankframe.tech/throttle-iq/install/?c=ride';
 
@@ -89,6 +91,7 @@ class _RideImageSheetState extends ConsumerState<RideImageSheet> {
   final GlobalKey _cardKey = GlobalKey();
   final GlobalKey _shareButtonKey = GlobalKey();
   bool _sharing = false;
+  late String _link = buildRideLink(widget.ride.id);
 
   Future<void> _share() async {
     if (_sharing) return;
@@ -97,6 +100,17 @@ class _RideImageSheetState extends ConsumerState<RideImageSheet> {
     final navigator = Navigator.of(context);
     setState(() => _sharing = true);
     try {
+      try {
+        await ref
+            .read(rideLinkRepositoryProvider)
+            .save(widget.ride, route: await widget.route, score: widget.score);
+      } catch (e, st) {
+        // The picture still goes out, with a link that works.
+        reportSilently(e, st, where: 'rideImage.link');
+        if (!mounted) return;
+        setState(() => _link = kRideImageInstallUrl);
+        await WidgetsBinding.instance.endOfFrame;
+      }
       final boundary =
           _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) throw StateError('ride card not laid out');
@@ -117,7 +131,9 @@ class _RideImageSheetState extends ConsumerState<RideImageSheet> {
       }
       final result = await Share.shareXFiles(
         [XFile(file.path, mimeType: 'image/png')],
-        text: l10n.statsShareGetApp(kRideImageInstallUrl),
+        text: _link == kRideImageInstallUrl
+            ? l10n.statsShareGetApp(_link)
+            : l10n.rideShareText(_link),
         sharePositionOrigin: origin,
       );
       if (result.status != ShareResultStatus.dismissed) {
@@ -163,11 +179,12 @@ class _RideImageSheetState extends ConsumerState<RideImageSheet> {
                     child: MediaQuery(
                       data: MediaQuery.of(context)
                           .copyWith(textScaler: TextScaler.noScaling),
-                      child: _RideCard(
+                      child: RideCard(
                         ride: widget.ride,
                         route: snapshot.data ?? const [],
                         score: widget.score,
                         imperial: imperial,
+                        link: _link,
                       ),
                     ),
                   ),
@@ -190,17 +207,21 @@ class _RideImageSheetState extends ConsumerState<RideImageSheet> {
   }
 }
 
-class _RideCard extends StatelessWidget {
+/// The ride picture. [link] is what its QR opens; null leaves the QR out.
+class RideCard extends StatelessWidget {
   final RideEntity ride;
   final List<LatLng> route;
   final int score;
   final bool imperial;
+  final String? link;
 
-  const _RideCard({
+  const RideCard({
+    super.key,
     required this.ride,
     required this.route,
     required this.score,
     required this.imperial,
+    required this.link,
   });
 
   @override
@@ -246,22 +267,27 @@ class _RideCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           RidingScoreBadge(score: score),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              QrImageView(
-                data: kRideImageInstallUrl,
-                size: 76,
-                backgroundColor: Colors.white,
-                padding: const EdgeInsets.all(5),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text('blankframe.tech/throttle-iq/\ninstall/?c=ride',
-                    style: TextStyle(fontSize: 12, color: p.textSecondary)),
-              ),
-            ],
-          ),
+          if (link case final link?) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                QrImageView(
+                  data: link,
+                  size: 76,
+                  backgroundColor: Colors.white,
+                  padding: const EdgeInsets.all(5),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                      link == kRideImageInstallUrl
+                          ? 'blankframe.tech/throttle-iq/\ninstall/?c=ride'
+                          : l10n.rideCardScanHint,
+                      style: TextStyle(fontSize: 12, color: p.textSecondary)),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

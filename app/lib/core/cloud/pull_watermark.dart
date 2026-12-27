@@ -35,7 +35,8 @@ class PullWatermark {
     'rides',
     'maintenance',
     'fuelLogs',
-    'bikeNotes'
+    'bikeNotes',
+    'maintenanceSettings',
   ];
 
   static String key(String uid, String collection) =>

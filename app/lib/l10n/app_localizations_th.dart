@@ -1990,7 +1990,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get serviceInterval => 'รอบเซอร์วิส';
 
   @override
-  String get intervalDistanceKm => 'ระยะของรอบ (km)';
+  String intervalDistanceKm(String unit) {
+    return 'ระยะของรอบ ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'ใส่ตัวเลขที่มากกว่า 0';
@@ -2106,8 +2108,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get selectItemsReset => 'เลือกรายการที่จะรีเซ็ต';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'ทำล่าสุดเมื่อ $kmSinceService km ก่อน';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'ทำล่าสุดเมื่อ $kmSinceService $unit ก่อน';
   }
 
   @override
@@ -5484,16 +5486,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get oilGradeFull => 'สังเคราะห์แท้';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'เปลี่ยนทุก $km km หรือ $days วันโดยประมาณ';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'เปลี่ยนทุก $km $unit หรือ $days วันโดยประมาณ';
   }
 
   @override
   String get oilGradeMineral => 'น้ำมันแร่';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'ตั้งเปลี่ยนน้ำมันเครื่องครั้งถัดไปที่ $km km หรือ $days วัน';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'ตั้งเปลี่ยนน้ำมันเครื่องครั้งถัดไปที่ $km $unit หรือ $days วัน';
   }
 
   @override
@@ -5909,7 +5911,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get warnDaysBefore => 'กี่วันก่อน';
 
   @override
-  String get warnKmBefore => 'กี่ km ก่อน';
+  String warnKmBefore(String unit) {
+    return 'กี่ $unit ก่อน';
+  }
 
   @override
   String get whatWasDone => 'ทำอะไรไปบ้าง';
@@ -8371,4 +8375,12 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'เพิ่มกล้องจับความเร็วแล้ว จะแสดงบนแผนที่ทริป';
+
+  @override
+  String rideShareText(String link) {
+    return 'ดูทริปนี้บน ThrottleIQ: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'สแกนเพื่อดูทริปนี้';
 }

@@ -10,6 +10,17 @@ const double kmToMi = 0.621371;
 double inRiderUnit(double metric, bool imperial) =>
     imperial ? metric * kmToMi : metric;
 
+/// The km behind a distance the rider typed in their own unit. A field left at
+/// the rounded miles it was filled with keeps its exact [original] km, so
+/// saving a form unchanged never moves an interval.
+double typedToKm(double typed, bool imperial, {double? original}) {
+  if (!imperial) return typed;
+  if (original != null && typed == (original * kmToMi).roundToDouble()) {
+    return original;
+  }
+  return typed / kmToMi;
+}
+
 /// "km" or "mi" in the app's language.
 String distanceUnitLabel(AppLocalizations l10n, bool imperial) =>
     imperial ? l10n.unitMi : l10n.distanceStatLabel;

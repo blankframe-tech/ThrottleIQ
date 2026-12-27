@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -24,8 +27,12 @@ import '../database/database_helper.dart';
 /// queued on every local save; the delivery reads SQLite at delivery time, so
 /// a queue of edits collapses into one write of the latest state.
 ///
-/// **Download** only fills what is missing locally, per table, and never
-/// overwrites a local row — same rule as bikes and maintenance logs.
+/// **Two phones:** each check, each paper, the profile and the running cost
+/// is one item. `maintenance_settings_base` keeps the items this phone and the
+/// cloud last agreed on, so either side's change is told apart from the
+/// other's: only the side that changed an item decides it, and an item gone
+/// from one side since then was removed there. Changed on both, the phone that
+/// uploads last wins.
 class MaintenanceSettingsSync {
   MaintenanceSettingsSync._();
 
@@ -33,6 +40,9 @@ class MaintenanceSettingsSync {
   static const String _docPrefix = 'maintenanceSettings_';
 
   static String docId(String bikeId) => '$_docPrefix$bikeId';
+
+  static String? bikeIdOf(String docId) =>
+      docId.startsWith(_docPrefix) ? docId.substring(_docPrefix.length) : null;
 
   /// Set once the sync has queued every bike's settings for this rider.
   static String backfilledPrefKey(String uid) =>
@@ -82,8 +92,9 @@ class MaintenanceSettingsSync {
   /// where the rider edits one setting before the restore has run, the
   /// other table's cloud copy isn't wiped by an absence that only means
   /// "not downloaded yet".
-  static Future<Map<String, dynamic>?> buildPayload(String bikeId) async {
-    final db = await DatabaseHelper.instance.database;
+  static Future<Map<String, dynamic>?> buildPayload(String bikeId,
+      [DatabaseExecutor? executor]) async {
+    final db = executor ?? await DatabaseHelper.instance.database;
     final configs = await db.query(
       'bike_maintenance_configs',
       where: 'bike_id = ?',
@@ -148,31 +159,193 @@ class MaintenanceSettingsSync {
     };
   }
 
-  /// [payload] (from [buildPayload]) plus the checks and papers only the
-  /// [cloud] copy has. Firestore replaces a list whole, so sending just this
-  /// phone's rows dropped what the rider added on another phone. A row both
-  /// have keeps this phone's values. [removed] is the check or paper the rider
-  /// just deleted here, the one row that must not be kept.
-  static Map<String, dynamic> mergeWithCloud(
-    Map<String, dynamic> payload,
-    Map<String, dynamic>? cloud, {
-    String? removed,
-  }) {
-    final out = Map<String, dynamic>.from(payload);
-    const keys = {'configs': 'service_type', 'paperwork': 'kind'};
-    for (final MapEntry(key: field, value: key) in keys.entries) {
-      final local = payload[field];
-      final remote = cloud?[field];
-      if (local is! List || remote is! List) continue;
-      final have = {for (final row in local) (row as Map)[key], removed};
-      out[field] = [
-        ...local,
-        for (final row in remote)
-          if (row is Map && !have.contains(row[key])) row,
-      ];
+  static const _lists = {'configs': 'service_type', 'paperwork': 'kind'};
+
+  /// Written with `updatedAt` by builds that merge by item. An older build
+  /// moves only `updatedAt`, and rewrites every check with its own copy.
+  static const _mergedAt = 'mergedAt';
+
+  static Future<void> _tail = Future.value();
+
+  /// Runs [action] alone: a cloud copy read before an upload and applied after
+  /// it would undo the change just uploaded.
+  static Future<T> exclusive<T>(Future<T> Function() action) {
+    final result = _tail.then((_) => action());
+    _tail = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  /// [doc]'s settings by item. Null marks a row this build can't read. A
+  /// column missing from the doc stays missing: unknown, not empty.
+  static Map<String, Map<String, dynamic>?> _itemsOf(
+      Map<String, dynamic>? doc) {
+    Map<String, dynamic> known(Map raw, Map<String, dynamic> row) => {
+          for (final MapEntry(:key, :value) in row.entries)
+            if (raw.containsKey(key)) key: value,
+        };
+    final out = <String, Map<String, dynamic>?>{};
+    for (final MapEntry(key: field, value: key) in _lists.entries) {
+      final rows = doc?[field];
+      if (rows is! List) continue;
+      for (final raw in rows) {
+        if (raw is! Map || raw[key] is! String) continue;
+        final row = field == 'configs' ? _configRow(raw) : _paperRow(raw);
+        out['$field:${raw[key]}'] = row == null ? null : known(raw, row);
+      }
+    }
+    final profile = doc?['profile'];
+    if (profile is Map && profile['template_id'] is String) {
+      out['profile'] = {
+        for (final c in _profileColumns)
+          if (profile.containsKey(c) &&
+              (profile[c] != null || !_profileRequired.contains(c)))
+            c: profile[c],
+      };
+    }
+    final running = doc?['runningCost'];
+    if (running is Map) {
+      out['runningCost'] = known(running, {
+        for (final c in _runningColumns) c: _positiveOrNull(running[c]),
+      });
     }
     return out;
   }
+
+  static bool _same(Map<String, dynamic>? a, Map<String, dynamic>? b) =>
+      a == null || b == null
+          ? a == null && b == null
+          : a.keys.every((k) => !b.containsKey(k) || a[k] == b[k]);
+
+  /// What both sides should hold. Without a [base] (nothing agreed yet) every
+  /// item either side has is kept, and [localWins] decides the shared ones.
+  /// [stale]: the cloud copy is an older build's, so nothing it says about an
+  /// item this phone knows counts.
+  static Map<String, Map<String, dynamic>> _merge({
+    required Map<String, dynamic>? base,
+    required Map<String, Map<String, dynamic>?> local,
+    required Map<String, Map<String, dynamic>?> cloud,
+    required bool localWins,
+    bool stale = false,
+  }) {
+    final out = <String, Map<String, dynamic>>{};
+    for (final k in {...local.keys, ...cloud.keys}) {
+      final l = local[k];
+      final c = cloud[k];
+      final b = base?[k] as Map<String, dynamic>?;
+      final Map<String, dynamic>? pick;
+      if (c == null && cloud.containsKey(k)) {
+        pick = l;
+      } else if (base == null) {
+        pick = localWins ? l ?? c : c ?? l;
+      } else if (stale) {
+        pick = l ?? (b == null ? c : null);
+      } else if (!k.contains(':') && (l == null || c == null)) {
+        // The profile and running cost can't be removed, only not be here yet.
+        pick = l ?? c;
+      } else {
+        pick = _same(l, b) ? c : l;
+      }
+      if (pick != null) out[k] = pick;
+    }
+    return out;
+  }
+
+  static bool _isStale(Map<String, dynamic> doc) {
+    final updated = doc['updatedAt'], merged = doc[_mergedAt];
+    return updated is! Timestamp ||
+        merged is! Timestamp ||
+        updated.toDate().difference(merged.toDate()).abs() >
+            const Duration(seconds: 1);
+  }
+
+  static Future<Map<String, dynamic>?> _readBase(
+      DatabaseExecutor db, String bikeId) async {
+    final rows = await db.query('maintenance_settings_base',
+        where: 'bike_id = ?', whereArgs: [bikeId]);
+    return rows.isEmpty
+        ? null
+        : jsonDecode(rows.single['items'] as String) as Map<String, dynamic>;
+  }
+
+  static Future<void> _writeBase(
+          DatabaseExecutor db, String bikeId, Map<String, dynamic> items) =>
+      db.insert('maintenance_settings_base',
+          {'bike_id': bikeId, 'items': jsonEncode(items)},
+          conflictAlgorithm: ConflictAlgorithm.replace);
+
+  /// Uploads [bikeId]'s settings, merged with what is in the cloud. [removed]
+  /// is the check or paper the rider just deleted here, for a bike with no
+  /// base yet to tell. Does nothing when the bike has no settings.
+  static Future<void> upload(
+    FirebaseFirestore Function() firestoreOf,
+    String uid,
+    String bikeId, {
+    String? removed,
+    required Duration timeout,
+  }) =>
+      exclusive(() async {
+        final db = await DatabaseHelper.instance.database;
+        final payload = await buildPayload(bikeId);
+        if (payload == null) return;
+        final local = _itemsOf(payload);
+        final base = await _readBase(db, bikeId);
+        final firestore = firestoreOf();
+        final ref = docRef(firestore, uid, bikeId);
+        final merged = await firestore.runTransaction((tx) async {
+          final doc = (await tx.get(ref)).data();
+          final cloud = _itemsOf(doc)
+            ..removeWhere((k, _) =>
+                !local.containsKey(k) &&
+                _lists.keys.any((f) => k == '$f:$removed'));
+          final out = _merge(
+            base: doc == null ? null : base,
+            local: local,
+            cloud: cloud,
+            localWins: true,
+            stale: doc != null && _isStale(doc),
+          );
+          tx.set(
+            ref,
+            {
+              ...payload,
+              for (final f in ['profile', 'runningCost'])
+                if (out[f] != null) f: out[f],
+              for (final MapEntry(key: field, value: key) in _lists.entries)
+                if (payload[field] is List || doc?[field] is List)
+                  field: [
+                    // Whole rows as they were, with any column only a newer
+                    // build knows.
+                    for (final row in _rows(payload, field))
+                      if (identical(out['$field:${row[key]}'],
+                          local['$field:${row[key]}']))
+                        row,
+                    for (final row in _rows(doc, field))
+                      if (cloud.containsKey('$field:${row[key]}') &&
+                          identical(out['$field:${row[key]}'],
+                              cloud['$field:${row[key]}']))
+                        row,
+                  ],
+              'updatedAt': FieldValue.serverTimestamp(),
+              _mergedAt: FieldValue.serverTimestamp(),
+            },
+            SetOptions(merge: true),
+          );
+          return out;
+        }).timeout(timeout);
+        // Agreed only where this phone holds what was written; the rest
+        // arrives with the next download.
+        await _writeBase(db, bikeId, {
+          for (final k in {...merged.keys, ...?base?.keys})
+            if ((_same(local[k], merged[k]) ? merged[k] : base?[k])
+                case final item?)
+              k: item,
+        });
+      });
+
+  static Iterable<Map> _rows(Map<String, dynamic>? doc, String field) =>
+      doc?[field] is List
+          ? (doc![field] as List).whereType<Map>()
+          : const <Map>[];
 
   /// Owned bikes that have no config rows or no running-cost row locally,
   /// i.e. the ones a cloud copy could fill in. A missing setup profile alone
@@ -210,8 +383,9 @@ class MaintenanceSettingsSync {
     return rows.map((r) => r['id'] as String).toList();
   }
 
-  /// Writes a downloaded doc into SQLite for [bikeId], filling only the
-  /// tables that have no local rows. Returns true if anything was written.
+  /// Brings a downloaded doc into SQLite for [bikeId]: see the class comment.
+  /// Returns true if anything was written. Call it inside [exclusive], with
+  /// the read of [data].
   ///
   /// Malformed entries are skipped individually; one bad config row must
   /// not cost the rider the rest of them.
@@ -228,102 +402,82 @@ class MaintenanceSettingsSync {
           .isNotEmpty;
       if (!bikeExists) return;
 
-      final rawConfigs = data['configs'];
-      if (rawConfigs is List && rawConfigs.isNotEmpty) {
-        final hasLocal = (await txn.query('bike_maintenance_configs',
-                columns: ['bike_id'],
-                where: 'bike_id = ?',
-                whereArgs: [bikeId],
-                limit: 1))
-            .isNotEmpty;
-        if (!hasLocal) {
-          for (final raw in rawConfigs) {
-            final row = _configRow(bikeId, raw);
-            if (row == null) continue;
-            await txn.insert('bike_maintenance_configs', row,
-                conflictAlgorithm: ConflictAlgorithm.replace);
-            wrote = true;
-          }
-        }
-      }
+      final base = await _readBase(txn, bikeId);
+      // An older build's upload carries its whole, possibly old, copy.
+      if (base != null && _isStale(data)) return;
+      // A change still waiting to upload is newer than the cloud.
+      final waiting = await txn.query('outbox',
+          columns: ['id'],
+          where: "id = ? OR id LIKE ? || ':%'",
+          whereArgs: List.filled(2, 'maintenance-settings:$bikeId'),
+          limit: 1);
+      final local = _itemsOf(await buildPayload(bikeId, txn));
+      final cloud = _itemsOf(data);
+      final merged = _merge(
+          base: base,
+          local: local,
+          cloud: cloud,
+          localWins: waiting.isNotEmpty);
 
-      final profile = data['profile'];
-      if (profile is Map && profile['template_id'] is String) {
-        final local = (await txn.query('bike_maintenance_profiles',
-                columns: ['onboarded_at'],
-                where: 'bike_id = ?',
-                whereArgs: [bikeId],
-                limit: 1))
-            .firstOrNull;
-        // Fill a missing profile, or replace a local placeholder (never set
-        // up) with a cloud profile that was.
-        final replace = local == null ||
-            (local['onboarded_at'] == null && profile['onboarded_at'] != null);
-        if (replace) {
-          await txn.insert(
-            'bike_maintenance_profiles',
-            {
-              'bike_id': bikeId,
-              for (final c in _profileColumns)
-                if (profile[c] != null) c: profile[c],
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
-          wrote = true;
-        }
+      for (final k in {...local.keys, ...merged.keys}) {
+        final item = merged[k];
+        if (_same(item, local[k])) continue;
+        wrote = true;
+        await _writeItem(txn, bikeId, k, item);
       }
-
-      // Paperwork merges by kind: anything the cloud has that this device
-      // lacks is added; a local row is never overwritten.
-      final papers = data['paperwork'];
-      if (papers is List) {
-        for (final raw in papers) {
-          if (raw is! Map) continue;
-          final kind = raw['kind'];
-          final expires = raw['expires_on'];
-          if (kind is! String || expires is! String) continue;
-          final id = await txn.insert(
-            'bike_paperwork',
-            {
-              'bike_id': bikeId,
-              'kind': kind,
-              'expires_on': expires,
-              'notes': raw['notes'] is String ? raw['notes'] : null,
-            },
-            conflictAlgorithm: ConflictAlgorithm.ignore,
-          );
-          if (id > 0) wrote = true;
-        }
-      }
-
-      final running = data['runningCost'];
-      if (running is Map) {
-        final hasLocal = (await txn.query('bike_running_costs',
-                columns: ['bike_id'],
-                where: 'bike_id = ?',
-                whereArgs: [bikeId],
-                limit: 1))
-            .isNotEmpty;
-        if (!hasLocal) {
-          await txn.insert(
-            'bike_running_costs',
-            {
-              'bike_id': bikeId,
-              'fuel_price_per_litre':
-                  _positiveOrNull(running['fuel_price_per_litre']),
-              'km_per_litre': _positiveOrNull(running['km_per_litre']),
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
-          wrote = true;
-        }
-      }
+      await _writeBase(txn, bikeId, {
+        for (final MapEntry(:key, :value) in cloud.entries)
+          if ((value ?? base?[key]) case final item?) key: item,
+      });
     });
     return wrote;
   }
 
-  static Map<String, dynamic>? _configRow(String bikeId, Object? raw) {
-    if (raw is! Map) return null;
+  /// Stores [item] as the row [key] names, or deletes that row for null.
+  static Future<void> _writeItem(DatabaseExecutor db, String bikeId, String key,
+      Map<String, dynamic>? item) async {
+    final split = key.indexOf(':');
+    final (table, idColumn) =
+        switch (key.substring(0, split < 0 ? null : split)) {
+      'configs' => ('bike_maintenance_configs', 'service_type'),
+      'paperwork' => ('bike_paperwork', 'kind'),
+      'profile' => ('bike_maintenance_profiles', null),
+      _ => ('bike_running_costs', null),
+    };
+    final where = 'bike_id = ?${idColumn == null ? '' : ' AND $idColumn = ?'}';
+    final args = [bikeId, if (idColumn != null) key.substring(split + 1)];
+    if (item == null) {
+      await db.delete(table, where: where, whereArgs: args);
+      return;
+    }
+    // An update leaves the columns the doc didn't have.
+    if (item.isNotEmpty &&
+        await db.update(table, item, where: where, whereArgs: args) > 0) {
+      return;
+    }
+    await db.insert(table, {
+      'bike_id': bikeId,
+      ...idColumn == 'service_type' ? _configRow(item)! : item,
+    });
+  }
+
+  static const _profileRequired = [
+    'template_id',
+    'riding_profile',
+    'adapt_intervals',
+  ];
+
+  static const _runningColumns = ['fuel_price_per_litre', 'km_per_litre'];
+
+  static Map<String, dynamic>? _paperRow(Map raw) => raw['expires_on'] is String
+      ? {
+          'kind': raw['kind'],
+          'expires_on': raw['expires_on'],
+          'notes': raw['notes'] is String ? raw['notes'] : null,
+        }
+      : null;
+
+  static Map<String, dynamic>? _configRow(Map raw) {
     final serviceType = raw['service_type'];
     final interval = raw['interval_km'];
     if (serviceType is! String || serviceType.isEmpty) return null;
@@ -337,7 +491,6 @@ class MaintenanceSettingsSync {
             ? raw[k] as String
             : null;
     return {
-      'bike_id': bikeId,
       'service_type': serviceType,
       'interval_km': interval.toDouble(),
       'is_enabled': (enabled == 1 || enabled == true) ? 1 : 0,

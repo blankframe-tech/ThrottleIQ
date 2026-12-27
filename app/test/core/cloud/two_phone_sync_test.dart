@@ -323,6 +323,47 @@ void main() {
           905000);
     });
 
+    test('rows deleted before build 54 are announced once', () async {
+      await insert('bikes', bike('b1', active: 1));
+      for (final (table, id) in [
+        ('deleted_rides', 'r1'),
+        ('deleted_maintenance_logs', 'm1'),
+        ('deleted_fuel_logs', 'f1'),
+      ]) {
+        await insert(table, {'id': id, 'user_id': 'u1', 'deleted_at': t0});
+      }
+      await insert(
+          'deleted_rides', {'id': 'theirs', 'user_id': 'u2', 'deleted_at': t0});
+      final manager = managerFor(repo);
+      await manager.sync();
+
+      expect((await fs.doc(deletedRows).get()).data(), {
+        'oldRides': {'r1': t0},
+        'maintenance': {'m1': t0},
+        'fuelLogs': {'f1': t0},
+      });
+
+      await fs.doc(deletedRows).delete();
+      await manager.sync();
+      expect((await fs.doc(deletedRows).get()).exists, isFalse);
+    });
+
+    test('an old ride deletion leaves the bike total alone', () async {
+      await insert('bikes', bike('b1', active: 1, metres: 900000));
+      await insert('rides', ride('r1'));
+      await db.update('bikes', {'synced': 0, 'total_distance_m': 905000.0});
+      await fs.doc(deletedRows).set({
+        'oldRides': {'r1': t1}
+      });
+
+      await managerFor(repo).sync();
+
+      expect(await localIds('rides'), isEmpty);
+      expect((await localBike('b1'))['total_distance_m'], 905000);
+      // Not listed again as a new deletion, which would lower totals.
+      expect((await fs.doc(deletedRows).get()).data()!.keys, ['oldRides']);
+    });
+
     test("a deleted bike's fill-ups are not announced, a single one is",
         () async {
       await insert('bikes', bike('b1', active: 1));
@@ -337,7 +378,102 @@ void main() {
 
       final told = (await fs.doc(deletedRows).get()).data()!;
       expect((told['fuelLogs'] as Map).keys, ['f2']);
+      expect((told['bikes'] as Map).keys, ['b1']);
       expect((await fs.doc('users/u1/fuelLogs/f1').get()).exists, isFalse);
+    });
+  });
+
+  group('a bike deleted on the other phone', () {
+    setUp(() async {
+      await insert('bikes', bike('b1', active: 1));
+      await insert('bikes', bike('b2'));
+      await insert('rides', ride('r1'));
+      await insert('maintenance_logs', log('m1'));
+      await insert('fuel_logs', fill('f1'));
+      await fs.doc(deletedRows).set({
+        'bikes': {'b1': t1}
+      });
+      await fs.doc('users/u1/bikes/b2').set(bike('b2'));
+    });
+
+    test('goes here too, with its rides and logs', () async {
+      await managerFor(repo).sync();
+
+      expect(await localIds('bikes'), {'b2'});
+      expect((await localBike('b2'))['is_active'], 1);
+      expect(await localIds('rides'), isEmpty);
+      expect(await localIds('maintenance_logs'), isEmpty);
+      expect(await localIds('fuel_logs'), isEmpty);
+      final told = (await fs.doc(deletedRows).get()).data()!;
+      expect(told, {
+        'bikes': {'b1': t1}
+      });
+    });
+
+    for (final (what, change) in <(String, Future<void> Function())>[
+      ('a later ride', () => insert('rides', ride('r2', updatedAt: t2))),
+      ('a ride not uploaded', () => db.insert('rides', ride('r2'))),
+      (
+        'a later fill-up',
+        () => insert('fuel_logs', {...fill('f2'), 'updated_at': t2})
+      ),
+      (
+        'a later note',
+        () => insert('bike_notes', {
+              'id': 'n1',
+              'bike_id': 'b1',
+              'user_id': 'u1',
+              'text': 'x',
+              'kind': 'note',
+              'created_at': t2,
+              'updated_at': t2,
+            })
+      ),
+      (
+        'a later edit',
+        () => db.update('bikes', {'updated_at': t2}, where: "id = 'b1'")
+      ),
+    ]) {
+      test('stays and is backed up again when it has $what', () async {
+        await change();
+        await managerFor(repo).sync();
+
+        expect(await localIds('bikes'), {'b1', 'b2'});
+        expect(await localIds('rides'), contains('r1'));
+        for (final path in [
+          'bikes/b1',
+          'rides/r1',
+          'maintenance/m1',
+          'fuelLogs/f1'
+        ]) {
+          expect((await fs.doc('users/u1/$path').get()).exists, isTrue,
+              reason: path);
+        }
+        expect(((await fs.doc(deletedRows).get()).data()!['bikes'] as Map),
+            isEmpty);
+      });
+    }
+
+    test('stays while a ride on it is being recorded', () async {
+      await db.insert('rides', {
+        ...ride('live'),
+        'status': 'active',
+        'start_time': DateTime.now().toUtc().toIso8601String(),
+      });
+      await repo.applyRemoteDeletions('u1');
+      expect(await localIds('bikes'), {'b1', 'b2'});
+    });
+
+    test('goes even with a recording cut off long ago', () async {
+      await db.insert('rides', {...ride('cut'), 'status': 'active'});
+      await repo.applyRemoteDeletions('u1');
+      expect(await localIds('bikes'), {'b2'});
+    });
+
+    test("another account's bike on this phone is left alone", () async {
+      await db.update('bikes', {'user_id': 'u2'}, where: "id = 'b1'");
+      expect(await repo.applyRemoteDeletions('u1'), isFalse);
+      expect(await localIds('bikes'), {'b1', 'b2'});
     });
   });
 

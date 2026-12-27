@@ -1977,7 +1977,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get serviceInterval => 'সার্ভিস ইন্টারভাল';
 
   @override
-  String get intervalDistanceKm => 'ইন্টারভালের দূরত্ব (কিমি)';
+  String intervalDistanceKm(String unit) {
+    return 'ইন্টারভালের দূরত্ব ($unit)';
+  }
 
   @override
   String get enterPositiveNumber => 'ধনাত্মক সংখ্যা দিন';
@@ -2096,8 +2098,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get selectItemsReset => 'রিসেট করতে আইটেম বেছে নিন';
 
   @override
-  String lastDoneKmAgo(Object kmSinceService) {
-    return 'সর্বশেষ $kmSinceService কিমি আগে করা হয়েছে';
+  String lastDoneKmAgo(Object kmSinceService, String unit) {
+    return 'সর্বশেষ $kmSinceService $unit আগে করা হয়েছে';
   }
 
   @override
@@ -5509,16 +5511,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get oilGradeFull => 'ফুল সিনথেটিক';
 
   @override
-  String oilGradeInterval(String km, int days) {
-    return 'প্রায় প্রতি $km কিমি বা $days দিনে বদলান';
+  String oilGradeInterval(String km, int days, String unit) {
+    return 'প্রায় প্রতি $km $unit বা $days দিনে বদলান';
   }
 
   @override
   String get oilGradeMineral => 'মিনারেল';
 
   @override
-  String oilGradeNextChange(String km, int days) {
-    return 'পরের মবিল পরিবর্তন $km কিমি বা $days দিনে';
+  String oilGradeNextChange(String km, int days, String unit) {
+    return 'পরের মবিল পরিবর্তন $km $unit বা $days দিনে';
   }
 
   @override
@@ -5936,7 +5938,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get warnDaysBefore => 'কত দিন আগে';
 
   @override
-  String get warnKmBefore => 'কত কিমি আগে';
+  String warnKmBefore(String unit) {
+    return 'কত $unit আগে';
+  }
 
   @override
   String get whatWasDone => 'কী করা হয়েছে';
@@ -8409,4 +8413,12 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get placeAddedOnRideMap =>
       'স্পিড ক্যামেরা যোগ হয়েছে। এটি রাইড ম্যাপে দেখা যাবে।';
+
+  @override
+  String rideShareText(String link) {
+    return 'ThrottleIQ-তে রাইডটি দেখুন: $link';
+  }
+
+  @override
+  String get rideCardScanHint => 'রাইডটি দেখতে স্ক্যান করুন';
 }
