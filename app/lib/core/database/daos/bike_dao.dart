@@ -353,11 +353,15 @@ class BikeDao {
     final db = await DatabaseHelper.instance.database;
     final since = DateTime.parse(at);
     for (final (table, key) in _syncedTables) {
-      final rows = await db.query(table,
-          columns: ['synced', 'updated_at'],
-          where: '$key = ?',
-          whereArgs: [id]);
+      final rows = await db.query(table, where: '$key = ?', whereArgs: [id]);
       for (final r in rows) {
+        // A recording cut off long ago is never uploaded, nor news.
+        final started = DateTime.tryParse('${r['start_time']}');
+        if (started != null &&
+            !const ['completed', 'crash'].contains(r['status']) &&
+            DateTime.now().difference(started) > const Duration(days: 1)) {
+          continue;
+        }
         final edited = DateTime.tryParse('${r['updated_at']}');
         if (r['synced'] != 1 || (edited != null && edited.isAfter(since))) {
           return true;

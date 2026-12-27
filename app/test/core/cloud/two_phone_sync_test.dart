@@ -455,9 +455,19 @@ void main() {
     }
 
     test('stays while a ride on it is being recorded', () async {
-      await db.insert('rides', {...ride('live'), 'status': 'active'});
+      await db.insert('rides', {
+        ...ride('live'),
+        'status': 'active',
+        'start_time': DateTime.now().toUtc().toIso8601String(),
+      });
       await repo.applyRemoteDeletions('u1');
       expect(await localIds('bikes'), {'b1', 'b2'});
+    });
+
+    test('goes even with a recording cut off long ago', () async {
+      await db.insert('rides', {...ride('cut'), 'status': 'active'});
+      await repo.applyRemoteDeletions('u1');
+      expect(await localIds('bikes'), {'b2'});
     });
 
     test("another account's bike on this phone is left alone", () async {
