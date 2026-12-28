@@ -20,13 +20,13 @@ Offline-first. Built in Bangladesh, in English, বাংলা and 16 more lang
 <table>
   <tr>
     <td align="center"><img src="DOCS/General/readme_screenshots/record.jpg" width="230" alt="Record screen"/><br/><b>Hold to ride</b></td>
-    <td align="center"><img src="DOCS/General/readme_screenshots/ride-summary.jpg" width="230" alt="Ride summary"/><br/><b>Ride summary &amp; score</b></td>
+    <td align="center"><img src="DOCS/General/readme_screenshots/feed.jpg" width="230" alt="Shared ride in the feed"/><br/><b>Share your ride</b></td>
     <td align="center"><img src="DOCS/General/readme_screenshots/stats.jpg" width="230" alt="Rides analytics"/><br/><b>Your journey, charted</b></td>
   </tr>
   <tr>
     <td align="center"><img src="DOCS/General/readme_screenshots/garage.jpg" width="230" alt="Garage"/><br/><b>Your garage</b></td>
-    <td align="center"><img src="DOCS/General/readme_screenshots/maintenance.jpg" width="230" alt="Maintenance"/><br/><b>What's due next</b></td>
-    <td align="center"><img src="DOCS/General/readme_screenshots/places.jpg" width="230" alt="Places map"/><br/><b>1,100+ places for riders</b></td>
+    <td align="center"><img src="DOCS/General/readme_screenshots/forums.jpg" width="230" alt="Forums"/><br/><b>Ask riders who know</b></td>
+    <td align="center"><img src="DOCS/General/readme_screenshots/places.jpg" width="230" alt="Places list"/><br/><b>1,100+ places for riders</b></td>
   </tr>
 </table>
 
