@@ -317,7 +317,7 @@ class _AutoTrackingTaskHandler extends TaskHandler {
             distanceFilter: 20,
             activityType: ActivityType.automotiveNavigation,
             pauseLocationUpdatesAutomatically: false,
-            showBackgroundLocationIndicator: true,
+            showBackgroundLocationIndicator: false,
             allowBackgroundLocationUpdates: true,
           )
         : const LocationSettings(

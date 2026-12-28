@@ -8139,6 +8139,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get leanGaugesAction => 'Inclinação e força G';
 
   @override
+  String get voiceCoachSubtitle => 'Avisos falados enquanto pilota';
+
+  @override
+  String get voiceCoachOverspeed => 'Excesso de velocidade, no limite acima';
+
+  @override
+  String get voiceCoachLean => 'Ângulo de inclinação';
+
+  @override
+  String get voiceCoachFatigue => 'Cansaço: hora de parar';
+
+  @override
   String get voiceCoachAction => 'Dicas por voz';
 
   @override

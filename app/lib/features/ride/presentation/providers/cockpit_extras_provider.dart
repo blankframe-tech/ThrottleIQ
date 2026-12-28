@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../domain/calculators/voice_coach_cue.dart';
 
 import '../../domain/calculators/lap_detector.dart';
 import 'ride_recording_provider.dart';
@@ -28,6 +29,34 @@ class VoiceCoachNotifier extends StateNotifier<bool> {
     state = on;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_prefsVoiceCoach, on);
+  }
+}
+
+const String _prefsVoiceCoachCues = 'settings_voice_coach_cues';
+
+/// Which warnings the coach speaks. All of them until the rider unticks some.
+final voiceCoachCuesProvider =
+    StateNotifierProvider<VoiceCoachCuesNotifier, Set<CoachCue>>(
+        (ref) => VoiceCoachCuesNotifier());
+
+class VoiceCoachCuesNotifier extends StateNotifier<Set<CoachCue>> {
+  VoiceCoachCuesNotifier() : super({...CoachCue.values}) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(_prefsVoiceCoachCues);
+    if (saved != null && mounted) {
+      state = CoachCue.values.where((c) => saved.contains(c.name)).toSet();
+    }
+  }
+
+  Future<void> set(CoachCue cue, bool on) async {
+    state = on ? {...state, cue} : ({...state}..remove(cue));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs
+        .setStringList(_prefsVoiceCoachCues, [for (final c in state) c.name]);
   }
 }
 

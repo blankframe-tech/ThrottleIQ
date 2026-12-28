@@ -16,6 +16,7 @@ import '../../../ride/presentation/providers/ride_recording_provider.dart';
 import '../widgets/settings_alert_flash_tile.dart';
 import '../widgets/settings_batch_export_tile.dart';
 import '../widgets/settings_overspeed_tile.dart';
+import '../widgets/settings_voice_coach_tile.dart';
 import '../widgets/settings_public_live_link_tile.dart';
 import '../widgets/settings_segmented_option.dart';
 import '../widgets/settings_switch_tile.dart';
@@ -40,6 +41,8 @@ class AdvancedSettingsScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           if (rideTracking) ...const [
             SettingsOverspeedLimitTile(),
+            SizedBox(height: 12),
+            SettingsVoiceCoachTile(),
             SizedBox(height: 12),
             SettingsAlertFlashTile(),
             SizedBox(height: 12),

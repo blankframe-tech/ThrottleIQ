@@ -8150,6 +8150,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get leanGaugesAction => 'Schräglage & G';
 
   @override
+  String get voiceCoachSubtitle => 'Gesprochene Warnungen während der Fahrt';
+
+  @override
+  String get voiceCoachOverspeed => 'Zu schnell, ab dem Limit oben';
+
+  @override
+  String get voiceCoachLean => 'Schräglage';
+
+  @override
+  String get voiceCoachFatigue => 'Müdigkeit: Zeit für eine Pause';
+
+  @override
   String get voiceCoachAction => 'Sprachcoach';
 
   @override

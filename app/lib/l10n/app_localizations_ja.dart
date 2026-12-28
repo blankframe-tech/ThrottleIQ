@@ -7816,6 +7816,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get leanGaugesAction => 'バンク角・Gメーター';
 
   @override
+  String get voiceCoachSubtitle => '走行中に音声で警告';
+
+  @override
+  String get voiceCoachOverspeed => '速度超過（上の制限速度で）';
+
+  @override
+  String get voiceCoachLean => 'バンク角';
+
+  @override
+  String get voiceCoachFatigue => '疲労：休憩の時間';
+
+  @override
   String get voiceCoachAction => '音声コーチ';
 
   @override

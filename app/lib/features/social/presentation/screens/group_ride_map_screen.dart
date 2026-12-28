@@ -20,6 +20,7 @@ import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/services/cloudinary_upload_service.dart';
 import '../../../../core/services/last_known_position.dart';
 import '../../../../core/services/loudspeaker_boost.dart';
+import '../../../../core/services/voice_audio.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../ride/presentation/providers/ride_recording_provider.dart';
 import '../../../ride/presentation/widgets/recording_gate.dart';
@@ -593,23 +594,7 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
     }
 
     try {
-      final session = await AudioSession.instance;
-      await session.configure(AudioSessionConfiguration(
-        avAudioSessionCategory: AVAudioSessionCategory.playback,
-        avAudioSessionCategoryOptions:
-            AVAudioSessionCategoryOptions.allowBluetooth |
-                AVAudioSessionCategoryOptions.allowBluetoothA2dp,
-        avAudioSessionMode: AVAudioSessionMode.defaultMode,
-        // Said outright: otherwise the player keeps the phone-call attributes
-        // set by the last recording, and Android uses the quiet earpiece.
-        androidAudioAttributes: const AndroidAudioAttributes(
-          // Not speech: for speech, just_audio doubles the player volume after
-          // every navigation prompt, undoing the cut for a headset.
-          contentType: AndroidAudioContentType.music,
-          usage: AndroidAudioUsage.media,
-        ),
-      ));
-      await session.setActive(true);
+      await VoiceAudio.acquire();
       await _voicePlayer.setVolume(1);
       final loud = await _voiceBoost.start();
       // A headset that joined meanwhile gets the original at full gain.
@@ -634,7 +619,7 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
         reportSilently(e, st, where: 'groupRide.voicePlayerStop');
       }
       await _voiceBoost.stop();
-      await _deactivateVoiceAudioSession();
+      await VoiceAudio.release();
       if (mounted) {
         setState(() {
           _isPlayingVoiceNote = false;
@@ -678,6 +663,7 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
   }
 
   Future<void> _deactivateVoiceAudioSession() async {
+    VoiceAudio.recording = false;
     try {
       final session = await AudioSession.instance;
       await session.setActive(
@@ -767,20 +753,33 @@ class _GroupRideMapScreenState extends ConsumerState<GroupRideMapScreen> {
         avAudioSessionCategoryOptions:
             AVAudioSessionCategoryOptions.allowBluetooth |
                 AVAudioSessionCategoryOptions.allowBluetoothA2dp |
-                AVAudioSessionCategoryOptions.defaultToSpeaker,
+                AVAudioSessionCategoryOptions.defaultToSpeaker |
+                AVAudioSessionCategoryOptions.duckOthers,
         avAudioSessionMode: AVAudioSessionMode.voiceChat,
         androidAudioAttributes: const AndroidAudioAttributes(
           contentType: AndroidAudioContentType.speech,
           usage: AndroidAudioUsage.voiceCommunication,
         ),
+        androidAudioFocusGainType:
+            AndroidAudioFocusGainType.gainTransientMayDuck,
       ));
+      VoiceAudio.recording = true;
       await session.setActive(true);
 
       final dir = await getTemporaryDirectory();
       final path =
           '${dir.path}/voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
       await _voiceRecorder.start(
-        const RecordConfig(encoder: AudioEncoder.aacLc),
+        // The recorder sets the iOS session itself, so say it here too.
+        const RecordConfig(
+          encoder: AudioEncoder.aacLc,
+          iosConfig: IosRecordConfig(categoryOptions: [
+            IosAudioCategoryOption.defaultToSpeaker,
+            IosAudioCategoryOption.allowBluetooth,
+            IosAudioCategoryOption.allowBluetoothA2DP,
+            IosAudioCategoryOption.duckOthers,
+          ]),
+        ),
         path: path,
       );
       if (!mounted || !_micHeld) {

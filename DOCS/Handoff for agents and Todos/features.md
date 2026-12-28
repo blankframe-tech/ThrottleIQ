@@ -100,7 +100,8 @@ While a ride runs, a **ride-in-progress strip** above the bottom nav ("Recording
 - Directions from a place also starts a ride (§6).
 
 ### Telemetry extras (2026-12-22, §136; hidden in Simple mode, not checked on a device)
-- Cockpit ⋮: lean and G gauges, lap timer (line dropped at the current spot), voice coach (overspeed, break, lean milestones; off by default).
+- Cockpit ⋮: lean and G gauges, lap timer (line dropped at the current spot).
+- Settings → Advanced → Voice coach: speaks overspeed (at the rider's limit), lean and fatigue warnings, each tickable; off by default. It and group-ride voice notes turn other audio down instead of stopping it (`core/services/voice_audio.dart`).
 - Record tab: "Check sensors" (GPS accuracy, motion sensor, battery setting).
 - Ride summary: cornering and G-G scatter, speed mix, corner counts, skill radar, events per 100 km, climb, jam fuel cost, replay lean; KML and PDF export.
 - Rides analytics: lean balance, harsh events per 100 km, moving speed by start hour.

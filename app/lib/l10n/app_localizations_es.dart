@@ -8145,6 +8145,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get leanGaugesAction => 'Inclinación y G';
 
   @override
+  String get voiceCoachSubtitle => 'Avisos por voz mientras conduces';
+
+  @override
+  String get voiceCoachOverspeed =>
+      'Exceso de velocidad, según el límite de arriba';
+
+  @override
+  String get voiceCoachLean => 'Ángulo de inclinación';
+
+  @override
+  String get voiceCoachFatigue => 'Fatiga: hora de descansar';
+
+  @override
   String get voiceCoachAction => 'Consejos por voz';
 
   @override

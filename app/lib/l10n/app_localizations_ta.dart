@@ -8166,6 +8166,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String get leanGaugesAction => 'லீன் & G மீட்டர்';
 
   @override
+  String get voiceCoachSubtitle => 'ஓட்டும்போது குரல் எச்சரிக்கைகள்';
+
+  @override
+  String get voiceCoachOverspeed => 'அதிவேகம், மேலே உள்ள வரம்பில்';
+
+  @override
+  String get voiceCoachLean => 'சாய்வுக் கோணம்';
+
+  @override
+  String get voiceCoachFatigue => 'சோர்வு: ஓய்வு எடுக்கும் நேரம்';
+
+  @override
   String get voiceCoachAction => 'வாய்ஸ் கோச்';
 
   @override

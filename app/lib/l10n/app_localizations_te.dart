@@ -8119,6 +8119,18 @@ class AppLocalizationsTe extends AppLocalizations {
   String get leanGaugesAction => 'లీన్ & G గేజ్‌లు';
 
   @override
+  String get voiceCoachSubtitle => 'రైడ్ చేస్తున్నప్పుడు మాటల్లో హెచ్చరికలు';
+
+  @override
+  String get voiceCoachOverspeed => 'అతి వేగం, పై పరిమితి వద్ద';
+
+  @override
+  String get voiceCoachLean => 'వంపు కోణం';
+
+  @override
+  String get voiceCoachFatigue => 'అలసట: విరామ సమయం';
+
+  @override
   String get voiceCoachAction => 'వాయిస్ కోచ్';
 
   @override

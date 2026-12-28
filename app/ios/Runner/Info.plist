@@ -111,6 +111,9 @@
 	<array>
 		<!-- Already present: keeps location flowing during a ride. -->
 		<string>location</string>
+		<!-- Voice coach and group-ride voice notes speak while another app
+		     is in front. -->
+		<string>audio</string>
 		<!-- flutter_foreground_task's BGTaskScheduler-based background
 		     refresh (auto-tracking's free-tier stand-in for the paid
 		     flutter_background_geolocation plugin as of 2026-08-28 — see

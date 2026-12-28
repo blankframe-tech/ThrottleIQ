@@ -8099,6 +8099,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get leanGaugesAction => 'लीन और G गेज';
 
   @override
+  String get voiceCoachSubtitle => 'राइड के दौरान बोलकर चेतावनी';
+
+  @override
+  String get voiceCoachOverspeed => 'तेज़ गति, ऊपर दी गई सीमा पर';
+
+  @override
+  String get voiceCoachLean => 'झुकाव का कोण';
+
+  @override
+  String get voiceCoachFatigue => 'थकान: ब्रेक का समय';
+
+  @override
   String get voiceCoachAction => 'वॉइस कोच';
 
   @override

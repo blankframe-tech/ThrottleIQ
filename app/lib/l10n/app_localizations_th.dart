@@ -7979,6 +7979,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String get leanGaugesAction => 'เกจมุมเอียงและ G';
 
   @override
+  String get voiceCoachSubtitle => 'เตือนด้วยเสียงขณะขี่';
+
+  @override
+  String get voiceCoachOverspeed => 'ความเร็วเกิน ตามขีดจำกัดด้านบน';
+
+  @override
+  String get voiceCoachLean => 'มุมเอียงรถ';
+
+  @override
+  String get voiceCoachFatigue => 'ความล้า: ได้เวลาพัก';
+
+  @override
   String get voiceCoachAction => 'โค้ชเสียง';
 
   @override

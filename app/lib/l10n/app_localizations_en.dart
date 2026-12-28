@@ -8089,6 +8089,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leanGaugesAction => 'Lean & G gauges';
 
   @override
+  String get voiceCoachSubtitle => 'Spoken warnings while you ride';
+
+  @override
+  String get voiceCoachOverspeed => 'Overspeed, at your limit above';
+
+  @override
+  String get voiceCoachLean => 'Lean angle';
+
+  @override
+  String get voiceCoachFatigue => 'Fatigue: time for a break';
+
+  @override
   String get voiceCoachAction => 'Voice coach';
 
   @override
