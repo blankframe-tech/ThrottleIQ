@@ -48,6 +48,12 @@ const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.bft.throttle
 
 let db = null;
 
+// "Distance from me". Off until asked, never stored or sent anywhere. Declared
+// up here because showError() resets it and can run before the file has finished.
+const me = { point: null, pin: false, arming: false, watchId: null, marker: null, samples: [] };
+let riderView = null; // { pos, status, speedMs, fresh } of the latest render
+let following = true; // the map keeps the rider centred until the viewer frames it
+
 // A live session whose last update is older than this is treated as over,
 // not as a position. Only applied on the permanent-link path: a one-off
 // /live/{token} link is handed out for one specific ride and dies with it,
@@ -389,14 +395,14 @@ function watchLiveSession(token, { permanent, pointer } = { permanent: false }) 
       render();
       lastUpdateTime = Date.now();
       updateWarningShown = false;
-      document.getElementById('warningMsg').style.display = 'none';
+      setStale(false);
     },
     (error) => {
       console.error('Firestore error:', error);
       // Firestore is the authority on whether this share may be shown at
       // all; without it, stop the RTDB channel too rather than keep
       // painting positions under an error message.
-      document.getElementById('warningMsg').style.display = 'none';
+      setStale(false);
       // The rules refuse the read once the rider stops sharing or the link
       // expires, so this is the normal end of a ride, not a fault. Hedged:
       // a refused App Check token gives the same code.
@@ -417,14 +423,20 @@ function watchLiveSession(token, { permanent, pointer } = { permanent: false }) 
   // reset lastUpdateTime, so the warning means "neither is moving".
   const staleTimer = setInterval(() => {
     const timeSinceUpdate = Date.now() - lastUpdateTime;
-    if (timeSinceUpdate > 30000 && !updateWarningShown) {
-      document.getElementById('warningMsg').style.display = 'block';
+    const paused = !!session && session.status === 'paused';
+    if (timeSinceUpdate > 30000 && !paused && !updateWarningShown) {
+      setStale(true);
       updateWarningShown = true;
     } else if (timeSinceUpdate < 30000 && updateWarningShown) {
-      document.getElementById('warningMsg').style.display = 'none';
+      setStale(false);
       updateWarningShown = false;
     }
-    if (session) renderFreshness(session, rtLocation, realtime);
+    if (session) {
+      renderFreshness(session, rtLocation, realtime);
+      // Re-judged each second so the verdict drops when the data goes quiet.
+      if (riderView) riderView.fresh = timeSinceUpdate < 60000 && isRecent(riderView.pos);
+      renderDistance();
+    }
   }, 1000);
 
   return () => {
@@ -543,7 +555,9 @@ function updateUI(session, rtLocation, realtime) {
   const status = session.status || 'riding';
   const statusBanner = document.getElementById('statusBanner');
   statusBanner.className = `status-banner status-${status}`;
-  statusBanner.textContent = `🏍️ ${tr(status.toUpperCase())}`;
+  const label = tr(status.toUpperCase());
+  // Only on change, so a screen reader is not told the same thing every second.
+  if (statusBanner.textContent !== label) statusBanner.textContent = label;
 
   // Position and speed come from whichever channel is fresher; battery
   // and status only ever come from the Firestore doc.
@@ -567,9 +581,147 @@ function updateUI(session, rtLocation, realtime) {
   const lng = pos ? pos.lng : null;
   document.getElementById('lat').textContent = lat != null ? lat.toFixed(6) : '--';
   document.getElementById('lng').textContent = lng != null ? lng.toFixed(6) : '--';
-  if (lat != null && lng != null) updateMap(lat, lng, status);
+  const hasFix = lat != null && lng != null;
+  const mapsLink = document.getElementById('mapsLink');
+  mapsLink.classList.toggle('hidden', !hasFix);
+  if (hasFix) {
+    mapsLink.href = mapsUrl(lat, lng);
+    updateMap(lat, lng, status);
+  }
+  document.getElementById('distance').classList.toggle('hidden', !hasFix || !window.LiveViewerCore);
+  riderView = hasFix ? { pos, status, speedMs, fresh: isRecent(pos) } : null;
+  renderDistance();
 
   renderFreshness(session, rtLocation, realtime);
+}
+
+function mapsUrl(lat, lng) {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
+
+function isRecent(pos) {
+  return !window.LiveViewerCore || pos.atMs == null ||
+    LiveViewerCore.ageMs(pos, Date.now(), serverTimeOffsetMs) < 60000;
+}
+
+// ---------------------------------------------------------------------
+// Distance from me: the viewer's own GPS, or one pin where they are waiting.
+// ---------------------------------------------------------------------
+function renderDistance() {
+  const on = me.watchId !== null || me.pin || me.arming;
+  const show = (id, visible) => document.getElementById(id).classList.toggle('hidden', !visible);
+  const text = (id, value) => {
+    const el = document.getElementById(id);
+    if (el.textContent !== value) el.textContent = value; // don't re-announce
+  };
+  show('distanceBtn', me.watchId === null);
+  show('pinBtn', !me.pin && !me.arming);
+  show('distanceOffBtn', on);
+  show('distancePanel', on);
+  if (!on || !riderView) return;
+
+  const { pos, status, speedMs, fresh } = riderView;
+  show('distanceValue', !!me.point);
+  show('routeLink', !!me.point);
+  show('distanceHint', !me.point);
+  text('distanceHint', me.arming ? tr('Tap the map where you are waiting.') : tr('Getting your location…'));
+  if (me.failed) {
+    text('distanceHint', `${tr('Could not get your location.')} ${tr('Tap the map where you are waiting.')}`);
+  }
+  if (!me.point) { text('distanceTrend', ''); return; }
+
+  const metres = LiveViewerCore.distanceM(pos, me.point);
+  text('distanceValue', tr('{distance} away, in a straight line',
+    { distance: LiveViewerCore.formatDistance(metres, MPH) }));
+
+  let verdict = '';
+  if (status !== 'riding' || !fresh) {
+    me.samples = [];
+  } else {
+    const now = Date.now();
+    me.samples.push({ atMs: now, metres });
+    while (me.samples[0].atMs < now - 200000) me.samples.shift();
+    verdict = speedMs < 1 ? tr('Stopped') : {
+      watching: tr('Checking if they are getting closer…'),
+      closer: tr('Getting closer'),
+      away: tr('Moving away'),
+      same: tr('About the same distance'),
+    }[LiveViewerCore.trend(me.samples, now)];
+  }
+  text('distanceTrend', verdict);
+
+  // A Google link leaves the page only when tapped. With GPS it names no
+  // origin (Maps reads the device itself); with a pin it draws the rider's way.
+  const link = document.getElementById('routeLink');
+  const rider = `${pos.lat},${pos.lng}`;
+  link.href = 'https://www.google.com/maps/dir/?api=1&' + (me.pin
+    ? `origin=${rider}&destination=${me.point.lat},${me.point.lng}`
+    : `destination=${rider}`);
+  text('routeLink', me.pin ? tr('Their route to you') : tr('Your route to them'));
+}
+
+function setMe(point) {
+  me.point = point;
+  me.samples = [];
+  if (!map) return;
+  if (me.marker) me.marker.setLatLng(point);
+  else {
+    me.marker = L.marker(point, {
+      draggable: me.pin, keyboard: me.pin,
+      icon: L.divIcon({ className: 'me-pin', iconSize: [22, 22] }),
+    }).addTo(map);
+    me.marker.on('dragend', () => { setMe(me.marker.getLatLng()); renderDistance(); });
+  }
+}
+
+function stopDistance() {
+  if (me.watchId !== null) navigator.geolocation.clearWatch(me.watchId);
+  if (me.marker) me.marker.remove();
+  Object.assign(me, { point: null, pin: false, arming: false, failed: false, watchId: null, marker: null, samples: [] });
+  following = true;
+}
+
+function armPin(failed) {
+  stopDistance();
+  me.arming = true;
+  me.failed = failed;
+  following = false;
+  renderDistance();
+}
+
+function locateMe() {
+  stopDistance();
+  if (!navigator.geolocation) { armPin(true); return; }
+  me.watchId = navigator.geolocation.watchPosition(
+    (fix) => {
+      const first = !me.point;
+      setMe({ lat: fix.coords.latitude, lng: fix.coords.longitude });
+      if (first && map && riderView) {
+        following = false;
+        map.fitBounds([[riderView.pos.lat, riderView.pos.lng], [me.point.lat, me.point.lng]],
+          { padding: [40, 40], maxZoom: 16 });
+      }
+      renderDistance();
+    },
+    // A hiccup after the first fix keeps the last one.
+    () => { if (!me.point) armPin(true); },
+    { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 },
+  );
+  renderDistance();
+}
+
+document.getElementById('distanceBtn').addEventListener('click', locateMe);
+document.getElementById('pinBtn').addEventListener('click', () => armPin(false));
+document.getElementById('distanceOffBtn').addEventListener('click', () => {
+  stopDistance();
+  if (map && riderView) map.panTo([riderView.pos.lat, riderView.pos.lng]);
+  renderDistance();
+});
+
+/// The "no updates" warning, and the greying of everything it makes doubtful.
+function setStale(stale) {
+  document.getElementById('warningMsg').style.display = stale ? 'block' : 'none';
+  document.getElementById('viewer').classList.toggle('is-stale', stale);
 }
 
 /// Merged position from both channels. Without live-viewer-core.js (e.g.
@@ -641,29 +793,40 @@ function updateMap(lat, lng, status) {
   if (!map) {
     document.getElementById('mapPlaceholder').classList.add('hidden');
     document.getElementById('map').classList.remove('hidden');
-    map = L.map('map', { attributionControl: false }).setView(here, 15);
+    map = L.map('map').setView(here, 15);
+    map.attributionControl.setPrefix(false);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '© OpenStreetMap'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
     }).addTo(map);
-    trail = L.polyline([], { color: '#667eea', weight: 4 }).addTo(map);
+    trail = L.polyline([], { color: '#161616', weight: 4 }).addTo(map);
     marker = L.circleMarker(here, {
-      radius: 8, color: '#fff', weight: 3, fillColor: '#667eea', fillOpacity: 1
+      radius: 10, color: '#0D0D0D', weight: 4, fillColor: '#C8FF3D', fillOpacity: 1
     }).addTo(map);
+    map.on('dragstart', () => { following = false; });
+    map.on('click', (event) => {
+      if (!me.arming) return;
+      me.arming = false;
+      me.failed = false;
+      me.pin = true;
+      setMe(event.latlng);
+      renderDistance();
+    });
     // Leaflet mis-measures its container when it is created inside an
     // element that was display:none until a moment ago.
     setTimeout(() => map.invalidateSize(), 0);
   }
 
   marker.setLatLng(here);
-  marker.setStyle({ fillColor: status === 'crash' ? '#e53e3e' : '#667eea' });
+  marker.setStyle({ fillColor: status === 'crash' ? '#FA5A62' : '#C8FF3D' });
   // Both channels re-render with the same freshest fix (a Firestore
   // snapshot that loses the race to an RTDB fix repaints the RTDB one),
   // so only extend the trail when the point actually moved.
   const points = trail.getLatLngs();
   const last = points[points.length - 1];
   if (!last || last.lat !== lat || last.lng !== lng) trail.addLatLng(here);
-  map.panTo(here);
+  // Once framed by the viewer, only move to stop the rider leaving the map.
+  if (following || (!me.arming && !map.getBounds().contains(here))) map.panTo(here);
 }
 
 // ---------------------------------------------------------------------
@@ -675,7 +838,7 @@ function installCtaHtml() {
   return `
     <h3>${tr('Ride with ThrottleIQ')}</h3>
     <p>${tr('Record your rides, share your location live, and keep your bike’s service history in one place. Free on Android.')}</p>
-    <a class="cta-button" href="${PLAY_URL}" rel="noopener">${tr('▶ Get it on Google Play')}</a>
+    <a class="cta-button" href="${PLAY_URL}" rel="noopener">${tr('Get it on Google Play')}</a>
   `;
 }
 
@@ -715,9 +878,11 @@ function showIdle(pointer) {
     document.getElementById('idleSubtitle').textContent = pointer.midRide
       ? tr('At {where}, during a ride. Their phone has sent nothing since: it may be paused, out of signal or switched off. This updates by itself when it reports again.', { where })
       : tr('At {where}, when their last ride ended. This updates by itself when they ride again.', { where });
-    link.href = `https://www.google.com/maps/search/?api=1&query=${pointer.lastLat},${pointer.lastLng}`;
+    link.href = mapsUrl(pointer.lastLat, pointer.lastLng);
   }
   if (trail) trail.setLatLngs([]);
+  stopDistance();
+  riderView = null;
   renderInstallCta('viewer');
 }
 
@@ -734,6 +899,7 @@ function showError(message) {
   document.getElementById('viewer').classList.add('hidden');
   document.getElementById('error').classList.remove('hidden');
   document.getElementById('error').textContent = message;
+  stopDistance();
   // An expired or broken link is a dead end. The install prompt is the
   // only useful thing left on the page, so it matters MORE here.
   renderInstallCta('error');

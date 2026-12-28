@@ -20,6 +20,9 @@ The bare root `/` redirects (302) to `/install`.
   `/r/**` to it (see `firebase.json`); the last path segment is the session
   token (or the rider's handle), which it looks up in Firestore. Its script is
   `live-viewer.js` (plus the pure helpers in `live-viewer-core.js`).
+  - Colours are the app's Carbon Mono theme; headings and numbers use
+    `fonts/SpaceGrotesk-SemiBold.ttf`, copied from `app/assets/google_fonts`
+    (OFL, `fonts/OFL.txt`). `ride.html` shares both.
   - It speaks the browser's language: a text is written once in English
     (`tr('…')` in the script, `data-tr` in the HTML) and translated in
     `live-viewer-i18n.js`. `scripts/test/live_viewer_i18n.test.js` fails when a

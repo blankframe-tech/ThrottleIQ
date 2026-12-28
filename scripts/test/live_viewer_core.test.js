@@ -167,3 +167,23 @@ test('samePoint', () => {
   assert.equal(core.samePoint({ lat: 1, lng: 2 }, { lat: 1, lng: 3 }), false);
   assert.equal(core.samePoint(null, { lat: 1, lng: 2 }), false);
 });
+
+test('distanceM and formatDistance', () => {
+  const core = require('../../public/live-viewer-core.js');
+  const m = core.distanceM({ lat: 23.8103, lng: 90.4125 }, { lat: 23.7461, lng: 90.3654 });
+  assert.ok(Math.abs(m - 8598) < 10, String(m));
+  assert.equal(core.formatDistance(342, false), '340 m');
+  assert.equal(core.formatDistance(998, false), '1.0 km');
+  assert.equal(core.formatDistance(8598, false), '8.6 km');
+  assert.equal(core.formatDistance(1609.344, true), '1.0 mi');
+});
+
+test('trend needs two minutes, a 200 m change, and no long gap', () => {
+  const { trend } = require('../../public/live-viewer-core.js');
+  const at = (s, metres) => ({ atMs: s * 1000, metres });
+  assert.equal(trend([at(0, 5000), at(60, 4000)], 60000), 'watching');
+  assert.equal(trend([at(0, 5000), at(120, 4700)], 120000), 'closer');
+  assert.equal(trend([at(0, 5000), at(120, 5300)], 120000), 'away');
+  assert.equal(trend([at(0, 5000), at(120, 5100)], 120000), 'same');
+  assert.equal(trend([at(0, 5000), at(600, 100)], 600000), 'watching');
+});

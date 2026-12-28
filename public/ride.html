@@ -22,24 +22,27 @@
   <script src="/live-viewer-i18n.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #090B0E; color: #F3F5F8; line-height: 1.5; padding: 20px;
+    body { background: #0D0D0D; color: #F4F4F4; line-height: 1.5; padding: 20px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Helvetica, Arial, sans-serif; }
     main { max-width: 440px; margin: 0 auto; }
     [hidden] { display: none !important; }
-    .card { background: #13171E; border: 1px solid #262F3D; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .card { background: #161616; border: 1px solid #393939; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
     h1 { font-size: 22px; }
-    p, .label { color: #9BA6B5; font-size: 14px; }
+    p, .label { color: #B4B4B4; font-size: 14px; }
     svg { display: block; width: 100%; height: 260px; margin: 16px 0; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 12px; }
     .value { font-size: 20px; font-weight: 700; }
     .label { font-size: 12px; }
     .score { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px;
-      border: 1px solid #2F5E3A; border-radius: 12px; padding: 12px 16px; }
-    .score .value { font-size: 28px; color: #6FCF7F; }
+      border: 1px solid #393939; border-radius: 12px; padding: 12px 16px; }
+    .score .value { font-size: 28px; color: #C8FF3D; }
     .photo { display: block; width: 100%; border-radius: 16px; margin-bottom: 16px; }
     .btn { display: block; padding: 14px 16px; border-radius: 12px; text-align: center; font-weight: 700;
-      text-decoration: none; margin-top: 12px; border: 1px solid #262F3D; color: #F3F5F8; }
-    .primary { background: #2563EB; border-color: #2563EB; color: #fff; }
+      text-decoration: none; margin-top: 12px; border: 1px solid #393939; color: #F4F4F4; }
+    .primary { background: #C8FF3D; border-color: #C8FF3D; color: #0D0D0D; }
+    @font-face { font-family: "Space Grotesk"; font-weight: 600 700; font-display: swap;
+      src: url("/fonts/SpaceGrotesk-SemiBold.ttf") format("truetype"); }
+    h1, .value { font-family: "Space Grotesk", sans-serif; }
   </style>
 </head>
 <body>
@@ -48,7 +51,7 @@
   <section class="card" id="ride" hidden>
     <h1 data-tr>A ride on ThrottleIQ</h1>
     <p id="date"></p>
-    <svg id="route" viewBox="-20 -20 1040 1040" aria-hidden="true"><polyline id="line" fill="none" stroke="#CCFF5A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg id="route" viewBox="-20 -20 1040 1040" aria-hidden="true"><polyline id="line" fill="none" stroke="#C8FF3D" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div class="stats">
       <div><div class="value" id="distance"></div><div class="label" data-tr>Distance</div></div>
       <div><div class="value" id="time"></div><div class="label" id="timeLabel"></div></div>
@@ -60,7 +63,7 @@
   <section class="card">
     <h1 data-tr>Ride with ThrottleIQ</h1>
     <p data-tr>Record your rides, share your location live, and keep your bike’s service history in one place. Free on Android.</p>
-    <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.bft.throttleiq&amp;referrer=utm_source%3Dride" data-tr>▶ Get it on Google Play</a>
+    <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.bft.throttleiq&amp;referrer=utm_source%3Dride" data-tr>Get it on Google Play</a>
     <a class="btn" id="open" hidden data-tr>Open in ThrottleIQ</a>
   </section>
 </main>
