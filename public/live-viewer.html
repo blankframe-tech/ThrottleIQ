@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ThrottleIQ Live Viewer</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" href="/icon-dark.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ThrottleIQ">
   <meta property="og:title" content="Live ride on ThrottleIQ">
@@ -27,375 +30,172 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    @font-face { font-family: "Space Grotesk"; font-weight: 600 700; font-display: swap;
+      src: url("/fonts/SpaceGrotesk-SemiBold.ttf") format("truetype"); }
 
+    /* The app's Carbon Mono theme (app_theme_style.dart). */
+    :root {
+      --bg: #0D0D0D; --surface: #161616; --raised: #262626; --line: #393939;
+      --text: #F4F4F4; --sec: #B4B4B4; --mut: #949494;
+      --lime: #C8FF3D; --amber: #FF7A45; --red: #FA5A62; --crash: #C4161C; --blue: #7BA6F5;
+      --display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+    }
+    .hidden { display: none !important; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+
+    .container { max-width: 520px; margin: 0 auto; }
+    .header { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+    .header img { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); }
+    .brand { font: 700 19px/1.2 var(--display); letter-spacing: -0.01em; }
+    .who { margin-inline-start: auto; text-align: end; min-width: 0; }
+    .who h1 { font-size: 13px; font-weight: 600; color: var(--text); }
+    .who p { font-size: 12px; color: var(--mut); overflow-wrap: anywhere; }
+
+    .icon::before, .status-banner::before, .error::before {
+      content: ""; display: block; flex: none; background: currentColor;
+      -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
     }
 
-    .container {
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      max-width: 500px;
-      width: 100%;
-      overflow: hidden;
+    /* Loading, idle, password and error share one quiet panel. */
+    .loading, .idle, .error {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 40px 24px; text-align: center;
+    }
+    .icon::before, .error::before { width: 40px; height: 40px; margin: 0 auto 16px; color: var(--mut); }
+    .error { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6M4 4l16 16'/%3E%3C/svg%3E"); font-size: 16px; }
+    .idle h2 { font: 700 22px/1.3 var(--display); margin-bottom: 8px; }
+    .idle p { font-size: 15px; color: var(--sec); }
+    .parked { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+    .lock { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11h12v10H6zM8 11V7a4 4 0 018 0v4'/%3E%3C/svg%3E"); }
+    .loading p { margin-top: 20px; color: var(--sec); }
+    .spinner { display: inline-block; width: 36px; height: 36px; border: 3px solid var(--line);
+      border-top-color: var(--lime); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .idle input { width: 100%; padding: 14px; margin-top: 20px; font: inherit; font-size: 16px;
+      background: var(--bg); color: var(--text); border: 1px solid #6F6F6F; border-radius: 10px; }
+    .idle .form-error { color: var(--red); margin-top: 10px; font-size: 14px; }
+
+    .button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px;
+      padding: 12px 16px; margin-top: 12px; border-radius: 12px; border: 1px solid transparent;
+      font: inherit; font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .button-primary { background: var(--lime); color: #0D0D0D; }
+    .button-secondary { background: transparent; color: var(--text); border-color: var(--line); }
+    .button:hover { filter: brightness(1.12); }
+    .button:disabled { opacity: 0.6; cursor: progress; }
+
+    /* Status: what the rider is doing, and how old that knowledge is. */
+    .status { --tone: var(--lime); background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; }
+    .status-banner { display: flex; align-items: center; gap: 12px; color: var(--tone);
+      font: 700 28px/1.2 var(--display); }
+    .status-banner::before { width: 28px; height: 28px; }
+    .status-riding { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 17-7-4-7 4z'/%3E%3C/svg%3E"); --tone: var(--lime); }
+    .status-paused { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5v14M15 5v14'/%3E%3C/svg%3E"); --tone: var(--amber); }
+    .status-completed { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E"); --tone: var(--blue); }
+    .status-crash { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2zM12 10v5M12 18v.01'/%3E%3C/svg%3E"); --tone: #fff; }
+    .crash-help { display: none; margin-top: 8px; font-size: 16px; font-weight: 600; }
+    .freshness { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px 12px; margin-top: 10px; font-size: 14px; color: var(--sec); }
+    .freshness strong { color: var(--text); font-variant-numeric: tabular-nums; }
+    /* Which channel the map is moving on: LiveViewerCore.transportState. */
+    .transport-badge { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px;
+      border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--sec); }
+    .transport-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mut); }
+    .transport-realtime::before { background: var(--lime); animation: blink 1.6s ease-in-out infinite; }
+    .transport-delayed::before { background: var(--amber); }
+    @keyframes blink { 50% { opacity: 0.25; } }
+    #warningMsg { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: #3A2415; color: #FFC2A6; font-size: 14px; font-weight: 600; }
+
+    /* Old data must not look current. A crash stays red whatever its age. */
+    .is-stale .status-riding, .is-stale .status-paused { color: var(--mut); }
+    .is-stale .stat-value { color: var(--mut); }
+
+    .status:has(.status-crash) { background: var(--crash); border-color: #FF8A8F;
+      box-shadow: 0 0 0 4px rgba(250, 90, 98, 0.35); animation: alarm 1.4s ease-in-out infinite; }
+    .status:has(.status-crash) .crash-help { display: block; }
+    .status:has(.status-crash) :is(.freshness, .freshness strong, .transport-badge) { color: #fff; }
+    .status:has(.status-crash) .transport-badge { border-color: rgba(255, 255, 255, 0.5); }
+    @keyframes alarm { 50% { box-shadow: 0 0 0 9px rgba(250, 90, 98, 0.08); } }
+    #viewer:has(.status-crash) #mapsLink { background: var(--crash); color: #fff; border-color: #FF8A8F; }
+
+    .map-container { position: relative; height: clamp(260px, 46vh, 440px); overflow: hidden;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      display: flex; align-items: center; justify-content: center; isolation: isolate; }
+    .map-placeholder { text-align: center; padding: 24px; color: var(--sec); }
+    #map { width: 100%; height: 100%; }
+    .leaflet-container .leaflet-control-attribution { font-size: 11px; color: #333; }
+    .leaflet-container .leaflet-control-attribution a { color: #0B57A4; }
+
+    .readouts { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      padding: 16px 4px 4px; }
+    .stat-label { font-size: 13px; color: var(--mut); }
+    .stat-value { font: 700 26px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+    .speed { font-size: 52px; }
+    #speedUnit { font-size: 16px; color: var(--sec); }
+    .battery { text-align: end; }
+    .battery-indicator { width: 72px; height: 6px; margin-top: 8px; margin-inline-start: auto;
+      background: var(--raised); border-radius: 3px; overflow: hidden; }
+    .battery-fill { height: 100%; width: 0; background: var(--lime); }
+    #viewer:has(#mapsLink.hidden) .coords { display: none; }
+    .coords { padding: 0 4px; font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
+
+    .distance { margin-top: 12px; }
+    .distance-panel { margin-top: 12px; padding: 14px 16px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 12px; font-size: 14px; color: var(--sec); }
+    .distance-panel .stat-value { font-size: 22px; color: var(--text); }
+    .link-button { background: none; border: 0; min-height: 44px; margin-inline-end: 16px; cursor: pointer;
+      font: inherit; font-size: 14px; color: var(--text); text-decoration: underline; }
+    .privacy-note { font-size: 12px; color: var(--mut); }
+    .me-pin { border-radius: 50%; background: var(--blue); border: 4px solid #0D0D0D; }
+
+    .install-cta { margin-top: 28px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; }
+    .install-cta h3 { font: 700 18px/1.3 var(--display); margin-bottom: 6px; }
+    .install-cta p { font-size: 14px; color: var(--sec); }
+    .install-cta a.cta-button { display: block; margin-top: 14px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--lime); color: var(--lime); font-weight: 700; text-align: center; text-decoration: none; }
+    .install-cta a.cta-button:hover { background: var(--lime); color: #0D0D0D; }
+
+    @media (min-width: 900px) {
+      .container { max-width: 1080px; }
+      #viewer { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 20px;
+        grid-template-rows: repeat(5, auto) 1fr; align-items: start; }
+      #viewer > * { grid-column: 2; }
+      #viewer > .map-container { grid-column: 1; grid-row: 1 / span 6; height: max(520px, calc(100vh - 100px)); }
+      .loading, .idle, .error, .install-cta { max-width: 520px; margin-inline: auto; }
     }
 
-    .header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 30px 20px;
-      text-align: center;
-    }
-
-    .header h1 {
-      font-size: 28px;
-      margin-bottom: 8px;
-    }
-
-    .header p {
-      font-size: 14px;
-      opacity: 0.9;
-    }
-
-    .content {
-      padding: 30px 20px;
-    }
-
-    .loading, .error {
-      text-align: center;
-      padding: 40px 20px;
-    }
-
-    .loading {
-      color: #667eea;
-    }
-
-    .error {
-      color: #e53e3e;
-      background: #fff5f5;
-      border-inline-start: 4px solid #e53e3e;
-    }
-
-    .spinner {
-      display: inline-block;
-      width: 40px;
-      height: 40px;
-      border: 4px solid #e0e0e0;
-      border-top-color: #667eea;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .status-banner {
-      padding: 20px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      font-weight: 600;
-      text-align: center;
-      font-size: 18px;
-      animation: pulse 2s infinite;
-    }
-
-    .status-riding {
-      background: #c6f6d5;
-      color: #22543d;
-      border: 2px solid #9ae6b4;
-    }
-
-    .status-paused {
-      background: #feebc8;
-      color: #7c2d12;
-      border: 2px solid #fbd38d;
-    }
-
-    .status-crash {
-      background: #fed7d7;
-      color: #742a2a;
-      border: 2px solid #fc8181;
-      animation: crash-pulse 0.5s infinite;
-    }
-
-    .status-completed {
-      background: #bee3f8;
-      color: #2c5282;
-      border: 2px solid #90cdf4;
-    }
-
-    /* Which channel the map is moving on — see LiveViewerCore.transportState. */
-    .transport-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin: -8px 0 16px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #edf2f7;
-      color: #4a5568;
-    }
-
-    .transport-badge::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .transport-realtime { background: #c6f6d5; color: #22543d; }
-    .transport-delayed { background: #feebc8; color: #7c2d12; }
-    .transport-offline { background: #edf2f7; color: #718096; }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.7; }
-    }
-
-    @keyframes crash-pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.02); }
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card {
-      background: #f7fafc;
-      padding: 15px;
-      border-radius: 8px;
-      border-inline-start: 4px solid #667eea;
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: #718096;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 5px;
-    }
-
-    .stat-value {
-      font-size: 24px;
-      font-weight: 700;
-      color: #2d3748;
-    }
-
-    .map-container {
-      background: #e0e7ff;
-      border-radius: 8px;
-      height: 300px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-      overflow: hidden;
-    }
-
-    .map-placeholder {
-      text-align: center;
-      color: #667eea;
-    }
-
-    .map-pin {
-      font-size: 48px;
-      margin-bottom: 10px;
-    }
-
-    #map {
-      width: 100%;
-      height: 100%;
-    }
-
-    .last-update {
-      text-align: center;
-      color: #718096;
-      font-size: 12px;
-      padding-top: 15px;
-      border-top: 1px solid #e2e8f0;
-    }
-
-    .button {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: all 0.3s;
-    }
-
-    .button-primary {
-      background: #667eea;
-      color: white;
-    }
-
-    .button-primary:hover {
-      background: #5568d3;
-      transform: translateY(-2px);
-      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
-    }
-
-    .button-secondary {
-      background: #e2e8f0;
-      color: #2d3748;
-    }
-    .install-cta {
-      margin-top: 26px;
-      padding: 22px 20px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: #fff;
-      text-align: center;
-    }
-    .install-cta h3 {
-      margin: 0 0 6px;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .install-cta p {
-      margin: 0 0 16px;
-      font-size: 14px;
-      line-height: 1.5;
-      opacity: 0.92;
-    }
-    .install-cta a.cta-button {
-      display: block;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      border-radius: 8px;
-      background: #fff;
-      color: #4c51bf;
-      font-size: 16px;
-      font-weight: 600;
-      text-decoration: none;
-      margin-top: 10px;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .install-cta a.cta-button:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-    }
-    .install-cta .cta-note {
-      display: block;
-      margin-top: 12px;
-      font-size: 12px;
-      opacity: 0.8;
-    }
-
-    .battery-indicator {
-      display: inline-block;
-      width: 30px;
-      height: 15px;
-      border: 2px solid #2d3748;
-      border-radius: 3px;
-      position: relative;
-      margin-left: 5px;
-    }
-
-    .battery-indicator::after {
-      content: '';
-      position: absolute;
-      width: 2px;
-      height: 5px;
-      background: #2d3748;
-      border-radius: 1px;
-      right: -4px;
-      top: 5px;
-    }
-
-    .battery-fill {
-      height: 100%;
-      background: #48bb78;
-      border-radius: 1px;
-      transition: width 0.3s;
-    }
-
-    .idle {
-      text-align: center;
-      padding: 36px 20px;
-      color: #4a5568;
-    }
-
-    .idle-icon {
-      font-size: 44px;
-      line-height: 1;
-      margin-bottom: 12px;
-    }
-
-    .idle h2 {
-      font-size: 19px;
-      color: #2d3748;
-      margin-bottom: 8px;
-    }
-
-    .idle p {
-      font-size: 14px;
-      color: #718096;
-    }
-
-    .idle input {
-      width: 100%;
-      max-width: 280px;
-      padding: 12px;
-      margin: 14px 0 10px;
-      font-size: 16px;
-      border: 2px solid #cbd5e0;
-      border-radius: 8px;
-    }
-
-    #lastSeenLink:not(.hidden) {
-      display: block;
-      text-decoration: none;
-    }
-
-    .idle .form-error {
-      color: #e53e3e;
-      margin-bottom: 10px;
-    }
-
-    .hidden {
-      display: none;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { animation: none !important; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <h1 data-tr>🏍️ Live Rider</h1>
-      <p data-tr>Real-time ride tracking</p>
-    </div>
+    <header class="header">
+      <img src="/icon-dark.svg" alt="" width="36" height="36">
+      <span class="brand" dir="ltr">ThrottleIQ</span>
+      <div class="who">
+        <h1 data-tr>Live Rider</h1>
+        <p data-tr>Real-time ride tracking</p>
+      </div>
+    </header>
 
-    <div class="content">
-      <div id="loading" class="loading">
+    <main>
+      <div id="loading" class="loading" role="status">
         <div class="spinner"></div>
-        <p style="margin-top: 20px;" data-tr>Connecting to rider...</p>
+        <p data-tr>Connecting to rider...</p>
       </div>
 
-      <div id="error" class="error hidden"></div>
+      <div id="error" class="error hidden" role="alert"></div>
       <div id="installCtaError" class="install-cta hidden"></div>
 
       <!-- "Not riding right now" — reachable only from a permanent
@@ -404,69 +204,69 @@
            error box: a rider simply not being out is the normal state, not a
            broken link, and the page keeps listening so it flips itself live
            the moment they start. -->
-      <div id="idle" class="idle hidden">
-        <div class="idle-icon">🅿️</div>
+      <div id="idle" class="idle icon parked hidden">
         <h2 id="idleTitle" data-tr>Not riding right now</h2>
         <p id="idleSubtitle" data-tr>This link stays live — it'll update by itself the moment they set off.</p>
-        <a id="lastSeenLink" class="button button-primary hidden" target="_blank" rel="noopener" data-tr>📍 Open last location in Maps</a>
+        <a id="lastSeenLink" class="button button-primary hidden" target="_blank" rel="noopener" data-tr>Open last location in Maps</a>
       </div>
 
       <!-- /r/{username} opens only with the rider's link password. -->
-      <form id="passwordForm" class="idle hidden">
-        <div class="idle-icon">🔒</div>
-        <h2 data-tr>This link is password protected</h2>
+      <form id="passwordForm" class="idle icon lock hidden">
+        <h2 id="passwordHeading" data-tr>This link is password protected</h2>
         <p data-tr>Enter the password the rider set for this link.</p>
-        <input id="passwordInput" type="password" autocomplete="current-password" required>
-        <p id="passwordError" class="form-error hidden">Wrong password, or the rider hasn't turned this link on.</p>
+        <input id="passwordInput" type="password" autocomplete="current-password" aria-labelledby="passwordHeading" required>
+        <p id="passwordError" class="form-error hidden" role="alert" data-tr>Wrong password, or the rider hasn't turned this link on.</p>
         <button class="button button-primary" type="submit" data-tr>Show location</button>
       </form>
 
       <div id="viewer" class="hidden">
-        <div id="statusBanner" class="status-banner"></div>
-        <div id="transportBadge" class="transport-badge transport-delayed hidden"></div>
+        <section class="status">
+          <div id="statusBanner" class="status-banner" role="status"></div>
+          <p class="crash-help" data-tr>Call them now. If they do not answer, get help to this location.</p>
+          <div class="freshness">
+            <p><span data-tr>Last updated:</span> <strong id="lastUpdate">--</strong></p>
+            <span id="transportBadge" class="transport-badge transport-delayed hidden"></span>
+          </div>
+          <p id="warningMsg" data-tr>No updates for 30+ seconds. Rider may be out of service area.</p>
+        </section>
 
         <div id="mapContainer" class="map-container">
           <div id="mapPlaceholder" class="map-placeholder">
-            <div class="map-pin">📍</div>
             <p data-tr>Waiting for the rider's first GPS fix…</p>
           </div>
           <div id="map" class="hidden" dir="ltr"></div>
         </div>
 
-        <div class="stats-grid">
-          <div class="stat-card">
+        <div class="readouts">
+          <div>
             <div class="stat-label" data-tr>Speed</div>
-            <div class="stat-value"><span dir="ltr"><span id="speed">--</span> <span id="speedUnit">km/h</span></span></div>
+            <div class="stat-value speed" dir="ltr"><span id="speed">--</span> <span id="speedUnit">km/h</span></div>
           </div>
-          <div class="stat-card">
+          <div class="battery">
             <div class="stat-label" data-tr>Battery</div>
-            <div class="stat-value">
-              <span id="battery">--</span>%
-              <div class="battery-indicator" style="margin-top: 5px;">
-                <div class="battery-fill" id="batteryFill"></div>
-              </div>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label" data-tr>Latitude</div>
-            <div class="stat-value"><span id="lat" dir="ltr">--</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label" data-tr>Longitude</div>
-            <div class="stat-value"><span id="lng" dir="ltr">--</span></div>
+            <div class="stat-value" dir="ltr"><span id="battery">--</span>%</div>
+            <div class="battery-indicator" dir="ltr"><div class="battery-fill" id="batteryFill"></div></div>
           </div>
         </div>
+        <p class="coords"><span dir="ltr"><span id="lat">--</span>, <span id="lng">--</span></span></p>
 
-        <div class="last-update">
-          <p><span data-tr>Last updated:</span> <strong id="lastUpdate">--</strong></p>
-          <p id="warningMsg" style="color: #e53e3e; display: none; margin-top: 10px;" data-tr>
-            ⚠️ No updates for 30+ seconds. Rider may be out of service area.
-          </p>
+        <section id="distance" class="distance hidden">
+          <button id="distanceBtn" type="button" class="button button-secondary" data-tr>Distance from me</button>
+          <div id="distancePanel" class="distance-panel hidden">
+            <p id="distanceValue" class="stat-value hidden" role="status"></p>
+            <p id="distanceTrend"></p>
+            <p id="distanceHint" role="status"></p>
+            <a id="routeLink" class="button button-secondary hidden" target="_blank" rel="noopener"></a>
+          </div>
+          <button id="pinBtn" type="button" class="link-button" data-tr>Pick a spot on the map</button>
+          <button id="distanceOffBtn" type="button" class="link-button hidden" data-tr>Turn off</button>
+          <p class="privacy-note" data-tr>Your location stays on this device.</p>
+        </section>
+
+        <div>
+          <a id="mapsLink" class="button button-primary hidden" target="_blank" rel="noopener" data-tr>Open in Maps</a>
+          <button id="copyShareLinkBtn" type="button" class="button button-secondary" data-tr>Copy Share Link</button>
         </div>
-
-        <button id="copyShareLinkBtn" class="button button-secondary" data-tr>
-          📋 Copy Share Link
-        </button>
       </div>
 
       <!-- Install call-to-action.
@@ -476,7 +276,7 @@
            error slot above, because an expired link is a dead end where the
            CTA is the only useful thing left on the page. -->
       <div id="installCta" class="install-cta hidden"></div>
-    </div>
+    </main>
   </div>
 
   <script src="/live-viewer.js"></script>

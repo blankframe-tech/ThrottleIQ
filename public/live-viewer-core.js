@@ -183,7 +183,42 @@
     return !!a && !!b && a.lat === b.lat && a.lng === b.lng;
   }
 
+  /// Straight-line (great-circle) metres between two {lat, lng}.
+  function distanceM(a, b) {
+    const rad = Math.PI / 180;
+    const h = Math.sin((b.lat - a.lat) * rad / 2) ** 2 +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lng - a.lng) * rad / 2) ** 2;
+    return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function formatDistance(metres, imperial) {
+    if (imperial) return `${(metres / 1609.344).toFixed(1)} mi`;
+    if (metres < 995) return `${Math.round(metres / 10) * 10} m`;
+    return `${(metres / 1000).toFixed(metres < 99950 ? 1 : 0)} km`;
+  }
+
+  const TREND_WINDOW_MS = 120000;
+  const TREND_THRESHOLD_M = 200;
+
+  /// Is the gap closing? Compares now with the sample from two minutes ago.
+  /// [samples] is [{ atMs, metres }], oldest first. 'watching' until there is
+  /// one old enough, and again after a long gap (a backgrounded tab).
+  /// shortcut: fixed window and threshold, untested on real rides; tune or
+  /// drop the verdict if recorded rides show it wrong more than 1 time in 10.
+  function trend(samples, nowMs) {
+    const last = samples[samples.length - 1];
+    let ref = null;
+    for (const s of samples) if (s.atMs <= nowMs - TREND_WINDOW_MS) ref = s;
+    if (!ref || nowMs - ref.atMs > TREND_WINDOW_MS * 1.5) return 'watching';
+    const change = last.metres - ref.metres;
+    if (change <= -TREND_THRESHOLD_M) return 'closer';
+    return change >= TREND_THRESHOLD_M ? 'away' : 'same';
+  }
+
   return {
+    distanceM,
+    formatDistance,
+    trend,
     REALTIME_FRESH_MS,
     STALE_MS,
     toMillis,

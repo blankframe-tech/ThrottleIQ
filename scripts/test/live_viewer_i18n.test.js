@@ -89,7 +89,7 @@ test('the page speaks the browser language; Urdu runs right to left', () => {
   assert.equal(ur.html.dir, 'rtl');
   assert.equal(ur.label.textContent, STRINGS.Speed.ur);
   assert.equal(ur.elements.error.textContent, STRINGS[BAD_LINK].ur);
-  assert.ok(ur.elements.installCtaError.innerHTML.includes(STRINGS['▶ Get it on Google Play'].ur));
+  assert.ok(ur.elements.installCtaError.innerHTML.includes(STRINGS['Get it on Google Play'].ur));
 
   const de = openPage('de-AT');
   assert.equal(de.html.lang, 'de');
