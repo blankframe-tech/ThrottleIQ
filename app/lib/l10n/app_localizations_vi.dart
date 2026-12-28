@@ -8046,6 +8046,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get leanGaugesAction => 'Đồng hồ góc nghiêng & G';
 
   @override
+  String get voiceCoachSubtitle => 'Cảnh báo bằng giọng nói khi đang chạy';
+
+  @override
+  String get voiceCoachOverspeed => 'Quá tốc độ, theo giới hạn ở trên';
+
+  @override
+  String get voiceCoachLean => 'Góc nghiêng';
+
+  @override
+  String get voiceCoachFatigue => 'Mệt mỏi: đến lúc nghỉ';
+
+  @override
   String get voiceCoachAction => 'Nhắc bằng giọng nói';
 
   @override

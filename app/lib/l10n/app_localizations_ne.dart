@@ -8056,6 +8056,18 @@ class AppLocalizationsNe extends AppLocalizations {
   String get leanGaugesAction => 'लिन एङ्गल र G गेज';
 
   @override
+  String get voiceCoachSubtitle => 'राइड गर्दा बोलेर चेतावनी';
+
+  @override
+  String get voiceCoachOverspeed => 'बढी गति, माथिको सीमामा';
+
+  @override
+  String get voiceCoachLean => 'ढल्काइको कोण';
+
+  @override
+  String get voiceCoachFatigue => 'थकान: विश्रामको समय';
+
+  @override
   String get voiceCoachAction => 'भ्वाइस कोच';
 
   @override

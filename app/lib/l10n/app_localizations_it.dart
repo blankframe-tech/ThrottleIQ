@@ -8154,6 +8154,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get leanGaugesAction => 'Indicatori piega e G';
 
   @override
+  String get voiceCoachSubtitle => 'Avvisi vocali mentre guidi';
+
+  @override
+  String get voiceCoachOverspeed => 'Velocità eccessiva, al limite qui sopra';
+
+  @override
+  String get voiceCoachLean => 'Angolo di piega';
+
+  @override
+  String get voiceCoachFatigue => 'Stanchezza: è ora di una pausa';
+
+  @override
   String get voiceCoachAction => 'Coach vocale';
 
   @override

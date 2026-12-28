@@ -13658,6 +13658,30 @@ abstract class AppLocalizations {
   /// **'Lean & G gauges'**
   String get leanGaugesAction;
 
+  /// Settings, voice coach: voiceCoachSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken warnings while you ride'**
+  String get voiceCoachSubtitle;
+
+  /// Settings, voice coach: voiceCoachOverspeed
+  ///
+  /// In en, this message translates to:
+  /// **'Overspeed, at your limit above'**
+  String get voiceCoachOverspeed;
+
+  /// Settings, voice coach: voiceCoachLean
+  ///
+  /// In en, this message translates to:
+  /// **'Lean angle'**
+  String get voiceCoachLean;
+
+  /// Settings, voice coach: voiceCoachFatigue
+  ///
+  /// In en, this message translates to:
+  /// **'Fatigue: time for a break'**
+  String get voiceCoachFatigue;
+
   /// ThrottleX benchmark analytics: voiceCoachAction
   ///
   /// In en, this message translates to:

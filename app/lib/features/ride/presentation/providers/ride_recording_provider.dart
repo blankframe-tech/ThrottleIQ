@@ -871,7 +871,9 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
             distanceFilter: distanceFilter,
             activityType: ActivityType.automotiveNavigation,
             pauseLocationUpdatesAutomatically: false,
-            showBackgroundLocationIndicator: true,
+            // Off: the blue pill took Google Maps' place in the Dynamic Island.
+            // iOS only honours this with "Always" location access.
+            showBackgroundLocationIndicator: false,
             allowBackgroundLocationUpdates: true,
           )
         : AndroidSettings(
@@ -1180,6 +1182,8 @@ class RideRecordingNotifier extends StateNotifier<RideRecordingState>
     // it lives in ImpactDetector, behind crashAlertsEnabled. Brake/
     // accel counts belong to the IMU once its axis is calibrated, and to
     // this GPS path before that — never both (§78.3).
+    // Read per fix, so a limit changed mid-ride applies to the alert and coach.
+    _detector.overspeedThreshold = _ref.read(overspeedLimitProvider) / 3.6;
     final alert = _detector.detect(
       jerk: jerk,
       accel: accel,

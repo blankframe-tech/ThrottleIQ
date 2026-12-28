@@ -8086,6 +8086,18 @@ class AppLocalizationsUr extends AppLocalizations {
   String get leanGaugesAction => 'جھکاؤ اور G گیج';
 
   @override
+  String get voiceCoachSubtitle => 'سواری کے دوران بول کر خبردار کرتا ہے';
+
+  @override
+  String get voiceCoachOverspeed => 'تیز رفتاری، اوپر دی گئی حد پر';
+
+  @override
+  String get voiceCoachLean => 'جھکاؤ کا زاویہ';
+
+  @override
+  String get voiceCoachFatigue => 'تھکاوٹ: وقفے کا وقت';
+
+  @override
   String get voiceCoachAction => 'وائس کوچ';
 
   @override

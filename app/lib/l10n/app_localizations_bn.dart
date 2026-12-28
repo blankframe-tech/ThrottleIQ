@@ -8015,6 +8015,18 @@ class AppLocalizationsBn extends AppLocalizations {
   String get leanGaugesAction => 'লিন ও জি গেজ';
 
   @override
+  String get voiceCoachSubtitle => 'রাইডের সময় মুখে সতর্ক করে';
+
+  @override
+  String get voiceCoachOverspeed => 'অতিরিক্ত গতি, উপরের সীমায়';
+
+  @override
+  String get voiceCoachLean => 'বাঁকে হেলে পড়ার কোণ';
+
+  @override
+  String get voiceCoachFatigue => 'ক্লান্তি: বিরতির সময়';
+
+  @override
   String get voiceCoachAction => 'ভয়েস কোচ';
 
   @override

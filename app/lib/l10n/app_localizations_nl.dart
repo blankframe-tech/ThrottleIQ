@@ -8119,6 +8119,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get leanGaugesAction => 'Hellingshoek- & G-meters';
 
   @override
+  String get voiceCoachSubtitle =>
+      'Gesproken waarschuwingen tijdens het rijden';
+
+  @override
+  String get voiceCoachOverspeed => 'Te hard, bij de limiet hierboven';
+
+  @override
+  String get voiceCoachLean => 'Hellingshoek';
+
+  @override
+  String get voiceCoachFatigue => 'Vermoeidheid: tijd voor pauze';
+
+  @override
   String get voiceCoachAction => 'Spraakcoach';
 
   @override

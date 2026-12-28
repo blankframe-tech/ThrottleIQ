@@ -8057,6 +8057,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get leanGaugesAction => 'Meter rebah & G';
 
   @override
+  String get voiceCoachSubtitle => 'Peringatan suara saat berkendara';
+
+  @override
+  String get voiceCoachOverspeed => 'Melebihi kecepatan, sesuai batas di atas';
+
+  @override
+  String get voiceCoachLean => 'Sudut kemiringan';
+
+  @override
+  String get voiceCoachFatigue => 'Lelah: waktunya istirahat';
+
+  @override
   String get voiceCoachAction => 'Arahan suara';
 
   @override

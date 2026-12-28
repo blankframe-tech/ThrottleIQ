@@ -8105,6 +8105,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get leanGaugesAction => 'Lutnings- & g-mätare';
 
   @override
+  String get voiceCoachSubtitle => 'Talade varningar under körningen';
+
+  @override
+  String get voiceCoachOverspeed => 'För hög fart, vid gränsen ovan';
+
+  @override
+  String get voiceCoachLean => 'Lutningsvinkel';
+
+  @override
+  String get voiceCoachFatigue => 'Trötthet: dags för paus';
+
+  @override
   String get voiceCoachAction => 'Röstcoach';
 
   @override

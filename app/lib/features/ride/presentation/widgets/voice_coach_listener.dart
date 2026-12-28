@@ -6,6 +6,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../../../core/i18n/l10n_context.dart';
 import '../../../../core/i18n/locale_provider.dart';
+import '../../../../core/services/voice_audio.dart';
 import '../../../../core/utils/error_reporter.dart';
 import '../../domain/calculators/voice_coach_cue.dart';
 import '../providers/cockpit_extras_provider.dart';
@@ -43,13 +44,20 @@ class _SpeakerState extends ConsumerState<_Speaker> {
   FlutterTts? _tts;
 
   Future<void> _say(String text, String languageCode) async {
+    // A warning over an open mic would end up in the rider's voice note.
+    if (VoiceAudio.recording) return;
     try {
+      await VoiceAudio.acquire();
       final tts = _tts ??= FlutterTts();
+      // So the music stays down until the sentence has finished.
+      await tts.awaitSpeakCompletion(true);
       await tts.setLanguage(
           (AppLocale.forCode(languageCode) ?? AppLocale.english).speechTag);
-      await tts.speak(text);
+      await tts.speak(text).timeout(const Duration(seconds: 15));
     } catch (e, st) {
       reportSilently(e, st, where: 'voiceCoach.speak');
+    } finally {
+      await VoiceAudio.release();
     }
   }
 
@@ -74,6 +82,7 @@ class _SpeakerState extends ConsumerState<_Speaker> {
           alert: next.alert,
           previousMaxLeanDeg: previous.lean,
           maxLeanDeg: next.lean,
+          enabled: ref.read(voiceCoachCuesProvider),
         );
         if (cue == null) return;
         final l10n = context.l10n;

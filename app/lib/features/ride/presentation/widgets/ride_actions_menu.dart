@@ -27,7 +27,6 @@ enum _RideAction {
   parkingPin,
   batterySaver,
   leanGauges,
-  voiceCoach,
   lapTimer,
   minimize,
 }
@@ -167,11 +166,6 @@ class RideActionsMenu extends ConsumerWidget {
           case _RideAction.leanGauges:
             ref.read(leanGaugesProvider.notifier).update((on) => !on);
             break;
-          case _RideAction.voiceCoach:
-            ref
-                .read(voiceCoachProvider.notifier)
-                .setEnabled(!ref.read(voiceCoachProvider));
-            break;
           case _RideAction.lapTimer:
             final laps = ref.read(lapTimerProvider.notifier);
             if (ref.read(lapTimerProvider) != null) {
@@ -205,11 +199,6 @@ class RideActionsMenu extends ConsumerWidget {
           value: _RideAction.leanGauges,
           checked: ref.read(leanGaugesProvider),
           child: Text(context.l10n.leanGaugesAction),
-        ),
-        CheckedPopupMenuItem(
-          value: _RideAction.voiceCoach,
-          checked: ref.read(voiceCoachProvider),
-          child: Text(context.l10n.voiceCoachAction),
         ),
         CheckedPopupMenuItem(
           value: _RideAction.lapTimer,
