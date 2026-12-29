@@ -12,3 +12,4 @@ Agent rules (read before any change):
 - Project state, open issues, todos: `DOCS/Handoff for agents and Todos/HANDOFF_Document.md`.
 - Quality gate: `scripts/check.sh`, once per change set. Zero failures required.
 - Review rules: `CODING_STANDARDS.md`.
+- Outside contributors' agents: take one issue (label `agent-friendly`), follow `CONTRIBUTING.md`, never deploy or touch the production Firebase project.

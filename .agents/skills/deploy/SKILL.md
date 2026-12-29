@@ -55,8 +55,9 @@ bash scripts/deploy.sh
    ```bash
    cd app && flutter build appbundle --release
    ```
-   `deploy.sh` writes `release-notes-<versionCode>.md` beside the AAB (`app/build/app/outputs/bundle/release/`)
-   with the commits since the last AAB build, names the AAB `app-release-<versionCode>.aab` and removes older ones.
+   `deploy.sh` writes two files beside the AAB (`app/build/app/outputs/bundle/release/`):
+   `release-notes-<versionCode>.md` (only the 19 Play language blocks, to paste as is) and
+   `build-details-<versionCode>.md` (branch, commit, date, commits since the last AAB build). It names the AAB `app-release-<versionCode>.aab` and removes the older AAB and its two files.
    Before running it, see which build is live with `node scripts/play_store.js status`, then write the user-facing notes in
    `DOCS/General/Files for Stores/store_listing/play_listing_v1/release_notes_build<versionCode>.md`: one `<tag>` block per
    app language, each under Play's 500-character limit (`node scripts/release_notes.js <versionCode>` checks and prints

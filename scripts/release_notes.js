@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 // Prints the Play release-notes block for every language the app ships.
-// Usage: node scripts/release_notes.js <versionCode>
+// Usage: node scripts/release_notes.js <versionCode> [--paste | --held]
+// --paste: only the blocks to paste into Play. --held: only the blocks of the
+// languages with no store listing yet (empty when there are none).
 // Text comes from play_listing_v1/release_notes_build<versionCode>.md, one
 // <tag>...</tag> per language. Without that file every language is a TODO.
 // With it, a missing language or one over Play's 500 characters fails.
@@ -54,20 +56,23 @@ function build(languages, draft, waiting = new Set()) {
     output += '\n\nThese languages have no store listing on Play yet. Add them once their listing is there:\n\n'
       + fence(blocks.waiting);
   }
-  return { problems, output };
+  const paste = blocks.ready.join('\n');
+  const held = blocks.waiting.join('\n');
+  return { problems, output, paste, held };
 }
 
-function main(code) {
+function main(code, flag) {
   if (!/^\d+$/.test(code ?? '')) { console.error('Usage: release_notes.js <versionCode>'); return 2; }
   const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);
   const languages = appLanguages();
   const waiting = new Set(languages.filter((l) =>
     /Not on Play yet/.test(read(path.join(PACK, `${l}.md`)) ?? 'Not on Play yet')));
-  const { problems, output } = build(languages, read(path.join(PACK, `release_notes_build${code}.md`)), waiting);
+  const { problems, output, paste, held } = build(languages, read(path.join(PACK, `release_notes_build${code}.md`)), waiting);
   if (problems.length) { problems.forEach((p) => console.error(`FAIL ${p}`)); return 1; }
-  console.log(output);
+  const text = { '--paste': paste, '--held': held }[flag] ?? output;
+  if (text) console.log(text);
   return 0;
 }
 
 module.exports = { PLAY_TAGS, appLanguages, build };
-if (require.main === module) process.exitCode = main(process.argv[2]);
+if (require.main === module) process.exitCode = main(process.argv[2], process.argv[3]);

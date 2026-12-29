@@ -32,6 +32,16 @@ small, careful fixes help a lot.
 
 Comment on an issue to claim it, so two people don't build the same thing.
 
+### Working with a coding agent
+
+Claude Code, Codex and other coding agents are welcome. Start with issues labelled
+[`agent-friendly`](https://github.com/blankframe-tech/ThrottleIQ/labels/agent-friendly)
+and point your agent at [AGENTS.md](AGENTS.md). You are the author: read the diff,
+say which agent you used, and don't claim a check you didn't do.
+
+Some problems need a person on a bike:
+[`needs real riders`](https://github.com/blankframe-tech/ThrottleIQ/labels/needs%20real%20riders).
+
 ## Set up
 
 You need Flutter 3.44.9 (the version CI uses), and for the full gate
