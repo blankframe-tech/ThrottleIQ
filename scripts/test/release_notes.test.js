@@ -27,3 +27,10 @@ test('languages with no listing go in a second block; Spanish is copied to es-41
   assert.doesNotMatch(ready, /Hola/);
   assert.match(waiting, /<es-ES>\nHola\n<\/es-ES>\n<es-419>\nHola/);
 });
+
+test('paste text is only the language blocks; waiting languages are held back', () => {
+  const draft = '<en-US>\nhi\n</en-US>\n<bn-BD>\nyo\n</bn-BD>';
+  const { paste, held } = build(['en', 'bn'], draft, new Set(['bn']));
+  assert.equal(paste, '<en-US>\nhi\n</en-US>');
+  assert.equal(held, '<bn-BD>\nyo\n</bn-BD>');
+});

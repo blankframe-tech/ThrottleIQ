@@ -8,13 +8,15 @@ set -euo pipefail
 #   1. Commit release changes
 #   2. Quality gate (scripts/check.sh) and push the current branch (on main:
 #      push release/<tag> and open a PR, since main only takes PRs)
-#   3. Build the Android AAB (no APK) and write its release-notes file, all languages
+#   3. Build the Android AAB (no APK) and write two files beside it:
+#      release-notes-<code>.md (only the text to paste into Play, all languages)
+#      and build-details-<code>.md (where it was built from, commits)
 #   4. Build and launch release build on connected iPhone
 #   5. Create GitHub Release with tag and notes only (no binaries)
 #
 # Android ships only through Google Play; the AAB upload (versionCode =
-# pubspec build number) is done by hand. The notes draft next to the AAB
-# lists the commits since the last AAB build. Its text comes from
+# pubspec build number) is done by hand. build-details lists the commits since
+# the last AAB build. The notes' text comes from
 # DOCS/.../play_listing_v1/release_notes_build<versionCode>.md: write that first,
 # in every app language, or the file is a TODO per language.
 #
@@ -106,7 +108,7 @@ fi
 echo "🏷️ Target Release Tag: ${RELEASE_TAG}"
 
 VERSION_CODE="${PUBSPEC_VERSION##*+}"
-# Last AAB build = the highest versionCode among the notes files next to the
+# Last AAB build = the highest versionCode among the .md files next to the
 # AAB; its "built from <branch> at `<sha>`" line marks where its changes ended.
 PREV_AAB_CODE=""
 PREV_AAB_COMMIT=""
@@ -252,23 +254,30 @@ if [ "$SKIP_ANDROID" = false ]; then
   fi
 
   NOTES_FILE="${AAB_DIR}/release-notes-${VERSION_CODE}.md"
-  cat > "${NOTES_FILE}" <<EOF
+  DETAILS_FILE="${AAB_DIR}/build-details-${VERSION_CODE}.md"
+  # Nothing but the pasteable blocks: select all, copy, paste into Play.
+  node "${REPO_ROOT}/scripts/release_notes.js" "${VERSION_CODE}" --paste > "${NOTES_FILE}"
+  HELD="$(node "${REPO_ROOT}/scripts/release_notes.js" "${VERSION_CODE}" --held)"
+  cat > "${DETAILS_FILE}" <<EOF
 # ThrottleIQ ${PUBSPEC_VERSION%%+*} (versionCode ${VERSION_CODE})
 
 AAB: \`${AAB_NAME}\` (this folder), signed with the upload key, built from \`$(git rev-parse --abbrev-ref HEAD)\` at \`$(git rev-parse --short=8 HEAD)\`.
-Changes since ${SINCE}. Paste the block below into Play Console → Release notes. Each language stays under the 500-character limit.
-
-$(node "${REPO_ROOT}/scripts/release_notes.js" "${VERSION_CODE}")
+Built $(date '+%Y-%m-%d %H:%M %Z').
+Play Console → Release notes: paste all of \`release-notes-${VERSION_CODE}.md\`.
 
 ## Commits since ${SINCE}
 ${AAB_LOG}
 EOF
+  if [ -n "${HELD}" ]; then
+    printf '\n## Not on Play yet (add once the listing is there)\n%s\n' "${HELD}" >> "${DETAILS_FILE}"
+  fi
   # Older builds go once this one and its notes exist, so the folder holds one
   # file to upload. The notes' source stays in play_listing_v1/.
-  find "${AAB_DIR}" -maxdepth 1 -type f \( -name 'app-release-[0-9]*.aab' -o -name 'release-notes-[0-9]*.md' \) \
-    ! -name "${AAB_NAME}" ! -name "release-notes-${VERSION_CODE}.md" -print -delete | sed 's|.*/|   Removed old |'
+  find "${AAB_DIR}" -maxdepth 1 -type f \( -name 'app-release-[0-9]*.aab' -o -name 'release-notes-[0-9]*.md' -o -name 'build-details-[0-9]*.md' \) \
+    ! -name "${AAB_NAME}" ! -name "release-notes-${VERSION_CODE}.md" ! -name "build-details-${VERSION_CODE}.md" -print -delete | sed 's|.*/|   Removed old |'
   echo "✅ AAB built: ${AAB_DIR}/${AAB_NAME}"
-  echo "📝 Release-notes draft: ${NOTES_FILE}"
+  echo "📝 Release notes (paste into Play): ${NOTES_FILE}"
+  echo "🧾 Build details: ${DETAILS_FILE}"
   if grep -q "^TODO:" "${NOTES_FILE}"; then echo "   Replace its TODOs before the Play upload."; fi
 else
   echo ""
