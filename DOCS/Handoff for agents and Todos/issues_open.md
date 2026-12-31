@@ -880,7 +880,8 @@ The `security / dependencies` job failed on `1044c3ea`: GHSA-3g3m-2fjr-6pw4 (`gl
 - **Done:** `functions/osv-scanner.toml` ignores both IDs until 2026-12-31, with reasons.
 - **Confirmed:** the `security` run on `65353330` is green.
 - **2026-12-09:** the job failed again on 12 packages (52 advisories) in `functions/` and `scripts/`. Fixed: overrides for `tar` ^8.1.5 (`scripts/` only; `firebase-tools` 15.38 still asks for ^7.5.21) and `websocket-driver` ^0.8.3, plus in-range updates of `cross-spawn` 7.1.1, `fast-xml-parser` 5.12.1 and `ws` 8.23. Two new advisories on the same chain, GHSA-c6wh-w8c3-cv3g (`glob`, ignore patterns with braces in root) and GHSA-c859-jr93-m5j4 (`minimatch.escape`), are ignored until 2026-12-31 in both `osv-scanner.toml` files. In `scripts/` that `glob` is also loaded by `firebase-tools` (dev tooling, our own fixed patterns).
-- **Open:** when the ignores expire (2026-12-31), check whether `google-gax` dropped `rimraf` and `firebase-tools` moved to `glob` 14 / `tar` 8; if so, drop the ignores and the `tar` override, otherwise extend them.
+- **2026-12-31:** `google-gax` no longer pulls `rimraf` in `functions/`, so that ignore file is deleted. Lockfiles updated (`@grpc/grpc-js`, `tar`, `ws`, `js-yaml`, `minimatch` 11). `firebase-tools` 15.40 still pins `glob` 10/14 and `tar` ^7, so the `tar` override stays and five IDs are ignored in `scripts/` only.
+- **Open:** when the ignores expire (2027-03-31), recheck `firebase-tools` (16 is out, a major bump) for `glob` 15 and `tar` 8; drop what no longer applies.
 
 ## 125. Before a public bug bounty: security docs leak and drift (2026-11-01)
 Found while planning the swag bug bounty (published 2026-11-01, GitHub #166).
