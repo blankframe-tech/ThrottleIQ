@@ -365,10 +365,10 @@ packages:
     dependency: "direct main"
     description:
       name: dio_cache_interceptor
-      sha256: "9472f9f3dcaa384ae68e60606c1d04e6314dea5eab39f18d94ff9b0a300dbbe4"
+      sha256: "7582bfc18170401b031deaee65f60ab7d6719aee03c281e9a0a95696ffba9687"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.7"
+    version: "4.1.0"
   dio_web_adapter:
     dependency: transitive
     description:
@@ -947,10 +947,10 @@ packages:
     dependency: transitive
     description:
       name: http_cache_core
-      sha256: d6de4ca6680e70f4eacd79e073d6a73734eb1da86305409e495adfabf404eddf
+      sha256: c5cc07bf83ea9447943961dac59d799e7382e3f6936207fa83a6425a8b67cb12
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.4"
+    version: "1.2.0"
   http_cache_file_store:
     dependency: "direct main"
     description:
